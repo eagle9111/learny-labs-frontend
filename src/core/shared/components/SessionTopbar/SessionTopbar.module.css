@@ -1,0 +1,148 @@
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 48px;
+  background-color: var(--color-surface-elevated);
+  margin-bottom: 0;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.titleSection {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.titleWrapper {
+  display: flex;
+  flex-direction: column;
+}
+
+.backBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: var(--color-text-secondary);
+  background: transparent;
+  border: 1px solid var(--color-border-subtle);
+  transition: all var(--transition-fast);
+  margin-right: 0.5rem;
+  flex-shrink: 0;
+}
+
+.backBtn:hover {
+  color: var(--color-text-primary);
+  background: var(--color-surface-elevated-hover);
+  border-color: var(--color-border-strong);
+}
+
+.title {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--color-text-primary);
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+
+.subtitle {
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+  margin-top: 0.25rem;
+}
+
+.actionsSection {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+@media (max-width: 768px) {
+  .topbar {
+    padding: 0.75rem 1rem;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    border-radius: 0;
+  }
+  .title {
+    font-size: 1.25rem;
+  }
+}
+
+.profileContainer {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  border-radius: 9999px;
+  transition: all var(--transition-fast);
+  cursor: pointer;
+  background-color: transparent;
+  border: 1px solid transparent;
+}
+
+.profileContainer:hover {
+  background-color: var(--color-surface-base);
+  border-color: var(--color-border-subtle);
+}
+
+.profileMeta {
+  display: flex;
+  align-items: center;
+}
+
+.profilePic {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.profilePicFallback {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background-color: var(--color-brand-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-inverse);
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+.dotsIcon {
+  color: var(--color-text-secondary);
+  margin-left: 0.25rem;
+  margin-right: 0.25rem;
+}
+
+.desktopTitleOnly {
+  display: block;
+}
+
+@media (max-width: 768px) {
+  .desktopTitleOnly {
+    display: none;
+  }
+}
+
+.mobileLogoText {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .mobileLogoText {
+    display: block;
+    font-size: 1.35rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--color-text-primary);
+    margin-right: auto;
+  }
+}

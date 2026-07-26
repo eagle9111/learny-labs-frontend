@@ -1,0 +1,57 @@
+'use client';
+import { useState, useRef, useEffect, ReactNode } from 'react';
+import styles from './DropdownMenu.module.css';
+
+export interface DropdownItem {
+  label: string;
+  icon?: ReactNode;
+  onClick: () => void;
+  danger?: boolean;
+}
+
+export interface DropdownMenuProps {
+  trigger: ReactNode;
+  items: DropdownItem[];
+}
+
+export const DropdownMenu = ({ trigger, items }: DropdownMenuProps) => {
+  const [isOpen, setIsOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const closeOnOutsideClick = (event: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setIsOpen(false);
+      }
+    };
+
+    document.addEventListener('mousedown', closeOnOutsideClick);
+    return () => document.removeEventListener('mousedown', closeOnOutsideClick);
+  }, []);
+
+  return (
+    <div className={styles.container} ref={menuRef}>
+      <div onClick={() => setIsOpen(!isOpen)} className={styles.triggerWrapper}>
+        {trigger}
+      </div>
+      
+      {isOpen && (
+        <div className={styles.menu}>
+          {items.map((item, index) => (
+            <button
+              key={index}
+              className={`${styles.item} ${item.danger ? styles.danger : ''}`}
+              onClick={() => {
+                item.onClick();
+                setIsOpen(false);
+              }}
+            >
+              {item.icon && <span className={styles.itemIcon}>{item.icon}</span>}
+              <span className={styles.itemLabel}>{item.label}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};

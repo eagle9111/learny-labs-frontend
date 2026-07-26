@@ -1,0 +1,101 @@
+.layout {
+  display: flex;
+  min-height: 100vh;
+  width: 100vw;
+  background-color: var(--color-surface-base);
+  overflow: hidden;
+  position: relative;
+}
+
+.mainContent {
+  flex: 1;
+  width: 100%;
+  height: 100vh;
+  overflow-y: auto;
+  position: relative;
+  background-color: var(--color-surface-base);
+}
+
+.mobileBackdrop {
+  display: none;
+}
+
+.mobileHeader {
+  display: none;
+  align-items: center;
+  padding: 1rem;
+  background-color: var(--color-surface-elevated);
+  border-bottom: 1px solid var(--color-border-subtle);
+  position: sticky;
+  top: 0;
+  z-index: 40;
+}
+
+.mobileMenuBtn {
+  background: transparent;
+  border: none;
+  color: var(--color-text-primary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.5rem;
+  margin-right: 0.5rem;
+}
+
+.mobileLogoContainer {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.mobileTitle {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 0;
+  color: var(--color-text-primary);
+}
+
+@media (max-width: 768px) {
+  .mobileBackdrop {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: transparent;
+    z-index: 90;
+  }
+  
+  .mobileHeader {
+    display: flex;
+  }
+}
+
+.floatingHeader {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 0.75rem;
+  z-index: 50;
+}
+
+.floatingOpenBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background-color: transparent;
+  color: var(--color-text-secondary);
+  border: none;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.floatingOpenBtn:hover {
+  background-color: var(--color-surface-elevated-hover);
+  color: var(--color-text-primary);
+}

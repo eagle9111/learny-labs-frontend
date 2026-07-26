@@ -1,0 +1,168 @@
+/* Apple Siri-Style Fullscreen Classroom Loader */
+.loaderOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background-color: #030307;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+  user-select: none;
+  animation: fadeInOverlay 0.4s ease-out forwards;
+}
+
+@keyframes fadeInOverlay {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Central Glowing Orb Stage */
+.orbContainer {
+  position: relative;
+  width: 220px;
+  height: 220px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Background Atmosphere Glow */
+.atmosphereGlow {
+  position: absolute;
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at center,
+    rgba(147, 51, 234, 0.45) 0%,
+    rgba(59, 130, 246, 0.35) 35%,
+    rgba(236, 72, 153, 0.25) 60%,
+    transparent 80%
+  );
+  filter: blur(45px);
+  animation: atmospherePulse 4s ease-in-out infinite alternate;
+}
+
+@keyframes atmospherePulse {
+  0% { transform: scale(0.85); opacity: 0.6; }
+  100% { transform: scale(1.15); opacity: 0.9; }
+}
+
+/* Core Fluid Siri Orb Layer 1 (Cyan / Pink / Purple gradient morph) */
+.siriCoreOrb {
+  position: absolute;
+  width: 180px;
+  height: 180px;
+  border-radius: 42% 58% 65% 35% / 55% 40% 60% 45%;
+  background: linear-gradient(
+    135deg,
+    #06b6d4 0%,
+    #3b82f6 25%,
+    #8b5cf6 50%,
+    #ec4899 75%,
+    #f59e0b 100%
+  );
+  filter: blur(14px);
+  box-shadow: 0 0 50px rgba(139, 92, 246, 0.6);
+  animation: fluidMorph 6s ease-in-out infinite alternate, spinCore 12s linear infinite;
+}
+
+/* Accent Swirl Layer 2 (Spinning vibrant counter-rotation) */
+.siriAccentOrb {
+  position: absolute;
+  width: 150px;
+  height: 150px;
+  border-radius: 55% 45% 38% 62% / 45% 60% 40% 55%;
+  background: radial-gradient(
+    circle at 30% 30%,
+    #ffffff 0%,
+    #38bdf8 30%,
+    #c084fc 65%,
+    #f43f5e 100%
+  );
+  filter: blur(10px);
+  opacity: 0.85;
+  animation: fluidMorph 5s ease-in-out reverse infinite alternate, spinCounter 8s linear infinite;
+}
+
+/* Inner Shimmer Core */
+.innerCore {
+  position: absolute;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at center,
+    rgba(255, 255, 255, 0.95) 0%,
+    rgba(224, 231, 255, 0.6) 40%,
+    transparent 80%
+  );
+  filter: blur(6px);
+  animation: coreGlow 2.5s ease-in-out infinite alternate;
+}
+
+@keyframes fluidMorph {
+  0% {
+    border-radius: 42% 58% 65% 35% / 55% 40% 60% 45%;
+    transform: scale(0.96) rotate(0deg);
+  }
+  50% {
+    border-radius: 60% 40% 35% 65% / 40% 60% 45% 55%;
+    transform: scale(1.06) rotate(90deg);
+  }
+  100% {
+    border-radius: 35% 65% 55% 45% / 65% 35% 50% 50%;
+    transform: scale(0.98) rotate(180deg);
+  }
+}
+
+@keyframes spinCore {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes spinCounter {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+
+@keyframes coreGlow {
+  0% { transform: scale(0.88); opacity: 0.7; }
+  100% { transform: scale(1.12); opacity: 1; }
+}
+
+/* Status Text Container */
+.statusTextGroup {
+  margin-top: 2.75rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  text-align: center;
+}
+
+.mainTitle {
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  background: linear-gradient(135deg, #ffffff 30%, #a5b4fc 70%, #f472b6 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-transform: uppercase;
+}
+
+.subTitle {
+  font-size: 0.88rem;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.55);
+  letter-spacing: 0.02em;
+  animation: pulseSubtext 2s ease-in-out infinite alternate;
+}
+
+@keyframes pulseSubtext {
+  0% { opacity: 0.45; }
+  100% { opacity: 0.85; }
+}

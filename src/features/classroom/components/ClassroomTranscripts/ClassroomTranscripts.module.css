@@ -1,0 +1,320 @@
+.transcriptCard {
+  position: fixed;
+  bottom: 96px;
+  right: 32px;
+  width: 440px;
+  max-width: calc(100vw - 48px);
+  height: 500px;
+  max-height: calc(100vh - 140px);
+  background: var(--color-surface-elevated);
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: 20px;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+  z-index: 100;
+  overflow: hidden;
+  animation: slideUpFade 0.25s ease-out forwards;
+  font-family: var(--font-family-sans);
+}
+
+@keyframes slideUpFade {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 22px;
+  background: var(--color-surface-base);
+  border-bottom: 1px solid var(--color-border-strong);
+}
+
+.headerTitleGroup {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.headerIcon {
+  color: var(--color-brand-primary);
+}
+
+.cardTitle {
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+  margin: 0;
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.clearBtn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.25);
+  color: #ef4444;
+  cursor: pointer;
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.clearBtn:hover {
+  background: rgba(239, 68, 68, 0.2);
+  border-color: #ef4444;
+}
+
+.closeBtn {
+  background: transparent;
+  border: none;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  border-radius: 8px;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.closeBtn:hover {
+  background: var(--color-brand-secondary);
+  color: var(--color-text-primary);
+}
+
+.messagesArea {
+  flex: 1;
+  padding: 22px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  background: var(--color-surface-elevated);
+}
+
+.messagesArea::-webkit-scrollbar {
+  width: 6px;
+}
+
+.messagesArea::-webkit-scrollbar-thumb {
+  background: var(--color-border-strong);
+  border-radius: 3px;
+}
+
+.emptyState {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  text-align: center;
+  padding: 24px;
+  color: var(--color-text-secondary);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.messageRow {
+  display: flex;
+  gap: 12px;
+  max-width: 92%;
+}
+
+.userRow {
+  align-self: flex-end;
+  flex-direction: row-reverse;
+}
+
+.aiRow {
+  align-self: flex-start;
+}
+
+.avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.userRow .avatar {
+  background: var(--color-brand-secondary);
+  color: var(--color-brand-primary);
+  border: 1px solid var(--color-border-strong);
+}
+
+.aiRow .avatar {
+  background: var(--color-brand-primary);
+  color: var(--color-text-inverse);
+}
+
+.messageBubble {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.userRow .messageBubble {
+  align-items: flex-end;
+}
+
+.aiRow .messageBubble {
+  align-items: flex-start;
+}
+
+.senderName {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.timestamp {
+  font-size: 0.7rem;
+  color: var(--color-text-secondary);
+  opacity: 0.7;
+}
+
+.messageText {
+  font-size: 0.92rem;
+  line-height: 1.55;
+  padding: 13px 18px;
+  border-radius: 14px;
+  word-break: break-word;
+}
+
+.userRow .messageText {
+  background: var(--color-brand-secondary);
+  color: var(--color-text-primary);
+  border-bottom-right-radius: 4px;
+  border: 1px solid var(--color-border-subtle);
+}
+
+.aiRow .messageText {
+  background: var(--color-surface-elevated);
+  color: var(--color-text-primary);
+  border: 1px solid var(--color-border-strong);
+  border-bottom-left-radius: 4px;
+  box-shadow: var(--shadow-sm);
+}
+
+.inputForm {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  background: var(--color-surface-base);
+  border-top: 1px solid var(--color-border-strong);
+}
+
+.textInput {
+  flex: 1;
+  background: var(--color-surface-elevated);
+  border: 1px solid var(--color-border-strong);
+  border-radius: 12px;
+  padding: 9px 14px;
+  color: var(--color-text-primary);
+  font-size: 0.88rem;
+  outline: none;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.textInput:focus {
+  border-color: var(--color-brand-primary);
+  box-shadow: 0 0 0 2px var(--color-brand-secondary);
+}
+
+.textInput::placeholder {
+  color: var(--color-text-secondary);
+  opacity: 0.7;
+}
+
+.sendBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--color-brand-primary);
+  color: var(--color-text-inverse);
+  border: none;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.2s ease, opacity 0.2s ease;
+  flex-shrink: 0;
+}
+
+.sendBtn:hover:not(:disabled) {
+  transform: scale(1.05);
+}
+
+.sendBtn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.sendBtn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Mobile Responsiveness (Compact, unobtrusive popup on small screens) */
+@media (max-width: 640px) {
+  .transcriptCard {
+    bottom: 82px;
+    right: 16px;
+    left: 16px;
+    width: auto;
+    max-width: none;
+    height: 240px;
+    max-height: 35vh;
+    border-radius: 16px;
+  }
+
+  .cardHeader {
+    padding: 10px 14px;
+  }
+
+  .cardTitle {
+    font-size: 0.85rem;
+  }
+
+  .messagesArea {
+    padding: 12px;
+    gap: 12px;
+  }
+
+  .messageRow {
+    max-width: 98%;
+  }
+
+  .messageText {
+    font-size: 0.8rem;
+    padding: 8px 12px;
+    border-radius: 10px;
+  }
+
+  .avatar {
+    width: 26px;
+    height: 26px;
+  }
+}

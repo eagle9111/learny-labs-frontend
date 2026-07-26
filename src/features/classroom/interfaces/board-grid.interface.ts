@@ -1,0 +1,22 @@
+export type BoardContentType = 'text' | 'drawing' | 'graph' | 'formula' | 'image';
+export type BoardPriority = 'high' | 'medium' | 'low';
+
+export interface BoardGridItem {
+  id: string;
+  content: string;
+  contentType: BoardContentType;
+  priority: BoardPriority;
+  gridSpan: number; // 4 for drawing/graph/image, 2 for formula, 1 or 2 for text
+  timestamp: string;
+  title?: string;
+  description?: string;
+}
+
+export interface BoardGridUpdateEvent {
+  type: 'board_grid_update';
+  content: string;
+  content_type?: BoardContentType;
+  priority?: BoardPriority;
+  title?: string;
+  description?: string;
+}
