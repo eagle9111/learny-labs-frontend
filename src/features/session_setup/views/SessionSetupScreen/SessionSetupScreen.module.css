@@ -2,25 +2,37 @@
   display: flex;
   flex-direction: column;
   width: 100%;
-  min-height: 100%;
-  background-color: var(--color-surface-base);
+  min-height: calc(100vh - 72px);
+  background-color: var(--color-surface-base, #f8fafc);
+  background-image: 
+    radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.04) 0px, transparent 50%), 
+    radial-gradient(at 100% 0%, rgba(139, 92, 246, 0.03) 0px, transparent 50%);
   color: var(--color-text-primary);
+  overflow-y: auto;
 }
 
 .content {
   display: flex;
   flex: 1;
   width: 100%;
+  padding: 1rem 2rem;
+  box-sizing: border-box;
 }
 
-.leftPane {
-  flex: 3;
-  padding: 32px 64px 64px 64px;
-  border-right: 1px solid var(--color-border-subtle);
+.formCard {
+  background: var(--color-surface-elevated, #ffffff);
+  border: 1px solid var(--color-border-subtle, #e2e8f0);
+  border-radius: 20px;
+  padding: 2rem 2.5rem;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.03), 0 10px 10px -5px rgba(0, 0, 0, 0.02);
+  width: 100%;
+  max-width: 700px;
+  margin: 0.5rem auto;
   display: flex;
   flex-direction: column;
-  background-color: transparent;
-  justify-content: flex-start;
+  min-height: 480px;
+  justify-content: space-between;
+  box-sizing: border-box;
 }
 
 .leftPane::-webkit-scrollbar,
@@ -72,7 +84,9 @@
 .form {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  justify-content: space-between;
+  flex: 1;
+  gap: 20px;
 }
 
 .submitBtn {
@@ -165,8 +179,204 @@
 }
 
 @media (max-width: 640px) {
-  .leftPane,
-  .rightPane {
-    padding: 24px 16px;
+  .content {
+    padding: 0;
+  }
+  .formCard {
+    border-radius: 0;
+    border-left: none;
+    border-right: none;
+    border-top: none;
+    padding: 1.25rem 1rem;
+    min-height: unset;
+    margin: 0;
+    box-shadow: none;
+  }
+  .stepsContainer {
+    padding: 0.6rem 0.75rem;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+  }
+  .stepItem span {
+    display: none;
+  }
+  .stepItem {
+    flex-shrink: 0;
+  }
+  .wizardFooter {
+    margin-top: 1rem;
+  }
+  .navButton {
+    padding: 0.65rem 1.25rem;
+    font-size: 0.875rem;
   }
 }
+
+/* Step Wizard Navigation Indicators */
+.stepsContainer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+  background: var(--color-surface-elevated, #ffffff);
+  border: 1px solid var(--color-border-subtle, #e2e8f0);
+  border-radius: 12px;
+  padding: 0.75rem 1.25rem;
+}
+.stepItem {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--color-text-secondary, #64748b);
+}
+.stepActive {
+  color: var(--color-brand-primary, #6366f1);
+  font-weight: 700;
+}
+.stepCompleted {
+  color: var(--color-brand-primary, #6366f1);
+}
+.stepNumber {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--color-surface-base, #f1f5f9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border: 1.5px solid var(--color-border-subtle, #cbd5e1);
+}
+.stepActive .stepNumber {
+  background: var(--color-brand-primary, #6366f1);
+  color: #fff;
+  border-color: var(--color-brand-primary, #6366f1);
+}
+.stepCompleted .stepNumber {
+  background: var(--color-brand-primary, #6366f1);
+  color: #fff;
+  border-color: var(--color-brand-primary, #6366f1);
+}
+.stepSeparator {
+  flex: 1;
+  height: 2px;
+  background: var(--color-border-subtle, #e2e8f0);
+  margin: 0 1rem;
+}
+.stepCompletedSeparator {
+  background: var(--color-brand-primary, #6366f1);
+}
+
+/* Light Theme Styled Input & Textarea Elements */
+.lightInput, .lightTextarea {
+  width: 100%;
+  background-color: var(--color-surface-elevated, #ffffff) !important;
+  border: 1.5px solid var(--color-border-subtle, #cbd5e1) !important;
+  border-radius: 8px !important;
+  color: var(--color-text-primary, #0f172a) !important;
+  padding: 12px !important;
+  font-size: 14px !important;
+  outline: none !important;
+  transition: border-color 0.2s, box-shadow 0.2s !important;
+  margin-top: 8px;
+}
+.lightInput:focus, .lightTextarea:focus {
+  border-color: var(--color-brand-primary, #6366f1) !important;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15) !important;
+}
+.lightInput::placeholder, .lightTextarea::placeholder {
+  color: #94a3b8 !important;
+  opacity: 0.8;
+}
+
+/* Tags/Array Inputs styling */
+.tagInputRow {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+.tagAddBtn {
+  background: var(--color-brand-primary, #6366f1);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 0 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.tagAddBtn:hover {
+  background: var(--color-brand-primary-hover, #4f46e5);
+}
+.tagsList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.tagBadge {
+  background: rgba(99, 102, 241, 0.08);
+  border: 1px solid rgba(99, 102, 241, 0.2);
+  color: var(--color-brand-primary, #6366f1);
+  padding: 6px 12px;
+  border-radius: 9999px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tagRemoveBtn {
+  background: transparent;
+  border: none;
+  color: var(--color-brand-primary, #6366f1);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  border-radius: 50%;
+  transition: background 0.2s;
+}
+.tagRemoveBtn:hover {
+  background: rgba(99, 102, 241, 0.15);
+}
+
+/* Navigation button footer */
+.wizardFooter {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 1.5rem;
+}
+.navButton {
+  padding: 0.75rem 1.75rem;
+  border-radius: 9999px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btnSecondary {
+  background: transparent;
+  border: 1px solid var(--color-border-subtle, #cbd5e1);
+  color: var(--color-text-secondary, #64748b);
+}
+.btnSecondary:hover {
+  background: var(--color-surface-elevated, #f8fafc);
+  color: var(--color-text-primary, #0f172a);
+}
+.btnPrimary {
+  background: var(--color-brand-primary, #6366f1);
+  color: white;
+  border: none;
+  box-shadow: 0 4px 10px rgba(99, 102, 241, 0.2);
+}
+.btnPrimary:hover {
+  background: var(--color-brand-primary-hover, #4f46e5);
+  transform: translateY(-1px);
+}
+

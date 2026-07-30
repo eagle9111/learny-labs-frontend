@@ -22,8 +22,8 @@
   --color-border-focus: #111827;        /* Black border on focus */
   
   /* Feedback Colors */
-  --color-success: #059669;             /* Emerald 600 */
-  --color-success-bg: rgba(5, 150, 105, 0.1);
+  --color-success: #6366f1;             /* Brand Indigo */
+  --color-success-bg: rgba(99, 102, 241, 0.1);
   --color-warning: #d97706;             /* Amber 600 */
   --color-error: #dc2626;               /* Red 600 */
   --color-error-bg: rgba(220, 38, 38, 0.1);

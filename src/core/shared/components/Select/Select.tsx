@@ -79,7 +79,7 @@ export const Select: React.FC<SelectProps> = ({
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
           <label className={styles.label}>
             {label}
-            {props.required && <span style={{ color: 'var(--color-error)', marginLeft: '4px' }}>*</span>}
+            {props.required && <span style={{ color: '#ef4444', marginLeft: '4px' }}>*</span>}
           </label>
           {tooltip && <InfoTooltip content={tooltip} />}
         </div>

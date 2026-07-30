@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { PanelLeftClose, MoreHorizontal, LogOut } from 'lucide-react';
 import Image from 'next/image';
-import bloomLogo from '@/assets/logo/bloom_icon.png';
+import learnyLabsLogo from '@/assets/logo/learny_labs_icon.png';
 import { SIDEBAR_ROUTES } from './routes';
 import styles from './Sidebar.module.css';
 
@@ -23,8 +23,8 @@ export const Sidebar = ({ isCollapsed, toggleCollapse }: SidebarProps) => {
     <div className={`${styles.sidebar} ${isCollapsed ? styles.sidebarCollapsed : ''}`}>
       <div className={styles.header}>
         <div className={styles.logoContainer}>
-          <Image src={bloomLogo} alt="Bloom Logo" width={56} height={56} priority />
-          <h2 className={styles.logoText}>Bloom</h2>
+          <Image src={learnyLabsLogo} alt="Learny Labs Logo" width={56} height={56} priority />
+          <h2 className={styles.logoText}>Learny Labs</h2>
         </div>
         <div className={styles.headerActions}>
           <button className={styles.iconBtn} onClick={toggleCollapse} aria-label={isCollapsed ? "Open sidebar" : "Close sidebar"} title={isCollapsed ? "Open sidebar" : "Close sidebar"}>

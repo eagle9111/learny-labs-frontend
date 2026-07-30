@@ -2,15 +2,16 @@ import { useRef, useState } from 'react';
 import { MAX_TOTAL_SIZE_BYTES, MAX_TOTAL_SIZE_MB, validateFile } from '@/core/utils/fileValidation';
 import { sessionSetupApiService } from '../services/session_setup_api.service';
 import { SessionFileService } from '../services/session_file.service';
+import { uploadProjectDocument } from '@/core/services/project.service';
 import { showAlert } from '@/core/shared/alert';
-
 import { useConfirm } from '@/core/contexts/ConfirmDialogContext';
 
 export const useSessionFileDropzone = (
   documents: any[],
   addDocument: (doc: any) => void,
   removeDocument: (index: number) => void | Promise<void>,
-  sessionId?: string
+  sessionId?: string,
+  projectId?: string
 ) => {
   const { confirm } = useConfirm();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -38,25 +39,37 @@ export const useSessionFileDropzone = (
         setUploadingFiles(prev => ({ ...prev, [file.name]: { progress: 0, timeLeft: null } }));
 
         try {
-          if (!sessionId) {
-            showAlert.error("Session ID is required to upload documents.");
+          let uploadedDoc;
+          if (projectId) {
+            uploadedDoc = await uploadProjectDocument(file, projectId, (progressEvent) => {
+              if (progressEvent.total) {
+                const progress = (progressEvent.loaded / progressEvent.total) * 100;
+                const timeLeft = progressEvent.estimated || null;
+                setUploadingFiles(prev => ({
+                  ...prev,
+                  [file.name]: { progress, timeLeft }
+                }));
+              }
+            });
+          } else if (sessionId) {
+            uploadedDoc = await sessionSetupApiService.uploadDocument(file, sessionId, (progressEvent) => {
+              if (progressEvent.total) {
+                const progress = (progressEvent.loaded / progressEvent.total) * 100;
+                const timeLeft = progressEvent.estimated || null;
+                setUploadingFiles(prev => ({
+                  ...prev,
+                  [file.name]: { progress, timeLeft }
+                }));
+              }
+            });
+          } else {
+            showAlert.error("Project or Session ID is required to upload documents.");
             continue;
           }
-          const uploadedDoc = await sessionSetupApiService.uploadDocument(file, sessionId, (progressEvent) => {
-            if (progressEvent.total) {
-              const progress = (progressEvent.loaded / progressEvent.total) * 100;
-              const timeLeft = progressEvent.estimated || null;
-              setUploadingFiles(prev => ({
-                ...prev,
-                [file.name]: { progress, timeLeft }
-              }));
-            }
-          });
           
           addDocument(uploadedDoc);
         } catch (err: any) {
-          // Interceptor handles showing the rate limit alert
-          break; // Stop attempting to upload remaining files if rate limited
+          break; // Stop attempting to upload remaining files
         } finally {
           setUploadingFiles(prev => {
             const newState = { ...prev };
@@ -100,7 +113,7 @@ export const useSessionFileDropzone = (
     e.stopPropagation();
     await confirm({
       title: 'Remove Document',
-      message: 'Are you sure you want to remove this document from the session?',
+      message: 'Are you sure you want to remove this document?',
       confirmText: 'Remove',
       isDestructive: true,
       action: async () => {

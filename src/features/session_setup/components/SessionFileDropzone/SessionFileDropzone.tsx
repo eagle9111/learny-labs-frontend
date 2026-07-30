@@ -12,10 +12,11 @@ export const SessionFileDropzone: React.FC<SessionFileDropzoneProps> = ({
   documents,
   addDocument,
   removeDocument,
-  sessionId
+  sessionId,
+  projectId
 }) => {
   const [searchQuery, setSearchQuery] = React.useState('');
-  const { state, actions } = useSessionFileDropzone(documents, addDocument, removeDocument, sessionId);
+  const { state, actions } = useSessionFileDropzone(documents, addDocument, removeDocument, sessionId, projectId);
   
   return (
     <div className={styles.formGroup}>

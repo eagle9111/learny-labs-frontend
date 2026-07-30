@@ -23,7 +23,7 @@ export const SessionTopbar: React.FC<SessionTopbarProps> = ({ title, subtitle, a
           </button>
         )}
         
-        <span className={styles.mobileLogoText}>Bloom</span>
+        <span className={styles.mobileLogoText}>Learny Labs</span>
 
         <div className={`${styles.titleWrapper} ${styles.desktopTitleOnly}`}>
           {typeof title === 'string' ? (

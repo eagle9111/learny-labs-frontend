@@ -39,3 +39,21 @@ export const deleteRequest = async <T,>(url: string, config?: AxiosRequestConfig
   const response = await apiClient.delete<T>(url, config);
   return response.data;
 };
+
+export const postStreamRequest = async (url: string, data?: unknown, signal?: AbortSignal): Promise<Response> => {
+  const response = await fetch(`${API_URL}${url}`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: data ? JSON.stringify(data) : undefined,
+    credentials: 'include',
+    signal,
+  });
+  
+  if (!response.ok) {
+    throw new Error(`HTTP stream request failed with status: ${response.status}`);
+  }
+  
+  return response;
+};

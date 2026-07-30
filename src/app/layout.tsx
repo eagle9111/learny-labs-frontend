@@ -14,7 +14,7 @@ import { ConfirmDialog } from '@/core/shared/components/ConfirmDialog/ConfirmDia
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
 
 export const metadata: Metadata = {
-  title: 'Bloom',
+  title: 'Learny Labs',
   description: 'Smart Blackboard Tutor',
 };
 

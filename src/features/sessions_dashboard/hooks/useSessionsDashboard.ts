@@ -1,22 +1,21 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Session } from '@/core/interfaces/session.interface';
-import { sessionsDashboardApiService } from '../services/sessions_dashboard_api.service';
+import { Project } from '@/core/interfaces/session.interface';
+import { fetchUserProjects } from '@/core/services/project.service';
 import { useAuth } from '@/core/auth/AuthProvider';
 
 export const useSessionsDashboard = () => {
-  const [sessions, setSessions] = useState<Session[]>([]);
+  const [projects, setProjects] = useState<Project[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const { user } = useAuth();
 
-  const loadSessions = useCallback(() => {
+  const loadProjects = useCallback(() => {
     if (!user) return;
     setIsLoading(true);
-    sessionsDashboardApiService.fetchUserSessions()
-      .then((data) => setSessions(data))
+    fetchUserProjects()
+      .then((data) => setProjects(data))
       .catch((err) => {
-        // Interceptor handles session expiration and redirection on 401
         if (err?.response?.status !== 401) {
-          console.error("Failed to load sessions:", err);
+          console.error("Failed to load projects:", err);
         }
       })
       .finally(() => setIsLoading(false));
@@ -24,17 +23,17 @@ export const useSessionsDashboard = () => {
 
   useEffect(() => {
     if (user) {
-      loadSessions();
+      loadProjects();
     }
-  }, [loadSessions, user]);
+  }, [loadProjects, user]);
 
   return {
     state: {
-      sessions,
+      projects,
       isLoading,
     },
     actions: {
-      loadSessions,
+      loadProjects,
     },
   };
 };

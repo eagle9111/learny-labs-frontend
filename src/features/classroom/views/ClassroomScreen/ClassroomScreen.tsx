@@ -105,7 +105,7 @@ export const ClassroomScreen: React.FC<ClassroomScreenProps> = ({ sessionId }) =
             documents={state.documents}
             addDocument={actions.addDocument}
             removeDocument={actions.removeDocument}
-            sessionId={sessionId}
+            projectId={state.projectId}
           />
         </div>
       </div>

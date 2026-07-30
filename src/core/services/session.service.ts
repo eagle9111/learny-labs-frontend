@@ -1,6 +1,6 @@
 import { AxiosProgressEvent } from 'axios';
 import { getRequest, postRequest, patchRequest, deleteRequest } from '@/core/apis/api_helpers';
-import { Session, SessionTranscript, SessionBoardNote, SessionDocument, QuestionAnalyzer } from '../interfaces/session.interface';
+import { Session, SessionTranscript, SessionBoardNote, ProjectDocument } from '../interfaces/session.interface';
 import { SessionOptions } from '../interfaces/session-ui.interface';
 
 export const uploadDocument = async (
@@ -23,8 +23,25 @@ export const createSession = async (payload: Record<string, unknown>): Promise<S
   return postRequest<Session, Record<string, unknown>>('/sessions/', payload);
 };
 
+// Singleton cache — one request shared by all callers (useSessionSetup, useProjectOverview, useProjectAnalyzer, etc.)
+let _optionsCache: SessionOptions | null = null;
+let _optionsFlight: Promise<SessionOptions> | null = null;
+
 export const fetchSessionOptions = async (): Promise<SessionOptions> => {
-  return getRequest<SessionOptions>('/sessions/options');
+  if (_optionsCache) return _optionsCache;
+  if (_optionsFlight) return _optionsFlight;
+  _optionsFlight = getRequest<SessionOptions>('/sessions/options').then((data) => {
+    _optionsCache = data;
+    _optionsFlight = null;
+    return data;
+  });
+  return _optionsFlight;
+};
+
+/** Call this if you need fresh options (e.g. after admin changes). */
+export const clearSessionOptionsCache = () => {
+  _optionsCache = null;
+  _optionsFlight = null;
 };
 
 export const fetchSession = async (id: string): Promise<Session> => {
@@ -51,24 +68,6 @@ export const fetchSessionBoardNotes = async (id: string): Promise<SessionBoardNo
   return getRequest<SessionBoardNote[]>(`/sessions/${id}/board-notes`);
 };
 
-export const fetchSessionDocuments = async (id: string): Promise<SessionDocument[]> => {
-  return getRequest<SessionDocument[]>(`/sessions/${id}/documents`);
-};
-
-export interface AnalyzerOptionsResponse {
-  subjects: { value: string; label: string }[];
-  grade_levels: { value: string; label: string }[];
-  curriculums: { code: string; name: string; flag: string; label: string; value?: string }[];
-}
-
-export const fetchSessionQuestionAnalyzer = async (id: string): Promise<QuestionAnalyzer | null> => {
-  return getRequest<QuestionAnalyzer | null>(`/sessions/${id}/question-analyzer`);
-};
-
-export const updateQuestionAnalyzer = async (id: string, payload: Record<string, unknown>): Promise<QuestionAnalyzer> => {
-  return patchRequest<QuestionAnalyzer, Record<string, unknown>>(`/question-analyzers/${id}`, payload);
-};
-
-export const fetchQuestionAnalyzerOptions = async (): Promise<AnalyzerOptionsResponse> => {
-  return getRequest<AnalyzerOptionsResponse>(`/question-analyzers/options`);
+export const fetchSessionDocuments = async (id: string): Promise<ProjectDocument[]> => {
+  return getRequest<ProjectDocument[]>(`/sessions/${id}/documents`);
 };

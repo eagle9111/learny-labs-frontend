@@ -4,41 +4,43 @@ import React from 'react';
 import { useRouter } from 'next/navigation';
 import { Plus } from 'lucide-react';
 import { useSessionsDashboard } from '../../hooks/useSessionsDashboard';
-import { SessionTopbar } from '@/core/shared/components/SessionTopbar/SessionTopbar';
-import { SessionCard } from '../../components/SessionCard/SessionCard';
-import { DashboardEmptyState } from '../../components/DashboardEmptyState/DashboardEmptyState';
+import { Navbar } from '@/core/shared/components/Navbar/Navbar';
+import { SessionCard, AddProjectCard } from '../../components/SessionCard/SessionCard';
 import styles from './SessionsDashboardScreen.module.css';
 
 export const SessionsDashboardScreen: React.FC = () => {
   const router = useRouter();
   const { state } = useSessionsDashboard();
-  const { sessions, isLoading } = state;
+  const { projects, isLoading } = state;
 
   return (
     <div className={styles.container}>
-      <SessionTopbar 
-        title="Your Sessions" 
-        subtitle="Manage and start your personalized learning environments" 
-        actions={
-          <button className={styles.newSessionBtn} onClick={() => router.push('/sessions/new')}>
-            <Plus size={20} />
-            New Session
-          </button>
-        }
-      />
+      <Navbar title="Projects" />
 
       <div className={styles.scrollArea}>
-        {!isLoading && sessions.length === 0 ? (
-          <DashboardEmptyState />
+        {/* Page header row — title on mobile + New Project button */}
+        <div className={styles.header}>
+          <h2 className={styles.pageTitle}>Projects</h2>
+          <button className={styles.newProjectBtn} onClick={() => router.push('/sessions/new')}>
+            <Plus size={16} />
+            <span>New Project</span>
+          </button>
+        </div>
+
+        {isLoading ? (
+          <div style={{ display: 'flex', justifyContent: 'center', padding: '40px', color: 'var(--color-text-secondary)' }}>
+            Loading projects...
+          </div>
         ) : (
           <div className={styles.grid}>
-            {sessions.map((session) => (
+            {projects.map((project) => (
               <SessionCard 
-                key={session.id}
-                session={session}
-                onClick={() => router.push(`/sessions/${session.id}/options`)}
+                key={project.id}
+                project={project}
+                onClick={() => router.push(`/sessions/${project.id}/options`)}
               />
             ))}
+            <AddProjectCard onClick={() => router.push('/sessions/new')} />
           </div>
         )}
       </div>

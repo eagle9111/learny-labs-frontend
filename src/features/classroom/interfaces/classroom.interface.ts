@@ -1,4 +1,4 @@
-import { SessionDocument } from '@/core/interfaces/session.interface';
+import { ProjectDocument } from '@/core/interfaces/session.interface';
 
 export enum AIState {
   SETUP = 'setup',
@@ -26,7 +26,7 @@ export interface ClassroomState {
   aiState: AIState;
   isMuted: boolean;
   isAiMuted: boolean;
-  documents: SessionDocument[];
+  documents: ProjectDocument[];
   isDocsOpen: boolean;
   isTranscriptOpen: boolean;
   transcripts: TranscriptMessage[];

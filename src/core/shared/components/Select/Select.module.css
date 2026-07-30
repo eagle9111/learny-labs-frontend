@@ -22,10 +22,10 @@
 
 .selectWrapper {
   width: 100%;
-  background: #f8fafc;
-  border: 1px solid #cbd5e1;
-  color: #1e293b;
-  padding: 8px 36px 8px 12px;
+  background: var(--color-surface-elevated, #ffffff);
+  border: 1.5px solid var(--color-border-subtle, #cbd5e1);
+  color: var(--color-text-primary, #0f172a);
+  padding: 10px 36px 10px 12px;
   border-radius: 8px;
   font-size: 0.95rem;
   font-weight: 500;
@@ -36,19 +36,19 @@
   align-items: center;
   justify-content: space-between;
   user-select: none;
-  min-height: 38px;
+  min-height: 40px;
   box-sizing: border-box;
 }
 
 .selectWrapper:hover {
-  background: #f1f5f9;
+  background: var(--color-surface-elevated-hover, #f8fafc);
   border-color: #94a3b8;
 }
 
 .isOpen {
   background: #ffffff;
-  border-color: var(--color-brand-primary);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  border-color: var(--color-brand-primary, #6366f1);
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
 }
 
 .selectError {
@@ -82,7 +82,7 @@
   background: #ffffff;
   border: 1px solid #cbd5e1;
   border-radius: 10px;
-  box-shadow: 0 10px 25px -3px rgba(0, 0, 0, 0.15), 0 4px 6px -2px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 10px 25px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.03);
   z-index: 1000;
   max-height: 220px;
   overflow-y: auto;
@@ -107,17 +107,17 @@
 }
 
 .dropdownOptionSelected {
-  background: #eff6ff;
-  color: var(--color-brand-primary);
+  background: rgba(99, 102, 241, 0.08);
+  color: #0f172a;
   font-weight: 600;
 }
 
 .dropdownOptionSelected:hover {
-  background: #dbeafe;
+  background: rgba(99, 102, 241, 0.12);
 }
 
 .checkIcon {
-  color: var(--color-brand-primary);
+  color: var(--color-brand-primary, #6366f1);
 }
 
 .searchContainer {
@@ -142,8 +142,8 @@
 }
 
 .searchInput:focus {
-  border-color: var(--color-brand-primary);
-  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
+  border-color: var(--color-brand-primary, #6366f1);
+  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.1);
 }
 
 .noOptions {
@@ -167,8 +167,8 @@
 }
 
 .customWriteInInput:focus {
-  border-color: var(--color-brand-primary);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  border-color: var(--color-brand-primary, #6366f1);
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
 }
 
 .errorText {

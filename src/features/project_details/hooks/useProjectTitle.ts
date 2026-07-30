@@ -1,14 +1,14 @@
 import { useState } from 'react';
-import { Session } from '@/core/interfaces/session.interface';
-import { sessionDetailsApiService } from '../services/session_details_api.service';
+import { Project } from '@/core/interfaces/session.interface';
+import { projectDetailsApiService } from '../services/project_details_api.service';
 import { showAlert } from '@/core/shared/alert';
 
-export const useSessionTitle = (session: Session, onUpdate?: (updated: Session) => void) => {
+export const useProjectTitle = (project: Project, onUpdate?: (updated: Project) => void) => {
   const [isEditingTitle, setIsEditingTitle] = useState(false);
-  const [editedTitle, setEditedTitle] = useState(session.name);
+  const [editedTitle, setEditedTitle] = useState(project.name);
   const [isSavingTitle, setIsSavingTitle] = useState(false);
 
-  const saveSessionTitle = async () => {
+  const saveProjectTitle = async () => {
     if (!editedTitle.trim()) {
       showAlert.error("Title cannot be empty");
       return;
@@ -16,10 +16,10 @@ export const useSessionTitle = (session: Session, onUpdate?: (updated: Session) 
     
     setIsSavingTitle(true);
     try {
-      const updated = await sessionDetailsApiService.updateSession(session.id, { name: editedTitle.trim() });
+      const updated = await projectDetailsApiService.updateProject(project.id, { name: editedTitle.trim() });
       if (onUpdate) onUpdate(updated);
       setIsEditingTitle(false);
-      showAlert.success("Session name updated");
+      showAlert.success("Project name updated");
     } catch (err) {
       // Handled by API interceptor
     } finally {
@@ -29,7 +29,7 @@ export const useSessionTitle = (session: Session, onUpdate?: (updated: Session) 
 
   const cancelTitleEdit = () => {
     setIsEditingTitle(false);
-    setEditedTitle(session.name);
+    setEditedTitle(project.name);
   };
 
   return {
@@ -38,7 +38,7 @@ export const useSessionTitle = (session: Session, onUpdate?: (updated: Session) 
     isSavingTitle,
     setEditedTitle,
     setIsEditingTitle,
-    saveSessionTitle,
+    saveSessionTitle: saveProjectTitle,
     cancelTitleEdit
   };
 };

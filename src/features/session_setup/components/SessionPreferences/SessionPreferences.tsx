@@ -3,18 +3,23 @@ import { PriorKnowledgeLevel, TutorLanguage, TutorPersona } from '@/core/interfa
 import { SessionPreferencesProps } from '@/core/interfaces/session-ui.interface';
 import { Select } from '@/core/shared/components/Select/Select';
 import { InfoTooltip } from '@/core/shared/components/InfoTooltip/InfoTooltip';
-import { Slider } from '@/core/shared/components/Slider/Slider';
 import styles from './SessionPreferences.module.css';
 
 export const SessionPreferences: React.FC<SessionPreferencesProps> = ({
   priorKnowledge,
   language,
   persona,
-  maxTimeMinutes,
+  subject,
+  gradeLevel,
+  curriculum,
+  learningObjectives,
   setPriorKnowledge,
   setLanguage,
   setPersona,
-  setMaxTimeMinutes,
+  setSubject,
+  setGradeLevel,
+  setCurriculum,
+  setLearningObjectives,
   options,
   disabled,
 }) => {
@@ -33,7 +38,7 @@ export const SessionPreferences: React.FC<SessionPreferencesProps> = ({
 
         <Select
           label="Tutor Persona"
-          tooltip="Choose how the AI should behave. e.g. 'Socratic' will ask you questions to guide you, while 'Direct' will just give you the answers."
+          tooltip="Choose how the AI should behave. e.g. 'Socratic' will ask you questions to guide you, while 'Encouraging' will be supportive and warm."
           value={persona}
           disabled={disabled}
           required
@@ -53,16 +58,60 @@ export const SessionPreferences: React.FC<SessionPreferencesProps> = ({
           options={options?.languages.map(v => typeof v === 'string' ? { value: v, label: v.charAt(0).toUpperCase() + v.slice(1) } : { value: v.value, label: v.label }) || []}
         />
 
-        <Slider
-          label="Session Time (minutes)"
-          tooltip="Set a time limit. Shorter sessions are better for quick reviews, longer sessions for deep dives."
-          value={maxTimeMinutes}
-          min={1}
-          max={60}
+        <Select
+          label="Subject"
+          tooltip="Select the academic subject of the study material."
+          value={subject}
           disabled={disabled}
           required
-          onChange={setMaxTimeMinutes}
-          unit="min"
+          onChange={(e) => setSubject(e.target.value)}
+          options={options?.subjects?.map(v => typeof v === 'string' ? { value: v, label: v } : { value: v.value, label: v.label }) || []}
+        />
+      </div>
+
+      <div className={styles.row}>
+        <Select
+          label="Grade Level"
+          tooltip="Select your target academic grade level."
+          value={gradeLevel}
+          disabled={disabled}
+          required
+          onChange={(e) => setGradeLevel(e.target.value)}
+          options={options?.grade_levels?.map(v => typeof v === 'string' ? { value: v, label: v } : { value: v.value, label: v.label }) || []}
+        />
+
+        <Select
+          label="Curriculum"
+          tooltip="Select your curriculum framework."
+          value={curriculum}
+          disabled={disabled}
+          required
+          onChange={(e) => setCurriculum(e.target.value)}
+          options={options?.curriculums?.map(v => typeof v === 'string' ? { value: v, label: v } : { value: v.value, label: v.label }) || []}
+        />
+      </div>
+
+      <div className={styles.formGroup} style={{ marginTop: '16px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
+          <label className={styles.label} style={{ fontSize: '14px', fontWeight: 600, color: 'var(--color-text-primary, #111827)' }}>Target Learning Objectives</label>
+          <InfoTooltip content="List target learning objectives or specific subtopics (e.g. 'Single variable derivatives, integration by parts')" />
+        </div>
+        <textarea
+          style={{
+            width: '100%',
+            minHeight: '80px',
+            backgroundColor: 'var(--color-surface-elevated, #ffffff)',
+            border: '1.5px solid var(--color-border-subtle, #cbd5e1)',
+            borderRadius: '8px',
+            color: 'var(--color-text-primary, #111827)',
+            padding: '12px',
+            fontSize: '14px',
+            outline: 'none'
+          }}
+          value={learningObjectives}
+          onChange={(e) => setLearningObjectives(e.target.value)}
+          placeholder="e.g. Understand chain rule, implicit differentiation, and optimization problems."
+          disabled={disabled}
         />
       </div>
     </>

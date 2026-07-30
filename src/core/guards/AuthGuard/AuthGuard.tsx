@@ -27,7 +27,7 @@ export const AuthGuard = ({ children }: { children: ReactNode }) => {
     return (
       <div className={styles.container}>
         <div className={styles.spinner}></div>
-        <div className={styles.text}>Loading Bloom...</div>
+        <div className={styles.text}>Loading Learny Labs...</div>
       </div>
     );
   }

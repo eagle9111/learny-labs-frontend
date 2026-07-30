@@ -1,57 +1,95 @@
-.card {
-  background: var(--color-surface-elevated);
-  border: 1px solid var(--color-border-subtle);
-  border-radius: 12px;
-  padding: 24px;
-  transition: all 0.2s ease;
+.cardContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
   cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+  width: 100%;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
-  border-color: var(--color-brand-primary);
-  background: var(--color-surface-elevated-hover);
+.cardContainer:hover {
+  transform: translateY(-6px);
 }
 
-.cardHeader {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-}
-
-.cardTitle {
-  font-size: 1.15rem;
-  font-weight: 600;
-  margin: 0;
-  line-height: 1.3;
-  color: var(--color-text-primary);
-}
-
-.cardBadge {
-  background: rgba(17, 24, 39, 0.05);
-  color: var(--color-brand-primary);
-  padding: 4px 8px;
-  border-radius: 4px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  text-transform: uppercase;
-}
-
-.cardBody {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.cardDetail {
+.tile {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 44px 12px 44px 12px;
   display: flex;
   align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08), 0 4px 6px rgba(0, 0, 0, 0.04);
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cardContainer:hover .tile {
+  border-radius: 12px 44px 12px 44px;
+  box-shadow: 0 15px 30px rgba(0, 0, 0, 0.16), 0 6px 12px rgba(0, 0, 0, 0.08);
+}
+
+.initials {
+  color: #ffffff;
+  font-size: clamp(2rem, 6vw, 3.5rem);
+  font-weight: 700;
+  letter-spacing: -1px;
+  user-select: none;
+}
+
+.title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text-primary, #1f2937);
+  text-align: center;
+  max-width: 100%;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.3;
+  max-height: 2.6em;
+  padding: 0 4px;
+}
+
+/* Add Project Card styling */
+.addTile {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 44px 12px 44px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   gap: 8px;
-  font-size: 0.9rem;
-  color: var(--color-text-secondary);
+  border: 1.5px dashed var(--color-border-subtle, #cbd5e1);
+  background: var(--color-surface-base, #ffffff);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02), 0 2px 4px -1px rgba(0, 0, 0, 0.01);
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.addLabel {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-text-secondary, #94a3b8);
+  transition: color 0.3s ease;
+  letter-spacing: 0.02em;
+}
+
+.addIcon {
+  color: var(--color-text-secondary, #94a3b8);
+  transition: color 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.cardContainer:hover .addTile {
+  border-radius: 12px 44px 12px 44px;
+  border-color: var(--color-brand-primary, #2563eb);
+  border-style: solid;
+  background: rgba(37, 99, 235, 0.03);
+  box-shadow: 0 15px 30px rgba(0, 0, 0, 0.06), 0 6px 12px rgba(0, 0, 0, 0.03);
+}
+
+.cardContainer:hover .addIcon,
+.cardContainer:hover .addLabel {
+  color: var(--color-brand-primary, #2563eb);
 }

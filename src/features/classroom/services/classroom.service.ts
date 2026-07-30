@@ -1,11 +1,12 @@
 import { ConnectionStatus, AIState, TranscriptMessage } from '../interfaces/classroom.interface';
 import { BoardContentType, BoardPriority } from '../interfaces/board-grid.interface';
 import { audioPlayerService } from './audio_player.service';
+import { postStreamRequest } from '@/core/apis/api_helpers';
 
 type StatusListener = (status: ConnectionStatus, pingMs: number) => void;
 type StateListener = (aiState: AIState) => void;
 type TranscriptListener = (message: TranscriptMessage) => void;
-type AnalyzerListener = (data: { subject?: string; grade_level?: string; learning_objectives?: string }) => void;
+type AnalyzerListener = (data: { subject?: string; grade_level?: string }) => void;
 export type BoardGridListener = (data: { content: string; content_type?: BoardContentType; priority?: BoardPriority; title?: string; description?: string }) => void;
 export type StudentIntentListener = (data: { understanding: string; state: string; insight: string }) => void;
 
@@ -33,8 +34,6 @@ class ClassroomService {
 
     this.notifyStateListeners(AIState.THINKING);
 
-    const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api/v1';
-    
     // Abort any ongoing stream request first
     if (this.abortController) {
       this.abortController.abort();
@@ -42,18 +41,11 @@ class ClassroomService {
     this.abortController = new AbortController();
 
     try {
-      const response = await fetch(`${apiBase}/classroom/${this.activeSessionId}/chat`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ message: text.trim() }),
-        signal: this.abortController.signal,
-      });
-
-      if (!response.ok) {
-        throw new Error(`HTTP stream request failed with status: ${response.status}`);
-      }
+      const response = await postStreamRequest(
+        `/classroom/${this.activeSessionId}/chat`,
+        { message: text.trim() },
+        this.abortController.signal
+      );
 
       const reader = response.body?.getReader();
       if (!reader) {
@@ -204,7 +196,7 @@ class ClassroomService {
     this.transcriptListeners.forEach((fn) => fn(msg));
   }
 
-  private notifyAnalyzerListeners(data: { subject?: string; grade_level?: string; learning_objectives?: string }): void {
+  private notifyAnalyzerListeners(data: { subject?: string; grade_level?: string }): void {
     this.analyzerListeners.forEach((fn) => fn(data));
   }
 

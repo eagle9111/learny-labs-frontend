@@ -5,12 +5,43 @@ export type AudioDataCallback = (pcmData: ArrayBuffer) => void;
 export type SpeechStateCallback = (isSpeaking: boolean) => void;
 export type InterimTranscriptCallback = (text: string) => void;
 
+interface SpeechRecognitionErrorEvent extends Event {
+  error: string;
+  message?: string;
+}
+
+interface SpeechRecognitionEvent extends Event {
+  resultIndex: number;
+  results: {
+    length: number;
+    [index: number]: {
+      isFinal: boolean;
+      [index: number]: {
+        transcript: string;
+        confidence: number;
+      };
+    };
+  };
+}
+
+interface SpeechRecognitionInstance {
+  continuous: boolean;
+  interimResults: boolean;
+  lang: string;
+  onresult: ((event: SpeechRecognitionEvent) => void) | null;
+  onerror: ((event: SpeechRecognitionErrorEvent) => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+  abort: () => void;
+}
+
 export class AudioRecorderService {
   private mediaStream: MediaStream | null = null;
   private audioContext: AudioContext | null = null;
   private audioWorkletNode: AudioWorkletNode | null = null;
   private mediaStreamSource: MediaStreamAudioSourceNode | null = null;
-  private speechRecognition: any = null;
+  private speechRecognition: SpeechRecognitionInstance | null = null;
   private isRecording: boolean = false;
   private isStarting: boolean = false;
   private isMuted: boolean = false;
@@ -43,7 +74,10 @@ export class AudioRecorderService {
 
   public isSpeechSupported(): boolean {
     if (typeof window === 'undefined') return false;
-    const win = window as unknown as { SpeechRecognition?: unknown; webkitSpeechRecognition?: unknown };
+    const win = window as unknown as {
+      SpeechRecognition?: unknown;
+      webkitSpeechRecognition?: unknown;
+    };
     return !!(win.SpeechRecognition || win.webkitSpeechRecognition);
   }
 
@@ -208,16 +242,20 @@ export class AudioRecorderService {
         }
       }
 
-      // Initialize local Web Speech Recognition engine natively in browser
-      const win = window as unknown as { SpeechRecognition?: any; webkitSpeechRecognition?: any };
+      // Initialize Web Speech Recognition
+      const win = window as unknown as {
+        SpeechRecognition?: new () => SpeechRecognitionInstance;
+        webkitSpeechRecognition?: new () => SpeechRecognitionInstance;
+      };
       const SpeechRecognitionClass = win.SpeechRecognition || win.webkitSpeechRecognition;
+
       if (SpeechRecognitionClass) {
         this.speechRecognition = new SpeechRecognitionClass();
         this.speechRecognition.continuous = true;
         this.speechRecognition.interimResults = true;
         this.speechRecognition.lang = languageCode;
-        
-        this.speechRecognition.onresult = (event: any) => {
+
+        this.speechRecognition.onresult = (event: SpeechRecognitionEvent) => {
           if (audioPlayerService.getIsPlaying() || this.isMuted || this.isAiSpeakingGuard) {
             accumulatedFinalText = '';
             lastSpokenText = '';
@@ -242,17 +280,22 @@ export class AudioRecorderService {
               this.onInterimTranscript(combinedLiveText);
             }
 
-            // Reset 2.5s silence timer after latest recognized speech chunk (allows student to pause & continue)
+            // Reset 2.0s silence timer after latest recognized speech chunk (allows student to pause & continue)
             if (speechSilenceTimer) clearTimeout(speechSilenceTimer);
             speechSilenceTimer = setTimeout(() => {
               triggerTurnComplete();
-            }, 2500);
+            }, 2000);
           }
         };
 
-        this.speechRecognition.onerror = (e: any) => {
+        this.speechRecognition.onerror = (e: SpeechRecognitionErrorEvent) => {
           if (e.error === 'no-speech' || e.error === 'aborted') return;
-          console.debug('[WebSpeech] Speech recognition notice:', e.error);
+          console.warn('[WebSpeech] Speech recognition error:', e.error);
+          
+          if (e.error === 'not-allowed') {
+            console.error('[WebSpeech] Permission to use microphone was blocked.');
+            this.stop();
+          }
         };
 
         this.speechRecognition.onend = () => {
@@ -261,25 +304,28 @@ export class AudioRecorderService {
             lastSpokenText = '';
             return;
           }
-          if (lastSpokenText.trim() && lastSpokenText.trim().length >= 3) {
-            triggerTurnComplete();
-          }
+
+          // Restart with a short delay if we are still active to prevent spamming
           if (this.isRecording && !this.isMuted && this.speechRecognition) {
-            try {
-              this.speechRecognition.start();
-            } catch (e) {
-              // ignore if already running
-            }
+            setTimeout(() => {
+              if (this.isRecording && !this.isMuted && this.speechRecognition) {
+                try {
+                  this.speechRecognition.start();
+                } catch (e) {
+                  // ignore if already running
+                }
+              }
+            }, 150);
           }
         };
-        
+
         try {
           this.speechRecognition.start();
         } catch (e) {
           console.warn('[WebSpeech] Could not start speech recognition:', e);
         }
       } else {
-        console.info('[WebSpeech] Speech Recognition not supported natively in this browser (e.g. Firefox). Using text input mode.');
+        console.info('[WebSpeech] Speech Recognition not supported natively in this browser. Using text input mode.');
       }
 
       this.isRecording = true;
@@ -356,13 +402,13 @@ export class AudioRecorderService {
 
     while (offsetResult < result.length) {
       const nextOffsetBuffer = Math.round((offsetResult + 1) * ratio);
-      let accum = 0;
+      let MathAccum = 0;
       let count = 0;
       for (let i = offsetBuffer; i < nextOffsetBuffer && i < buffer.length; i++) {
-        accum += buffer[i];
+        MathAccum += buffer[i];
         count++;
       }
-      result[offsetResult] = count > 0 ? accum / count : 0;
+      result[offsetResult] = count > 0 ? MathAccum / count : 0;
       offsetResult++;
       offsetBuffer = nextOffsetBuffer;
     }

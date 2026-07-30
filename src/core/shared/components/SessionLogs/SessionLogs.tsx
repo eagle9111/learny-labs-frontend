@@ -73,7 +73,7 @@ export const SessionLogs: React.FC<SessionLogsProps> = ({ transcripts, isLoading
               <div className={styles.messageContent}>
                 <div className={styles.messageHeader}>
                   <span className={styles.senderName}>
-                    {t.sender === 'ai' ? 'Bloom Tutor' : 'Student'}
+                    {t.sender === 'ai' ? 'Learny Labs Tutor' : 'Student'}
                   </span>
                   {t.created_at && (
                     <span className={styles.timestamp}>

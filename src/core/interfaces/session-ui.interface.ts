@@ -20,11 +20,17 @@ export interface SessionPreferencesProps {
   priorKnowledge: PriorKnowledgeLevel;
   language: TutorLanguage;
   persona: TutorPersona;
-  maxTimeMinutes: number;
+  subject: string;
+  gradeLevel: string;
+  curriculum: string;
+  learningObjectives: string;
   setPriorKnowledge: (val: PriorKnowledgeLevel) => void;
   setLanguage: (val: TutorLanguage) => void;
   setPersona: (val: TutorPersona) => void;
-  setMaxTimeMinutes: (val: number) => void;
+  setSubject: (val: string) => void;
+  setGradeLevel: (val: string) => void;
+  setCurriculum: (val: string) => void;
+  setLearningObjectives: (val: string) => void;
   options?: SessionOptions;
   disabled?: boolean;
 }
@@ -34,6 +40,7 @@ export interface SessionFileDropzoneProps {
   addDocument: (doc: any) => void;
   removeDocument: (index: number) => void;
   sessionId?: string;
+  projectId?: string;
 }
 
 export interface SessionOptions {

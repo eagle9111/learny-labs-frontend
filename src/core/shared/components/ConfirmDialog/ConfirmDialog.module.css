@@ -4,7 +4,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: rgba(0, 0, 0, 0.5);
+  background-color: rgba(0, 0, 0, 0.4);
   display: flex;
   justify-content: center;
   align-items: center;
@@ -13,15 +13,15 @@
 }
 
 .modal {
-  background-color: var(--color-surface-base, #111827);
-  border: 1px solid var(--color-border-subtle, #374151);
+  background-color: var(--color-surface-elevated, #ffffff);
+  border: 1px solid var(--color-border-strong, #e5e7eb);
   border-radius: 12px;
   padding: 24px;
   width: 90%;
   max-width: 400px;
-  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5), 0 10px 10px -5px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
   animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-  color: var(--color-text-primary, #f9fafb);
+  color: var(--color-text-primary, #111827);
 }
 
 .title {
@@ -33,7 +33,7 @@
 
 .message {
   font-size: 0.95rem;
-  color: var(--color-text-secondary, #9ca3af);
+  color: var(--color-text-secondary, #6b7280);
   line-height: 1.5;
   margin-bottom: 24px;
 }
@@ -56,29 +56,30 @@
 
 .cancelBtn {
   background-color: transparent;
-  color: var(--color-text-secondary, #9ca3af);
+  color: var(--color-text-secondary, #6b7280);
+  border: 1px solid var(--color-border-strong, #e5e7eb);
 }
 
 .cancelBtn:hover {
-  background-color: rgba(255, 255, 255, 0.1);
-  color: var(--color-text-primary, #f9fafb);
+  background-color: var(--color-surface-elevated-hover, #fafafa);
+  color: var(--color-text-primary, #111827);
 }
 
 .confirmBtn {
-  background-color: var(--color-brand-primary, #3b82f6);
+  background-color: var(--color-brand-primary, #111827);
   color: white;
 }
 
 .confirmBtn:hover {
-  background-color: #2563eb;
+  background-color: var(--color-brand-primary-hover, #374151);
 }
 
 .confirmBtn.destructive {
-  background-color: #ef4444;
+  background-color: var(--color-error, #dc2626);
 }
 
 .confirmBtn.destructive:hover {
-  background-color: #dc2626;
+  background-color: #b91c1c;
 }
 
 @keyframes fadeIn {

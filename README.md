@@ -1,11 +1,11 @@
-# Bloom AI — Frontend Application
+# Learny Labs — Frontend Application
 
 [![Next.js](https://img.shields.io/badge/Next.js-16.2.10-000000?style=flat-square&logo=nextdotjs)](https://nextjs.org/)
 [![React](https://img.shields.io/badge/React-19.2.4-61DAFB?style=flat-square&logo=react)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.0+-3178C6?style=flat-square&logo=typescript)](https://www.typescriptlang.org/)
 [![CSS Modules](https://img.shields.io/badge/Styling-CSS_Modules-blueviolet?style=flat-square)](https://nextjs.org/docs/app/building-your-application/styling/css-modules)
 
-The **Bloom AI Frontend** is a modern Next.js web application engineered for interactive, real-time AI-powered tutoring. It provides a dynamic digital blackboard, streaming transcript updates over SSE, hands-free voice interaction via Whisper STT, and detailed session archives.
+The **Learny Labs Frontend** is a modern Next.js web application engineered for interactive, real-time AI-powered tutoring. It provides a dynamic digital blackboard, streaming transcript updates over SSE, hands-free voice interaction via Whisper STT, and detailed session archives.
 
 ---
 

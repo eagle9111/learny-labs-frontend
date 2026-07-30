@@ -1,92 +1,95 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { PriorKnowledgeLevel, TutorLanguage, TutorPersona } from '@/core/interfaces/session.interface';
+import { PriorKnowledgeLevel, TutorLanguage, TutorPersona, Project } from '@/core/interfaces/session.interface';
 import { SessionOptions } from '@/core/interfaces/session-ui.interface';
 import { sessionSetupApiService } from '../services/session_setup_api.service';
-import { SessionSetupPayloadService } from '../services/session_setup_payload.service';
+import { createProject } from '@/core/services/project.service';
 import { showAlert } from '@/core/shared/alert';
-import { useConfirm } from '@/core/contexts/ConfirmDialogContext';
-import { Session } from '@/core/interfaces/session.interface';
 
-export const useSessionSetup = (initialSession?: Session | null, _onSuccess?: (session: any) => void) => {
+export const useSessionSetup = (initialSession?: Project | null, _onClose?: () => void) => {
   const router = useRouter();
-  const { confirm } = useConfirm();
-  
+
+  // Step Wizard State
+  const [step, setStep] = useState(1);
+
   const [name, setName] = useState(initialSession?.name || '');
-  const [learningGoal, setLearningGoal] = useState(initialSession?.learning_goal || '');
-  const [priorKnowledge, setPriorKnowledge] = useState<PriorKnowledgeLevel>(initialSession?.prior_knowledge || PriorKnowledgeLevel.BEGINNER);
-  const [language, setLanguage] = useState<TutorLanguage>(initialSession?.language || TutorLanguage.ENGLISH);
-  const [persona, setPersona] = useState<TutorPersona>(initialSession?.tutor_persona || TutorPersona.ENCOURAGING);
-  const [maxTimeMinutes, setMaxTimeMinutes] = useState(initialSession?.max_time_minutes || 15);
-  
-  const [documents, setDocuments] = useState<any[]>(initialSession?.documents || []);
+  const [priorKnowledge, setPriorKnowledge] = useState<PriorKnowledgeLevel>(
+    initialSession?.prior_knowledge || PriorKnowledgeLevel.BEGINNER
+  );
+  const [language, setLanguage] = useState<TutorLanguage>(
+    initialSession?.language || TutorLanguage.ENGLISH
+  );
+  const [persona, setPersona] = useState<TutorPersona>(
+    initialSession?.tutor_persona || TutorPersona.ENCOURAGING
+  );
+
+  // Scoping fields manually filled by user
+  const [subject, setSubject] = useState<string>('');
+  const [gradeLevel, setGradeLevel] = useState<string>('');
+  const [curriculum, setCurriculum] = useState<string>('');
+
   const [isLoading, setIsLoading] = useState(false);
-  
   const [options, setOptions] = useState<SessionOptions | undefined>();
 
   useEffect(() => {
     sessionSetupApiService.fetchSessionOptions()
-      .then((data) => setOptions(data))
-      .catch((err) => console.error("Failed to load session options:", err));
+      .then((data) => {
+        setOptions(data);
+        if (data.grade_levels && data.grade_levels.length > 0) {
+          const item = data.grade_levels[0];
+          setGradeLevel(typeof item === 'string' ? item : item.value);
+        }
+        if (data.curriculums && data.curriculums.length > 0) {
+          const item = data.curriculums[0];
+          setCurriculum(typeof item === 'string' ? item : item.value);
+        }
+      })
+      .catch((err) => console.error('Failed to load options:', err));
   }, []);
 
-  const addDocument = (doc: any) => {
-    setDocuments((prev) => [...prev, doc]);
-  };
-
-  const removeDocument = async (index: number) => {
-    const docToDelete = documents[index];
-    if (docToDelete && docToDelete.id) {
-      try {
-        await sessionSetupApiService.deleteDocument(docToDelete.id);
-      } catch (error) {
-        // The interceptor handles the alert, we just stop the UI from deleting it if it failed.
+  const nextStep = () => {
+    if (step === 1) {
+      if (!name.trim()) {
+        showAlert.error('Project name is required.');
+        return;
+      }
+      if (!subject.trim()) {
+        showAlert.error('Subject is required.');
         return;
       }
     }
-    setDocuments((prev) => prev.filter((_, i) => i !== index));
+    setStep((prev) => prev + 1);
+  };
+
+  const prevStep = () => {
+    setStep((prev) => Math.max(1, prev - 1));
   };
 
   const saveSessionSettings = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) {
-      showAlert.error('Session name is required.');
+      showAlert.error('Project name is required.');
       return;
-    }
-
-    if (!initialSession) {
-      const confirmed = await confirm({
-        title: 'Create Session',
-        message: 'Note: Session settings (Persona, Language, Prior Knowledge, Max Time) cannot be changed after creation. Are you sure you want to proceed?',
-        confirmText: 'Create Session',
-      });
-      if (!confirmed) return;
     }
 
     setIsLoading(true);
 
     try {
-      let session;
-      if (initialSession) {
-        const payload = SessionSetupPayloadService.buildUpdatePayload({ name, learningGoal, documents });
-        session = await sessionSetupApiService.updateSession(initialSession.id, payload);
-        router.push(`/classroom/${session.id}`);
-      } else {
-        const payload = SessionSetupPayloadService.buildCreatePayload({
-          name,
-          learningGoal,
-          documents,
-          priorKnowledge,
-          language,
-          persona,
-          maxTimeMinutes,
-        });
-        session = await sessionSetupApiService.createSession(payload);
-        showAlert.success('Session created successfully!');
-        router.push('/');
-      }
-    } catch (_err: any) {
-      // The interceptor already handles showing the alert for the backend error
+      const payload = {
+        name: name.trim(),
+        prior_knowledge: priorKnowledge,
+        language: language,
+        tutor_persona: persona,
+        subject: subject.trim(),
+        grade_level: gradeLevel,
+        curriculum: curriculum,
+      };
+
+      const project = await createProject(payload);
+      showAlert.success('Project created successfully!');
+      router.push(`/sessions/${project.id}/options`);
+    } catch (err: unknown) {
+      console.error(err);
     } finally {
       setIsLoading(false);
     }
@@ -94,25 +97,28 @@ export const useSessionSetup = (initialSession?: Session | null, _onSuccess?: (s
 
   return {
     state: {
+      step,
       name,
-      learningGoal,
       priorKnowledge,
       language,
       persona,
-      maxTimeMinutes,
-      documents,
+      subject,
+      gradeLevel,
+      curriculum,
       isLoading,
       options,
     },
     actions: {
+      setStep,
       setName,
-      setLearningGoal,
       setPriorKnowledge,
       setLanguage,
       setPersona,
-      setMaxTimeMinutes,
-      addDocument,
-      removeDocument,
+      setSubject,
+      setGradeLevel,
+      setCurriculum,
+      nextStep,
+      prevStep,
       saveSessionSettings,
     },
   };

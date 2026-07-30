@@ -19,38 +19,42 @@ export enum TutorPersona {
   SOCRATIC = 'socratic',
 }
 
-export interface SessionDocument {
+export interface ProjectDocument {
   id: string;
-  session_id: string;
+  project_id?: string;
   filename: string;
   file_path: string;
   size_bytes: number;
 }
 
-export interface QuestionAnalyzer {
-  id?: string;
-  session_id?: string;
-  subject?: string;
-  grade_level?: string;
-  curriculum?: string;
-  learning_objectives?: string;
-  is_determined?: boolean;
-}
-
-export interface Session {
+export interface Project {
   id: string;
   user_id: string;
   name: string;
   prior_knowledge: PriorKnowledgeLevel;
   language: TutorLanguage;
-  language_code?: string;
-  learning_goal?: string;
   tutor_persona?: TutorPersona;
+  
+  // Scope metadata fields stored directly on the Project
+  subject?: string;
+  grade_level?: string;
+  curriculum?: string;
+
+  created_at: string;
+  updated_at: string;
+  sessions: Session[];
+}
+
+export interface Session {
+  id: string;
+  project_id?: string;
+  user_id: string;
+  name: string;
   max_time_minutes: number;
   time_consumed_minutes: number;
+  learning_goal?: string;
+  custom_prompt?: string;
   created_at: string;
-  documents: SessionDocument[];
-  question_analyzer?: QuestionAnalyzer;
   transcripts?: SessionTranscript[];
 }
 

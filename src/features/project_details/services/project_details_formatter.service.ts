@@ -1,13 +1,13 @@
 import { TutorPersona, TutorLanguage, PriorKnowledgeLevel } from '@/core/interfaces/session.interface';
 import { SessionOptions } from '@/core/interfaces/session-ui.interface';
-import { AnalyzerOptionsResponse } from './session_details_api.service';
+import { AnalyzerOptionsResponse } from './project_details_api.service';
 
 export interface SelectOption {
   value: string;
   label: string;
 }
 
-export class SessionDetailsFormatterService {
+export class ProjectDetailsFormatterService {
   public static calculateTimePercent(consumedMinutes: number, maxMinutes: number): number {
     if (!maxMinutes || maxMinutes <= 0) return 0;
     return Math.min((consumedMinutes / maxMinutes) * 100, 100);

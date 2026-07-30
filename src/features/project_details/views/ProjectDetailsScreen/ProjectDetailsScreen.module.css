@@ -10,14 +10,27 @@
 .scrollArea {
   flex: 1;
   overflow-y: auto;
-  padding: 3rem 2rem;
+  padding: 2.5rem 2rem;
   width: 100%;
+}
+
+@media (max-width: 768px) {
+  .scrollArea {
+    padding: 1.25rem 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .scrollArea {
+    padding: 1rem 0.75rem;
+  }
 }
 
 .contentWrapper {
   max-width: 1200px;
   margin: 0 auto;
   width: 100%;
+  box-sizing: border-box;
 }
 
 .titleSection {
@@ -471,7 +484,7 @@
 
 .statsRow {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 2rem;
   margin-top: 1rem;
   margin-bottom: 3.5rem;
@@ -865,3 +878,524 @@
     flex-shrink: 0 !important;
   }
 }
+
+.sessionsSection {
+  margin-top: 2.5rem;
+  background-color: var(--color-surface-base, #111);
+  border: 1px solid var(--color-border-subtle, #333);
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin-bottom: 2.5rem;
+}
+.sessionsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+.sessionItemCard {
+  background-color: var(--color-surface-elevated, #222);
+  border: 1px solid var(--color-border-subtle, #333);
+  border-radius: 8px;
+  padding: 1rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.sessionItemCard:hover {
+  transform: translateY(-2px);
+  border-color: var(--color-brand-primary, #a78bfa);
+}
+.sessionItemHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+.sessionItemTitle {
+  font-weight: 600;
+  font-size: 1rem;
+  margin: 0;
+  color: #fff;
+}
+.sessionItemDate {
+  font-size: 0.8rem;
+  color: var(--color-text-secondary, #999);
+}
+.sessionItemBody {
+  font-size: 0.85rem;
+  color: var(--color-text-secondary, #999);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.emptySessionsState {
+  text-align: center;
+  padding: 2rem;
+  color: var(--color-text-secondary, #999);
+}
+.emptySessionsBtn {
+  margin-top: 1rem;
+  background: var(--color-brand-primary);
+  color: white;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  font-weight: 600;
+  transition: all 0.2s;
+}
+.modalOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0,0,0,0.6);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+.modalContent {
+  background: var(--color-surface-elevated, #ffffff);
+  border: 1px solid var(--color-border-strong, #e5e7eb);
+  border-radius: 12px;
+  padding: 2rem;
+  width: 90%;
+  max-width: 450px;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  box-shadow: var(--shadow-lg, 0 10px 15px -3px rgb(0 0 0 / 0.05));
+}
+.modalHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--color-border-subtle, #f3f4f6);
+  padding-bottom: 0.75rem;
+}
+.modalTitle {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 0;
+  color: var(--color-text-primary, #111827);
+}
+.modalBody {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.modalFooter {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+.modalInput {
+  background: var(--color-surface-elevated, #ffffff);
+  border: 1.5px solid var(--color-border-strong, #cbd5e1);
+  border-radius: 8px;
+  padding: 0.75rem;
+  color: var(--color-text-primary, #111827);
+  outline: none;
+  font-size: 0.95rem;
+  width: 100%;
+  transition: border-color 0.2s;
+}
+.modalInput:focus {
+  border-color: var(--color-brand-primary, #6366f1);
+}
+.modalButton {
+  padding: 0.6rem 1.2rem;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.modalButtonPrimary {
+  background: var(--color-brand-primary, #111827);
+  color: white;
+}
+.modalButtonPrimary:hover {
+  background: var(--color-brand-primary-hover, #374151);
+}
+.modalButtonSecondary {
+  background: transparent;
+  border: 1px solid var(--color-border-strong, #cbd5e1);
+  color: var(--color-text-secondary, #6b7280);
+}
+.modalButtonSecondary:hover {
+  background: var(--color-surface-elevated-hover, #fafafa);
+}
+
+/* Unified Project Configuration Card */
+.unifiedCard {
+  background: var(--color-surface-elevated, #ffffff);
+  border: 1px solid var(--color-border-subtle, #e2e8f0);
+  border-radius: 24px;
+  padding: 2rem;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.02), 0 1px 3px rgba(0, 0, 0, 0.01);
+  margin-bottom: 3.5rem;
+}
+
+.unifiedCardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1.5px solid var(--color-border-subtle, #f1f5f9);
+  padding-bottom: 1.25rem;
+}
+
+.unifiedGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background-color: var(--color-border-subtle, #e2e8f0);
+  border: 1px solid var(--color-border-subtle, #e2e8f0);
+  border-radius: 16px;
+  overflow: hidden;
+  margin-top: 1.75rem;
+}
+
+@media (max-width: 900px) {
+  .unifiedGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .unifiedGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.unifiedMetaItem {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 1.25rem 1.5rem;
+  background-color: var(--color-surface-elevated, #ffffff);
+  transition: background-color 0.2s ease;
+}
+
+.unifiedMetaItem:hover {
+  background-color: var(--color-surface-elevated-hover, #f8fafc);
+}
+
+.unifiedGrid .metaItemFull {
+  grid-column: span 3;
+}
+
+@media (max-width: 900px) {
+  .unifiedGrid .metaItemFull {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 640px) {
+  .unifiedGrid .metaItemFull {
+    grid-column: span 1;
+  }
+}
+
+/* Sessions List styling */
+.sessionsList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.sessionRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.5rem;
+  background: var(--color-surface-elevated, #ffffff);
+  border: 1.5px solid var(--color-border-subtle, #e2e8f0);
+  border-radius: 16px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  gap: 2rem;
+}
+
+.sessionRow:hover {
+  border-color: var(--color-border-strong, #cbd5e1);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+}
+
+.sessionRowLeft {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex: 1;
+}
+
+.sessionIconWrapper {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: rgba(37, 99, 235, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sessionIcon {
+  color: var(--color-brand-primary, #2563eb);
+}
+
+.sessionRowTitle {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin: 0 0 2px 0;
+  color: var(--color-text-primary, #1f2937);
+}
+
+.sessionRowDate {
+  font-size: 0.8rem;
+  color: var(--color-text-secondary, #94a3b8);
+}
+
+.sessionRowCenter {
+  flex: 1.5;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+@media (max-width: 640px) {
+  .sessionRowCenter {
+    display: none;
+  }
+}
+
+.progressLabel {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-text-primary, #1f2937);
+}
+
+.remainingText {
+  color: var(--color-brand-primary, #2563eb);
+}
+
+.progressBarBg {
+  width: 100%;
+  height: 6px;
+  background: var(--color-surface-base, #f1f5f9);
+  border-radius: 9999px;
+  overflow: hidden;
+}
+
+.progressBarFill {
+  height: 100%;
+  border-radius: 9999px;
+  transition: width 0.3s ease;
+}
+
+.sessionRowRight {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  flex: 1;
+  justify-content: flex-end;
+}
+
+.statusBadge {
+  padding: 6px 12px;
+  border-radius: 9999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.statusActive {
+  background: rgba(16, 185, 129, 0.08);
+  color: #10b981;
+}
+
+.statusCompleted {
+  background: rgba(100, 116, 139, 0.08);
+  color: #64748b;
+}
+
+.joinBtn {
+  background: var(--color-brand-primary, #2563eb);
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 9999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.sessionRow:hover .joinBtn {
+  background: var(--color-brand-primary-hover, #1d4ed8);
+}
+
+@media (max-width: 900px) {
+  .sessionRow {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+    padding: 1.25rem;
+  }
+  .sessionRowRight {
+    justify-content: space-between;
+  }
+  .sessionRowCenter {
+    display: flex;
+  }
+}
+
+@media (max-width: 640px) {
+  .sessionRow {
+    padding: 1rem;
+  }
+  .sessionsSection {
+    padding: 1rem;
+  }
+  .unifiedCard {
+    padding: 1.25rem;
+    border-radius: 16px;
+    margin-bottom: 2rem;
+  }
+  .unifiedCardHeader {
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .mainContentTable {
+    gap: 1rem;
+  }
+  .modalContent {
+    width: 95%;
+    padding: 1.5rem;
+  }
+}
+
+.titleTooltip {
+  max-width: 320px;
+  overflow: hidden;
+}
+
+.mobileTitleTooltip {
+  width: 100%;
+  overflow: hidden;
+}
+
+.cardHeaderFlex {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.createSessionBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--color-text-primary, #111827);
+  color: #ffffff;
+  border: none;
+  border-radius: 9999px;
+  padding: 0.6rem 1.25rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.createSessionBtn:hover {
+  background: var(--color-brand-primary, #2563eb);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+}
+
+.createSessionBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+@media (max-width: 480px) {
+  .createSessionBtn {
+    width: 100%;
+    justify-content: center;
+    border-radius: 12px;
+  }
+  .cardHeaderFlex {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+.emptyStateIcon {
+  color: #64748b;
+  margin-bottom: 12px;
+}
+
+.emptyStateText {
+  margin: 0;
+  font-size: 0.95rem;
+  color: #94a3b8;
+}
+
+.emptyStateBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.modalFormGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.modalFormGroupGap8 {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.requiredStar {
+  color: #ef4444;
+}
+
+.modalBtnIcon {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.closeBtn {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.closeBtn:hover {
+  color: var(--color-text-primary);
+}
+
+.progressBarFillActive {
+  background-color: var(--color-brand-primary, #2563eb);
+}
+
+.progressBarFillDone {
+  background-color: var(--color-border-subtle, #cbd5e1);
+}
+

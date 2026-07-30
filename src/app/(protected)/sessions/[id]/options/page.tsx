@@ -2,39 +2,35 @@
 
 import React, { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { SessionDetailsScreen } from '@/features/session_details/views/SessionDetailsScreen/SessionDetailsScreen';
-import { sessionDetailsApiService } from '@/features/session_details/services/session_details_api.service';
-import { Session } from '@/core/interfaces/session.interface';
+import { ProjectDetailsScreen } from '@/features/project_details/views/ProjectDetailsScreen/ProjectDetailsScreen';
+import { projectDetailsApiService } from '@/features/project_details/services/project_details_api.service';
+import { Project } from '@/core/interfaces/session.interface';
 import { Loader2 } from 'lucide-react';
 
 export default function SessionOptionsPage() {
   const params = useParams();
   const router = useRouter();
   const id = params.id as string;
-  const [session, setSession] = useState<Session | null>(null);
+  const [project, setProject] = useState<Project | null>(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
+  const loadProjectDetails = () => {
     if (!id) return;
-    Promise.all([
-      sessionDetailsApiService.fetchSession(id),
-      sessionDetailsApiService.fetchSessionQuestionAnalyzer(id).catch(() => null),
-      sessionDetailsApiService.fetchSessionTranscripts(id).catch(() => [])
-    ])
-      .then(([sessionData, analyzerData, transcriptsData]) => {
-        setSession({ 
-          ...sessionData, 
-          documents: sessionData.documents || [], 
-          question_analyzer: analyzerData || undefined,
-          transcripts: transcriptsData
-        });
+    setLoading(true);
+    projectDetailsApiService.fetchProject(id)
+      .then((projectData) => {
+        setProject(projectData);
         setLoading(false);
       })
       .catch(err => {
         console.error(err);
         router.push('/');
       });
-  }, [id, router]);
+  };
+
+  useEffect(() => {
+    loadProjectDetails();
+  }, [id]);
 
   if (loading) {
     return (
@@ -44,7 +40,7 @@ export default function SessionOptionsPage() {
     );
   }
 
-  if (!session) return null;
+  if (!project) return null;
 
-  return <SessionDetailsScreen session={session} onUpdate={(s) => setSession(s)} />;
+  return <ProjectDetailsScreen project={project} onUpdate={(updatedProject) => setProject(updatedProject)} />;
 }

@@ -3,8 +3,9 @@ import { classroomApiService } from '../services/classroom_api.service';
 import { audioRecorderService } from '../services/audio_recorder.service';
 import { audioPlayerService } from '../services/audio_player.service';
 import { classroomService } from '../services/classroom.service';
-import { SessionDocument } from '@/core/interfaces/session.interface';
+import { ProjectDocument } from '@/core/interfaces/session.interface';
 import { ConnectionStatus, AIState } from '../interfaces/classroom.interface';
+import { projectDetailsApiService } from '@/features/project_details/services/project_details_api.service';
 
 interface UseClassroomTimerProps {
   sessionId: string;
@@ -14,12 +15,13 @@ interface UseClassroomTimerProps {
 }
 
 export const useClassroomTimer = ({ sessionId, aiState, status, onMaxTimeReached }: UseClassroomTimerProps) => {
-  const [documents, setDocuments] = useState<SessionDocument[]>([]);
+  const [documents, setDocuments] = useState<ProjectDocument[]>([]);
   const [maxTimeMinutes, setMaxTimeMinutes] = useState<number>(15);
   const [timeConsumedSeconds, setTimeConsumedSeconds] = useState<number>(0);
   const [isCompleted, setIsCompleted] = useState<boolean>(false);
   const [isLoaded, setIsLoaded] = useState<boolean>(false);
   const [sessionName, setSessionName] = useState<string>('');
+  const [projectId, setProjectId] = useState<string>('');
   const [gradeLevel, setGradeLevel] = useState<string>('');
   const [sessionLanguage, setSessionLanguage] = useState<string>('english');
   const [sessionLanguageCode, setSessionLanguageCode] = useState<string>('en-US');
@@ -58,17 +60,12 @@ export const useClassroomTimer = ({ sessionId, aiState, status, onMaxTimeReached
     };
   }, []);
 
-  // Load initial session details (time limit, time consumed, analyzer) without fetching documents API
+  // Load initial session details (time limit, time consumed, project metadata) without fetching documents API
   useEffect(() => {
-    Promise.all([
-      classroomApiService.fetchSession(sessionId),
-      classroomApiService.fetchSessionQuestionAnalyzer(sessionId).catch(() => null)
-    ])
-      .then(([sessionData, analyzerData]) => {
+    classroomApiService.fetchSession(sessionId)
+      .then((sessionData) => {
         if (sessionData) {
           if (sessionData.name) setSessionName(sessionData.name);
-          if (sessionData.language) setSessionLanguage(sessionData.language);
-          if (sessionData.language_code) setSessionLanguageCode(sessionData.language_code);
           if (sessionData.max_time_minutes) setMaxTimeMinutes(sessionData.max_time_minutes);
           if (sessionData.time_consumed_minutes !== undefined) {
             const consumedSec = sessionData.time_consumed_minutes * 60;
@@ -78,14 +75,29 @@ export const useClassroomTimer = ({ sessionId, aiState, status, onMaxTimeReached
               setIsCompleted(true);
             }
           }
-          if (sessionData.documents) {
-            setDocuments(sessionData.documents);
+          if (sessionData.project_id) {
+            setProjectId(sessionData.project_id);
+            // Fetch project to get language and grade_level
+            projectDetailsApiService.fetchProject(sessionData.project_id)
+              .then((projectData) => {
+                if (projectData) {
+                  if (projectData.language) setSessionLanguage(projectData.language);
+                  if (projectData.grade_level) setGradeLevel(projectData.grade_level);
+                  
+                  // Map language to BCP47 code
+                  const langMap: Record<string, string> = {
+                    english: 'en-US',
+                    spanish: 'es-ES',
+                    french: 'fr-FR',
+                    german: 'de-DE',
+                    arabic: 'ar-SA'
+                  };
+                  const code = langMap[projectData.language.toLowerCase()] || 'en-US';
+                  setSessionLanguageCode(code);
+                }
+              })
+              .catch((err) => console.error('Failed to load project details for session:', err));
           }
-        }
-        if (analyzerData && analyzerData.grade_level) {
-          setGradeLevel(analyzerData.grade_level);
-        } else if (sessionData && sessionData.prior_knowledge) {
-          setGradeLevel(sessionData.prior_knowledge);
         }
         setIsLoaded(true);
       })
@@ -167,7 +179,7 @@ export const useClassroomTimer = ({ sessionId, aiState, status, onMaxTimeReached
     }
   }, [timeConsumedSeconds, maxTimeMinutes, isCompleted, isLoaded, onMaxTimeReached]);
 
-  const addDocument = (doc: SessionDocument) => {
+  const addDocument = (doc: ProjectDocument) => {
     setDocuments((prev) => [...prev, doc]);
   };
 
@@ -192,6 +204,7 @@ export const useClassroomTimer = ({ sessionId, aiState, status, onMaxTimeReached
     isLoaded,
     setIsCompleted,
     sessionName,
+    projectId,
     gradeLevel,
     sessionLanguage,
     sessionLanguageCode,
