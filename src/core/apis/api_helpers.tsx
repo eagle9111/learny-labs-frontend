@@ -1,7 +1,21 @@
 import axios, { AxiosRequestConfig } from 'axios';
 import { setupInterceptors } from '@/core/shared/interceptors';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api/v1';
+let rawApiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api/v1';
+
+// Sanitize URL to handle potential Vercel environment variable formatting typos (like missing "//" after the protocol)
+if (rawApiUrl) {
+  rawApiUrl = rawApiUrl.trim();
+  if (rawApiUrl.startsWith('http:') && !rawApiUrl.startsWith('http://')) {
+    rawApiUrl = 'http://' + rawApiUrl.substring(5);
+  } else if (rawApiUrl.startsWith('https:') && !rawApiUrl.startsWith('https://')) {
+    rawApiUrl = 'https://' + rawApiUrl.substring(6);
+  } else if (!rawApiUrl.startsWith('http://') && !rawApiUrl.startsWith('https://') && !rawApiUrl.startsWith('/')) {
+    rawApiUrl = 'https://' + rawApiUrl;
+  }
+}
+
+const API_URL = rawApiUrl;
 
 const apiClient = axios.create({
   baseURL: API_URL,
