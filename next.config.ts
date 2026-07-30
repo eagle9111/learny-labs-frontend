@@ -1,7 +1,23 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Your existing configuration
   allowedDevOrigins: ['10.148.109.96','kristan-prickliest-ezekiel.ngrok-free.dev','learnylabs.vercel.app'],
+
+  // Add the headers function to allow Google's popup to communicate with your app
+  async headers() {
+    return [
+      {
+        source: '/(.*)',
+        headers: [
+          {
+            key: 'Cross-Origin-Opener-Policy',
+            value: 'same-origin-allow-popups',
+          },
+        ],
+      },
+    ];
+  },
 };
 
 export default nextConfig;

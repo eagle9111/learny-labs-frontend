@@ -2,7 +2,6 @@
 import { useAuth } from '@/core/auth/AuthProvider';
 import { useRouter, usePathname } from 'next/navigation';
 import { useEffect, ReactNode } from 'react';
-import { APP_ROUTES } from '@/core/routes/routes';
 import styles from './AuthGuard.module.css';
 
 export const AuthGuard = ({ children }: { children: ReactNode }) => {
