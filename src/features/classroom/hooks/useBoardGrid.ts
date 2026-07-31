@@ -46,11 +46,16 @@ export const useBoardGrid = () => {
     setGridItems([]);
   }, []);
 
+  const removeBoardItem = useCallback((id: string) => {
+    setGridItems((prevItems) => prevItems.filter(item => item.id !== id));
+  }, []);
+
   const maxCapacity = boardGridService.getMaxGridCapacity(screenWidth);
 
   return {
     gridItems,
     addBoardItem,
+    removeBoardItem,
     clearBoard,
     screenWidth,
     maxCapacity

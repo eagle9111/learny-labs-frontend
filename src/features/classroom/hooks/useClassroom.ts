@@ -31,7 +31,7 @@ export const useClassroom = (sessionId: string) => {
 
   const sendUserMessageRef = useRef<any>(null);
 
-  const { gridItems, addBoardItem, clearBoard } = useBoardGrid();
+  const { gridItems, addBoardItem, removeBoardItem, clearBoard } = useBoardGrid();
 
   const {
     transcripts,
@@ -319,7 +319,13 @@ export const useClassroom = (sessionId: string) => {
     });
 
     const unsubscribeBoardGrid = classroomService.subscribeBoardGrid((data) => {
-      addBoardItem(data.content, data.content_type, data.priority, data.title, data.description);
+      if (data.action === 'clear') {
+        clearBoard();
+      } else if (data.action === 'remove' && data.id) {
+        removeBoardItem(data.id);
+      } else if (data.content) {
+        addBoardItem(data.content, data.content_type, data.priority, data.title, data.description);
+      }
     });
 
     return () => {

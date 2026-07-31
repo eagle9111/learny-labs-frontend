@@ -3,14 +3,19 @@
 import React from 'react';
 import { User, Globe, Brain, Layers, Plus, Search } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useProjectDetailsContext } from '../../context/ProjectDetailsContext';
+import { useProjectDetailsStore } from '../../store/projectDetailsStore';
 import { Session } from '@/core/interfaces/session.interface';
 import { InfoTooltip } from '@/core/shared/components/InfoTooltip/InfoTooltip';
 import styles from '../ProjectViews.module.css';
 
 export const ProjectDashboardView = () => {
   const router = useRouter();
-  const { project, actions } = useProjectDetailsContext();
+  const project = useProjectDetailsStore((state) => state.project);
+  const setNewSessionName = useProjectDetailsStore((state) => state.setNewSessionName);
+  const setNewSessionTime = useProjectDetailsStore((state) => state.setNewSessionTime);
+  const setIsNewSessionModalOpen = useProjectDetailsStore((state) => state.setIsNewSessionModalOpen);
+
+  if (!project) return null;
 
   return (
     <div className={styles.tabContent}>
@@ -104,9 +109,9 @@ export const ProjectDashboardView = () => {
                 className={styles.createSessionBtn}
                 style={{ padding: '0.4rem 0.75rem', fontSize: '0.85rem' }}
                 onClick={() => {
-                  actions.setNewSessionName(`Session ${(project.sessions?.length || 0) + 1}`);
-                  actions.setNewSessionTime(15);
-                  actions.setIsNewSessionModalOpen(true);
+                  setNewSessionName(`Session ${(project.sessions?.length || 0) + 1}`);
+                  setNewSessionTime(15);
+                  setIsNewSessionModalOpen(true);
                 }}
                 disabled={(project.sessions?.length || 0) >= 10}
                 title={(project.sessions?.length || 0) >= 10 ? "Project session limit reached (max 10 sessions)" : "Create a new tutoring chat session"}
@@ -123,9 +128,9 @@ export const ProjectDashboardView = () => {
                 <p className={styles.emptyStateText}>No active chat sessions inside this project yet.</p>
                 <button 
                   onClick={() => {
-                    actions.setNewSessionName(`Session 1`);
-                    actions.setNewSessionTime(15);
-                    actions.setIsNewSessionModalOpen(true);
+                    setNewSessionName(`Session 1`);
+                    setNewSessionTime(15);
+                    setIsNewSessionModalOpen(true);
                   }}
                   className={`${styles.emptySessionsBtn} ${styles.emptyStateBtn}`}
                 >

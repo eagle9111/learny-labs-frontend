@@ -1,10 +1,10 @@
 'use client';
-
 import React from 'react';
-import { Settings2, Pencil, Check, X, Trash2, User, Globe, Brain, Layers } from 'lucide-react';
+import { Settings2, Pencil, Check, X, Trash2, User, Globe, Brain, Layers, Volume2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useProjectDetailsContext } from '../../context/ProjectDetailsContext';
-import { useProjectSettings } from '../../hooks/useProjectSettings';
+import { useConfirmDialogStore } from '@/core/store/confirmDialogStore';
+import { useProjectDetailsStore } from '../../store/projectDetailsStore';
+import { ProjectDetailsFormatterService } from '../../services/project_details_formatter.service';
 import { TutorPersona, TutorLanguage, PriorKnowledgeLevel } from '@/core/interfaces/session.interface';
 import { Select } from '@/core/shared/components/Select/Select';
 import { InfoTooltip } from '@/core/shared/components/InfoTooltip/InfoTooltip';
@@ -12,14 +12,98 @@ import styles from '../ProjectViews.module.css';
 
 export const ProjectSettingsView = () => {
   const router = useRouter();
-  const { project, state, actions } = useProjectDetailsContext();
-  const { 
-    editingField, 
-    setEditingField, 
-    handleSaveOverview, 
-    handleSaveAnalyzer, 
-    cancelEdit 
-  } = useProjectSettings();
+  const confirm = useConfirmDialogStore(s => s.confirm);
+  const deleteProject = useProjectDetailsStore(s => s.deleteProject);
+  
+  const project = useProjectDetailsStore(s => s.project);
+  const sessionOptions = useProjectDetailsStore(s => s.sessionOptions);
+  const analyzerOptions = useProjectDetailsStore(s => s.analyzerOptions);
+  
+  const editedTutorPersona = useProjectDetailsStore(s => s.editedTutorPersona);
+  const setEditedTutorPersona = useProjectDetailsStore(s => s.setEditedTutorPersona);
+  const editedLanguage = useProjectDetailsStore(s => s.editedLanguage);
+  const setEditedLanguage = useProjectDetailsStore(s => s.setEditedLanguage);
+  const editedPriorKnowledge = useProjectDetailsStore(s => s.editedPriorKnowledge);
+  const setEditedPriorKnowledge = useProjectDetailsStore(s => s.setEditedPriorKnowledge);
+  
+  const editedSubject = useProjectDetailsStore(s => s.editedSubject);
+  const setEditedSubject = useProjectDetailsStore(s => s.setEditedSubject);
+  const editedGradeLevel = useProjectDetailsStore(s => s.editedGradeLevel);
+  const setEditedGradeLevel = useProjectDetailsStore(s => s.setEditedGradeLevel);
+  const editedCurriculum = useProjectDetailsStore(s => s.editedCurriculum);
+  const setEditedCurriculum = useProjectDetailsStore(s => s.setEditedCurriculum);
+  
+  const isSaving = useProjectDetailsStore(s => s.isSaving);
+
+  const saveOverview = useProjectDetailsStore(s => s.saveOverview);
+  const saveAnalyzer = useProjectDetailsStore(s => s.saveAnalyzer);
+  const cancelOverviewEdit = useProjectDetailsStore(s => s.cancelOverviewEdit);
+  const cancelAnalyzerEdit = useProjectDetailsStore(s => s.cancelAnalyzerEdit);
+
+  const [editingField, setEditingField] = React.useState<string | null>(null);
+  const [tutorVoice, setTutorVoice] = React.useState('MALE');
+
+  React.useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const savedVoice = localStorage.getItem('tutor_voice_preference');
+      if (savedVoice) {
+        setTutorVoice(savedVoice);
+      }
+    }
+  }, []);
+
+  const handleVoiceChange = (e: { target: { value: string } }) => {
+    const newVoice = e.target.value;
+    setTutorVoice(newVoice);
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('tutor_voice_preference', newVoice);
+    }
+  };
+
+  const handleSaveOverview = async () => {
+    await saveOverview();
+    setEditingField(null);
+  };
+
+  const handleSaveAnalyzer = async () => {
+    await saveAnalyzer();
+    setEditingField(null);
+  };
+
+  const cancelEdit = () => {
+    cancelOverviewEdit();
+    cancelAnalyzerEdit();
+    setEditingField(null);
+  };
+
+  if (!project) return null;
+
+  const tutorPersonaOptions = ProjectDetailsFormatterService.getTutorPersonaOptions(sessionOptions);
+  const tutorLanguageOptions = ProjectDetailsFormatterService.getTutorLanguageOptions(sessionOptions);
+  const priorKnowledgeOptions = ProjectDetailsFormatterService.getPriorKnowledgeOptions(sessionOptions);
+  
+  const gradeLevelOptions = analyzerOptions?.grade_levels || [];
+  const curriculumOptions = ProjectDetailsFormatterService.formatCurriculumOptions(analyzerOptions);
+
+  const handleDeleteProject = async () => {
+    const isConfirmed = await confirm({
+      title: "Delete Project",
+      message: "Are you sure you want to completely delete this project and all its settings?",
+      confirmText: "Delete Project",
+      cancelText: "Keep Project",
+      isDestructive: true,
+      requiredInputText: "DELETE"
+    });
+    
+    if (isConfirmed) {
+      try {
+        await deleteProject();
+        router.push('/');
+      } catch (err) {
+        // API interceptor handles errors
+      }
+    }
+  };
 
   return (
     <div className={styles.tabContent}>
@@ -46,15 +130,15 @@ export const ProjectSettingsView = () => {
                     <div className={styles.inlineEditRow}>
                       <div style={{ flex: 1 }}>
                         <Select 
-                          options={state.tutorPersonaOptions}
-                          value={state.editedTutorPersona}
-                          onChange={(e) => actions.setEditedTutorPersona(e.target.value as TutorPersona)}
+                          options={tutorPersonaOptions}
+                          value={editedTutorPersona}
+                          onChange={(e) => setEditedTutorPersona(e.target.value as TutorPersona)}
                         />
                       </div>
-                      <button className={styles.inlineSaveBtn} onClick={handleSaveOverview} disabled={state.isSaving}>
+                      <button className={styles.inlineSaveBtn} onClick={handleSaveOverview} disabled={isSaving}>
                         <Check size={16} />
                       </button>
-                      <button className={styles.inlineCancelBtn} onClick={cancelEdit} disabled={state.isSaving}>
+                      <button className={styles.inlineCancelBtn} onClick={cancelEdit} disabled={isSaving}>
                         <X size={16} />
                       </button>
                     </div>
@@ -80,15 +164,15 @@ export const ProjectSettingsView = () => {
                     <div className={styles.inlineEditRow}>
                       <div style={{ flex: 1 }}>
                         <Select 
-                          options={state.tutorLanguageOptions}
-                          value={state.editedLanguage}
-                          onChange={(e) => actions.setEditedLanguage(e.target.value as TutorLanguage)}
+                          options={tutorLanguageOptions}
+                          value={editedLanguage}
+                          onChange={(e) => setEditedLanguage(e.target.value as TutorLanguage)}
                         />
                       </div>
-                      <button className={styles.inlineSaveBtn} onClick={handleSaveOverview} disabled={state.isSaving}>
+                      <button className={styles.inlineSaveBtn} onClick={handleSaveOverview} disabled={isSaving}>
                         <Check size={16} />
                       </button>
-                      <button className={styles.inlineCancelBtn} onClick={cancelEdit} disabled={state.isSaving}>
+                      <button className={styles.inlineCancelBtn} onClick={cancelEdit} disabled={isSaving}>
                         <X size={16} />
                       </button>
                     </div>
@@ -114,15 +198,15 @@ export const ProjectSettingsView = () => {
                     <div className={styles.inlineEditRow}>
                       <div style={{ flex: 1 }}>
                         <Select 
-                          options={state.priorKnowledgeOptions}
-                          value={state.editedPriorKnowledge}
-                          onChange={(e) => actions.setEditedPriorKnowledge(e.target.value as PriorKnowledgeLevel)}
+                          options={priorKnowledgeOptions}
+                          value={editedPriorKnowledge}
+                          onChange={(e) => setEditedPriorKnowledge(e.target.value as PriorKnowledgeLevel)}
                         />
                       </div>
-                      <button className={styles.inlineSaveBtn} onClick={handleSaveOverview} disabled={state.isSaving}>
+                      <button className={styles.inlineSaveBtn} onClick={handleSaveOverview} disabled={isSaving}>
                         <Check size={16} />
                       </button>
-                      <button className={styles.inlineCancelBtn} onClick={cancelEdit} disabled={state.isSaving}>
+                      <button className={styles.inlineCancelBtn} onClick={cancelEdit} disabled={isSaving}>
                         <X size={16} />
                       </button>
                     </div>
@@ -149,16 +233,16 @@ export const ProjectSettingsView = () => {
                       <div style={{ flex: 1 }}>
                         <input 
                           type="text"
-                          value={state.editedSubject}
-                          onChange={(e) => actions.setEditedSubject(e.target.value)}
+                          value={editedSubject}
+                          onChange={(e) => setEditedSubject(e.target.value)}
                           className={styles.inputField}
                           placeholder="e.g. Mathematics"
                         />
                       </div>
-                      <button className={styles.inlineSaveBtn} onClick={handleSaveAnalyzer} disabled={state.isSaving}>
+                      <button className={styles.inlineSaveBtn} onClick={handleSaveAnalyzer} disabled={isSaving}>
                         <Check size={16} />
                       </button>
-                      <button className={styles.inlineCancelBtn} onClick={cancelEdit} disabled={state.isSaving}>
+                      <button className={styles.inlineCancelBtn} onClick={cancelEdit} disabled={isSaving}>
                         <X size={16} />
                       </button>
                     </div>
@@ -184,15 +268,15 @@ export const ProjectSettingsView = () => {
                     <div className={styles.inlineEditRow}>
                       <div style={{ flex: 1 }}>
                         <Select 
-                          options={[{ value: '', label: 'Select grade level...' }, ...state.gradeLevelOptions]}
-                          value={state.editedGradeLevel}
-                          onChange={(e) => actions.setEditedGradeLevel(e.target.value)}
+                          options={[{ value: '', label: 'Select grade level...' }, ...gradeLevelOptions]}
+                          value={editedGradeLevel}
+                          onChange={(e) => setEditedGradeLevel(e.target.value)}
                         />
                       </div>
-                      <button className={styles.inlineSaveBtn} onClick={handleSaveAnalyzer} disabled={state.isSaving}>
+                      <button className={styles.inlineSaveBtn} onClick={handleSaveAnalyzer} disabled={isSaving}>
                         <Check size={16} />
                       </button>
-                      <button className={styles.inlineCancelBtn} onClick={cancelEdit} disabled={state.isSaving}>
+                      <button className={styles.inlineCancelBtn} onClick={cancelEdit} disabled={isSaving}>
                         <X size={16} />
                       </button>
                     </div>
@@ -218,15 +302,15 @@ export const ProjectSettingsView = () => {
                     <div className={styles.inlineEditRow}>
                       <div style={{ flex: 1 }}>
                         <Select 
-                          options={[{ value: '', label: 'Select curriculum...' }, ...state.curriculumOptions]}
-                          value={state.editedCurriculum}
-                          onChange={(e) => actions.setEditedCurriculum(e.target.value)}
+                          options={[{ value: '', label: 'Select curriculum...' }, ...curriculumOptions]}
+                          value={editedCurriculum}
+                          onChange={(e) => setEditedCurriculum(e.target.value)}
                         />
                       </div>
-                      <button className={styles.inlineSaveBtn} onClick={handleSaveAnalyzer} disabled={state.isSaving}>
+                      <button className={styles.inlineSaveBtn} onClick={handleSaveAnalyzer} disabled={isSaving}>
                         <Check size={16} />
                       </button>
-                      <button className={styles.inlineCancelBtn} onClick={cancelEdit} disabled={state.isSaving}>
+                      <button className={styles.inlineCancelBtn} onClick={cancelEdit} disabled={isSaving}>
                         <X size={16} />
                       </button>
                     </div>
@@ -245,6 +329,35 @@ export const ProjectSettingsView = () => {
           </div>
         </div>
 
+        <div className={styles.sidebarCard} style={{ marginBottom: '2rem' }}>
+          <div className={styles.sidebarCardHeader}>
+            <Volume2 size={16} />
+            <h3>Personalization</h3>
+          </div>
+          <div className={styles.sidebarCardBody}>
+            <div className={styles.metadataList}>
+              <div className={styles.metaListItem}>
+                <div className={styles.metaListLabel}>
+                  <Volume2 size={16} /> Tutor Voice
+                  <InfoTooltip content="Select the voice used by the AI tutor." />
+                </div>
+                <div className={styles.metaListValueArea}>
+                  <div style={{ flex: 1 }}>
+                    <Select 
+                      options={[
+                        { value: 'MALE', label: 'Male' },
+                        { value: 'FEMALE', label: 'Female' }
+                      ]}
+                      value={tutorVoice}
+                      onChange={handleVoiceChange}
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <div className={styles.sidebarCard}>
           <div className={styles.sidebarCardHeader}>
             <Trash2 size={16} color="var(--color-error)" />
@@ -253,7 +366,7 @@ export const ProjectSettingsView = () => {
           <div className={styles.sidebarCardBody}>
             <div className={styles.dangerZone} style={{ border: 'none', padding: 0, marginTop: 0 }}>
               <p className={styles.dangerDesc}>Permanently delete this project and all its settings. You must delete all active tutoring sessions before you can delete the project itself.</p>
-              <button className={styles.deleteProjectSidebarBtn} onClick={() => actions.handleDeleteProject(router.push)}>
+              <button className={styles.deleteProjectSidebarBtn} onClick={handleDeleteProject}>
                 <Trash2 size={14} /> Delete Project
               </button>
             </div>

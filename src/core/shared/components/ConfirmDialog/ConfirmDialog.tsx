@@ -1,10 +1,10 @@
 'use client';
 import React, { useEffect, useRef, useState } from 'react';
-import { useConfirm } from '@/core/contexts/ConfirmDialogContext';
+import { useConfirmDialogStore } from '@/core/store/confirmDialogStore';
 import styles from './ConfirmDialog.module.css';
 
 export const ConfirmDialog: React.FC = () => {
-  const { isOpen, isProcessing, options, onConfirm, onCancel } = useConfirm();
+  const { isOpen, isProcessing, options, onConfirm, onCancel } = useConfirmDialogStore();
   const modalRef = useRef<HTMLDivElement>(null);
   const [inputValue, setInputValue] = useState('');
 

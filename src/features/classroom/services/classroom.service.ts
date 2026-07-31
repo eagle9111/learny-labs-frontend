@@ -7,7 +7,7 @@ type StatusListener = (status: ConnectionStatus, pingMs: number) => void;
 type StateListener = (aiState: AIState) => void;
 type TranscriptListener = (message: TranscriptMessage) => void;
 type AnalyzerListener = (data: { subject?: string; grade_level?: string }) => void;
-export type BoardGridListener = (data: { content: string; content_type?: BoardContentType; priority?: BoardPriority; title?: string; description?: string }) => void;
+export type BoardGridListener = (data: { action?: 'clear' | 'remove' | 'add'; id?: string; content?: string; content_type?: BoardContentType; priority?: BoardPriority; title?: string; description?: string }) => void;
 export type StudentIntentListener = (data: { understanding: string; state: string; insight: string }) => void;
 
 class ClassroomService {
@@ -41,9 +41,14 @@ class ClassroomService {
     this.abortController = new AbortController();
 
     try {
+      let gender = 'MALE';
+      if (typeof window !== 'undefined') {
+        gender = localStorage.getItem('tutor_voice_preference') || 'MALE';
+      }
+
       const response = await postStreamRequest(
         `/classroom/${this.activeSessionId}/chat`,
-        { message: text.trim() },
+        { message: text.trim(), gender },
         this.abortController.signal
       );
 
@@ -74,10 +79,8 @@ class ClassroomService {
               const data = JSON.parse(dataStr);
               if (data.type === 'transcript' && data.sender === 'ai' && data.text) {
                 fullResponseText += data.text + ' ';
-              } else if (data.type === 'turn_complete') {
-                if (fullResponseText.trim()) {
-                  audioPlayerService.speak(fullResponseText.trim());
-                }
+              } else if (data.type === 'audio' && data.audioContent) {
+                audioPlayerService.playBase64Audio(data.audioContent);
               }
               this.handleServerEvent(data);
             } catch (err) {
@@ -85,11 +88,6 @@ class ClassroomService {
             }
           }
         }
-      }
-
-      // Final fallback to speak response text if turn_complete was not sent
-      if (fullResponseText.trim() && !audioPlayerService.getIsPlaying()) {
-        audioPlayerService.speak(fullResponseText.trim());
       }
     } catch (err: any) {
       if (err.name === 'AbortError') {
@@ -124,7 +122,7 @@ class ClassroomService {
       this.notifyTranscriptListeners(msg);
     } else if (data.type === 'analyzer_update') {
       this.notifyAnalyzerListeners(data);
-    } else if (data.type === 'board_grid_update' && data.content) {
+    } else if (data.type === 'board_grid_update') {
       this.notifyBoardGridListeners(data);
     } else if (data.type === 'student_intent_update') {
       this.notifyStudentIntentListeners(data);
@@ -200,7 +198,7 @@ class ClassroomService {
     this.analyzerListeners.forEach((fn) => fn(data));
   }
 
-  private notifyBoardGridListeners(data: { content: string; content_type?: BoardContentType; priority?: BoardPriority }): void {
+  private notifyBoardGridListeners(data: { action?: 'clear' | 'remove' | 'add'; id?: string; content?: string; content_type?: BoardContentType; priority?: BoardPriority; title?: string; description?: string }): void {
     this.boardGridListeners.forEach((fn) => fn(data));
   }
 

@@ -1,5 +1,5 @@
 import React from 'react';
-import { useAuth } from '@/core/auth/AuthProvider';
+import { useAuthStore } from '@/core/store/authStore';
 import { LogOut, ArrowLeft } from 'lucide-react';
 import { DropdownMenu } from '../DropdownMenu/DropdownMenu';
 import styles from './SessionTopbar.module.css';
@@ -12,7 +12,8 @@ interface SessionTopbarProps {
 }
 
 export const SessionTopbar: React.FC<SessionTopbarProps> = ({ title, subtitle, actions, onBack }) => {
-  const { user, logoutUser } = useAuth();
+  const user = useAuthStore((state) => state.user);
+  const logoutUser = useAuthStore((state) => state.logoutUser);
 
   return (
     <div className={styles.topbar}>

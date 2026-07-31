@@ -1,14 +1,13 @@
-import { TextFormattingService } from '@/core/services/text_formatting.service';
-
 export class AudioPlayerService {
   private audioContext: AudioContext | null = null;
-  private nextStartTime: number = 0;
-  private activeSources: Set<AudioBufferSourceNode> = new Set();
   private isMuted: boolean = false;
-  private sampleRate: number = 24000; // Gemini Live API outputs 24kHz audio for real-time streams
   private playingListeners: Set<(isPlaying: boolean) => void> = new Set();
   private isPlaying: boolean = false;
-  private currentUtterance: SpeechSynthesisUtterance | null = null;
+  
+  // Sequential streaming state
+  private audioQueue: AudioBuffer[] = [];
+  private isProcessingQueue: boolean = false;
+  private currentSource: AudioBufferSourceNode | null = null;
 
   public subscribePlaying(listener: (isPlaying: boolean) => void): () => void {
     this.playingListeners.add(listener);
@@ -23,89 +22,81 @@ export class AudioPlayerService {
     }
   }
 
-  private cachedVoices: SpeechSynthesisVoice[] = [];
-
   constructor() {
-    if (typeof window !== 'undefined' && window.speechSynthesis) {
-      this.loadVoices();
-      window.speechSynthesis.onvoiceschanged = () => this.loadVoices();
+    // We will initialize AudioContext on first user interaction to comply with browser autoplay policies
+  }
+
+  private getAudioContext(): AudioContext {
+    if (!this.audioContext || this.audioContext.state === 'closed') {
+      this.audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
     }
+    return this.audioContext;
   }
 
-  private loadVoices(): void {
-    if (typeof window !== 'undefined' && window.speechSynthesis) {
-      this.cachedVoices = window.speechSynthesis.getVoices();
-    }
-  }
-
-  private selectBestVoice(languageCode: string): SpeechSynthesisVoice | null {
-    if (typeof window === 'undefined' || !window.speechSynthesis) return null;
-    const voices = this.cachedVoices.length > 0 ? this.cachedVoices : window.speechSynthesis.getVoices();
-    if (!voices || voices.length === 0) return null;
-
-    const langPrefix = languageCode.split('-')[0].toLowerCase(); // e.g. 'en', 'es', 'fr', 'ar'
-
-    // Filter matching language
-    const matchingVoices = voices.filter((v) => v.lang.toLowerCase().startsWith(langPrefix));
-    if (matchingVoices.length === 0) return null;
-
-    // 1. Prefer Google / Natural / Premium / Enhanced voices
-    const premium = matchingVoices.find((v) =>
-      /google|natural|premium|enhanced|samantha|alex|microsoft/i.test(v.name)
-    );
-    if (premium) return premium;
-
-    // 2. Prefer network-delivered voices
-    const networkVoice = matchingVoices.find((v) => !v.localService);
-    if (networkVoice) return networkVoice;
-
-    // 3. Fallback to first matching voice
-    return matchingVoices[0];
-  }
-
-  public speak(text: string, languageCode: string = 'en-US'): void {
+  public async playBase64Audio(base64Data: string): Promise<void> {
     if (this.isMuted) return;
-    this.stopAndClear();
-
-    if (typeof window === 'undefined' || !window.speechSynthesis) return;
-
-    // Format LaTeX math and clean text for speech synthesis
-    const cleanText = TextFormattingService.formatForSpeech(text);
-    if (!cleanText) return;
-
-    this.currentUtterance = new SpeechSynthesisUtterance(cleanText);
-    this.currentUtterance.lang = languageCode;
-    this.currentUtterance.rate = 0.95; // Smooth natural speaking pace
-    this.currentUtterance.pitch = 1.0; // Natural warm pitch
-
-    const bestVoice = this.selectBestVoice(languageCode);
-    if (bestVoice) {
-      this.currentUtterance.voice = bestVoice;
+    
+    const ctx = this.getAudioContext();
+    if (ctx.state === 'suspended') {
+      await ctx.resume();
     }
 
-    this.currentUtterance.onstart = () => {
-      this.notifyPlaying(true);
-    };
+    const binaryString = window.atob(base64Data);
+    const len = binaryString.length;
+    const bytes = new Uint8Array(len);
+    for (let i = 0; i < len; i++) {
+      bytes[i] = binaryString.charCodeAt(i);
+    }
 
-    this.currentUtterance.onend = () => {
-      this.notifyPlaying(false);
-      this.currentUtterance = null;
-    };
+    const audioBuffer = await ctx.decodeAudioData(bytes.buffer);
+    this.audioQueue.push(audioBuffer);
+    
+    this.processQueue();
+  }
 
-    this.currentUtterance.onerror = () => {
-      this.notifyPlaying(false);
-      this.currentUtterance = null;
-    };
-
-    window.speechSynthesis.speak(this.currentUtterance);
+  private async processQueue(): Promise<void> {
+    if (this.isProcessingQueue || this.audioQueue.length === 0) return;
+    
+    this.isProcessingQueue = true;
+    this.notifyPlaying(true);
+    
+    while (this.audioQueue.length > 0) {
+      const buffer = this.audioQueue.shift();
+      if (!buffer) continue;
+      
+      await new Promise<void>((resolve) => {
+        const ctx = this.getAudioContext();
+        this.currentSource = ctx.createBufferSource();
+        this.currentSource.buffer = buffer;
+        this.currentSource.connect(ctx.destination);
+        
+        this.currentSource.onended = () => {
+          this.currentSource = null;
+          resolve();
+        };
+        
+        this.currentSource.start(0);
+      });
+    }
+    
+    this.isProcessingQueue = false;
+    this.notifyPlaying(false);
   }
 
   public stopAndClear(): void {
-    if (typeof window !== 'undefined' && window.speechSynthesis) {
-      window.speechSynthesis.cancel();
+    this.audioQueue = [];
+    if (this.currentSource) {
+      try {
+        this.currentSource.stop();
+        this.currentSource.disconnect();
+      } catch (e) {
+        // Ignore stop errors if already stopped
+      }
+      this.currentSource = null;
     }
+    
+    this.isProcessingQueue = false;
     this.notifyPlaying(false);
-    this.currentUtterance = null;
   }
 
   public setMuted(muted: boolean): void {
@@ -125,6 +116,10 @@ export class AudioPlayerService {
 
   public cleanup(): void {
     this.stopAndClear();
+    if (this.audioContext && this.audioContext.state !== 'closed') {
+      this.audioContext.close();
+      this.audioContext = null;
+    }
   }
 }
 

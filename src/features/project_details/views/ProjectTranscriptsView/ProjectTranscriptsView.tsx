@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { Files, User, Sparkles, SlidersHorizontal, X, Download, ChevronRight, ChevronLeft, FileText, FileCode, FileType } from 'lucide-react';
-import { useProjectDetailsContext } from '../../context/ProjectDetailsContext';
+import { useProjectDetailsStore } from '../../store/projectDetailsStore';
 import { Select } from '@/core/shared/components/Select/Select';
 import { TranscriptFilters } from '@/core/shared/components/TranscriptFilters/TranscriptFilters';
 import { ExportButton } from '@/core/shared/components/ExportButton/ExportButton';
@@ -12,7 +12,9 @@ import { TranscriptSenderFilter, TranscriptTimeFilter, TranscriptTimeSort } from
 import styles from '../ProjectViews.module.css';
 
 export const ProjectTranscriptsView = () => {
-  const { project, state, actions } = useProjectDetailsContext();
+  const project = useProjectDetailsStore(s => s.project);
+  const selectedTranscriptSessionId = useProjectDetailsStore(s => s.selectedTranscriptSessionId);
+  const setSelectedTranscriptSessionId = useProjectDetailsStore(s => s.setSelectedTranscriptSessionId);
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
   const [isMobileExportOpen, setIsMobileExportOpen] = useState(false);
   const [exportStep, setExportStep] = useState<'root' | 'filtered' | 'all'>('root');
@@ -33,8 +35,8 @@ export const ProjectTranscriptsView = () => {
     handleExport,
     handleExportAll,
   } = useTranscriptFilters({
-    sessionId: state.selectedTranscriptSessionId,
-    sessions: project.sessions || [],
+    sessionId: selectedTranscriptSessionId,
+    sessions: project?.sessions || [],
   });
 
   const formatTime = (isoString: string) => {
@@ -85,15 +87,15 @@ export const ProjectTranscriptsView = () => {
             <div className={styles.toolbarSelector}>
               <span className={styles.toolbarLabel}>Session Log</span>
               <Select
-                options={[{ value: '', label: 'Select session...' }, ...(project.sessions || []).map(s => ({ value: s.id, label: s.name }))]}
-                value={state.selectedTranscriptSessionId}
-                onChange={(e) => actions.setSelectedTranscriptSessionId(e.target.value)}
+                options={[{ value: '', label: 'Select session...' }, ...(project?.sessions || []).map(s => ({ value: s.id, label: s.name }))]}
+                value={selectedTranscriptSessionId}
+                onChange={(e) => setSelectedTranscriptSessionId(e.target.value)}
                 searchable={false}
                 variant="sm"
               />
             </div>
             
-            {state.selectedTranscriptSessionId && (
+            {selectedTranscriptSessionId && (
               <>
                 {/* Desktop-only Inline Filters */}
                 <div className={styles.desktopFiltersContainer}>
@@ -147,7 +149,7 @@ export const ProjectTranscriptsView = () => {
           
           {/* Chat Viewer Area */}
           <div className={styles.transcriptViewer}>
-            {!state.selectedTranscriptSessionId ? (
+            {!selectedTranscriptSessionId ? (
               <div className={styles.emptyTranscriptState}>
                 <p>Select a session to view its chat transcript.</p>
               </div>
@@ -187,7 +189,7 @@ export const ProjectTranscriptsView = () => {
           </div>
 
           {/* Pagination Controls */}
-          {state.selectedTranscriptSessionId && !isLoading && totalPages > 1 && (
+          {selectedTranscriptSessionId && !isLoading && totalPages > 1 && (
             <div className={styles.paginationRow}>
               <Pagination
                 currentPage={currentPage}

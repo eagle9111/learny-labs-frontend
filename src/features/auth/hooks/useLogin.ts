@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { CredentialResponse } from '@react-oauth/google';
 import { authService } from '../services/auth.service';
-import { useAuth } from '@/core/auth/AuthProvider';
+import { useAuthStore } from '@/core/store/authStore';
 import { LoginDebugData } from '../interfaces/auth.interface';
 
 export const useLogin = () => {
-  const { refreshUser } = useAuth();
+  const refreshUser = useAuthStore((state) => state.fetchUser);
   const [debugData, setDebugData] = useState<LoginDebugData | null>(null);
 
   const processSuccessfulLogin = async (credentialResponse: CredentialResponse) => {

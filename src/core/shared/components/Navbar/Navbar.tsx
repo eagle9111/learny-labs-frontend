@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { useAuth } from '@/core/auth/AuthProvider';
+import { useAuthStore } from '@/core/store/authStore';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { LogOut, Home, ArrowLeft, Menu, X, Plus } from 'lucide-react';
@@ -27,7 +27,8 @@ export const Navbar: React.FC<NavbarProps> = ({
   onMenuToggle,
   hideMenuOnDesktop = false
 }) => {
-  const { user, logoutUser } = useAuth();
+  const user = useAuthStore((state) => state.user);
+  const logoutUser = useAuthStore((state) => state.logoutUser);
   const pathname = usePathname();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 

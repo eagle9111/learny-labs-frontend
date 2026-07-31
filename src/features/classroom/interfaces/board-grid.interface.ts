@@ -14,7 +14,9 @@ export interface BoardGridItem {
 
 export interface BoardGridUpdateEvent {
   type: 'board_grid_update';
-  content: string;
+  action?: 'add' | 'remove' | 'clear';
+  id?: string;
+  content?: string;
   content_type?: BoardContentType;
   priority?: BoardPriority;
   title?: string;

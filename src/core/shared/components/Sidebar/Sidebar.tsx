@@ -1,5 +1,5 @@
 'use client';
-import { useAuth } from '@/core/auth/AuthProvider';
+import { useAuthStore } from '@/core/store/authStore';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { PanelLeftClose, MoreHorizontal, LogOut } from 'lucide-react';
@@ -14,7 +14,7 @@ interface SidebarProps {
 }
 
 export const Sidebar = ({ isCollapsed, toggleCollapse }: SidebarProps) => {
-  const { user, logoutUser } = useAuth();
+  const user = useAuthStore((state) => state.user);
   const pathname = usePathname();
 
   if (!user) return null;

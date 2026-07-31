@@ -4,7 +4,7 @@ import { sessionSetupApiService } from '../services/session_setup_api.service';
 import { SessionFileService } from '../services/session_file.service';
 import { uploadProjectDocument } from '@/core/services/project.service';
 import { showAlert } from '@/core/shared/alert';
-import { useConfirm } from '@/core/contexts/ConfirmDialogContext';
+import { useConfirmDialogStore } from '@/core/store/confirmDialogStore';
 
 export const useSessionFileDropzone = (
   documents: any[],
@@ -13,7 +13,7 @@ export const useSessionFileDropzone = (
   sessionId?: string,
   projectId?: string
 ) => {
-  const { confirm } = useConfirm();
+  const confirm = useConfirmDialogStore((state) => state.confirm);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isUploading, setIsUploading] = useState(false);
   const [uploadingFiles, setUploadingFiles] = useState<Record<string, { progress: number, timeLeft: number | null }>>({});
