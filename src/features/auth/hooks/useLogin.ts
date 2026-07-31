@@ -16,6 +16,11 @@ export const useLogin = () => {
       
       const data = await authService.loginWithGoogle(token);
       
+      // Set the client-side logged_in cookie so the AuthProvider knows to fetch the user
+      if (typeof document !== 'undefined') {
+        document.cookie = "logged_in=true; path=/; max-age=" + (30 * 24 * 60 * 60) + "; SameSite=Lax; Secure";
+      }
+
       setDebugData({
         googleCredential: credentialResponse,
         backendResponse: data

@@ -393,6 +393,16 @@
   color: var(--color-text-primary, #111827);
 }
 
+.desktopBackBtn {
+  margin-right: 8px;
+}
+
+@media (max-width: 768px) {
+  .desktopBackBtn {
+    display: none !important;
+  }
+}
+
 .divider {
   width: 1.5px;
   height: 24px;
@@ -410,11 +420,11 @@
 }
 
 .title {
-  font-size: 1.1rem;
-  font-weight: 700;
+  font-size: 0.9rem;
+  font-weight: 600;
   color: var(--color-text-primary, #111827);
   margin: 0;
-  letter-spacing: -0.3px;
+  letter-spacing: -0.2px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -433,15 +443,18 @@
 
 /* Responsive Media Queries */
 @media (max-width: 768px) {
+  .menuToggleBtn {
+    display: flex;
+  }
   .header {
-    padding: 0 16px;
-    height: 60px;
+    padding: 0 14px;
+    height: 52px;
   }
   .logoText {
-    font-size: 1rem;
+    font-size: 0.95rem;
   }
   .rightSection {
-    gap: 12px;
+    gap: 10px;
   }
   
   /* Hide desktop components */
@@ -454,18 +467,15 @@
   .desktopActions {
     display: none;
   }
-  
-  /* Show mobile hamburger toggle */
-  .menuToggleBtn {
-    display: flex;
-  }
 
   /* Show mobile sub-header (double navbar) */
   .subHeader {
     display: flex;
     position: sticky;
-    top: 60px;
+    top: 52px;
     z-index: 49;
+    height: 44px;
+    padding: 0 14px;
   }
 
   /* Compact button styling inside mobile subHeader actions */
@@ -473,11 +483,11 @@
     display: none !important;
   }
   .subHeaderActions button {
-    padding: 8px !important;
+    padding: 6px !important;
     gap: 0 !important;
     border-radius: 50% !important;
-    width: 38px !important;
-    height: 38px !important;
+    width: 34px !important;
+    height: 34px !important;
     justify-content: center !important;
   }
 }

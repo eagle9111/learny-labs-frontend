@@ -13,7 +13,7 @@ export const classroomApiService = {
     return await fetchSessionApi(id);
   },
   fetchSessionTranscripts: async (id: string): Promise<SessionTranscript[]> => {
-    return await fetchSessionTranscriptsApi(id);
+    return await fetchSessionTranscriptsApi(id) as SessionTranscript[];
   },
   fetchSessionBoardNotes: async (id: string): Promise<SessionBoardNote[]> => {
     return await fetchSessionBoardNotesApi(id);

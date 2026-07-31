@@ -82,6 +82,39 @@
   background-color: #b91c1c;
 }
 
+.confirmBtn:disabled, .cancelBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.verificationContainer {
+  margin-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.verificationPrompt {
+  font-size: 0.85rem;
+  color: var(--color-text-secondary, #6b7280);
+}
+
+.verificationInput {
+  width: 100%;
+  padding: 10px 12px;
+  font-size: 0.95rem;
+  border: 1px solid var(--color-border-strong, #e5e7eb);
+  border-radius: 6px;
+  background-color: var(--color-surface-elevated, #ffffff);
+  color: var(--color-text-primary, #111827);
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.verificationInput:focus {
+  border-color: var(--color-border-focus, #111827);
+}
+
 @keyframes fadeIn {
   from { opacity: 0; }
   to { opacity: 1; }

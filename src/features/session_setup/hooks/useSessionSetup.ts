@@ -87,7 +87,7 @@ export const useSessionSetup = (initialSession?: Project | null, _onClose?: () =
 
       const project = await createProject(payload);
       showAlert.success('Project created successfully!');
-      router.push(`/sessions/${project.id}/options`);
+      router.push('/');
     } catch (err: unknown) {
       console.error(err);
     } finally {

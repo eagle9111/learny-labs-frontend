@@ -1,6 +1,6 @@
 import { AxiosProgressEvent } from 'axios';
 import { getRequest, postRequest, patchRequest, deleteRequest } from '@/core/apis/api_helpers';
-import { Session, SessionTranscript, SessionBoardNote, ProjectDocument } from '../interfaces/session.interface';
+import { Session, SessionTranscript, SessionBoardNote, ProjectDocument, PaginatedTranscriptsResponse } from '../interfaces/session.interface';
 import { SessionOptions } from '../interfaces/session-ui.interface';
 
 export const uploadDocument = async (
@@ -60,8 +60,31 @@ export const deleteDocumentAPI = async (documentId: string): Promise<unknown> =>
   return deleteRequest<unknown>(`/documents/${documentId}`);
 };
 
-export const fetchSessionTranscripts = async (id: string): Promise<SessionTranscript[]> => {
-  return getRequest<SessionTranscript[]>(`/sessions/${id}/transcripts`);
+export const fetchSessionTranscripts = async (
+  id: string,
+  params?: {
+    page?: number;
+    page_size?: number;
+    sender?: string;
+    time_filter?: string;
+    order?: string;
+  }
+): Promise<SessionTranscript[] | PaginatedTranscriptsResponse> => {
+  let url = `/sessions/${id}/transcripts`;
+  if (params) {
+    const query = new URLSearchParams();
+    if (params.page !== undefined) query.append('page', params.page.toString());
+    if (params.page_size !== undefined) query.append('page_size', params.page_size.toString());
+    if (params.sender) query.append('sender', params.sender);
+    if (params.time_filter) query.append('time_filter', params.time_filter);
+    if (params.order) query.append('order', params.order);
+    
+    const queryString = query.toString();
+    if (queryString) {
+      url += `?${queryString}`;
+    }
+  }
+  return getRequest<SessionTranscript[] | PaginatedTranscriptsResponse>(url);
 };
 
 export const fetchSessionBoardNotes = async (id: string): Promise<SessionBoardNote[]> => {
@@ -71,3 +94,14 @@ export const fetchSessionBoardNotes = async (id: string): Promise<SessionBoardNo
 export const fetchSessionDocuments = async (id: string): Promise<ProjectDocument[]> => {
   return getRequest<ProjectDocument[]>(`/sessions/${id}/documents`);
 };
+
+export const deleteSessionAPI = async (id: string): Promise<unknown> => {
+  return deleteRequest<unknown>(`/sessions/${id}`);
+};
+
+export const downloadSessionTranscriptsExport = async (id: string, format: string): Promise<Blob> => {
+  return getRequest<Blob>(`/sessions/${id}/transcripts/export?format=${format}`, {
+    responseType: 'blob'
+  });
+};
+

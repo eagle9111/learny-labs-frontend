@@ -73,3 +73,30 @@ export interface SessionBoardNote {
   content: string;
   created_at: string;
 }
+
+export enum TranscriptSenderFilter {
+  BOTH = 'both',
+  ONLY_ME = 'only_me',
+  ONLY_AI = 'only_ai',
+}
+
+export enum TranscriptTimeSort {
+  NEWEST = 'newest',
+  OLDEST = 'oldest',
+}
+
+export enum TranscriptTimeFilter {
+  ALL_TIME = 'all_time',
+  TODAY = 'today',
+  YESTERDAY = 'yesterday',
+  LAST_7_DAYS = 'last_7_days',
+}
+
+export interface PaginatedTranscriptsResponse {
+  items: SessionTranscript[];
+  total: number;
+  page: number;
+  page_size: number;
+}
+
+

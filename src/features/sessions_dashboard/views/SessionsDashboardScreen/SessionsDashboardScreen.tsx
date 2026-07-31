@@ -18,31 +18,33 @@ export const SessionsDashboardScreen: React.FC = () => {
       <Navbar title="Projects" />
 
       <div className={styles.scrollArea}>
-        {/* Page header row — title on mobile + New Project button */}
-        <div className={styles.header}>
-          <h2 className={styles.pageTitle}>Projects</h2>
-          <button className={styles.newProjectBtn} onClick={() => router.push('/sessions/new')}>
-            <Plus size={16} />
-            <span>New Project</span>
-          </button>
-        </div>
+        <div className={styles.contentWrapper}>
+          {/* Page header row — title on mobile + New Project button */}
+          <div className={styles.header}>
+            <h2 className={styles.pageTitle}>Projects</h2>
+            <button className={styles.newProjectBtn} onClick={() => router.push('/sessions/new')}>
+              <Plus size={16} />
+              <span>New Project</span>
+            </button>
+          </div>
 
-        {isLoading ? (
-          <div style={{ display: 'flex', justifyContent: 'center', padding: '40px', color: 'var(--color-text-secondary)' }}>
-            Loading projects...
-          </div>
-        ) : (
-          <div className={styles.grid}>
-            {projects.map((project) => (
-              <SessionCard 
-                key={project.id}
-                project={project}
-                onClick={() => router.push(`/sessions/${project.id}/options`)}
-              />
-            ))}
-            <AddProjectCard onClick={() => router.push('/sessions/new')} />
-          </div>
-        )}
+          {isLoading ? (
+            <div className={styles.loadingContainer}>
+              Loading projects...
+            </div>
+          ) : (
+            <div className={styles.grid}>
+              {projects.map((project) => (
+                <SessionCard 
+                  key={project.id}
+                  project={project}
+                  onClick={() => router.push(`/sessions/${project.id}/options`)}
+                />
+              ))}
+              <AddProjectCard onClick={() => router.push('/sessions/new')} />
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

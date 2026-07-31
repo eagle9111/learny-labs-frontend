@@ -1,0 +1,139 @@
+'use client';
+
+import { useState, useMemo, useEffect } from 'react';
+import { SessionTranscript, Session, TranscriptSenderFilter, TranscriptTimeSort, TranscriptTimeFilter, PaginatedTranscriptsResponse } from '@/core/interfaces/session.interface';
+import { fetchSessionTranscripts, downloadSessionTranscriptsExport } from '@/core/services/session.service';
+import { exportTranscripts } from '@/core/services/export.service';
+import { showAlert } from '@/core/shared/alert';
+
+export interface UseTranscriptFiltersProps {
+  sessionId: string;
+  sessions: Session[];
+}
+
+export const useTranscriptFilters = ({
+  sessionId,
+  sessions,
+}: UseTranscriptFiltersProps) => {
+  const [senderFilter, setSenderFilter] = useState<TranscriptSenderFilter>(TranscriptSenderFilter.BOTH);
+  const [timeFilter, setTimeFilter] = useState<TranscriptTimeFilter>(TranscriptTimeFilter.ALL_TIME);
+  const [timeSort, setTimeSort] = useState<TranscriptTimeSort>(TranscriptTimeSort.OLDEST);
+  const [currentPage, setCurrentPage] = useState<number>(1);
+  const [transcripts, setTranscripts] = useState<SessionTranscript[]>([]);
+  const [totalCount, setTotalCount] = useState<number>(0);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+  
+  const pageSize = 10; // Messages per page
+
+  // Reset page when session, senderFilter, timeFilter, or sorting changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [sessionId, senderFilter, timeFilter, timeSort]);
+
+  // Fetch paginated and filtered transcripts from backend
+  useEffect(() => {
+    if (!sessionId) {
+      setTranscripts([]);
+      setTotalCount(0);
+      return;
+    }
+
+    let isMounted = true;
+    setIsLoading(true);
+
+    fetchSessionTranscripts(sessionId, {
+      page: currentPage,
+      page_size: pageSize,
+      sender: senderFilter,
+      time_filter: timeFilter,
+      order: timeSort === TranscriptTimeSort.NEWEST ? 'desc' : 'asc',
+    })
+      .then((res) => {
+        if (!isMounted) return;
+        const data = res as PaginatedTranscriptsResponse;
+        setTranscripts(data.items || []);
+        setTotalCount(data.total || 0);
+      })
+      .catch((err) => {
+        console.error('Failed to load transcripts:', err);
+        showAlert.error('Failed to load transcripts');
+      })
+      .finally(() => {
+        if (isMounted) setIsLoading(false);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [sessionId, senderFilter, timeFilter, timeSort, currentPage]);
+
+  // Find the selected session object for metadata (like the session name)
+  const currentSession = useMemo(() => {
+    return sessions.find(s => s.id === sessionId);
+  }, [sessions, sessionId]);
+
+  const totalPages = useMemo(() => {
+    return Math.max(1, Math.ceil(totalCount / pageSize));
+  }, [totalCount, pageSize]);
+
+  // Export functionality using dedicated export service
+  const handleExport = async (format: 'txt' | 'json' | 'md') => {
+    if (!currentSession || !sessionId) return;
+    try {
+      setIsLoading(true);
+      const res = await fetchSessionTranscripts(sessionId, {
+        sender: senderFilter,
+        time_filter: timeFilter,
+        order: timeSort === TranscriptTimeSort.NEWEST ? 'desc' : 'asc',
+      });
+      const allTranscripts = res as SessionTranscript[];
+      exportTranscripts(allTranscripts, currentSession.name, format);
+      showAlert.success('Transcript exported successfully');
+    } catch (err) {
+      console.error('Failed to export:', err);
+      showAlert.error('Failed to export transcript');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleExportAll = async (format: 'txt' | 'json' | 'md') => {
+    if (!currentSession || !sessionId) return;
+    try {
+      setIsLoading(true);
+      const blob = await downloadSessionTranscriptsExport(sessionId, format);
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `transcript_${currentSession.name.replace(/\s+/g, '_').toLowerCase()}.${format}`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+      showAlert.success('Entire chat transcript exported successfully');
+    } catch (err) {
+      console.error('Failed to export all:', err);
+      showAlert.error('Failed to export entire transcript');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return {
+    senderFilter,
+    setSenderFilter,
+    timeFilter,
+    setTimeFilter,
+    timeSort,
+    setTimeSort,
+    currentPage,
+    setCurrentPage,
+    totalPages,
+    transcripts,
+    isLoading,
+    hasTranscripts: totalCount > 0,
+    handleExport,
+    handleExportAll,
+    currentSessionName: currentSession?.name || '',
+  };
+};

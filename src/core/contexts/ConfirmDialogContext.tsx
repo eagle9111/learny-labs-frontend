@@ -9,6 +9,8 @@ interface ConfirmOptions {
   cancelText?: string;
   isDestructive?: boolean;
   action?: () => Promise<void>;
+  requiredInputText?: string;
+  placeholderText?: string;
 }
 
 interface ConfirmDialogContextType {

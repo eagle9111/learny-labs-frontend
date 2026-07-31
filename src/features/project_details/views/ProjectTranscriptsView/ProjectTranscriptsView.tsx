@@ -1,0 +1,302 @@
+'use client';
+
+import React, { useState } from 'react';
+import { Files, User, Sparkles, SlidersHorizontal, X, Download, ChevronRight, ChevronLeft, FileText, FileCode, FileType } from 'lucide-react';
+import { useProjectDetailsContext } from '../../context/ProjectDetailsContext';
+import { Select } from '@/core/shared/components/Select/Select';
+import { TranscriptFilters } from '@/core/shared/components/TranscriptFilters/TranscriptFilters';
+import { ExportButton } from '@/core/shared/components/ExportButton/ExportButton';
+import { Pagination } from '@/core/shared/components/Pagination/Pagination';
+import { useTranscriptFilters } from '../../hooks/useTranscriptFilters';
+import { TranscriptSenderFilter, TranscriptTimeFilter, TranscriptTimeSort } from '@/core/interfaces/session.interface';
+import styles from '../ProjectViews.module.css';
+
+export const ProjectTranscriptsView = () => {
+  const { project, state, actions } = useProjectDetailsContext();
+  const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
+  const [isMobileExportOpen, setIsMobileExportOpen] = useState(false);
+  const [exportStep, setExportStep] = useState<'root' | 'filtered' | 'all'>('root');
+
+  const {
+    senderFilter,
+    setSenderFilter,
+    timeFilter,
+    setTimeFilter,
+    timeSort,
+    setTimeSort,
+    currentPage,
+    setCurrentPage,
+    totalPages,
+    transcripts,
+    isLoading,
+    hasTranscripts,
+    handleExport,
+    handleExportAll,
+  } = useTranscriptFilters({
+    sessionId: state.selectedTranscriptSessionId,
+    sessions: project.sessions || [],
+  });
+
+  const formatTime = (isoString: string) => {
+    try {
+      const d = new Date(isoString);
+      return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    } catch {
+      return '';
+    }
+  };
+
+  const isAnyFilterActive = 
+    senderFilter !== TranscriptSenderFilter.BOTH ||
+    timeFilter !== TranscriptTimeFilter.ALL_TIME ||
+    timeSort !== TranscriptTimeSort.OLDEST;
+
+  const handleMobileExportFormat = (type: 'filtered' | 'all', format: 'txt' | 'json' | 'md') => {
+    if (type === 'filtered') {
+      handleExport(format);
+    } else {
+      handleExportAll(format);
+    }
+    setIsMobileExportOpen(false);
+    setExportStep('root');
+  };
+
+  const openMobileExport = () => {
+    setExportStep('root');
+    setIsMobileExportOpen(true);
+  };
+
+  const closeMobileExport = () => {
+    setIsMobileExportOpen(false);
+    setExportStep('root');
+  };
+
+  return (
+    <div className={styles.transcriptsTabContent}>
+      <div className={styles.transcriptsSidebarCard}>
+        <div className={styles.sidebarCardHeader}>
+          <Files size={16} />
+          <h3>Transcripts Logs</h3>
+        </div>
+        <div className={styles.transcriptsSidebarCardBody}>
+          
+          {/* Unified Premium Controls Toolbar */}
+          <div className={styles.transcriptsToolbar}>
+            <div className={styles.toolbarSelector}>
+              <span className={styles.toolbarLabel}>Session Log</span>
+              <Select
+                options={[{ value: '', label: 'Select session...' }, ...(project.sessions || []).map(s => ({ value: s.id, label: s.name }))]}
+                value={state.selectedTranscriptSessionId}
+                onChange={(e) => actions.setSelectedTranscriptSessionId(e.target.value)}
+                searchable={false}
+                variant="sm"
+              />
+            </div>
+            
+            {state.selectedTranscriptSessionId && (
+              <>
+                {/* Desktop-only Inline Filters */}
+                <div className={styles.desktopFiltersContainer}>
+                  <TranscriptFilters
+                    senderFilter={senderFilter}
+                    onSenderFilterChange={setSenderFilter}
+                    timeFilter={timeFilter}
+                    onTimeFilterChange={setTimeFilter}
+                    timeSort={timeSort}
+                    onTimeSortChange={setTimeSort}
+                    disabled={isLoading}
+                    variant="sm"
+                  />
+                </div>
+                
+                {/* Actions Toolbar */}
+                <div className={styles.toolbarActions}>
+                  {/* Filter button — mobile only, hidden on desktop */}
+                  <button
+                    className={`${styles.mobileFilterBtn} ${isAnyFilterActive ? styles.mobileFilterBtnActive : ''}`}
+                    onClick={() => setIsMobileFilterOpen(true)}
+                    aria-label="Filter transcripts"
+                  >
+                    <SlidersHorizontal size={16} />
+                    <span>Filter</span>
+                  </button>
+
+                  {/* Desktop export button */}
+                  <div className={styles.desktopExportBtn}>
+                    <ExportButton
+                      onExport={handleExport}
+                      onExportAll={handleExportAll}
+                      disabled={isLoading || transcripts.length === 0}
+                    />
+                  </div>
+
+                  {/* Mobile export button — opens slide-up sheet */}
+                  <button
+                    className={styles.mobileExportBtn}
+                    onClick={openMobileExport}
+                    disabled={isLoading || transcripts.length === 0}
+                    aria-label="Export chat"
+                  >
+                    <Download size={16} />
+                    <span>Export</span>
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+          
+          {/* Chat Viewer Area */}
+          <div className={styles.transcriptViewer}>
+            {!state.selectedTranscriptSessionId ? (
+              <div className={styles.emptyTranscriptState}>
+                <p>Select a session to view its chat transcript.</p>
+              </div>
+            ) : isLoading ? (
+              <div className={styles.shimmerContainer}>
+                <div className={`${styles.shimmerBubble} ${styles.shimmerLeft}`} />
+                <div className={`${styles.shimmerBubble} ${styles.shimmerRight}`} />
+                <div className={`${styles.shimmerBubble} ${styles.shimmerLeft}`} />
+              </div>
+            ) : !hasTranscripts ? (
+              <div className={styles.emptyTranscriptState}>
+                <p>No messages matching filters found.</p>
+              </div>
+            ) : (
+              <div className={styles.transcriptMessagesList}>
+                {transcripts.map((t) => (
+                  <div key={t.id} className={`${styles.transcriptBubble} ${t.sender === 'user' ? styles.bubbleUser : styles.bubbleAi}`}>
+                    <div className={`${styles.bubbleHeader} ${t.sender === 'user' ? styles.bubbleHeaderUser : styles.bubbleHeaderAi}`}>
+                      {t.sender === 'user' ? (
+                        <>
+                          <User size={12} />
+                          <span>You</span>
+                        </>
+                      ) : (
+                        <>
+                          <Sparkles size={12} />
+                          <span>Tutor</span>
+                        </>
+                      )}
+                      <span className={styles.bubbleTime}>{formatTime(t.created_at)}</span>
+                    </div>
+                    <div className={styles.bubbleText}>{t.text}</div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Pagination Controls */}
+          {state.selectedTranscriptSessionId && !isLoading && totalPages > 1 && (
+            <div className={styles.paginationRow}>
+              <Pagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                onPageChange={setCurrentPage}
+              />
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Mobile Filter Slide-Up Modal */}
+      {isMobileFilterOpen && (
+        <>
+          <div className={styles.filterModalOverlay} onClick={() => setIsMobileFilterOpen(false)} />
+          <div className={styles.filterModalContent}>
+            <div className={styles.filterModalHeader}>
+              <h4>Filter & Sort</h4>
+              <button className={styles.closeModalBtn} onClick={() => setIsMobileFilterOpen(false)}>
+                <X size={20} />
+              </button>
+            </div>
+            <div className={styles.filterModalBody}>
+              <TranscriptFilters
+                senderFilter={senderFilter}
+                onSenderFilterChange={setSenderFilter}
+                timeFilter={timeFilter}
+                onTimeFilterChange={setTimeFilter}
+                timeSort={timeSort}
+                onTimeSortChange={setTimeSort}
+                disabled={isLoading}
+              />
+            </div>
+            <div className={styles.filterModalFooter}>
+              <button className={styles.applyFiltersBtn} onClick={() => setIsMobileFilterOpen(false)}>
+                Apply Filters
+              </button>
+            </div>
+          </div>
+        </>
+      )}
+
+      {/* Mobile Export Slide-Up Modal */}
+      {isMobileExportOpen && (
+        <>
+          <div className={styles.filterModalOverlay} onClick={closeMobileExport} />
+          <div className={styles.filterModalContent}>
+            <div className={styles.filterModalHeader}>
+              {exportStep !== 'root' ? (
+                <button className={styles.exportModalBackBtn} onClick={() => setExportStep('root')}>
+                  <ChevronLeft size={18} />
+                  <span>Back</span>
+                </button>
+              ) : (
+                <h4>Export Chat</h4>
+              )}
+              <button className={styles.closeModalBtn} onClick={closeMobileExport}>
+                <X size={20} />
+              </button>
+            </div>
+
+            {exportStep === 'root' && (
+              <div className={styles.exportModalList}>
+                <button className={styles.exportModalItem} onClick={() => setExportStep('filtered')}>
+                  <div className={styles.exportModalItemContent}>
+                    <span className={styles.exportModalItemTitle}>Export Filtered View</span>
+                    <span className={styles.exportModalItemSub}>Current page & filters applied</span>
+                  </div>
+                  <ChevronRight size={18} className={styles.exportModalArrow} />
+                </button>
+                <button className={styles.exportModalItem} onClick={() => setExportStep('all')}>
+                  <div className={styles.exportModalItemContent}>
+                    <span className={styles.exportModalItemTitle}>Export Entire Chat</span>
+                    <span className={styles.exportModalItemSub}>All messages in this session</span>
+                  </div>
+                  <ChevronRight size={18} className={styles.exportModalArrow} />
+                </button>
+              </div>
+            )}
+
+            {(exportStep === 'filtered' || exportStep === 'all') && (
+              <div className={styles.exportModalList}>
+                <p className={styles.exportFormatLabel}>Choose format</p>
+                <button className={styles.exportModalItem} onClick={() => handleMobileExportFormat(exportStep, 'txt')}>
+                  <FileText size={20} className={styles.exportFormatIcon} />
+                  <div className={styles.exportModalItemContent}>
+                    <span className={styles.exportModalItemTitle}>Text File</span>
+                    <span className={styles.exportModalItemSub}>.txt — plain readable text</span>
+                  </div>
+                </button>
+                <button className={styles.exportModalItem} onClick={() => handleMobileExportFormat(exportStep, 'md')}>
+                  <FileType size={20} className={styles.exportFormatIcon} />
+                  <div className={styles.exportModalItemContent}>
+                    <span className={styles.exportModalItemTitle}>Markdown</span>
+                    <span className={styles.exportModalItemSub}>.md — formatted document</span>
+                  </div>
+                </button>
+                <button className={styles.exportModalItem} onClick={() => handleMobileExportFormat(exportStep, 'json')}>
+                  <FileCode size={20} className={styles.exportFormatIcon} />
+                  <div className={styles.exportModalItemContent}>
+                    <span className={styles.exportModalItemTitle}>JSON</span>
+                    <span className={styles.exportModalItemSub}>.json — structured data</span>
+                  </div>
+                </button>
+              </div>
+            )}
+          </div>
+        </>
+      )}
+    </div>
+  );
+};

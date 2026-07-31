@@ -359,6 +359,9 @@
   font-size: 0.95rem;
   cursor: pointer;
   transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 .btnSecondary {
   background: transparent;
@@ -378,5 +381,62 @@
 .btnPrimary:hover {
   background: var(--color-brand-primary-hover, #4f46e5);
   transform: translateY(-1px);
+}
+
+.stepContent {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-height: 180px;
+}
+
+@media (max-width: 640px) {
+  .stepContent {
+    min-height: 270px;
+  }
+}
+
+.formGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.formGroup label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.formGroup label span {
+  color: var(--color-error, #ef4444);
+}
+
+.gridTwoColumns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+@media (max-width: 640px) {
+  .gridTwoColumns {
+    grid-template-columns: 1fr;
+  }
+}
+
+.halfWidth {
+  width: 50%;
+  padding-right: 10px;
+}
+
+@media (max-width: 640px) {
+  .halfWidth {
+    width: 100%;
+    padding-right: 0;
+  }
+}
+
+.hidden {
+  visibility: hidden;
 }
 

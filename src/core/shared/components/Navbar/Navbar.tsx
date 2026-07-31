@@ -15,9 +15,10 @@ interface NavbarProps {
   onBack?: () => void;
   actions?: React.ReactNode;
   mobileActions?: DropdownItem[];
+  onMenuToggle?: () => void;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ title, onBack, actions, mobileActions }) => {
+export const Navbar: React.FC<NavbarProps> = ({ title, onBack, actions, mobileActions, onMenuToggle }) => {
   const { user, logoutUser } = useAuth();
   const pathname = usePathname();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -28,13 +29,20 @@ export const Navbar: React.FC<NavbarProps> = ({ title, onBack, actions, mobileAc
     <>
       <header className={styles.header}>
         <div className={styles.leftSection}>
+          {/* Desktop Back button on max left */}
+          {onBack && (
+            <button className={`${styles.backBtn} ${styles.desktopBackBtn}`} onClick={onBack} aria-label="Go back">
+              <ArrowLeft size={20} />
+            </button>
+          )}
+
           {/* Mobile hamburger menu toggle */}
           <button 
             className={styles.menuToggleBtn} 
-            onClick={() => setIsMenuOpen(!isMenuOpen)}
+            onClick={onMenuToggle || (() => setIsMenuOpen(!isMenuOpen))}
             aria-label="Toggle menu"
           >
-            {isMenuOpen ? <X size={22} /> : <Menu size={22} />}
+            {isMenuOpen || (onMenuToggle && isMenuOpen) ? <X size={22} /> : <Menu size={22} />}
           </button>
 
           <Link href="/" className={styles.logoContainer}>
@@ -42,13 +50,8 @@ export const Navbar: React.FC<NavbarProps> = ({ title, onBack, actions, mobileAc
             <span className={styles.logoText}>Learny Labs</span>
           </Link>
 
-          {/* Desktop Title & Back button */}
+          {/* Desktop Title */}
           <div className={styles.desktopTitleGroup}>
-            {onBack && (
-              <button className={styles.backBtn} onClick={onBack} aria-label="Go back">
-                <ArrowLeft size={20} />
-              </button>
-            )}
             {title && (
               <>
                 <div className={styles.divider} />
@@ -65,16 +68,6 @@ export const Navbar: React.FC<NavbarProps> = ({ title, onBack, actions, mobileAc
         </div>
 
         <div className={styles.rightSection}>
-          {/* Desktop Navigation Links */}
-          <nav className={styles.desktopNav}>
-            <Link 
-              href="/" 
-              className={`${styles.navLink} ${pathname === '/' ? styles.navLinkActive : ''}`}
-            >
-              <Home size={16} />
-              <span>Home</span>
-            </Link>
-          </nav>
 
           {/* Desktop Actions */}
           {actions && (

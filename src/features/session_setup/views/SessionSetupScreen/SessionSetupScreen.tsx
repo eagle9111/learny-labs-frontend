@@ -50,10 +50,10 @@ export const SessionSetupScreen: React.FC<SessionSetupScreenProps> = ({ editSess
             
             {/* STEP 1: Basic Info */}
             {state.step === 1 && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+              <div className={styles.stepContent}>
                 <div className={styles.formGroup}>
-                  <label style={{ fontSize: '14px', fontWeight: 600, color: 'var(--color-text-primary)' }}>
-                    Project Name <span style={{ color: '#ef4444' }}>*</span>
+                  <label>
+                    Project Name <span>*</span>
                   </label>
                   <input
                     type="text"
@@ -66,8 +66,8 @@ export const SessionSetupScreen: React.FC<SessionSetupScreenProps> = ({ editSess
                 </div>
 
                 <div className={styles.formGroup}>
-                  <label style={{ fontSize: '14px', fontWeight: 600, color: 'var(--color-text-primary)' }}>
-                    Subject <span style={{ color: '#ef4444' }}>*</span>
+                  <label>
+                    Subject <span>*</span>
                   </label>
                   <input
                     type="text"
@@ -83,8 +83,8 @@ export const SessionSetupScreen: React.FC<SessionSetupScreenProps> = ({ editSess
 
             {/* STEP 2: Tutor Settings */}
             {state.step === 2 && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
+              <div className={styles.stepContent}>
+                <div className={styles.gridTwoColumns}>
                   <Select
                     label="Language"
                     tooltip="The primary language the AI tutor should speak."
@@ -104,7 +104,7 @@ export const SessionSetupScreen: React.FC<SessionSetupScreenProps> = ({ editSess
                   />
                 </div>
 
-                <div style={{ width: '50%', paddingRight: '10px' }}>
+                <div className={styles.halfWidth}>
                   <Select
                     label="Prior Knowledge"
                     tooltip="How familiar are you with this topic? This helps the AI adjust its explanations."
@@ -119,8 +119,8 @@ export const SessionSetupScreen: React.FC<SessionSetupScreenProps> = ({ editSess
 
             {/* STEP 3: Scope & Objectives */}
             {state.step === 3 && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
+              <div className={styles.stepContent}>
+                <div className={styles.gridTwoColumns}>
                   <Select
                     label="Grade Level"
                     tooltip="Select your target academic grade level."
@@ -146,15 +146,9 @@ export const SessionSetupScreen: React.FC<SessionSetupScreenProps> = ({ editSess
             <div className={styles.wizardFooter}>
               <button 
                 type="button" 
-                className={`${styles.navButton} ${styles.btnSecondary}`}
+                className={`${styles.navButton} ${styles.btnSecondary} ${state.step === 1 ? styles.hidden : ''}`}
                 onClick={actions.prevStep}
                 disabled={state.isLoading}
-                style={{ 
-                  display: 'flex', 
-                  alignItems: 'center', 
-                  gap: '8px',
-                  visibility: state.step > 1 ? 'visible' : 'hidden'
-                }}
               >
                 <ArrowLeft size={16} /> Back
               </button>
@@ -165,7 +159,6 @@ export const SessionSetupScreen: React.FC<SessionSetupScreenProps> = ({ editSess
                   type="button" 
                   className={`${styles.navButton} ${styles.btnPrimary}`}
                   onClick={actions.nextStep}
-                  style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
                 >
                   Next <ArrowRight size={16} />
                 </button>
@@ -176,7 +169,6 @@ export const SessionSetupScreen: React.FC<SessionSetupScreenProps> = ({ editSess
                   form="setup-form"
                   className={`${styles.navButton} ${styles.btnPrimary}`}
                   disabled={state.isLoading}
-                  style={{ display: 'flex', alignItems: 'center', gap: '8px' }}
                 >
                   {state.isLoading ? (
                     <>

@@ -3,17 +3,25 @@ import { InfoTooltip } from '../InfoTooltip/InfoTooltip';
 import styles from './Select.module.css';
 import { ChevronDown, Check } from 'lucide-react';
 
+interface SelectChangeEvent {
+  target: {
+    value: string;
+    name?: string;
+  };
+}
+
 interface SelectProps extends Omit<React.SelectHTMLAttributes<HTMLSelectElement>, 'onChange'> {
   options: { value: string; label: string }[];
   label?: string;
   error?: string;
   tooltip?: string;
-  onChange?: (e: any) => void;
+  onChange?: (e: SelectChangeEvent) => void;
   value?: string;
   disabled?: boolean;
   required?: boolean;
   searchable?: boolean;
   allowCustomWriteIn?: boolean;
+  variant?: 'sm' | 'md';
 }
 
 export const Select: React.FC<SelectProps> = ({ 
@@ -27,8 +35,10 @@ export const Select: React.FC<SelectProps> = ({
   disabled, 
   searchable = true,
   allowCustomWriteIn = false,
+  variant = 'md',
   ...props 
 }) => {
+  const isSmall = variant === 'sm';
   const [isOpen, setIsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const containerRef = useRef<HTMLDivElement>(null);
@@ -87,12 +97,15 @@ export const Select: React.FC<SelectProps> = ({
       <div 
         className={`${styles.selectWrapper} ${isOpen ? styles.isOpen : ''} ${error ? styles.selectError : ''} ${disabled ? styles.selectDisabled : ''} ${className || ''}`}
         onClick={() => !disabled && setIsOpen(!isOpen)}
-        style={disabled ? { opacity: 0.6, cursor: 'not-allowed', backgroundColor: 'var(--color-bg-card)' } : {}}
+        style={{
+          ...(disabled ? { opacity: 0.6, cursor: 'not-allowed', backgroundColor: 'var(--color-bg-card)' } : {}),
+          ...(isSmall ? { minHeight: '32px', height: '32px', padding: '0 28px 0 10px', fontSize: '0.8rem', borderRadius: '6px' } : {}),
+        }}
       >
         <div className={styles.selectDisplay}>
           {selectedOption?.label || 'Select...'}
         </div>
-        <ChevronDown size={18} className={`${styles.chevronIcon} ${isOpen ? styles.chevronOpen : ''}`} />
+        <ChevronDown size={isSmall ? 14 : 18} className={`${styles.chevronIcon} ${isOpen ? styles.chevronOpen : ''}`} style={isSmall ? { right: '8px' } : {}} />
       </div>
 
       {isOpen && (
