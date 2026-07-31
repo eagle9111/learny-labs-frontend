@@ -42,12 +42,7 @@ export const useClassroom = (sessionId: string) => {
     parseBoardAndCleanText
   } = useClassroomTranscripts();
 
-  const endSession = useCallback(() => {
-    audioRecorderService.stop();
-    audioPlayerService.cleanup();
-    classroomService.cleanup();
-    router.push(`/sessions/${sessionId}/options`);
-  }, [sessionId, router]);
+
 
   const handleTimeLimitReached = useCallback(() => {
     audioRecorderService.stop();
@@ -76,6 +71,17 @@ export const useClassroom = (sessionId: string) => {
     status,
     onMaxTimeReached: handleTimeLimitReached
   });
+
+  const endSession = useCallback(() => {
+    audioRecorderService.stop();
+    audioPlayerService.cleanup();
+    classroomService.cleanup();
+    if (projectId) {
+      router.push(`/sessions/${projectId}/options`);
+    } else {
+      router.push('/');
+    }
+  }, [projectId, router]);
 
   // Load past transcripts and board notes from DB on mount
   useEffect(() => {

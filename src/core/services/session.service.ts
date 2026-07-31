@@ -1,5 +1,4 @@
-import { AxiosProgressEvent } from 'axios';
-import { getRequest, postRequest, patchRequest, deleteRequest } from '@/core/apis/api_helpers';
+import { getRequest, postRequest, patchRequest, deleteRequest, AxiosProgressEvent } from '@/core/apis/api_helpers';
 import { Session, SessionTranscript, SessionBoardNote, ProjectDocument, PaginatedTranscriptsResponse } from '../interfaces/session.interface';
 import { SessionOptions } from '../interfaces/session-ui.interface';
 

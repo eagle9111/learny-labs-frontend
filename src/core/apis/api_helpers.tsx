@@ -1,7 +1,6 @@
-import axios, { AxiosRequestConfig } from 'axios';
-import { setupInterceptors } from '@/core/shared/interceptors';
+import { showAlert } from '@/core/shared/alert';
 
-let rawApiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api/v1';
+let rawApiUrl = process.env.NEXT_PUBLIC_API_URL;
 
 // Sanitize URL to handle potential Vercel environment variable formatting typos (like missing "//" after the protocol)
 if (rawApiUrl) {
@@ -17,42 +16,349 @@ if (rawApiUrl) {
 
 const API_URL = rawApiUrl;
 
-const apiClient = axios.create({
-  baseURL: API_URL,
-  withCredentials: true,
-  headers: {
-    'Content-Type': 'application/json',
-    'ngrok-skip-browser-warning': 'true',
-  },
-});
+export interface AxiosProgressEvent {
+  loaded: number;
+  total: number;
+  lengthComputable: boolean;
+  estimated?: number;
+  rate?: number;
+}
 
-// Attach the standalone global interceptor
-setupInterceptors(apiClient);
+export interface AxiosRequestConfig {
+  headers?: Record<string, string>;
+  responseType?: 'blob' | 'json' | 'text';
+  onUploadProgress?: (progressEvent: AxiosProgressEvent) => void;
+  signal?: AbortSignal;
+}
+
+export class ApiError extends Error {
+  status: number;
+  url: string;
+  data: any;
+
+  constructor(message: string, status: number, url: string, data?: any) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+    this.url = url;
+    this.data = data;
+  }
+}
+
+let isRefreshing = false;
+let refreshSubscribers: ((success: boolean) => void)[] = [];
+
+const onRefreshComplete = (success: boolean) => {
+  refreshSubscribers.forEach((cb) => cb(success));
+  refreshSubscribers = [];
+};
+
+const addRefreshSubscriber = (cb: (success: boolean) => void) => {
+  refreshSubscribers.push(cb);
+};
+
+const uploadRequestWithXHR = async <T,>(
+  method: string,
+  url: string,
+  body: any,
+  config: AxiosRequestConfig,
+  isRetry = false
+): Promise<T> => {
+  return new Promise<T>((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open(method, url, true);
+    xhr.withCredentials = true;
+
+    // Set custom headers
+    if (config.headers) {
+      Object.entries(config.headers).forEach(([key, value]) => {
+        // If content-type is multipart/form-data, let browser set the boundary (do not set Content-Type header)
+        if (key.toLowerCase() === 'content-type' && value.toLowerCase() === 'multipart/form-data') {
+          return;
+        }
+        xhr.setRequestHeader(key, value);
+      });
+    }
+
+    // Set default headers if not provided
+    if (!config.headers || !Object.keys(config.headers).some(k => k.toLowerCase() === 'ngrok-skip-browser-warning')) {
+      xhr.setRequestHeader('ngrok-skip-browser-warning', 'true');
+    }
+
+    if (config.onUploadProgress && xhr.upload) {
+      xhr.upload.onprogress = (event) => {
+        if (event.lengthComputable) {
+          config.onUploadProgress!({
+            loaded: event.loaded,
+            total: event.total,
+            lengthComputable: event.lengthComputable,
+          });
+        }
+      };
+    }
+
+    xhr.onload = async () => {
+      const responseStatus = xhr.status;
+      const responseText = xhr.responseText;
+      
+      let parsedData: any = null;
+      try {
+        parsedData = JSON.parse(responseText);
+      } catch {
+        parsedData = responseText;
+      }
+
+      if (responseStatus >= 200 && responseStatus < 300) {
+        resolve(parsedData as T);
+        return;
+      }
+
+      // Handle failure similar to fetch logic
+      let errorMessage = `HTTP Request failed with status ${responseStatus}`;
+      if (parsedData?.error) {
+        errorMessage = typeof parsedData.error === 'object' ? JSON.stringify(parsedData.error) : parsedData.error;
+      } else if (parsedData?.detail) {
+        errorMessage = Array.isArray(parsedData.detail)
+          ? parsedData.detail.map((m: any) => m.msg || JSON.stringify(m)).join(', ')
+          : parsedData.detail;
+      } else if (responseText) {
+        errorMessage = responseText;
+      }
+
+      const apiError = new ApiError(errorMessage, responseStatus, url, parsedData);
+
+      // Handle 401 refresh token logic in upload request
+      if (responseStatus === 401 && !isRetry && url !== '/auth/refresh' && !url.endsWith('/auth/refresh')) {
+        const hasLoggedInCookie = typeof document !== 'undefined' && document.cookie.includes('logged_in=true');
+        if (!hasLoggedInCookie) {
+          if (typeof document !== 'undefined') {
+            document.cookie = 'logged_in=; Max-Age=0; path=/;';
+          }
+          if (typeof window !== 'undefined' && window.location.pathname !== '/login') {
+            showAlert.error('Session expired. Please log in again.');
+            window.location.href = '/login';
+          }
+          reject(apiError);
+          return;
+        }
+
+        if (isRefreshing) {
+          addRefreshSubscriber((success) => {
+            if (success) {
+              uploadRequestWithXHR<T>(method, url, body, config, true).then(resolve, reject);
+            } else {
+              reject(apiError);
+            }
+          });
+          return;
+        }
+
+        isRefreshing = true;
+        try {
+          await postRequest('/auth/refresh', {});
+          onRefreshComplete(true);
+          isRefreshing = false;
+          uploadRequestWithXHR<T>(method, url, body, config, true).then(resolve, reject);
+        } catch (refreshError) {
+          onRefreshComplete(false);
+          isRefreshing = false;
+          if (typeof document !== 'undefined') {
+            document.cookie = 'logged_in=; Max-Age=0; path=/;';
+          }
+          if (typeof window !== 'undefined' && window.location.pathname !== '/login') {
+            showAlert.error('Session expired. Please log in again.');
+            window.location.href = '/login';
+          }
+          reject(refreshError);
+        }
+        return;
+      }
+
+      showAlert.error(errorMessage);
+      reject(apiError);
+    };
+
+    xhr.onerror = () => {
+      const error = new Error('Network Error');
+      showAlert.error(error.message);
+      reject(error);
+    };
+
+    xhr.onabort = () => {
+      reject(new Error('Request aborted'));
+    };
+
+    if (config.signal) {
+      config.signal.addEventListener('abort', () => {
+        xhr.abort();
+      });
+    }
+
+    xhr.send(body);
+  });
+};
+
+const request = async <T,>(
+  method: string,
+  url: string,
+  body?: any,
+  config?: AxiosRequestConfig,
+  isRetry = false
+): Promise<T> => {
+  const fullUrl = url.startsWith('http://') || url.startsWith('https://') 
+    ? url 
+    : `${API_URL}${url}`;
+
+  // If onUploadProgress is specified, route through our XMLHttpRequest helper
+  if (config?.onUploadProgress) {
+    return uploadRequestWithXHR<T>(method, fullUrl, body, config, isRetry);
+  }
+
+  const headers = new Headers(config?.headers || {});
+
+  // Set default Content-Type to JSON only if not already specified and body is not FormData
+  const isFormData = body instanceof FormData;
+  if (!headers.has('Content-Type') && !isFormData) {
+    headers.set('Content-Type', 'application/json');
+  } else if (isFormData) {
+    // CRITICAL: DO NOT set Content-Type header for FormData, let browser set the boundary!
+    headers.delete('Content-Type');
+  }
+
+  // Set skip warning header for ngrok development
+  if (!headers.has('ngrok-skip-browser-warning')) {
+    headers.set('ngrok-skip-browser-warning', 'true');
+  }
+
+  const fetchOptions: RequestInit = {
+    method,
+    headers,
+    credentials: 'include',
+    signal: config?.signal,
+  };
+
+  if (body !== undefined && body !== null) {
+    fetchOptions.body = isFormData ? body : JSON.stringify(body);
+  }
+
+  try {
+    const response = await fetch(fullUrl, fetchOptions);
+
+    if (response.ok) {
+      if (config?.responseType === 'blob') {
+        return (await response.blob()) as unknown as T;
+      }
+      const text = await response.text();
+      return text ? (JSON.parse(text) as T) : ({} as T);
+    }
+
+    // Handle non-ok response status
+    let responseData: any = null;
+    let errorMessage = `HTTP Request failed with status ${response.status}`;
+    try {
+      const text = await response.text();
+      try {
+        responseData = JSON.parse(text);
+        if (responseData?.error) {
+          errorMessage = typeof responseData.error === 'object' ? JSON.stringify(responseData.error) : responseData.error;
+        } else if (responseData?.detail) {
+          errorMessage = Array.isArray(responseData.detail)
+            ? responseData.detail.map((m: any) => m.msg || JSON.stringify(m)).join(', ')
+            : responseData.detail;
+        }
+      } catch {
+        responseData = text;
+        if (text) errorMessage = text;
+      }
+    } catch {
+      // Ignored
+    }
+
+    const apiError = new ApiError(errorMessage, response.status, url, responseData);
+
+    // Refresh token logic on 401
+    if (response.status === 401 && !isRetry && url !== '/auth/refresh' && !url.endsWith('/auth/refresh')) {
+      const hasLoggedInCookie = typeof document !== 'undefined' && document.cookie.includes('logged_in=true');
+      
+      if (!hasLoggedInCookie) {
+        if (typeof document !== 'undefined') {
+          document.cookie = 'logged_in=; Max-Age=0; path=/;';
+        }
+        if (typeof window !== 'undefined' && window.location.pathname !== '/login') {
+          showAlert.error('Session expired. Please log in again.');
+          window.location.href = '/login';
+        }
+        throw apiError;
+      }
+
+      if (isRefreshing) {
+        return new Promise<T>((resolve, reject) => {
+          addRefreshSubscriber((success) => {
+            if (success) {
+              resolve(request<T>(method, url, body, config, true));
+            } else {
+              reject(apiError);
+            }
+          });
+        });
+      }
+
+      isRefreshing = true;
+      try {
+        await postRequest('/auth/refresh', {});
+        onRefreshComplete(true);
+        isRefreshing = false;
+        return request<T>(method, url, body, config, true);
+      } catch (refreshError) {
+        onRefreshComplete(false);
+        isRefreshing = false;
+        if (typeof document !== 'undefined') {
+          document.cookie = 'logged_in=; Max-Age=0; path=/;';
+        }
+        if (typeof window !== 'undefined' && window.location.pathname !== '/login') {
+          showAlert.error('Session expired. Please log in again.');
+          window.location.href = '/login';
+        }
+        throw refreshError;
+      }
+    }
+
+    // Global alert error for all other requests
+    showAlert.error(errorMessage);
+    throw apiError;
+
+  } catch (error: any) {
+    if (error instanceof ApiError) {
+      throw error;
+    }
+    // If it's a network error or abort, handle it
+    const isAborted = error.name === 'AbortError';
+    if (!isAborted) {
+      showAlert.error(error.message || 'An unexpected error occurred.');
+    }
+    throw error;
+  }
+};
 
 // Standardized API Helpers
 export const getRequest = async <T,>(url: string, config?: AxiosRequestConfig): Promise<T> => {
-  const response = await apiClient.get<T>(url, config);
-  return response.data;
+  return request<T>('GET', url, undefined, config);
 };
 
 export const postRequest = async <T, D = unknown>(url: string, data?: D, config?: AxiosRequestConfig): Promise<T> => {
-  const response = await apiClient.post<T>(url, data, config);
-  return response.data;
+  return request<T>('POST', url, data, config);
 };
 
 export const putRequest = async <T, D = unknown>(url: string, data?: D, config?: AxiosRequestConfig): Promise<T> => {
-  const response = await apiClient.put<T>(url, data, config);
-  return response.data;
+  return request<T>('PUT', url, data, config);
 };
 
 export const patchRequest = async <T, D = unknown>(url: string, data?: D, config?: AxiosRequestConfig): Promise<T> => {
-  const response = await apiClient.patch<T>(url, data, config);
-  return response.data;
+  return request<T>('PATCH', url, data, config);
 };
 
 export const deleteRequest = async <T,>(url: string, config?: AxiosRequestConfig): Promise<T> => {
-  const response = await apiClient.delete<T>(url, config);
-  return response.data;
+  return request<T>('DELETE', url, undefined, config);
 };
 
 export const postStreamRequest = async (url: string, data?: unknown, signal?: AbortSignal): Promise<Response> => {

@@ -125,8 +125,59 @@ const BoardVisualizer: React.FC<{ text: string }> = ({ text }) => {
   );
 };
 
-export const ClassroomDisplay: React.FC<ClassroomDisplayProps> = ({ 
-  isPaused, 
+// Format numbered list items if applicable
+const renderListItems = (text: string) => {
+  const items = text.split(/(?=[1-9][\)\.]\s)/).filter(Boolean);
+  if (items.length <= 1) return text;
+  return (
+    <div className={styles.listContainer}>
+      {items.map((item, idx) => (
+        <div key={idx} className={styles.listItem}>
+          <span className={styles.listNumber}>{idx + 1}</span>
+          <span className={styles.listText}>{item.replace(/^[1-9][\)\.]\s*/, '')}</span>
+        </div>
+      ))}
+    </div>
+  );
+};
+
+const GridItemTypewriter: React.FC<{ text: string }> = ({ text }) => {
+  const [displayedText, setDisplayedText] = useState('');
+  const { playChalkScratch } = useChalkSound();
+
+  useEffect(() => {
+    let i = 0;
+    const timer = setInterval(() => {
+      if (i < text.length) {
+        const charsToAdd = text.length - i > 30 ? 6 : text.length - i > 10 ? 3 : 2;
+        i = Math.min(i + charsToAdd, text.length);
+        setDisplayedText(text.slice(0, i));
+        if (i % 2 === 0) playChalkScratch(); // Don't overplay the sound
+      } else {
+        clearInterval(timer);
+      }
+    }, 25);
+    return () => clearInterval(timer);
+  }, [text, playChalkScratch]);
+
+  const isNumberedList = text.match(/(^|\n|\s)([1-9][\)\.])\s/);
+
+  return (
+    <>
+      {isNumberedList ? (
+        renderListItems(TextFormattingService.formatForBoard(displayedText))
+      ) : (
+        <div className={styles.explanationText}>
+          {TextFormattingService.formatForBoard(displayedText)}
+          {displayedText.length < text.length && <span className={styles.blinkingCursor}>|</span>}
+        </div>
+      )}
+    </>
+  );
+};
+
+export const ClassroomDisplay: React.FC<ClassroomDisplayProps> = ({
+  isPaused,
   isCompleted,
   onResume,
   activeExplanation,
@@ -189,22 +240,6 @@ export const ClassroomDisplay: React.FC<ClassroomDisplayProps> = ({
   const isNumberedList = (activeExplanation?.text || '').match(/(^|\n|\s)([1-9][\)\.])\s/);
   const isNoteCard = lowerText.includes('note:') || lowerText.includes('key point');
 
-  // Format numbered list items if applicable
-  const renderListItems = (text: string) => {
-    const items = text.split(/(?=[1-9][\)\.]\s)/).filter(Boolean);
-    if (items.length <= 1) return text;
-    return (
-      <div className={styles.listContainer}>
-        {items.map((item, idx) => (
-          <div key={idx} className={styles.listItem}>
-            <span className={styles.listNumber}>{idx + 1}</span>
-            <span className={styles.listText}>{item.replace(/^[1-9][\)\.]\s*/, '')}</span>
-          </div>
-        ))}
-      </div>
-    );
-  };
-
   const getSpanClass = (span: number) => {
     switch (span) {
       case 1: return styles.gridSpan1;
@@ -243,42 +278,46 @@ export const ClassroomDisplay: React.FC<ClassroomDisplayProps> = ({
         </div>
       ) : gridItems.length > 0 ? (
         /* Multi-card Dynamic Grid View */
-        <div className={styles.boardGridContainer}>
-          {gridItems.map((item) => (
-            <div
-              key={item.id}
-              className={`${styles.gridItemCard} ${getSpanClass(item.gridSpan)}`}
-            >
-              {item.contentType === 'image' ? (
-                <div className={styles.imageCardWrapper}>
-                  <img
-                    src={item.content}
-                    alt={item.title || 'Educational Image'}
-                    className={styles.boardImage}
-                    loading="lazy"
-                    onError={(e) => {
-                      // Fallback if image load fails
-                      (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=600&auto=format&fit=crop';
-                    }}
-                  />
-                  {item.title && <div className={styles.imageTitle}>{item.title}</div>}
-                  {item.description && <div className={styles.imageDescription}>{item.description}</div>}
+        <div className={styles.boardCard}>
+          <div className={styles.boardBody}>
+            <div className={styles.boardGridContainer}>
+              {gridItems.map((item) => (
+                <div
+                  key={item.id}
+                  className={`${styles.gridItemCard} ${getSpanClass(item.gridSpan)}`}
+                >
+                  {item.contentType === 'image' ? (
+                    <div className={styles.imageCardWrapper}>
+                      <img
+                        src={item.content}
+                        alt={item.title || 'Educational Image'}
+                        className={styles.boardImage}
+                        loading="lazy"
+                        onError={(e) => {
+                          // Fallback if image load fails
+                          (e.target as HTMLImageElement).src = 'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=600&auto=format&fit=crop';
+                        }}
+                      />
+                      {item.title && <div className={styles.imageTitle}>{item.title}</div>}
+                      {item.description && <div className={styles.imageDescription}>{item.description}</div>}
+                    </div>
+                  ) : (
+                    <>
+                      <BoardVisualizer text={item.content} />
+                      <GridItemTypewriter text={item.content} />
+                    </>
+                  )}
                 </div>
-              ) : (
-                <>
-                  <BoardVisualizer text={item.content} />
-                  <div className={styles.explanationText}>{TextFormattingService.formatForBoard(item.content)}</div>
-                </>
-              )}
+              ))}
             </div>
-          ))}
+          </div>
         </div>
       ) : activeExplanation ? (
         /* Pure Rich Board Explanation View */
-        <div className={`${styles.boardCard} ${isErasing ? styles.boardErasing : ''} ${isNoteCard ? styles.noteCardBorder : ''}`}>
+        <div className={`${styles.boardCard} ${isNoteCard ? styles.noteCardBorder : ''}`}>
           <div className={styles.boardBody}>
             <BoardVisualizer text={activeExplanation.text} />
-            
+
             {isNumberedList ? (
               renderListItems(TextFormattingService.formatForBoard(displayedText))
             ) : (

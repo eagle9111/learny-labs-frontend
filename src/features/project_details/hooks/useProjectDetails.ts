@@ -7,26 +7,12 @@ import { useProjectDocuments } from './useProjectDocuments';
 import { projectDetailsApiService } from '../services/project_details_api.service';
 import { showAlert } from '@/core/shared/alert';
 import { useConfirm } from '@/core/contexts/ConfirmDialogContext';
-import { deleteSessionAPI, fetchSessionTranscripts } from '@/core/services/session.service';
+import { deleteSessionAPI } from '@/core/services/session.service';
 import { deleteProjectAPI } from '@/core/services/project.service';
 
 export const useProjectDetails = (project: Project, onUpdate?: (updated: Project) => void) => {
-  const [transcripts, setTranscripts] = useState<SessionTranscript[]>([]);
   const [selectedTranscriptSessionId, setSelectedTranscriptSessionId] = useState<string>('');
-  const [isLoadingTranscripts, setIsLoadingTranscripts] = useState(false);
   const [isDocsSidebarOpen, setIsDocsSidebarOpen] = useState(false);
-
-  useEffect(() => {
-    if (selectedTranscriptSessionId) {
-      setIsLoadingTranscripts(true);
-      fetchSessionTranscripts(selectedTranscriptSessionId)
-        .then((res) => setTranscripts(res as SessionTranscript[]))
-        .catch(() => showAlert.error('Failed to load transcripts'))
-        .finally(() => setIsLoadingTranscripts(false));
-    } else {
-      setTranscripts([]);
-    }
-  }, [selectedTranscriptSessionId]);
   
   useEffect(() => {
     if (!selectedTranscriptSessionId && project.sessions && project.sessions.length > 0) {
@@ -61,6 +47,11 @@ export const useProjectDetails = (project: Project, onUpdate?: (updated: Project
     e.preventDefault();
     if (!newSessionName.trim()) {
       showAlert.error("Session name is required");
+      return;
+    }
+    
+    if (newSessionTime < 15 || newSessionTime > 60) {
+      showAlert.error("Session duration must be between 15 and 60 minutes");
       return;
     }
     
@@ -135,9 +126,7 @@ export const useProjectDetails = (project: Project, onUpdate?: (updated: Project
   return {
     state: {
       isSaving,
-      transcripts,
       selectedTranscriptSessionId,
-      isLoadingTranscripts,
       isDocsSidebarOpen,
       
       // New Session Modal states

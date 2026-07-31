@@ -6,13 +6,13 @@
   display: flex;
   align-items: center;
   gap: 1.25rem;
-  background: rgba(12, 12, 16, 0.85);
+  background: #e5e5e5;
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
   padding: 0.65rem 1.25rem;
   border-radius: 100px;
-  border: 1.5px solid rgba(255, 255, 255, 0.22);
-  box-shadow: 0 16px 50px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.5);
   z-index: 100;
   pointer-events: auto;
 }
@@ -31,19 +31,17 @@
   width: 50px;
   height: 50px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.07);
-  color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: transparent;
+  color: #4b5563;
+  border: none;
   cursor: pointer;
   transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
 }
 
 .floatingBtn:hover {
-  background: rgba(255, 255, 255, 0.22);
-  border-color: rgba(255, 255, 255, 0.5);
-  transform: translateY(-4px) scale(1.06);
-  box-shadow: 0 10px 24px rgba(255, 255, 255, 0.2);
+  background: rgba(0, 0, 0, 0.06);
+  color: #1a1a1a;
+  transform: translateY(-2px) scale(1.04);
 }
 
 .floatingBtn:active {
@@ -51,38 +49,39 @@
 }
 
 .activeBtn {
-  background: #ffffff;
-  color: #000000;
-  border-color: #ffffff;
-  box-shadow: 0 0 25px rgba(255, 255, 255, 0.6);
+  background: var(--color-brand-primary, #111827);
+  color: #ffffff;
 }
 
 .activeBtn:hover {
-  background: #ffffff;
-  color: #000000;
+  background: var(--color-brand-primary-hover, #1f2937);
+  color: #ffffff;
 }
 
 .mutedBtn {
-  background: rgba(239, 68, 68, 0.25);
-  border-color: rgba(239, 68, 68, 0.6);
-  color: #f87171;
+  background: #ef4444;
+  color: #ffffff;
 }
 
 .mutedBtn:hover {
-  background: rgba(239, 68, 68, 0.4);
-  border-color: #ef4444;
+  background: #dc2626;
 }
 
 .endBtn {
-  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
-  border-color: rgba(255, 255, 255, 0.35);
-  box-shadow: 0 4px 18px rgba(239, 68, 68, 0.5);
+  background: #ef4444;
+  color: #ffffff;
+  width: auto;
+  padding: 0 1.25rem;
+  border-radius: 999px;
+  gap: 0.5rem;
+  font-weight: 600;
+  font-size: 0.9rem;
 }
 
 .endBtn:hover {
-  background: linear-gradient(135deg, #f87171 0%, #ef4444 100%);
-  border-color: #ffffff;
-  box-shadow: 0 8px 30px rgba(239, 68, 68, 0.7);
+  background: #dc2626;
+  color: #ffffff;
+  transform: translateY(-2px) scale(1.02);
 }
 
 .inputForm {
@@ -200,6 +199,14 @@
 
   .tooltip {
     display: none;
+  }
+
+  .endBtn {
+    padding: 0 1rem;
+    font-size: 0.8rem;
+    white-space: nowrap;
+    height: 42px;
+    width: auto; /* Override the floatingBtn 42px width */
   }
 }
 

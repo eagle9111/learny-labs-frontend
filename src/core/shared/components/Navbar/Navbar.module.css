@@ -149,7 +149,7 @@
 
 /* Mobile Toggle Button */
 .menuToggleBtn {
-  display: none;
+  display: flex;
   background: transparent;
   border: none;
   color: var(--color-text-secondary, #4b5563);
@@ -165,6 +165,12 @@
 .menuToggleBtn:hover {
   background-color: var(--color-surface-elevated-hover, #f3f4f6);
   color: var(--color-text-primary, #111827);
+}
+
+@media (min-width: 769px) {
+  .hideOnDesktop {
+    display: none !important;
+  }
 }
 
 .subHeader {

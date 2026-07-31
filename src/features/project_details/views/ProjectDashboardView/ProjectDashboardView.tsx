@@ -168,9 +168,11 @@ export const ProjectDashboardView = () => {
                       </div>
 
                       <div className={styles.sessionRowRight}>
-                        <span className={`${styles.statusBadge} ${isDone ? styles.statusCompleted : styles.statusActive}`}>
-                          {isDone ? 'Completed' : 'Active'}
-                        </span>
+                        {isDone && (
+                          <span className={`${styles.statusBadge} ${styles.statusCompleted}`}>
+                            Completed
+                          </span>
+                        )}
                         <button className={styles.joinBtn} onClick={() => router.push(`/classroom/${s.id}`)}>
                           Enter Session
                         </button>

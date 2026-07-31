@@ -67,7 +67,13 @@ export class TextFormattingService {
     s = s.replace(/\$\$([\s\S]*?)\$\$/g, '$1');
     s = s.replace(/\$([^$]+)\$/g, '$1');
 
-    // 10. Clean up extra punctuation and whitespace
+    // 10. Strip programming symbols and punctuation that TTS mispronounces
+    s = s.replace(/[`"]/g, ''); // Remove backticks and double quotes
+    s = s.replace(/\(\)/g, ' '); // Remove empty parentheses like .append()
+    s = s.replace(/[\[\]{}]/g, ' '); // Replace brackets/braces with spaces (e.g. toys[2] -> toys 2)
+    s = s.replace(/,/g, ' '); // Remove commas as requested to prevent awkward pauses
+    
+    // 11. Clean up extra whitespace
     s = s.replace(/\s+/g, ' ').trim();
 
     return s;

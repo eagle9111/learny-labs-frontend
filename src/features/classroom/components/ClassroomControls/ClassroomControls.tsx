@@ -85,7 +85,8 @@ export const ClassroomControls: React.FC<ClassroomControlsProps> = ({
           disabled={isCompleted}
           aria-label="End Session & Return"
         >
-          <PhoneOff size={22} />
+          <PhoneOff size={18} />
+          <span>End Call</span>
         </button>
         <span className={styles.tooltip}>End Session</span>
       </div>

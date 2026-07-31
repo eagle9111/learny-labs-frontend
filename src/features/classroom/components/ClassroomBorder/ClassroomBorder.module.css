@@ -1,308 +1,122 @@
-/* Main White Border Board Frame */
-.boardFrame {
-  position: absolute;
-  top: 20px;
-  left: 20px;
-  right: 20px;
-  bottom: 20px;
-  border: 2px solid rgba(255, 255, 255, 0.95);
-  border-radius: 24px;
-  background: #050508;
-  box-shadow: 0 0 40px rgba(255, 255, 255, 0.2), inset 0 0 25px rgba(255, 255, 255, 0.04);
-  pointer-events: none;
-  transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-  z-index: 10;
-  overflow: visible;
-}
-
-/* State Glow Effects */
-.stateSetup {
-  border-color: rgba(255, 255, 255, 0.5);
-  box-shadow: 0 0 25px rgba(255, 255, 255, 0.15);
-}
-
-.stateListening {
-  border-color: #ffffff;
-  box-shadow: 0 0 45px rgba(255, 255, 255, 0.3);
-}
-
-.stateThinking {
-  border-color: #ffffff;
-  box-shadow: 0 0 55px rgba(255, 255, 255, 0.4);
-  animation: thinkingPulse 2s ease-in-out infinite alternate;
-}
-
-.stateSpeaking {
-  border-color: #ffffff;
-  box-shadow: 0 0 70px rgba(255, 255, 255, 0.55);
-  animation: speakingGlow 0.8s ease-in-out infinite alternate;
-}
-
-@keyframes thinkingPulse {
-  0% { box-shadow: 0 0 35px rgba(255, 255, 255, 0.25); }
-  100% { box-shadow: 0 0 60px rgba(255, 255, 255, 0.5); }
-}
-
-@keyframes speakingGlow {
-  0% { box-shadow: 0 0 45px rgba(255, 255, 255, 0.35); }
-  100% { box-shadow: 0 0 80px rgba(255, 255, 255, 0.65); }
-}
-
-/* Real Classroom Board Header (Top Left, Center, Right) */
-.boardHeaderLayout {
-  position: absolute;
-  top: 26px;
-  left: 28px;
-  right: 28px;
+.minimalHeader {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  pointer-events: none;
-  z-index: 15;
-  font-family: 'Courier New', Courier, monospace, sans-serif;
+  width: 100%;
+  padding: 1rem 1.5rem;
+  background: transparent;
+  color: #1a1a1a;
+  z-index: 50;
+  font-family: 'Inter', system-ui, sans-serif;
+  box-sizing: border-box;
 }
 
-.boardHeaderLeft {
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: rgba(255, 255, 255, 0.9);
-  letter-spacing: 0.06em;
-  text-decoration: underline;
-  text-underline-offset: 5px;
-  text-decoration-thickness: 1.5px;
-  text-shadow: 0 0 8px rgba(255, 255, 255, 0.2);
-}
-
-.boardHeaderCenter {
-  font-size: 0.92rem;
-  font-weight: 700;
-  color: #ffffff;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  text-shadow: 0 0 10px rgba(255, 255, 255, 0.25);
-  max-width: 32vw;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  text-decoration: underline;
-  text-underline-offset: 5px;
-  text-decoration-thickness: 1.5px;
-  margin-top: 2px;
-}
-
-.boardHeaderRight {
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: rgba(255, 255, 255, 0.85);
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  text-decoration-thickness: 1.5px;
-  letter-spacing: 0.05em;
-}
-
-/* Clean Top Status Badge Mounted on Board Frame */
-.topStatusBadge {
-  position: absolute;
-  top: -18px;
-  left: 50%;
-  transform: translateX(-50%);
+.headerLeft {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  background: #05050a;
-  border: 1.5px solid rgba(255, 255, 255, 0.35);
-  padding: 0.35rem 1.1rem;
-  border-radius: 100px;
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.9), 0 0 20px rgba(255, 255, 255, 0.2);
-  pointer-events: auto;
-  z-index: 25;
-  white-space: nowrap;
-  max-width: calc(100vw - 32px);
 }
 
-.statusIndicatorGroup {
+.logoIcon {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  justify-content: center;
+  background-color: #6366f1;
+  color: white;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
 }
 
-.greenPulseDot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #10b981;
-  box-shadow: 0 0 10px #10b981;
-  animation: dotPulse 1.5s ease-in-out infinite alternate;
-}
-
-.yellowPulseDot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #f59e0b;
-  box-shadow: 0 0 10px #f59e0b;
-  animation: dotPulse 1.5s ease-in-out infinite alternate;
-}
-
-.redPulseDot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #ef4444;
-  box-shadow: 0 0 10px #ef4444;
-}
-
-.grayPulseDot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #94a3b8;
-  box-shadow: 0 0 10px #94a3b8;
-}
-
-@keyframes dotPulse {
-  0% { transform: scale(0.85); opacity: 0.7; }
-  100% { transform: scale(1.2); opacity: 1; }
-}
-
-.statusConnectedText {
-  font-family: 'Inter', system-ui, sans-serif;
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: #34d399;
-  letter-spacing: 0.02em;
-}
-
-.statusConnectingText {
-  font-family: 'Inter', system-ui, sans-serif;
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: #fbbf24;
-  letter-spacing: 0.02em;
-}
-
-.statusDisconnectedText {
-  font-family: 'Inter', system-ui, sans-serif;
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: #f87171;
-  letter-spacing: 0.02em;
-}
-
-.statusCompletedText {
-  font-family: 'Inter', system-ui, sans-serif;
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: #94a3b8;
-  letter-spacing: 0.02em;
-}
-
-.pingText {
-  font-size: 0.75rem;
-  color: rgba(255, 255, 255, 0.5);
-  font-weight: 500;
-  margin-left: -0.2rem;
-}
-
-.dividerDot {
-  color: rgba(255, 255, 255, 0.25);
-  font-size: 0.75rem;
-}
-
-.aiStateText {
-  font-family: 'Inter', system-ui, sans-serif;
-  font-size: 0.8rem;
+.brandName {
   font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: #ffffff;
-  transition: color 0.3s ease;
+  font-size: 1.1rem;
+  color: #1a1a1a;
+  letter-spacing: -0.01em;
 }
 
-.stateListening { color: #34d399; }
-.stateThinking { color: #fbbf24; }
-.stateExplaining { color: #60a5fa; }
-.stateIdle { color: #9ca3af; }
-.stateCompleted { color: #94a3b8; }
+.divider {
+  width: 1px;
+  height: 16px;
+  background-color: #d1d5db;
+  margin: 0 0.5rem;
+}
 
-/* Visual Equalizer / Soundwave Animation */
-.visualWaveform {
+.sessionInfo {
+  font-size: 0.95rem;
+  color: #4b5563;
+  font-weight: 500;
+}
+
+.statusDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-left: 0.5rem;
+}
+
+.dotGreen {
+  background-color: #22c55e;
+  box-shadow: 0 0 8px rgba(34, 197, 94, 0.4);
+}
+
+.dotYellow {
+  background-color: #eab308;
+  box-shadow: 0 0 8px rgba(234, 179, 8, 0.4);
+}
+
+.headerRight {
   display: flex;
   align-items: center;
-  gap: 3.5px;
-  height: 16px;
-  margin-left: 0.25rem;
+  font-size: 0.95rem;
+  color: #4b5563;
+  font-weight: 500;
 }
 
-.waveBar {
-  width: 3.5px;
-  height: 100%;
-  background: #ffffff;
-  border-radius: 3px;
-  transform-origin: bottom;
-  animation: waveAnim 1.2s ease-in-out infinite alternate;
+.timeCounter {
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+  color: var(--color-brand-primary, #111827);
+  font-variant-numeric: tabular-nums;
+  background: rgba(17, 24, 39, 0.05);
+  padding: 0.35rem 0.85rem;
+  border-radius: 20px;
+  border: 1px solid rgba(17, 24, 39, 0.08);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
 }
 
-.waveBar:nth-child(1) { animation-delay: 0.1s; height: 50%; }
-.waveBar:nth-child(2) { animation-delay: 0.3s; height: 100%; }
-.waveBar:nth-child(3) { animation-delay: 0.2s; height: 40%; }
-.waveBar:nth-child(4) { animation-delay: 0.5s; height: 90%; }
-.waveBar:nth-child(5) { animation-delay: 0.4s; height: 70%; }
-.waveBar:nth-child(6) { animation-delay: 0.15s; height: 100%; }
-.waveBar:nth-child(7) { animation-delay: 0.35s; height: 45%; }
-
-@keyframes waveAnim {
-  0% { transform: scaleY(0.25); }
-  100% { transform: scaleY(1.2); }
+.timeLabel {
+  font-weight: 500;
+  color: #6b7280;
+  margin-right: 0.4rem;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
-/* Mobile Responsiveness */
-@media (max-width: 640px) {
-  .boardFrame {
-    top: 10px;
-    left: 10px;
-    right: 10px;
-    bottom: 10px;
-    border-radius: 18px;
-  }
-
-  .topStatusBadge {
-    top: -14px;
-    padding: 0.3rem 0.75rem;
-    gap: 0.4rem;
-    max-width: calc(100vw - 40px);
-  }
-
-  .statusConnectedText,
-  .statusConnectingText,
-  .statusDisconnectedText {
-    font-size: 0.7rem;
-  }
-
-  .aiStateText {
-    font-size: 0.7rem;
-    letter-spacing: 0.05em;
-  }
-
-  .pingText,
-  .dividerDot,
-  .visualWaveform {
+@media (max-width: 768px) {
+  .sessionInfo, .divider {
     display: none;
   }
-
-  .boardHeaderLayout {
-    top: 20px;
-    left: 12px;
-    right: 12px;
+  
+  .minimalHeader {
+    padding: 0.75rem 1rem;
+  }
+  
+  .brandName {
+    font-size: 1rem;
+  }
+  
+  .headerRight {
+    font-size: 0.85rem;
   }
 
-  .boardHeaderLeft,
-  .boardHeaderRight {
-    font-size: 0.72rem;
+  .timeCounter {
+    margin-right: 1rem;
   }
-
-  .boardHeaderCenter {
-    font-size: 0.75rem;
-    max-width: 28vw;
+  
+  .timeLabel {
+    display: none;
   }
 }

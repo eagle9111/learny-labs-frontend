@@ -7,7 +7,7 @@ import {
 } from '@/core/services/session.service';
 import { Session } from '@/core/interfaces/session.interface';
 import { SessionOptions } from '@/core/interfaces/session-ui.interface';
-import { AxiosProgressEvent } from 'axios';
+import { AxiosProgressEvent } from '@/core/apis/api_helpers';
 
 export const sessionSetupApiService = {
   createSession: async (payload: Record<string, unknown>): Promise<Session> => {

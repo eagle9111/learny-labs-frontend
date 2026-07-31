@@ -1,5 +1,4 @@
-import { AxiosProgressEvent } from 'axios';
-import { getRequest, postRequest, patchRequest, deleteRequest } from '@/core/apis/api_helpers';
+import { getRequest, postRequest, patchRequest, deleteRequest, AxiosProgressEvent } from '@/core/apis/api_helpers';
 import { Project, Session, ProjectDocument } from '../interfaces/session.interface';
 
 export const fetchUserProjects = async (): Promise<Project[]> => {

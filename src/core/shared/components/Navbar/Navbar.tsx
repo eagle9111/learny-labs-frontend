@@ -16,9 +16,17 @@ interface NavbarProps {
   actions?: React.ReactNode;
   mobileActions?: DropdownItem[];
   onMenuToggle?: () => void;
+  hideMenuOnDesktop?: boolean;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ title, onBack, actions, mobileActions, onMenuToggle }) => {
+export const Navbar: React.FC<NavbarProps> = ({ 
+  title, 
+  onBack, 
+  actions, 
+  mobileActions, 
+  onMenuToggle,
+  hideMenuOnDesktop = false
+}) => {
   const { user, logoutUser } = useAuth();
   const pathname = usePathname();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -38,7 +46,7 @@ export const Navbar: React.FC<NavbarProps> = ({ title, onBack, actions, mobileAc
 
           {/* Mobile hamburger menu toggle */}
           <button 
-            className={styles.menuToggleBtn} 
+            className={`${styles.menuToggleBtn} ${hideMenuOnDesktop ? styles.hideOnDesktop : ''}`} 
             onClick={onMenuToggle || (() => setIsMenuOpen(!isMenuOpen))}
             aria-label="Toggle menu"
           >
