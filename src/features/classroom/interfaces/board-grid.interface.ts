@@ -1,4 +1,4 @@
-export type BoardContentType = 'text' | 'drawing' | 'graph' | 'formula' | 'image';
+export type BoardContentType = 'text' | 'drawing' | 'graph' | 'formula' | 'image' | 'json_table' | 'json_chart' | 'mermaid_diagram';
 export type BoardPriority = 'high' | 'medium' | 'low';
 
 export interface BoardGridItem {
@@ -10,6 +10,8 @@ export interface BoardGridItem {
   timestamp: string;
   title?: string;
   description?: string;
+  width?: string;
+  height?: string;
 }
 
 export interface BoardGridUpdateEvent {
@@ -21,4 +23,6 @@ export interface BoardGridUpdateEvent {
   priority?: BoardPriority;
   title?: string;
   description?: string;
+  width?: string;
+  height?: string;
 }

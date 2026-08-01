@@ -1,9 +1,10 @@
 'use client';
 
 import React from 'react';
-import { User, Globe, Brain, Layers, Plus, Search } from 'lucide-react';
+import { User, Globe, Brain, Layers, Plus, Search, MoreVertical } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useProjectDetailsStore } from '../../store/projectDetailsStore';
+import { useConfirmDialogStore } from '@/core/store/confirmDialogStore';
 import { Session } from '@/core/interfaces/session.interface';
 import { InfoTooltip } from '@/core/shared/components/InfoTooltip/InfoTooltip';
 import styles from '../ProjectViews.module.css';
@@ -14,6 +15,25 @@ export const ProjectDashboardView = () => {
   const setNewSessionName = useProjectDetailsStore((state) => state.setNewSessionName);
   const setNewSessionTime = useProjectDetailsStore((state) => state.setNewSessionTime);
   const setIsNewSessionModalOpen = useProjectDetailsStore((state) => state.setIsNewSessionModalOpen);
+  const deleteSession = useProjectDetailsStore((state) => state.deleteSession);
+  const renameSession = useProjectDetailsStore((state) => state.renameSession);
+  const confirm = useConfirmDialogStore(s => s.confirm);
+
+  const [menuOpenId, setMenuOpenId] = React.useState<string | null>(null);
+  const [renameSessionId, setRenameSessionId] = React.useState<string | null>(null);
+  const [renameSessionName, setRenameSessionName] = React.useState('');
+
+  const menuRef = React.useRef<HTMLDivElement>(null);
+
+  React.useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setMenuOpenId(null);
+      }
+    };
+    if (menuOpenId) document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [menuOpenId]);
 
   if (!project) return null;
 
@@ -150,11 +170,16 @@ export const ProjectDashboardView = () => {
                         <div className={styles.sessionIconWrapper}>
                           <Brain size={20} className={styles.sessionIcon} />
                         </div>
-                        <div>
+                        <div className={styles.sessionRowLeftInfo}>
                           <h4 className={styles.sessionRowTitle}>{s.name}</h4>
                           <span className={styles.sessionRowDate}>
                             Created {new Date(s.created_at).toLocaleDateString()}
                           </span>
+                          {s.learning_goal && (
+                            <span className={styles.sessionRowGoal} title={s.learning_goal}>
+                              Goal: {s.learning_goal}
+                            </span>
+                          )}
                         </div>
                       </div>
 
@@ -181,6 +206,50 @@ export const ProjectDashboardView = () => {
                         <button className={styles.joinBtn} onClick={() => router.push(`/classroom/${s.id}`)}>
                           Enter Session
                         </button>
+                        <div className={`${styles.menuContainer} ${menuOpenId === s.id ? styles.menuContainerOpen : ''}`} ref={menuOpenId === s.id ? menuRef : null}>
+                          <button 
+                            className={styles.menuButton} 
+                            onClick={(e) => { e.stopPropagation(); setMenuOpenId(menuOpenId === s.id ? null : s.id); }}
+                            aria-label="More options"
+                          >
+                            <MoreVertical size={16} />
+                          </button>
+                          {menuOpenId === s.id && (
+                            <div className={styles.dropdownMenu}>
+                              <button 
+                                className={styles.dropdownItem} 
+                                onClick={(e) => { 
+                                  e.stopPropagation(); 
+                                  setMenuOpenId(null); 
+                                  setRenameSessionId(s.id); 
+                                  setRenameSessionName(s.name); 
+                                }}
+                              >
+                                Rename
+                              </button>
+                              <button 
+                                className={`${styles.dropdownItem} ${styles.dangerItem}`} 
+                                onClick={async (e) => { 
+                                  e.stopPropagation(); 
+                                  setMenuOpenId(null); 
+                                  const isConfirmed = await confirm({
+                                    title: "Delete Session",
+                                    message: "Are you sure you want to completely delete this session and all its data?",
+                                    confirmText: "Delete Session",
+                                    cancelText: "Keep Session",
+                                    isDestructive: true,
+                                    requiredInputText: s.name
+                                  });
+                                  if (isConfirmed) {
+                                    deleteSession(s.id);
+                                  }
+                                }}
+                              >
+                                Delete
+                              </button>
+                            </div>
+                          )}
+                        </div>
                       </div>
                     </div>
                   );
@@ -190,6 +259,47 @@ export const ProjectDashboardView = () => {
           </div>
         </div>
       </div>
+
+      {renameSessionId && (
+        <div className={styles.modalOverlay}>
+          <div className={styles.modalContent}>
+            <h3 className={styles.modalTitle}>Rename Session</h3>
+            <input 
+              autoFocus
+              className={styles.modalInput}
+              value={renameSessionName}
+              onChange={(e) => setRenameSessionName(e.target.value)}
+              placeholder="Session Name"
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && renameSessionName.trim()) {
+                  renameSession(renameSessionId, renameSessionName.trim());
+                  setRenameSessionId(null);
+                } else if (e.key === 'Escape') {
+                  setRenameSessionId(null);
+                }
+              }}
+            />
+            <div className={styles.modalActions}>
+              <button 
+                className={styles.modalBtnCancel} 
+                onClick={() => setRenameSessionId(null)}
+              >
+                Cancel
+              </button>
+              <button 
+                className={styles.modalBtnSave}
+                disabled={!renameSessionName.trim()}
+                onClick={() => {
+                  renameSession(renameSessionId, renameSessionName.trim());
+                  setRenameSessionId(null);
+                }}
+              >
+                Save
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

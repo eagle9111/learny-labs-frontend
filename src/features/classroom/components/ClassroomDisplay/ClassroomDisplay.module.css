@@ -55,6 +55,19 @@
   }
 }
 
+@keyframes liveWritingReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+    filter: blur(3px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
 .boardBody {
   flex: 1;
   width: 100%;
@@ -186,82 +199,86 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   z-index: 50;
   border-radius: inherit;
 }
 
 .pauseContent {
-  background: rgba(20, 20, 28, 0.95);
-  padding: 2rem 3rem;
-  border-radius: 20px;
-  border: 1.5px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.95);
+  padding: 2.5rem 3.5rem;
+  border-radius: 24px;
+  border: 1px solid rgba(0, 0, 0, 0.05);
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1rem;
-  box-shadow: 0 16px 50px rgba(0,0,0,0.8);
+  gap: 1.25rem;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.05);
 }
 
 .pauseContent h2 {
   margin: 0;
-  font-size: 1.5rem;
-  font-weight: 600;
-  color: #fbbf24;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: #111827;
 }
 
 .pauseContent p {
   margin: 0;
-  color: #9ca3af;
-  font-size: 0.95rem;
+  color: #4b5563;
+  font-size: 1rem;
 }
 
 .resumeButton {
   margin-top: 0.5rem;
-  padding: 0.75rem 2rem;
+  padding: 0.75rem 2.5rem;
   border-radius: 30px;
-  background: var(--color-brand-primary, #111827);
+  background: #111827;
   color: white;
   font-weight: 600;
   border: none;
   cursor: pointer;
   transition: all 0.2s ease;
-  font-size: 0.95rem;
+  font-size: 1rem;
 }
 
 .resumeButton:hover {
-  background: var(--color-brand-primary-hover, #1f2937);
+  background: #1f2937;
   transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
 }
 
-/* Dynamic Screen Grid Layout */
+/* Dynamic Screen Grid Layout (Masonry Lego Style) */
 .boardGridContainer {
   width: 100%;
-  display: grid;
-  grid-template-columns: repeat(12, 1fr);
-  gap: 24px;
-  padding: 16px 0;
+  column-count: 2; /* Desktop */
+  column-gap: 24px;
+  padding: 16px 0 80px 0;
   box-sizing: border-box;
   margin: 0 auto;
 }
 
-.gridSpan1 { grid-column: span 4; }
-.gridSpan2 { grid-column: span 4; }
-.gridSpan3 { grid-column: span 4; }
-.gridSpan4 { grid-column: span 4; }
-.gridSpan6 { grid-column: span 6; }
-.gridSpan12 { grid-column: span 12; }
+.gridItemCard {
+  break-inside: avoid;
+  margin-bottom: 24px;
+  width: 100%;
+  display: inline-block;
+}
+
+.gridSpan1, .gridSpan2, .gridSpan3, .gridSpan4, .gridSpan6 {
+  /* These will fall naturally into the 2 columns */
+}
+.gridSpan12 { 
+  column-span: all; /* Full width items span across all columns */
+}
 
 @media (max-width: 1024px) and (min-width: 641px) {
   .boardGridContainer {
-    grid-template-columns: repeat(8, 1fr);
+    column-count: 2;
   }
-  .gridSpan4 { grid-column: span 4; }
-  .gridSpan6 { grid-column: span 8; }
-  .gridSpan12 { grid-column: span 8; }
 }
 
 @media (max-width: 640px) {
@@ -275,12 +292,12 @@
   }
 
   .boardGridContainer {
-    grid-template-columns: repeat(4, 1fr);
-    gap: 10px;
+    column-count: 1; /* Mobile is single column */
+    padding-bottom: 120px; /* Extra padding for mobile action bar */
   }
 
-  .gridSpan1, .gridSpan2, .gridSpan3, .gridSpan4, .gridSpan6, .gridSpan12 {
-    grid-column: span 4;
+  .gridItemCard {
+    margin-bottom: 16px;
   }
 
   .explanationText {
@@ -296,22 +313,100 @@
 
 .gridItemCard {
   background-color: #ffffff;
-  border: 1px solid rgba(0, 0, 0, 0.04);
-  border-radius: 20px;
-  padding: 2rem;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 16px;
+  padding: 1.5rem;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03), 0 1px 3px rgba(0, 0, 0, 0.02);
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
   position: relative;
-  overflow: hidden;
-  animation: boardAppear 0.35s ease-out forwards;
+  overflow: hidden; /* Contain contents inside the card */
+  animation: liveWritingReveal 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   transition: transform 0.2s, box-shadow 0.2s;
+  min-width: 0;
+  min-height: 0;
+  height: 100%; /* Stretch to fill grid row */
 }
 
 .gridItemCard:hover {
   transform: translateY(-2px);
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06), 0 2px 8px rgba(0, 0, 0, 0.03);
+}
+
+.imageCardWrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  width: 100%;
+  height: 100%; /* Take up available space in card */
+  min-width: 0;
+  min-height: 0;
+}
+
+.boardImage {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 400px; /* Sensible maximum height for images */
+  object-fit: contain; /* Preserve aspect ratio, don't crop */
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.02);
+  min-width: 0;
+  min-height: 0;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.imageTitle {
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: #111827;
+  text-align: center;
+  margin-top: auto;
+}
+
+.imageDescription {
+  font-size: 0.9rem;
+  color: #4b5563;
+  text-align: center;
+  line-height: 1.5;
+}
+
+/* Markdown Table Styles */
+.tableWrapper {
+  width: 100%;
+  overflow-x: auto;
+  margin: 0;
+  flex: 1; /* Allow it to grow */
+}
+
+.markdownTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+  text-align: left;
+}
+
+.markdownTable th,
+.markdownTable td {
+  padding: 12px 16px;
+  border: 1px solid #e5e7eb;
+}
+
+.markdownTable th {
+  background-color: #f9fafb;
+  font-weight: 600;
+  color: #111827;
+}
+
+.markdownTable tbody tr:nth-child(even) {
+  background-color: #fcfcfc;
+}
+
+.markdownTable tbody tr:hover {
+  background-color: #f3f4f6;
 }
 
 .priorityHigh {
@@ -348,42 +443,4 @@
   font-weight: 600;
   color: rgba(255, 255, 255, 0.6);
   text-transform: uppercase;
-}
-
-/* Board Image Card Styling */
-.imageCardWrapper {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  width: 100%;
-  align-items: center;
-}
-
-.boardImage {
-  width: 100%;
-  max-height: 220px;
-  object-fit: cover;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
-  transition: transform 0.25s ease, border-color 0.25s ease;
-}
-
-.boardImage:hover {
-  transform: scale(1.02);
-  border-color: rgba(96, 165, 250, 0.5);
-}
-
-.imageTitle {
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: #f3f4f6;
-  text-align: center;
-}
-
-.imageDescription {
-  font-size: 0.8rem;
-  color: rgba(255, 255, 255, 0.7);
-  text-align: center;
-  line-height: 1.4;
 }

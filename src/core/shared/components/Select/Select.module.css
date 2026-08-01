@@ -54,10 +54,14 @@
 }
 
 .selectDisplay {
-  white-space: nowrap;
+  white-space: normal;
+  word-break: break-word;
+  padding-right: 24px;
+  line-height: 1.4;
   overflow: hidden;
-  text-overflow: ellipsis;
-  padding-right: 8px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
 }
 
 .chevronIcon {
@@ -112,7 +116,15 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
   transition: background var(--transition-fast, 150ms) ease;
+}
+
+.dropdownOptionText {
+  white-space: normal;
+  word-break: break-word;
+  line-height: 1.4;
+  flex: 1;
 }
 
 .dropdownOption:hover {

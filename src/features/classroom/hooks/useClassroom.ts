@@ -7,8 +7,14 @@ import { audioPlayerService } from '../services/audio_player.service';
 import { useClassroomTimer } from './useClassroomTimer';
 import { useClassroomTranscripts } from './useClassroomTranscripts';
 import { useBoardGrid } from './useBoardGrid';
+import { useAutoPause } from './useAutoPause';
+import { useClassroomLiveSession } from './useClassroomLiveSession';
 import { classroomApiService } from '../services/classroom_api.service';
 import { ClassroomTranscriptProcessorService } from '../services/classroom_transcript_processor.service';
+import { micMuteToolService } from '../services/tools/mic_mute_tool.service';
+import { aiVoiceMuteToolService } from '../services/tools/ai_voice_mute_tool.service';
+import { sessionEndToolService } from '../services/tools/session_end_tool.service';
+import { aiCutoffToolService } from '../services/tools/ai_cutoff_tool.service';
 
 export const useClassroom = (sessionId: string) => {
   const router = useRouter();
@@ -26,23 +32,15 @@ export const useClassroom = (sessionId: string) => {
   const [isDocsOpen, setIsDocsOpen] = useState(false);
   const [isTranscriptOpen, setIsTranscriptOpen] = useState(false);
   const [status, setStatus] = useState<ConnectionStatus>('connecting');
-  const [pingMs, setPingMs] = useState<number>(0);
-  const isPaused = false; // Disable auto-pause/disconnect system
-
-  const sendUserMessageRef = useRef<any>(null);
 
   const { gridItems, addBoardItem, removeBoardItem, clearBoard } = useBoardGrid();
 
   const {
     transcripts,
     setTranscripts,
-    activeExplanation,
-    setActiveExplanation,
     isAiTurnActiveRef,
     parseBoardAndCleanText
   } = useClassroomTranscripts();
-
-
 
   const handleTimeLimitReached = useCallback(() => {
     audioRecorderService.stop();
@@ -62,6 +60,8 @@ export const useClassroom = (sessionId: string) => {
     gradeLevel,
     sessionLanguage,
     sessionLanguageCode,
+    pingTimeoutSeconds,
+    sessionTimeoutSeconds,
     fetchDocuments,
     addDocument,
     removeDocument
@@ -72,15 +72,22 @@ export const useClassroom = (sessionId: string) => {
     onMaxTimeReached: handleTimeLimitReached
   });
 
+  const {
+    isPaused,
+    idleWarningTime,
+    resumeSession,
+    onStayActive
+  } = useAutoPause({
+    sessionId,
+    aiState,
+    isCompleted,
+    transcripts,
+    pingTimeoutSeconds,
+    sessionTimeoutSeconds
+  });
+
   const endSession = useCallback(() => {
-    audioRecorderService.stop();
-    audioPlayerService.cleanup();
-    classroomService.cleanup();
-    if (projectId) {
-      router.push(`/sessions/${projectId}/options`);
-    } else {
-      router.push('/');
-    }
+    sessionEndToolService.execute(router, projectId);
   }, [projectId, router]);
 
   // Load past transcripts and board notes from DB on mount
@@ -96,268 +103,49 @@ export const useClassroom = (sessionId: string) => {
         console.error('Failed to load past session transcripts:', err);
       });
 
-    classroomApiService.fetchSessionBoardNotes(sessionId)
-      .then((notes) => {
-        if (Array.isArray(notes) && notes.length > 0) {
-          const latestNote = notes[notes.length - 1];
-          setActiveExplanation({
-            text: latestNote.content,
-            timestamp: new Date(latestNote.created_at).toISOString(),
-            type: 'explanation'
+    classroomApiService.fetchSessionActiveBoardItems(sessionId)
+      .then((items) => {
+        if (Array.isArray(items)) {
+          // Clear board just in case, though it should be empty on mount
+          clearBoard();
+          items.forEach((item) => {
+            addBoardItem(item.content, item.content_type, item.priority, item.title, item.description);
           });
         }
       })
       .catch((err) => {
-        console.error('Failed to load past board notes:', err);
+        console.error('Failed to load active board items:', err);
       });
-  }, [sessionId, setTranscripts, setActiveExplanation]);
+  }, [sessionId, setTranscripts, addBoardItem, clearBoard]);
 
-  useEffect(() => {
-    if (!isLoaded) return;
-
-    if (isCompleted) {
-      audioRecorderService.stop();
-      audioPlayerService.cleanup();
-      classroomService.cleanup();
-      setStatus('completed');
-      return;
+  const { pingMs } = useClassroomLiveSession({
+    sessionId,
+    isLoaded,
+    isCompleted,
+    isPaused,
+    sessionLanguageCode,
+    aiStateRef,
+    setAiState,
+    setTranscripts,
+    isAiTurnActiveRef,
+    parseBoardAndCleanText,
+    clearBoard,
+    removeBoardItem,
+    addBoardItem,
+    setStatus,
+    onFinalSpeechText: (textToSend) => {
+      if (sendUserMessageRef.current) {
+        sendUserMessageRef.current(textToSend);
+      }
     }
-
-    // Initialize WebSocket connection to backend only if session is not completed
-    classroomService.initializeLiveSession(sessionId);
-
-    // Subscribe to backend connection status and real ping latency
-    const unsubscribeStatus = classroomService.subscribeStatus((newStatus, newPingMs) => {
-      setStatus(newStatus);
-      setPingMs(newPingMs);
-
-      if (newStatus === 'connected') {
-        setAiState((prev) => (prev === AIState.SETUP ? AIState.LISTENING : prev));
-        
-        // Begin microphone capturing loop
-        audioRecorderService.stop();
-        audioRecorderService.clearRecordedAudio();
-        
-        audioRecorderService.start(
-          () => {}, // raw PCM data callback unused as chunks are accumulated locally
-          (interimText) => {
-            const text = interimText.trim();
-            if (!text) return;
-            if (aiStateRef.current !== AIState.LISTENING && aiStateRef.current !== AIState.SETUP) return;
-            setTranscripts((prev) => {
-              const index = prev.findIndex((msg) => msg.id === 'user-interim');
-              const userMsg: TranscriptMessage = {
-                id: 'user-interim',
-                sender: 'user',
-                text: text,
-                timestamp: 'Live...',
-                messageType: 'conversation',
-                isInterim: true
-              };
-
-              if (index !== -1) {
-                const updated = [...prev];
-                updated[index] = userMsg;
-                return updated;
-              } else {
-                return [...prev, userMsg];
-              }
-            });
-          },
-          (finalSpeechText) => {
-            // Silence detected: complete speaking turn, send recognized text directly to backend
-            audioRecorderService.clearRecordedAudio();
-            const textToSend = finalSpeechText ? finalSpeechText.trim() : '';
-            if (textToSend) {
-              if (sendUserMessageRef.current) {
-                sendUserMessageRef.current(textToSend);
-              }
-            } else {
-              setAiState(AIState.LISTENING);
-            }
-          },
-          sessionLanguageCode || 'en-US'
-        ).catch((recorderErr) => {
-          console.warn('[Classroom] Failed to start recorder:', recorderErr);
-        });
-      }
-    });
-
-    let isCurrentlyPlaying = false;
-    let pendingAiState: AIState | null = null;
-
-    // Subscribe to playing state to sync animation with audio
-    const unsubscribePlaying = audioPlayerService.subscribePlaying((isPlaying) => {
-      isCurrentlyPlaying = isPlaying;
-      if (isPlaying) {
-        setAiState(AIState.SPEAKING);
-      } else {
-        if (pendingAiState !== null) {
-          setAiState(pendingAiState);
-          pendingAiState = null;
-        }
-
-        // When audio finishes playing, flush transcript to target text instantly
-        setTranscripts((prev) => {
-          if (prev.length === 0) return prev;
-          const last = prev[prev.length - 1];
-          if (last.sender === 'ai' && last.targetText && last.text !== last.targetText) {
-            const updated = [...prev];
-            updated[updated.length - 1] = {
-              ...last,
-              text: last.targetText
-            };
-            return updated;
-          }
-          return prev;
-        });
-      }
-    });
-
-    // Subscribe to backend AI state updates
-    const unsubscribeState = classroomService.subscribeState((newAiState) => {
-      if (newAiState === AIState.LISTENING) {
-        isAiTurnActiveRef.current = false;
-      }
-      if (newAiState === AIState.LISTENING || newAiState === AIState.THINKING) {
-        if (isCurrentlyPlaying) {
-          pendingAiState = newAiState;
-        } else {
-          setAiState(newAiState);
-        }
-      } else {
-        setAiState(newAiState);
-      }
-    });
-
-    // Subscribe to live transcript messages (user + AI)
-    const unsubscribeTranscript = classroomService.subscribeTranscript((msg) => {
-      setTranscripts((prev) => {
-        const last = prev[prev.length - 1];
-
-        if (msg.sender === 'user') {
-          isAiTurnActiveRef.current = false;
-          msg.messageType = 'conversation';
-
-          if (last && last.sender === 'user') {
-            const updated = [...prev];
-            if (msg.isInterim) {
-              updated[updated.length - 1] = {
-                ...last,
-                text: msg.text,
-                isInterim: true
-              };
-            } else {
-              const prevText = last.isInterim ? '' : last.text;
-              const needsSpace = prevText && !prevText.endsWith(' ') && !msg.text.startsWith(' ');
-              const mergedText = prevText ? `${prevText}${needsSpace ? ' ' : ''}${msg.text.trim()}` : msg.text.trim();
-              updated[updated.length - 1] = {
-                ...msg,
-                text: mergedText,
-                isInterim: false
-              };
-            }
-            return updated;
-          }
-          return [...prev, msg];
-        }
-
-        if (msg.sender === 'ai') {
-          if (last && last.sender === 'ai') {
-            const updated = [...prev];
-            const prevRaw = last.rawText || last.text;
-            const needsSpace = !prevRaw.endsWith(' ') && !msg.text.startsWith(' ');
-            const rawText = `${prevRaw}${needsSpace ? ' ' : ''}${msg.text}`;
-            const { cleanText, boardText } = parseBoardAndCleanText(rawText);
-            const targetText = cleanText || boardText || '';
-
-            if (boardText) {
-              setActiveExplanation({
-                text: boardText,
-                timestamp: last.timestamp,
-                type: 'explanation'
-              });
-            }
-
-            updated[updated.length - 1] = {
-              ...last,
-              rawText,
-              targetText,
-              text: targetText,
-              explanation: boardText || undefined,
-              messageType: boardText ? (cleanText ? 'combined' : 'explanation') : 'conversation'
-            };
-            return updated;
-          } else {
-            isAiTurnActiveRef.current = true;
-            const rawText = msg.text;
-            const { cleanText, boardText } = parseBoardAndCleanText(rawText);
-            const targetText = cleanText || boardText || '';
-
-            if (boardText) {
-              setActiveExplanation({
-                text: boardText,
-                timestamp: msg.timestamp,
-                type: 'explanation'
-              });
-            }
-
-            const newMsg: TranscriptMessage = {
-              ...msg,
-              rawText,
-              targetText,
-              text: targetText,
-              explanation: boardText || undefined,
-              messageType: boardText ? (cleanText ? 'combined' : 'explanation') : 'conversation'
-            };
-            return [...prev, newMsg];
-          }
-        }
-
-        return [...prev, msg];
-      });
-    });
-
-    const unsubscribeBoardGrid = classroomService.subscribeBoardGrid((data) => {
-      if (data.action === 'clear') {
-        clearBoard();
-      } else if (data.action === 'remove' && data.id) {
-        removeBoardItem(data.id);
-      } else if (data.content) {
-        addBoardItem(data.content, data.content_type, data.priority, data.title, data.description);
-      }
-    });
-
-    return () => {
-      audioRecorderService.stop();
-      audioPlayerService.cleanup();
-      unsubscribeStatus();
-      unsubscribeState();
-      unsubscribePlaying();
-      unsubscribeTranscript();
-      unsubscribeBoardGrid();
-      classroomService.cleanup();
-    };
-  }, [sessionId, isLoaded, isCompleted, addBoardItem]);
-
-  const resumeSession = () => {
-    classroomService.initializeLiveSession(sessionId);
-  };
+  });
 
   const toggleMute = () => {
-    setIsMuted((prev) => {
-      const next = !prev;
-      audioRecorderService.setMuted(next);
-      return next;
-    });
+    setIsMuted((prev) => micMuteToolService.execute(prev));
   };
 
   const toggleAiMute = () => {
-    setIsAiMuted((prev) => {
-      const next = !prev;
-      audioPlayerService.setMuted(next);
-      return next;
-    });
+    setIsAiMuted((prev) => aiVoiceMuteToolService.execute(prev));
   };
 
   const toggleDocs = async () => {
@@ -369,8 +157,26 @@ export const useClassroom = (sessionId: string) => {
   };
   const toggleTranscript = () => setIsTranscriptOpen((prev) => !prev);
 
+  const clearTranscripts = useCallback(() => {
+    setTranscripts([]);
+    classroomApiService.clearSessionTranscripts(sessionId).catch(console.error);
+  }, [sessionId, setTranscripts]);
+
+  const interruptAi = useCallback(() => {
+    aiCutoffToolService.execute();
+    clearTranscripts();
+  }, [clearTranscripts]);
+
   const sendUserMessage = (text: string) => {
     if (!text.trim()) return;
+
+    if (aiStateRef.current === AIState.SPEAKING || audioPlayerService.getIsPlaying()) {
+      audioPlayerService.stopAndClear();
+      classroomService.interruptCurrentResponse();
+    }
+
+    aiStateRef.current = AIState.THINKING;
+    setAiState(AIState.THINKING);
 
     const userMsg: TranscriptMessage = {
       id: `user-${Date.now()}`,
@@ -386,11 +192,10 @@ export const useClassroom = (sessionId: string) => {
     });
     classroomService.sendUserText(text);
   };
+  
+  // This ref is read by useClassroomLiveSession when final text is recorded
+  const sendUserMessageRef = useRef(sendUserMessage);
   sendUserMessageRef.current = sendUserMessage;
-
-  const clearTranscripts = useCallback(() => {
-    setTranscripts([]);
-  }, [setTranscripts]);
 
   return {
     state: {
@@ -411,7 +216,8 @@ export const useClassroom = (sessionId: string) => {
       gradeLevel,
       maxTimeMinutes,
       timeConsumedSeconds,
-      activeExplanation,
+      idleWarningTime,
+
       isSpeechSupported: audioRecorderService.isSpeechSupported()
     },
     actions: {
@@ -424,8 +230,10 @@ export const useClassroom = (sessionId: string) => {
       addDocument,
       removeDocument,
       endSession,
+      interruptAi,
       setAiState,
-      resumeSession
+      resumeSession,
+      onStayActive
     }
   };
 };

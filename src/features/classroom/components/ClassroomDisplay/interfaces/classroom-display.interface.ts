@@ -7,7 +7,8 @@ export interface ClassroomDisplayProps {
   status?: ConnectionStatus;
   isPaused?: boolean;
   isCompleted?: boolean;
-  activeExplanation?: { text: string; timestamp: string; type?: 'explanation' | 'conversation' } | null;
   gridItems?: BoardGridItem[];
+  idleWarningTime?: number | null;
   onResume?: () => void;
+  onStayActive?: () => void;
 }

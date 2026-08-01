@@ -1,8 +1,6 @@
 import { StateCreator } from 'zustand';
 import { DocumentSlice, ProjectDetailsState } from '../types';
 import { projectDetailsApiService } from '../../services/project_details_api.service';
-import { uploadProjectDocument } from '@/core/services/project.service';
-
 export const createDocumentSlice: StateCreator<
   ProjectDetailsState,
   [],
@@ -21,16 +19,8 @@ export const createDocumentSlice: StateCreator<
       return false;
     }
   },
-  addDocument: async (file) => {
-    const { project, fetchDocuments } = get();
-    if (!project) return false;
-    try {
-      await uploadProjectDocument(file, project.id);
-      await fetchDocuments();
-      return true;
-    } catch {
-      return false;
-    }
+  addDocument: (doc) => {
+    set((state) => ({ documents: [...state.documents, doc] }));
   },
   removeDocument: async (docId) => {
     const { project, fetchDocuments } = get();

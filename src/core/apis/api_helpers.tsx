@@ -361,7 +361,7 @@ export const deleteRequest = async <T,>(url: string, config?: AxiosRequestConfig
   return request<T>('DELETE', url, undefined, config);
 };
 
-export const postStreamRequest = async (url: string, data?: unknown, signal?: AbortSignal): Promise<Response> => {
+export const postStreamRequest = async (url: string, data?: unknown, signal?: AbortSignal, isRetry = false): Promise<Response> => {
   const response = await fetch(`${API_URL}${url}`, {
     method: 'POST',
     headers: {
@@ -372,7 +372,52 @@ export const postStreamRequest = async (url: string, data?: unknown, signal?: Ab
     credentials: 'include',
     signal,
   });
-  
+
+  if (response.status === 401 && !isRetry) {
+    const hasLoggedInCookie = typeof document !== 'undefined' && document.cookie.includes('logged_in=true');
+    if (!hasLoggedInCookie) {
+      if (typeof document !== 'undefined') {
+        document.cookie = 'logged_in=; Max-Age=0; path=/;';
+      }
+      if (typeof window !== 'undefined' && window.location.pathname !== '/login') {
+        showAlert.error('Session expired. Please log in again.');
+        window.location.href = '/login';
+      }
+      throw new Error(`HTTP stream request failed with status: 401`);
+    }
+
+    if (isRefreshing) {
+      return new Promise<Response>((resolve, reject) => {
+        addRefreshSubscriber((success) => {
+          if (success) {
+            resolve(postStreamRequest(url, data, signal, true));
+          } else {
+            reject(new Error(`HTTP stream request failed with status: 401`));
+          }
+        });
+      });
+    }
+
+    isRefreshing = true;
+    try {
+      await postRequest('/auth/refresh', {});
+      onRefreshComplete(true);
+      isRefreshing = false;
+      return postStreamRequest(url, data, signal, true);
+    } catch (refreshError) {
+      onRefreshComplete(false);
+      isRefreshing = false;
+      if (typeof document !== 'undefined') {
+        document.cookie = 'logged_in=; Max-Age=0; path=/;';
+      }
+      if (typeof window !== 'undefined' && window.location.pathname !== '/login') {
+        showAlert.error('Session expired. Please log in again.');
+        window.location.href = '/login';
+      }
+      throw refreshError;
+    }
+  }
+
   if (!response.ok) {
     throw new Error(`HTTP stream request failed with status: ${response.status}`);
   }

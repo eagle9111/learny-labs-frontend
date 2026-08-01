@@ -7,7 +7,7 @@ type StatusListener = (status: ConnectionStatus, pingMs: number) => void;
 type StateListener = (aiState: AIState) => void;
 type TranscriptListener = (message: TranscriptMessage) => void;
 type AnalyzerListener = (data: { subject?: string; grade_level?: string }) => void;
-export type BoardGridListener = (data: { action?: 'clear' | 'remove' | 'add'; id?: string; content?: string; content_type?: BoardContentType; priority?: BoardPriority; title?: string; description?: string }) => void;
+export type BoardGridListener = (data: { action?: 'clear' | 'remove' | 'add'; id?: string; content?: string; content_type?: BoardContentType; priority?: BoardPriority; title?: string; description?: string; width?: string; height?: string; }) => void;
 export type StudentIntentListener = (data: { understanding: string; state: string; insight: string }) => void;
 
 class ClassroomService {
@@ -41,14 +41,12 @@ class ClassroomService {
     this.abortController = new AbortController();
 
     try {
-      let gender = 'MALE';
-      if (typeof window !== 'undefined') {
-        gender = localStorage.getItem('tutor_voice_preference') || 'MALE';
-      }
+      // The backend will now automatically use the project's saved tutor_voice setting.
+      // We pass undefined for gender, which will be overridden by the backend.
 
       const response = await postStreamRequest(
         `/classroom/${this.activeSessionId}/chat`,
-        { message: text.trim(), gender },
+        { message: text.trim() },
         this.abortController.signal
       );
 
@@ -95,15 +93,89 @@ class ClassroomService {
       } else {
         console.error('[ClassroomService] Stream chat error:', err);
         this.updateStatus('disconnected', 0);
+        this.notifyStateListeners(AIState.LISTENING);
       }
     } finally {
       this.abortController = null;
     }
   }
 
+  public async sendIdlePing(): Promise<void> {
+    if (!this.activeSessionId) return;
+
+    this.notifyStateListeners(AIState.THINKING);
+
+    if (this.abortController) {
+      this.abortController.abort();
+    }
+    this.abortController = new AbortController();
+
+    try {
+      const response = await postStreamRequest(
+        `/classroom/${this.activeSessionId}/idle_ping`,
+        undefined,
+        this.abortController.signal
+      );
+
+      const reader = response.body?.getReader();
+      if (!reader) {
+        throw new Error('Response body reader is unavailable');
+      }
+
+      this.notifyStateListeners(AIState.SPEAKING);
+
+      const decoder = new TextDecoder();
+      let buffer = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n');
+        buffer = lines.pop() || '';
+
+        for (const line of lines) {
+          const cleanLine = line.trim();
+          if (cleanLine.startsWith('data: ')) {
+            const dataStr = cleanLine.substring(6);
+            try {
+              const data = JSON.parse(dataStr);
+              if (data.type === 'audio' && data.audioContent) {
+                audioPlayerService.playBase64Audio(data.audioContent);
+              }
+              this.handleServerEvent(data);
+            } catch (err) {
+              console.warn('Failed to parse SSE line JSON:', dataStr, err);
+            }
+          }
+        }
+      }
+    } catch (err: any) {
+      if (err.name === 'AbortError') {
+        console.log('[ClassroomService] Idle ping request aborted.');
+      } else {
+        console.error('[ClassroomService] Stream chat error during ping:', err);
+        this.notifyStateListeners(AIState.LISTENING);
+      }
+    } finally {
+      this.abortController = null;
+    }
+  }
+
+  public interruptCurrentResponse(): void {
+    if (this.abortController) {
+      this.abortController.abort();
+      this.abortController = null;
+      console.log('[ClassroomService] Current AI response interrupted.');
+      this.notifyStateListeners(AIState.LISTENING);
+    }
+  }
+
   private handleServerEvent(data: any): void {
     if (data.type === 'error') {
       console.error('[ClassroomService] Received error event:', data.message);
+      this.notifyStateListeners(AIState.LISTENING);
       return;
     }
 

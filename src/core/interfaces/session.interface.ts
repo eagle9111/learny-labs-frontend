@@ -19,6 +19,12 @@ export enum TutorPersona {
   SOCRATIC = 'socratic',
 }
 
+export enum TokenManagementLevel {
+  SHORT = 'short',
+  MEDIUM = 'medium',
+  LONG = 'long',
+}
+
 export interface ProjectDocument {
   id: string;
   project_id?: string;
@@ -35,10 +41,14 @@ export interface Project {
   language: TutorLanguage;
   tutor_persona?: TutorPersona;
   
-  // Scope metadata fields stored directly on the Project
   subject?: string;
   grade_level?: string;
   curriculum?: string;
+  tutor_voice?: string;
+  max_tokens_level: TokenManagementLevel;
+
+  ping_timeout_seconds: number;
+  session_timeout_seconds: number;
 
   created_at: string;
   updated_at: string;
@@ -52,8 +62,7 @@ export interface Session {
   name: string;
   max_time_minutes: number;
   time_consumed_minutes: number;
-  learning_goal?: string;
-  custom_prompt?: string;
+  learning_goal: string;
   created_at: string;
   transcripts?: SessionTranscript[];
 }

@@ -21,7 +21,7 @@ export const sessionSetupApiService = {
   },
   uploadDocument: async (
     file: File, 
-    sessionId: string, 
+    sessionId?: string | null, 
     onUploadProgress?: (progressEvent: AxiosProgressEvent) => void
   ): Promise<unknown> => {
     return await uploadDocumentApi(file, sessionId, onUploadProgress);

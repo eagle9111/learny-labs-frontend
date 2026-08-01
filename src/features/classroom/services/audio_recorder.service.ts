@@ -1,5 +1,5 @@
-import { TutorLanguage } from '@/core/interfaces/session.interface';
 import { audioPlayerService } from './audio_player.service';
+import { classroomService } from './classroom.service';
 
 export type AudioDataCallback = (pcmData: ArrayBuffer) => void;
 export type SpeechStateCallback = (isSpeaking: boolean) => void;
@@ -36,6 +36,35 @@ interface SpeechRecognitionInstance {
   abort: () => void;
 }
 
+/**
+ * STT Pipeline States:
+ *   LISTENING  — mic open, STT active, user speech is processed
+ *   SUPPRESSED — AI is playing TTS; worklet gated; STT aborted; buffers cleared
+ *   COOLDOWN   — AI just stopped; grace window; STT restarted but results dropped
+ */
+enum SttState {
+  LISTENING = 'LISTENING',
+  SUPPRESSED = 'SUPPRESSED',
+  COOLDOWN = 'COOLDOWN',
+}
+
+// Minimum confidence threshold to accept a Web Speech result (0–1 scale)
+const MIN_CONFIDENCE = 0.35;
+// Duration (ms) after AI stops speaking to keep dropping STT results (residual echo)
+const COOLDOWN_DURATION_MS = 900;
+// Silence timeout (ms) after last recognized speech to finalize user turn
+const TURN_SILENCE_MS = 1500;
+// Minimum character length to accept a final turn
+const MIN_TURN_LENGTH = 2;
+// VAD amplitude threshold for detecting speech
+const VAD_THRESHOLD = 0.045;
+// VAD amplitude multiplier for barge-in detection during AI speech
+const VAD_BARGEIN_MULTIPLIER = 3.0;
+// Number of consecutive speech chunks needed to confirm barge-in
+const VAD_BARGEIN_CHUNKS = 3;
+// Number of silent chunks before declaring silence
+const VAD_HANGOVER_CHUNKS = 8;
+
 export class AudioRecorderService {
   private mediaStream: MediaStream | null = null;
   private audioContext: AudioContext | null = null;
@@ -45,17 +74,28 @@ export class AudioRecorderService {
   private isRecording: boolean = false;
   private isStarting: boolean = false;
   private isMuted: boolean = false;
+  private isSystemPaused: boolean = false;
   private onAudioData: AudioDataCallback | null = null;
   private onInterimTranscript: InterimTranscriptCallback | null = null;
   private speechListeners: Set<SpeechStateCallback> = new Set();
   private currentlySpeaking: boolean = false;
   private recordedChunks: ArrayBuffer[] = [];
 
-  // Voice Activity Detection (VAD) properties
+  // State machine
+  private sttState: SttState = SttState.LISTENING;
+  private cooldownTimer: NodeJS.Timeout | null = null;
+  private suppressDebounceTimer: NodeJS.Timeout | null = null;
+  private playingUnsubscribe: (() => void) | null = null;
+
+  // VAD counters
   private silenceChunksCount: number = 0;
   private speechChunksCount: number = 0;
-  private readonly VAD_THRESHOLD = 0.045;
-  private readonly VAD_HANGOVER_CHUNKS = 8;
+
+  // STT restart backoff
+  private restartAttempts: number = 0;
+  private static readonly MAX_RESTART_DELAY_MS = 600;
+
+  // --- Public API: Speech State ---
 
   public subscribeSpeechState(listener: SpeechStateCallback): () => void {
     this.speechListeners.add(listener);
@@ -81,11 +121,117 @@ export class AudioRecorderService {
     return !!(win.SpeechRecognition || win.webkitSpeechRecognition);
   }
 
-  private isAiSpeakingGuard: boolean = false;
-  private aiSpeakingGuardTimeout: NodeJS.Timeout | null = null;
+  /** @deprecated No longer needed — echo suppression is handled by audio-domain gating */
+  public setLastAiText(_text: string): void {
+    // No-op: kept for API compatibility
+  }
+
+  // --- State Machine ---
+
+  private transitionTo(newState: SttState): void {
+    if (this.sttState === newState) return;
+    const oldState = this.sttState;
+    this.sttState = newState;
+    console.log(`[STT] ${oldState} → ${newState}`);
+
+    switch (newState) {
+      case SttState.SUPPRESSED:
+        this.setWorkletGate(true);
+        this.clearSttBuffers();
+        this.abortSpeechRecognition();
+        this.clearCooldownTimer();
+        break;
+
+      case SttState.COOLDOWN:
+        this.setWorkletGate(false);
+        this.clearSttBuffers();
+        this.clearCooldownTimer();
+        // Restart STT but results will be dropped during cooldown
+        this.restartSpeechRecognitionFresh();
+        this.cooldownTimer = setTimeout(() => {
+          this.cooldownTimer = null;
+          if (this.sttState === SttState.COOLDOWN) {
+            this.transitionTo(SttState.LISTENING);
+          }
+        }, COOLDOWN_DURATION_MS);
+        break;
+
+      case SttState.LISTENING:
+        this.setWorkletGate(false);
+        this.clearCooldownTimer();
+        this.restartAttempts = 0;
+        // Make sure STT is running
+        this.ensureSpeechRecognitionRunning();
+        break;
+    }
+  }
+
+  private clearCooldownTimer(): void {
+    if (this.cooldownTimer) {
+      clearTimeout(this.cooldownTimer);
+      this.cooldownTimer = null;
+    }
+  }
+
+  // --- Worklet Gate ---
+
+  private setWorkletGate(gated: boolean): void {
+    if (this.audioWorkletNode) {
+      this.audioWorkletNode.port.postMessage({ type: 'gate', value: gated });
+    }
+  }
+
+  // --- STT Buffer Management ---
+
+  private accumulatedFinalText: string = '';
+  private lastSpokenText: string = '';
+  private speechSilenceTimer: NodeJS.Timeout | null = null;
+
+  private clearSttBuffers(): void {
+    this.accumulatedFinalText = '';
+    this.lastSpokenText = '';
+    if (this.speechSilenceTimer) {
+      clearTimeout(this.speechSilenceTimer);
+      this.speechSilenceTimer = null;
+    }
+  }
+
+  // --- Speech Recognition Lifecycle ---
+
+  private abortSpeechRecognition(): void {
+    if (this.speechRecognition) {
+      try {
+        this.speechRecognition.abort();
+      } catch (e) {
+        // ignore
+      }
+    }
+  }
+
+  private restartSpeechRecognitionFresh(): void {
+    if (!this.isRecording || this.isMuted || this.isSystemPaused || !this.speechRecognition) return;
+    // Abort any running session, then start clean
+    this.abortSpeechRecognition();
+    // Small delay to let Chrome clean up the previous session
+    setTimeout(() => {
+      this.ensureSpeechRecognitionRunning();
+    }, 100);
+  }
+
+  public ensureSpeechRecognitionRunning(): void {
+    if (!this.isRecording || this.isMuted || this.isSystemPaused || !this.speechRecognition) return;
+    try {
+      this.speechRecognition.start();
+      this.restartAttempts = 0;
+    } catch (e) {
+      // Already started or busy, ignore
+    }
+  }
+
+  // --- Main Start ---
 
   public async start(
-    onAudioData: AudioDataCallback, 
+    onAudioData: AudioDataCallback,
     onInterimTranscript?: InterimTranscriptCallback,
     onTurnComplete?: (finalText: string) => void,
     languageCode: string = 'en-US'
@@ -95,68 +241,49 @@ export class AudioRecorderService {
     this.onAudioData = onAudioData;
     if (onInterimTranscript) this.onInterimTranscript = onInterimTranscript;
 
-    let accumulatedFinalText = '';
-    let speechSilenceTimer: NodeJS.Timeout | null = null;
-    let lastSpokenText = '';
-
-    // Subscribe to AI audio playback to prevent microphone from capturing speaker output
-    audioPlayerService.subscribePlaying((isPlaying) => {
-      if (isPlaying) {
-        this.isAiSpeakingGuard = true;
-        if (this.aiSpeakingGuardTimeout) clearTimeout(this.aiSpeakingGuardTimeout);
-        if (speechSilenceTimer) clearTimeout(speechSilenceTimer);
-        accumulatedFinalText = '';
-        lastSpokenText = '';
-
-        // Immediately abort active speech recognition session so Chrome flushes/discards speaker audio
-        if (this.speechRecognition) {
-          try {
-            this.speechRecognition.abort();
-          } catch (e) {
-            // ignore
-          }
-        }
-      } else {
-        // Keep guard active for 800ms room reverberation grace period after AI finishes speaking
-        if (this.aiSpeakingGuardTimeout) clearTimeout(this.aiSpeakingGuardTimeout);
-        this.aiSpeakingGuardTimeout = setTimeout(() => {
-          this.isAiSpeakingGuard = false;
-          accumulatedFinalText = '';
-          lastSpokenText = '';
-
-          // Restart fresh speech recognition session after grace period
-          if (this.isRecording && !this.isMuted && this.speechRecognition) {
-            try {
-              this.speechRecognition.start();
-            } catch (e) {
-              // ignore if already running
-            }
-          }
-        }, 800);
-      }
-    });
-
     const triggerTurnComplete = () => {
-      if (speechSilenceTimer) {
-        clearTimeout(speechSilenceTimer);
-        speechSilenceTimer = null;
+      if (this.speechSilenceTimer) {
+        clearTimeout(this.speechSilenceTimer);
+        this.speechSilenceTimer = null;
       }
-      const finalText = lastSpokenText.trim();
-      lastSpokenText = '';
-      accumulatedFinalText = '';
+      const finalText = this.lastSpokenText.trim();
+      this.lastSpokenText = '';
+      this.accumulatedFinalText = '';
 
-      if (finalText && finalText.length >= 3 && onTurnComplete && !audioPlayerService.getIsPlaying() && !this.isAiSpeakingGuard) {
+      if (finalText && finalText.length >= MIN_TURN_LENGTH && onTurnComplete) {
         onTurnComplete(finalText);
       }
     };
+
+    // Subscribe to AI audio playback to drive state transitions
+    this.playingUnsubscribe = audioPlayerService.subscribePlaying((isPlaying) => {
+      if (this.suppressDebounceTimer) {
+        clearTimeout(this.suppressDebounceTimer);
+        this.suppressDebounceTimer = null;
+      }
+
+      if (isPlaying) {
+        this.transitionTo(SttState.SUPPRESSED);
+      } else if (this.sttState === SttState.SUPPRESSED) {
+        // Debounce transition to COOLDOWN by 400ms to handle micro-gaps between streaming audio chunks
+        this.suppressDebounceTimer = setTimeout(() => {
+          this.suppressDebounceTimer = null;
+          if (this.sttState === SttState.SUPPRESSED && !audioPlayerService.getIsPlaying()) {
+            this.transitionTo(SttState.COOLDOWN);
+          }
+        }, 400);
+      }
+    });
 
     try {
       this.mediaStream = await navigator.mediaDevices.getUserMedia({
         audio: {
           echoCancellation: true,
           noiseSuppression: true,
-          autoGainControl: false,
+          autoGainControl: true,
           channelCount: 1,
+          sampleRate: { ideal: 16000 },
+          sampleSize: { ideal: 16 },
         },
       }).catch((micErr) => {
         console.warn('[AudioRecorder] Microphone access not available or denied:', micErr);
@@ -185,18 +312,12 @@ export class AudioRecorderService {
           let hasSpokenInTurn = false;
 
           if (this.audioWorkletNode) {
-            this.audioWorkletNode.port.onmessage = (event: MessageEvent<Float32Array>) => {
-              if (!this.isRecording || this.isMuted || !this.onAudioData) return;
+            // The worklet sends { samples: Float32Array, gated: boolean }.
+            // We always receive real audio so barge-in VAD works even during AI speech.
+            this.audioWorkletNode.port.onmessage = (event: MessageEvent<{ samples: Float32Array; gated: boolean }>) => {
+              if (!this.isRecording || this.isMuted || this.isSystemPaused || !this.onAudioData) return;
 
-              if (audioPlayerService.getIsPlaying() || this.isAiSpeakingGuard) {
-                this.silenceChunksCount = 0;
-                this.notifySpeechState(false);
-                this.currentlySpeaking = false;
-                hasSpokenInTurn = false;
-                return;
-              }
-
-              const inputBuffer = event.data;
+              const { samples: inputBuffer, gated: isGated } = event.data;
 
               let maxAmplitude = 0;
               for (let i = 0; i < inputBuffer.length; i++) {
@@ -204,9 +325,25 @@ export class AudioRecorderService {
                 if (abs > maxAmplitude) maxAmplitude = abs;
               }
 
-              if (maxAmplitude > this.VAD_THRESHOLD) {
+              // During AI speech (SUPPRESSED), use a much higher threshold for barge-in only
+              const isAiActive = this.sttState === SttState.SUPPRESSED;
+              const currentThreshold = isAiActive
+                ? VAD_THRESHOLD * VAD_BARGEIN_MULTIPLIER
+                : VAD_THRESHOLD;
+
+              if (maxAmplitude > currentThreshold) {
                 this.speechChunksCount++;
-                if (this.speechChunksCount >= 3) {
+                const requiredChunks = isAiActive ? VAD_BARGEIN_CHUNKS : 2;
+
+                if (this.speechChunksCount >= requiredChunks) {
+                  if (isAiActive) {
+                    console.log('[AudioRecorder] User Barge-in detected! Interrupting AI.');
+                    audioPlayerService.stopAndClear();
+                    classroomService.interruptCurrentResponse();
+                    // Skip cooldown — user is actively speaking, go straight to LISTENING
+                    this.transitionTo(SttState.LISTENING);
+                  }
+
                   this.notifySpeechState(true);
                   this.currentlySpeaking = true;
                   hasSpokenInTurn = true;
@@ -215,21 +352,19 @@ export class AudioRecorderService {
               } else {
                 this.speechChunksCount = 0;
                 this.silenceChunksCount++;
-                if (this.silenceChunksCount >= this.VAD_HANGOVER_CHUNKS) {
+                if (this.silenceChunksCount >= VAD_HANGOVER_CHUNKS) {
                   this.notifySpeechState(false);
                   this.currentlySpeaking = false;
-                  
+
                   if (hasSpokenInTurn) {
                     hasSpokenInTurn = false;
                     this.silenceChunksCount = 0;
-                    if (onTurnComplete && !audioPlayerService.getIsPlaying() && !this.isAiSpeakingGuard) {
-                      triggerTurnComplete();
-                    }
                   }
                 }
               }
 
-              if (this.silenceChunksCount < this.VAD_HANGOVER_CHUNKS) {
+              // Only forward PCM to the network / recording when not gated (AI not speaking)
+              if (!isGated && this.silenceChunksCount < VAD_HANGOVER_CHUNKS) {
                 const downsampled = this.downsampleBuffer(inputBuffer, this.audioContext?.sampleRate || 44100, 16000);
                 const pcm16Buffer = this.floatTo16BitPCM(downsampled);
                 this.recordedChunks.push(pcm16Buffer);
@@ -256,42 +391,61 @@ export class AudioRecorderService {
         this.speechRecognition.lang = languageCode;
 
         this.speechRecognition.onresult = (event: SpeechRecognitionEvent) => {
-          if (audioPlayerService.getIsPlaying() || this.isMuted || this.isAiSpeakingGuard) {
-            accumulatedFinalText = '';
-            lastSpokenText = '';
-            if (speechSilenceTimer) clearTimeout(speechSilenceTimer);
+          // Gate: drop all results when not in LISTENING state
+          if (this.sttState !== SttState.LISTENING) {
+            this.clearSttBuffers();
+            return;
+          }
+
+          // Also drop if muted or paused
+          if (this.isMuted || this.isSystemPaused) {
+            this.clearSttBuffers();
             return;
           }
 
           let interimTranscript = '';
+          let hasLowConfidence = false;
+
           for (let i = event.resultIndex; i < event.results.length; i++) {
             const res = event.results[i];
             if (res.isFinal) {
-              accumulatedFinalText += ' ' + res[0].transcript;
+              // Confidence filter: reject low-confidence finals (likely background/echo bleed)
+              if (res[0].confidence > 0 && res[0].confidence < MIN_CONFIDENCE) {
+                console.log(`[STT] Rejected low-confidence result (${(res[0].confidence * 100).toFixed(0)}%): "${res[0].transcript.trim()}"`);
+                hasLowConfidence = true;
+                continue;
+              }
+              this.accumulatedFinalText += ' ' + res[0].transcript;
             } else {
               interimTranscript += res[0].transcript;
             }
           }
 
-          const combinedLiveText = `${accumulatedFinalText} ${interimTranscript}`.trim();
+          // If all results were low-confidence, skip entirely
+          if (hasLowConfidence && !this.accumulatedFinalText.trim() && !interimTranscript.trim()) {
+            return;
+          }
+
+          const combinedLiveText = `${this.accumulatedFinalText} ${interimTranscript}`.trim();
+
           if (combinedLiveText.length > 0) {
-            lastSpokenText = combinedLiveText;
+            this.lastSpokenText = combinedLiveText;
             if (this.onInterimTranscript) {
               this.onInterimTranscript(combinedLiveText);
             }
 
-            // Reset 2.0s silence timer after latest recognized speech chunk (allows student to pause & continue)
-            if (speechSilenceTimer) clearTimeout(speechSilenceTimer);
-            speechSilenceTimer = setTimeout(() => {
+            // Reset silence timer
+            if (this.speechSilenceTimer) clearTimeout(this.speechSilenceTimer);
+            this.speechSilenceTimer = setTimeout(() => {
               triggerTurnComplete();
-            }, 2000);
+            }, TURN_SILENCE_MS);
           }
         };
 
         this.speechRecognition.onerror = (e: SpeechRecognitionErrorEvent) => {
           if (e.error === 'no-speech' || e.error === 'aborted') return;
           console.warn('[WebSpeech] Speech recognition error:', e.error);
-          
+
           if (e.error === 'not-allowed') {
             console.error('[WebSpeech] Permission to use microphone was blocked.');
             this.stop();
@@ -299,23 +453,18 @@ export class AudioRecorderService {
         };
 
         this.speechRecognition.onend = () => {
-          if (this.isAiSpeakingGuard || audioPlayerService.getIsPlaying()) {
-            accumulatedFinalText = '';
-            lastSpokenText = '';
-            return;
-          }
+          // Always attempt restart if we're recording and not paused/muted
+          if (this.isRecording && !this.isMuted && !this.isSystemPaused && this.speechRecognition) {
+            // During SUPPRESSED state, don't restart (we'll restart on cooldown/listening transition)
+            if (this.sttState === SttState.SUPPRESSED) return;
 
-          // Restart with a short delay if we are still active to prevent spamming
-          if (this.isRecording && !this.isMuted && this.speechRecognition) {
+            // Exponential backoff: 150ms → 300ms → 600ms (capped)
+            const delay = Math.min(150 * Math.pow(2, this.restartAttempts), AudioRecorderService.MAX_RESTART_DELAY_MS);
+            this.restartAttempts++;
+
             setTimeout(() => {
-              if (this.isRecording && !this.isMuted && this.speechRecognition) {
-                try {
-                  this.speechRecognition.start();
-                } catch (e) {
-                  // ignore if already running
-                }
-              }
-            }, 150);
+              this.ensureSpeechRecognitionRunning();
+            }, delay);
           }
         };
 
@@ -330,6 +479,7 @@ export class AudioRecorderService {
 
       this.isRecording = true;
       this.silenceChunksCount = 0;
+      this.sttState = SttState.LISTENING;
     } catch (err) {
       console.warn('[AudioRecorder] Initialization warning:', err);
     } finally {
@@ -337,12 +487,31 @@ export class AudioRecorderService {
     }
   }
 
+  // --- Mute / Pause ---
+
   public setMuted(muted: boolean): void {
     this.isMuted = muted;
     if (this.mediaStream) {
       this.mediaStream.getAudioTracks().forEach((track) => {
         track.enabled = !muted;
       });
+    }
+    if (muted) {
+      this.clearSttBuffers();
+      this.abortSpeechRecognition();
+    } else {
+      this.ensureSpeechRecognitionRunning();
+    }
+  }
+
+  public setSystemPaused(paused: boolean): void {
+    this.isSystemPaused = paused;
+    if (paused) {
+      this.clearRecordedAudio();
+      this.clearSttBuffers();
+      this.abortSpeechRecognition();
+    } else {
+      this.ensureSpeechRecognitionRunning();
     }
   }
 
@@ -354,11 +523,25 @@ export class AudioRecorderService {
     return this.isRecording;
   }
 
+  // --- Stop & Cleanup ---
+
   public stop(): void {
     this.isRecording = false;
     this.isStarting = false;
     this.onAudioData = null;
     this.onInterimTranscript = null;
+    this.sttState = SttState.LISTENING;
+    this.clearCooldownTimer();
+    if (this.suppressDebounceTimer) {
+      clearTimeout(this.suppressDebounceTimer);
+      this.suppressDebounceTimer = null;
+    }
+    this.clearSttBuffers();
+
+    if (this.playingUnsubscribe) {
+      this.playingUnsubscribe();
+      this.playingUnsubscribe = null;
+    }
 
     if (this.speechRecognition) {
       try {
@@ -391,6 +574,8 @@ export class AudioRecorderService {
       this.audioContext = null;
     }
   }
+
+  // --- Audio Processing Utilities ---
 
   private downsampleBuffer(buffer: Float32Array, inputSampleRate: number, outputSampleRate: number): Float32Array {
     if (inputSampleRate === outputSampleRate) return buffer;
@@ -427,19 +612,19 @@ export class AudioRecorderService {
 
   public getWavBlob(): Blob | null {
     if (this.recordedChunks.length === 0) return null;
-    
+
     let totalLength = 0;
     for (const chunk of this.recordedChunks) {
       totalLength += chunk.byteLength;
     }
-    
+
     const mergedBuffer = new Uint8Array(totalLength);
     let offset = 0;
     for (const chunk of this.recordedChunks) {
       mergedBuffer.set(new Uint8Array(chunk), offset);
       offset += chunk.byteLength;
     }
-    
+
     const header = this.writeWavHeader(totalLength, 16000);
     return new Blob([header, mergedBuffer], { type: 'audio/wav' });
   }
@@ -451,7 +636,7 @@ export class AudioRecorderService {
   private writeWavHeader(dataLength: number, sampleRate: number): ArrayBuffer {
     const buffer = new ArrayBuffer(44);
     const view = new DataView(buffer);
-    
+
     const writeString = (offset: number, str: string) => {
       for (let i = 0; i < str.length; i++) {
         view.setUint8(offset + i, str.charCodeAt(i));
@@ -471,7 +656,7 @@ export class AudioRecorderService {
     view.setUint16(34, 16, true);
     writeString(36, 'data');
     view.setUint32(40, dataLength, true);
-    
+
     return buffer;
   }
 }

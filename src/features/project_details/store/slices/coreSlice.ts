@@ -1,6 +1,6 @@
 import { StateCreator } from 'zustand';
 import { CoreSlice, ProjectDetailsState } from '../types';
-import { TutorPersona, TutorLanguage, PriorKnowledgeLevel } from '@/core/interfaces/session.interface';
+import { TutorPersona, TutorLanguage, PriorKnowledgeLevel, TokenManagementLevel } from '@/core/interfaces/session.interface';
 import { projectDetailsApiService } from '../../services/project_details_api.service';
 
 export const createCoreSlice: StateCreator<
@@ -21,6 +21,9 @@ export const createCoreSlice: StateCreator<
       editedSubject: project?.subject || '',
       editedGradeLevel: project?.grade_level || '',
       editedCurriculum: project?.curriculum || '',
+      editedMaxTokens: project?.max_tokens_level || TokenManagementLevel.MEDIUM,
+      editedPingTimeout: project?.ping_timeout_seconds ?? 8,
+      editedSessionTimeout: project?.session_timeout_seconds ?? 25,
       selectedTranscriptSessionId: project?.sessions && project.sessions.length > 0 
         ? [...project.sessions].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())[0].id 
         : ''

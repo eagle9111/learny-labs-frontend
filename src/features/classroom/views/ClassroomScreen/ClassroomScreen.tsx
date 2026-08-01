@@ -51,9 +51,10 @@ export const ClassroomScreen: React.FC<ClassroomScreenProps> = ({ sessionId }) =
           status={state.status} 
           isPaused={state.isPaused}
           isCompleted={state.isCompleted}
-          activeExplanation={state.activeExplanation}
           gridItems={state.gridItems}
+          idleWarningTime={state.idleWarningTime}
           onResume={actions.resumeSession}
+          onStayActive={actions.onStayActive}
         />
       </div>
 
@@ -71,6 +72,7 @@ export const ClassroomScreen: React.FC<ClassroomScreenProps> = ({ sessionId }) =
         isCompleted={state.isCompleted}
         onSendUserMessage={actions.sendUserMessage}
         isSpeechSupported={state.isSpeechSupported}
+        onInterruptAi={actions.interruptAi}
       />
 
       {/* Live Transcripts Floating Panel (Bottom-Right) */}

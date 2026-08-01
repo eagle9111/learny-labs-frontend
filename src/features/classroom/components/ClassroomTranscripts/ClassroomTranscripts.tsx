@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Bot, User, MessageSquare, Trash2, Send } from 'lucide-react';
+import { X, Bot, User, MessageSquare, Trash2, Send, BookOpen } from 'lucide-react';
 import { ClassroomTranscriptsProps } from './interfaces/classroom-transcripts.interface';
 import { useClassroomTranscripts } from './hooks/useClassroomTranscripts';
 import { TextFormattingService } from '@/core/services/text_formatting.service';
@@ -74,6 +74,12 @@ export const ClassroomTranscripts: React.FC<ClassroomTranscriptsProps> = ({
                   <span className={styles.timestamp}>
                     {item.isInterim ? 'Live...' : item.timestamp}
                   </span>
+                  {item.sender === 'ai' && (item.explanation || item.messageType === 'explanation' || item.messageType === 'combined') && (
+                    <span className={styles.boardSourceBadge}>
+                      <BookOpen size={11} />
+                      Reading from Board
+                    </span>
+                  )}
                 </div>
                 <div className={styles.messageText}>{TextFormattingService.formatForDisplay(item.text)}</div>
               </div>

@@ -1,17 +1,72 @@
 'use client';
-import React from 'react';
+import React, { useState } from 'react';
 import { Settings2, Pencil, Check, X, Trash2, User, Globe, Brain, Layers, Volume2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useConfirmDialogStore } from '@/core/store/confirmDialogStore';
 import { useProjectDetailsStore } from '../../store/projectDetailsStore';
 import { ProjectDetailsFormatterService } from '../../services/project_details_formatter.service';
-import { TutorPersona, TutorLanguage, PriorKnowledgeLevel } from '@/core/interfaces/session.interface';
+import { TutorPersona, TutorLanguage, PriorKnowledgeLevel, TokenManagementLevel } from '@/core/interfaces/session.interface';
 import { Select } from '@/core/shared/components/Select/Select';
 import { InfoTooltip } from '@/core/shared/components/InfoTooltip/InfoTooltip';
 import styles from '../ProjectViews.module.css';
 
+const getVoiceOptionsForLanguage = (language: string) => {
+  const langUpper = language.toUpperCase();
+  switch (langUpper) {
+    case 'ENGLISH':
+      return [
+        { value: 'MALE', label: 'Default Male (Journey)' },
+        { value: 'FEMALE', label: 'Default Female (Journey)' },
+        { value: 'en-US-Journey-D', label: 'Journey Male (Deep)' },
+        { value: 'en-US-Journey-F', label: 'Journey Female' },
+        { value: 'en-US-Journey-O', label: 'Journey Female (Warm)' },
+        { value: 'en-US-Wavenet-I', label: 'Wavenet Male' },
+        { value: 'en-US-Wavenet-J', label: 'Wavenet Male (Deep)' },
+      ];
+    case 'ARABIC':
+      return [
+        { value: 'MALE', label: 'Default Male' },
+        { value: 'FEMALE', label: 'Default Female' },
+        { value: 'ar-XA-Wavenet-B', label: 'Wavenet Male 1' },
+        { value: 'ar-XA-Wavenet-C', label: 'Wavenet Male 2' },
+        { value: 'ar-XA-Wavenet-A', label: 'Wavenet Female 1' },
+        { value: 'ar-XA-Wavenet-D', label: 'Wavenet Female 2' },
+      ];
+    case 'SPANISH':
+      return [
+        { value: 'MALE', label: 'Default Male' },
+        { value: 'FEMALE', label: 'Default Female' },
+        { value: 'es-ES-Neural2-B', label: 'Neural2 Male' },
+        { value: 'es-ES-Neural2-A', label: 'Neural2 Female 1' },
+        { value: 'es-ES-Neural2-C', label: 'Neural2 Female 2' },
+      ];
+    case 'FRENCH':
+      return [
+        { value: 'MALE', label: 'Default Male' },
+        { value: 'FEMALE', label: 'Default Female' },
+        { value: 'fr-FR-Neural2-B', label: 'Neural2 Male 1' },
+        { value: 'fr-FR-Neural2-D', label: 'Neural2 Male 2' },
+        { value: 'fr-FR-Neural2-A', label: 'Neural2 Female 1' },
+        { value: 'fr-FR-Neural2-C', label: 'Neural2 Female 2' },
+      ];
+    case 'GERMAN':
+      return [
+        { value: 'MALE', label: 'Default Male' },
+        { value: 'FEMALE', label: 'Default Female' },
+        { value: 'de-DE-Neural2-B', label: 'Neural2 Male' },
+        { value: 'de-DE-Neural2-A', label: 'Neural2 Female' },
+      ];
+    default:
+      return [
+        { value: 'MALE', label: 'Default Male' },
+        { value: 'FEMALE', label: 'Default Female' },
+      ];
+  }
+};
+
 export const ProjectSettingsView = () => {
   const router = useRouter();
+  const [editingField, setEditingField] = useState<string | null>(null);
   const confirm = useConfirmDialogStore(s => s.confirm);
   const deleteProject = useProjectDetailsStore(s => s.deleteProject);
   
@@ -33,6 +88,13 @@ export const ProjectSettingsView = () => {
   const editedCurriculum = useProjectDetailsStore(s => s.editedCurriculum);
   const setEditedCurriculum = useProjectDetailsStore(s => s.setEditedCurriculum);
   
+  const editedMaxTokens = useProjectDetailsStore(s => s.editedMaxTokens);
+  const setEditedMaxTokens = useProjectDetailsStore(s => s.setEditedMaxTokens);
+  const editedPingTimeout = useProjectDetailsStore(s => s.editedPingTimeout);
+  const setEditedPingTimeout = useProjectDetailsStore(s => s.setEditedPingTimeout);
+  const editedSessionTimeout = useProjectDetailsStore(s => s.editedSessionTimeout);
+  const setEditedSessionTimeout = useProjectDetailsStore(s => s.setEditedSessionTimeout);
+  
   const isSaving = useProjectDetailsStore(s => s.isSaving);
 
   const saveOverview = useProjectDetailsStore(s => s.saveOverview);
@@ -40,27 +102,25 @@ export const ProjectSettingsView = () => {
   const cancelOverviewEdit = useProjectDetailsStore(s => s.cancelOverviewEdit);
   const cancelAnalyzerEdit = useProjectDetailsStore(s => s.cancelAnalyzerEdit);
 
-  const [editingField, setEditingField] = React.useState<string | null>(null);
-  const [tutorVoice, setTutorVoice] = React.useState('MALE');
+  const editedTutorVoice = useProjectDetailsStore(s => s.editedTutorVoice);
+  const setEditedTutorVoice = useProjectDetailsStore(s => s.setEditedTutorVoice);
 
-  React.useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const savedVoice = localStorage.getItem('tutor_voice_preference');
-      if (savedVoice) {
-        setTutorVoice(savedVoice);
-      }
-    }
-  }, []);
+  // ---------- timeout validation ----------
+  const PING_MIN = 8;  const PING_MAX = 30;
+  const SESSION_MIN = 24; const SESSION_MAX = 100;
 
-  const handleVoiceChange = (e: { target: { value: string } }) => {
-    const newVoice = e.target.value;
-    setTutorVoice(newVoice);
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('tutor_voice_preference', newVoice);
-    }
-  };
+  const pingError = editedPingTimeout < PING_MIN || editedPingTimeout > PING_MAX
+    ? `Must be ${PING_MIN}–${PING_MAX}s`
+    : editedPingTimeout * 3 > editedSessionTimeout
+    ? `Must be ≤ session timeout / 3 (≤ ${Math.floor(editedSessionTimeout / 3)}s)` : null;
+  const sessionError = editedSessionTimeout < SESSION_MIN || editedSessionTimeout > SESSION_MAX
+    ? `Must be ${SESSION_MIN}–${SESSION_MAX}s`
+    : editedSessionTimeout < editedPingTimeout * 3
+    ? `Must be ≥ 3× ping timeout (≥ ${editedPingTimeout * 3}s)` : null;
 
   const handleSaveOverview = async () => {
+    if (editingField === 'ping_timeout' && pingError) return;
+    if (editingField === 'session_timeout' && sessionError) return;
     await saveOverview();
     setEditingField(null);
   };
@@ -84,6 +144,25 @@ export const ProjectSettingsView = () => {
   
   const gradeLevelOptions = analyzerOptions?.grade_levels || [];
   const curriculumOptions = ProjectDetailsFormatterService.formatCurriculumOptions(analyzerOptions);
+  
+  const voiceOptions = getVoiceOptionsForLanguage(project.language);
+  const getVoiceLabel = (val: string) => {
+    const opt = voiceOptions.find(o => o.value === val);
+    return opt ? opt.label : val;
+  };
+
+  const maxTokensOptions = [
+    { value: TokenManagementLevel.SHORT, label: 'Short (Concise ~250 tokens)' },
+    { value: TokenManagementLevel.MEDIUM, label: 'Medium (Balanced ~500 tokens)' },
+    { value: TokenManagementLevel.LONG, label: 'Long (Detailed ~1000 tokens)' },
+  ];
+  const getMaxTokensLabel = (val?: string) => {
+    switch (val?.toLowerCase()) {
+      case 'short': return 'Short (Concise ~250 tokens)';
+      case 'long': return 'Long (Detailed ~1000 tokens)';
+      default: return 'Medium (Balanced ~500 tokens)';
+    }
+  };
 
   const handleDeleteProject = async () => {
     const isConfirmed = await confirm({
@@ -342,18 +421,145 @@ export const ProjectSettingsView = () => {
                   <InfoTooltip content="Select the voice used by the AI tutor." />
                 </div>
                 <div className={styles.metaListValueArea}>
-                  <div style={{ flex: 1 }}>
-                    <Select 
-                      options={[
-                        { value: 'MALE', label: 'Male' },
-                        { value: 'FEMALE', label: 'Female' }
-                      ]}
-                      value={tutorVoice}
-                      onChange={handleVoiceChange}
-                    />
-                  </div>
+                  {editingField === 'tutor_voice' ? (
+                    <div className={styles.inlineEditRow}>
+                      <div style={{ flex: 1 }}>
+                        <Select 
+                          options={voiceOptions}
+                          value={editedTutorVoice}
+                          onChange={(e) => setEditedTutorVoice(e.target.value)}
+                        />
+                      </div>
+                      <button className={styles.inlineSaveBtn} onClick={handleSaveOverview} disabled={isSaving}>
+                        <Check size={16} />
+                      </button>
+                      <button className={styles.inlineCancelBtn} onClick={cancelEdit} disabled={isSaving}>
+                        <X size={16} />
+                      </button>
+                    </div>
+                  ) : (
+                    <>
+                      <span className={styles.metaListValue}>{getVoiceLabel(project.tutor_voice || 'MALE')}</span>
+                      <button className={styles.metaEditIconBtn} onClick={() => setEditingField('tutor_voice')}>
+                        <Pencil size={14} />
+                      </button>
+                    </>
+                  )}
                 </div>
               </div>
+
+              {/* Token Management (Response Length) */}
+              <div className={styles.metaListItem}>
+                <div className={styles.metaListLabel}>
+                  <Brain size={16} /> Token Management (Response Length)
+                  <InfoTooltip content="Controls maximum generated tokens per AI answer: Short (~250 tokens), Medium (~500 tokens), or Long (~1000 tokens)." />
+                </div>
+                <div className={styles.metaListValueArea}>
+                  {editingField === 'max_tokens' ? (
+                    <div className={styles.inlineEditRow}>
+                      <div style={{ flex: 1 }}>
+                        <Select 
+                          options={maxTokensOptions}
+                          value={editedMaxTokens}
+                          onChange={(e) => setEditedMaxTokens(e.target.value as TokenManagementLevel)}
+                        />
+                      </div>
+                      <button className={styles.inlineSaveBtn} onClick={handleSaveOverview} disabled={isSaving}>
+                        <Check size={16} />
+                      </button>
+                      <button className={styles.inlineCancelBtn} onClick={cancelEdit} disabled={isSaving}>
+                        <X size={16} />
+                      </button>
+                    </div>
+                  ) : (
+                    <>
+                      <span className={styles.metaListValue}>{getMaxTokensLabel(project.max_tokens_level)}</span>
+                      <button className={styles.metaEditIconBtn} onClick={() => setEditingField('max_tokens')}>
+                        <Pencil size={14} />
+                      </button>
+                    </>
+                  )}
+                </div>
+              </div>
+
+              {/* Ping Timeout */}
+              <div className={styles.metaListItem}>
+                <div className={styles.metaListLabel}>
+                  <Globe size={16} /> Inactivity Ping Timeout (s)
+                  <InfoTooltip content={`Seconds of inactivity before the AI checks in. Range: ${PING_MIN}–${PING_MAX}s.`} />
+                </div>
+                <div className={styles.metaListValueArea}>
+                  {editingField === 'ping_timeout' ? (
+                    <div className={styles.inlineEditRow}>
+                      <div style={{ flex: 1 }}>
+                        <input 
+                          type="number"
+                          value={editedPingTimeout}
+                          onChange={(e) => setEditedPingTimeout(parseInt(e.target.value) || 0)}
+                          className={styles.inputField}
+                          min={PING_MIN}
+                          max={PING_MAX}
+                          style={pingError ? { borderColor: 'var(--color-error)' } : undefined}
+                        />
+                        {pingError && <span style={{ color: 'var(--color-error)', fontSize: '0.72rem', marginTop: 2, display: 'block' }}>{pingError}</span>}
+                      </div>
+                      <button className={styles.inlineSaveBtn} onClick={handleSaveOverview} disabled={isSaving || !!pingError}>
+                        <Check size={16} />
+                      </button>
+                      <button className={styles.inlineCancelBtn} onClick={cancelEdit} disabled={isSaving}>
+                        <X size={16} />
+                      </button>
+                    </div>
+                  ) : (
+                    <>
+                      <span className={styles.metaListValue}>{project.ping_timeout_seconds}s</span>
+                      <button className={styles.metaEditIconBtn} onClick={() => setEditingField('ping_timeout')}>
+                        <Pencil size={14} />
+                      </button>
+                    </>
+                  )}
+                </div>
+              </div>
+
+              {/* Session Auto-close Timeout */}
+              <div className={styles.metaListItem}>
+                <div className={styles.metaListLabel}>
+                  <Globe size={16} /> Session Auto-close Timeout (s)
+                  <InfoTooltip content={`Total idle seconds before session closes. Range: ${SESSION_MIN}–${SESSION_MAX}s (must be at least 3× ping timeout).`} />
+                </div>
+                <div className={styles.metaListValueArea}>
+                  {editingField === 'session_timeout' ? (
+                    <div className={styles.inlineEditRow}>
+                      <div style={{ flex: 1 }}>
+                        <input 
+                          type="number"
+                          value={editedSessionTimeout}
+                          onChange={(e) => setEditedSessionTimeout(parseInt(e.target.value) || 0)}
+                          className={styles.inputField}
+                          min={SESSION_MIN}
+                          max={SESSION_MAX}
+                          style={sessionError ? { borderColor: 'var(--color-error)' } : undefined}
+                        />
+                        {sessionError && <span style={{ color: 'var(--color-error)', fontSize: '0.72rem', marginTop: 2, display: 'block' }}>{sessionError}</span>}
+                      </div>
+                      <button className={styles.inlineSaveBtn} onClick={handleSaveOverview} disabled={isSaving || !!sessionError}>
+                        <Check size={16} />
+                      </button>
+                      <button className={styles.inlineCancelBtn} onClick={cancelEdit} disabled={isSaving}>
+                        <X size={16} />
+                      </button>
+                    </div>
+                  ) : (
+                    <>
+                      <span className={styles.metaListValue}>{project.session_timeout_seconds}s</span>
+                      <button className={styles.metaEditIconBtn} onClick={() => setEditingField('session_timeout')}>
+                        <Pencil size={14} />
+                      </button>
+                    </>
+                  )}
+                </div>
+              </div>
+
             </div>
           </div>
         </div>

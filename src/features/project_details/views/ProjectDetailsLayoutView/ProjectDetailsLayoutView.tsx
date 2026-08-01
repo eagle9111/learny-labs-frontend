@@ -38,6 +38,18 @@ export const ProjectDetailsLayoutView = ({ children }: { children: React.ReactNo
   const setIsNewSessionModalOpen = useProjectDetailsStore(s => s.setIsNewSessionModalOpen);
   const createSession = useProjectDetailsStore(s => s.createSession);
   const setNewSessionGoal = useProjectDetailsStore(s => s.setNewSessionGoal);
+  const fetchDocuments = useProjectDetailsStore(s => s.fetchDocuments);
+
+  const handleToggleDocs = async () => {
+    if (!isDocsSidebarOpen) {
+      const success = await fetchDocuments();
+      if (success) {
+        setIsDocsSidebarOpen(true);
+      }
+    } else {
+      setIsDocsSidebarOpen(false);
+    }
+  };
 
   if (!project) return null;
   const id = project.id;
@@ -112,7 +124,7 @@ export const ProjectDetailsLayoutView = ({ children }: { children: React.ReactNo
           <div className={styles.topbarActionsContainer}>
             <button 
               className={styles.toggleSidebarBtn} 
-              onClick={() => setIsDocsSidebarOpen(true)}
+              onClick={handleToggleDocs}
               title="Toggle Study Materials"
             >
               <Files size={20} /> 
@@ -229,7 +241,7 @@ export const ProjectDetailsLayoutView = ({ children }: { children: React.ReactNo
                 </div>
                 <div className={styles.modalFormGroupGap8}>
                   <label className={styles.modalLabel}>
-                    Learning Goal <span className={styles.optionalText}>(optional)</span>
+                    Learning Goal <span className={styles.requiredStar}>*</span>
                   </label>
                   <input
                     type="text"
@@ -237,6 +249,7 @@ export const ProjectDetailsLayoutView = ({ children }: { children: React.ReactNo
                     onChange={(e) => setNewSessionGoal(e.target.value)}
                     className={styles.modalInput}
                     placeholder="What do you want to learn today?"
+                    required
                   />
                 </div>
               </div>
@@ -252,7 +265,7 @@ export const ProjectDetailsLayoutView = ({ children }: { children: React.ReactNo
                 <button
                   type="submit"
                   className={`${styles.modalButton} ${styles.modalButtonPrimary}`}
-                  disabled={isCreatingSession || !newSessionName.trim()}
+                  disabled={isCreatingSession || !newSessionName.trim() || !newSessionGoal.trim()}
                 >
                   <span className={styles.modalBtnIcon}>
                     {isCreatingSession ? <Loader2 size={16} className="animate-spin" /> : <Plus size={16} />}

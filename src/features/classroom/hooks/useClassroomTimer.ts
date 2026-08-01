@@ -25,6 +25,8 @@ export const useClassroomTimer = ({ sessionId, aiState, status, onMaxTimeReached
   const [gradeLevel, setGradeLevel] = useState<string>('');
   const [sessionLanguage, setSessionLanguage] = useState<string>('english');
   const [sessionLanguageCode, setSessionLanguageCode] = useState<string>('en-US');
+  const [pingTimeoutSeconds, setPingTimeoutSeconds] = useState<number>(8);
+  const [sessionTimeoutSeconds, setSessionTimeoutSeconds] = useState<number>(25);
 
   const lastActiveTimestampRef = useRef<number>(Date.now());
   const isUserSpeakingRef = useRef<boolean>(false);
@@ -83,6 +85,8 @@ export const useClassroomTimer = ({ sessionId, aiState, status, onMaxTimeReached
                 if (projectData) {
                   if (projectData.language) setSessionLanguage(projectData.language);
                   if (projectData.grade_level) setGradeLevel(projectData.grade_level);
+                  if (projectData.ping_timeout_seconds !== undefined) setPingTimeoutSeconds(projectData.ping_timeout_seconds);
+                  if (projectData.session_timeout_seconds !== undefined) setSessionTimeoutSeconds(projectData.session_timeout_seconds);
                   
                   // Map language to BCP47 code
                   const langMap: Record<string, string> = {
@@ -210,6 +214,8 @@ export const useClassroomTimer = ({ sessionId, aiState, status, onMaxTimeReached
     sessionLanguageCode,
     fetchDocuments,
     addDocument,
-    removeDocument
+    removeDocument,
+    pingTimeoutSeconds,
+    sessionTimeoutSeconds
   };
 };

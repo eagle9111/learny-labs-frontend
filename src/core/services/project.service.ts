@@ -23,7 +23,7 @@ export const deleteProjectAPI = async (id: string): Promise<unknown> => {
 
 export const createProjectSession = async (
   projectId: string, 
-  payload: { name: string; max_time_minutes?: number; learning_goal?: string }
+  payload: { name: string; max_time_minutes?: number; learning_goal: string }
 ): Promise<Session> => {
   return postRequest<Session, Record<string, unknown>>(`/projects/${projectId}/sessions`, payload);
 };
@@ -34,12 +34,14 @@ export const fetchProjectSessions = async (projectId: string): Promise<Session[]
 
 export const uploadProjectDocument = async (
   file: File, 
-  projectId: string, 
+  projectId?: string | null, 
   onUploadProgress?: (progressEvent: AxiosProgressEvent) => void
 ): Promise<ProjectDocument> => {
   const formData = new FormData();
   formData.append('file', file);
-  formData.append('project_id', projectId);
+  if (projectId && projectId !== 'undefined' && projectId !== 'null') {
+    formData.append('project_id', projectId);
+  }
   return postRequest<ProjectDocument, FormData>('/documents/', formData, {
     headers: {
       'Content-Type': 'multipart/form-data',

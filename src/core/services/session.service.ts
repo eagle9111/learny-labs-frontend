@@ -4,12 +4,14 @@ import { SessionOptions } from '../interfaces/session-ui.interface';
 
 export const uploadDocument = async (
   file: File, 
-  sessionId: string, 
+  sessionId?: string | null, 
   onUploadProgress?: (progressEvent: AxiosProgressEvent) => void
 ): Promise<unknown> => {
   const formData = new FormData();
   formData.append('file', file);
-  formData.append('session_id', sessionId);
+  if (sessionId && sessionId !== 'undefined' && sessionId !== 'null') {
+    formData.append('session_id', sessionId);
+  }
   return postRequest<unknown, FormData>('/documents/', formData, {
     headers: {
       'Content-Type': 'multipart/form-data',
@@ -59,6 +61,10 @@ export const deleteDocumentAPI = async (documentId: string): Promise<unknown> =>
   return deleteRequest<unknown>(`/documents/${documentId}`);
 };
 
+export const clearSessionTranscriptsAPI = async (id: string): Promise<unknown> => {
+  return deleteRequest<unknown>(`/sessions/${id}/transcripts`);
+};
+
 export const fetchSessionTranscripts = async (
   id: string,
   params?: {
@@ -88,6 +94,14 @@ export const fetchSessionTranscripts = async (
 
 export const fetchSessionBoardNotes = async (id: string): Promise<SessionBoardNote[]> => {
   return getRequest<SessionBoardNote[]>(`/sessions/${id}/board-notes`);
+};
+
+export const fetchSessionActiveBoardItemsAPI = async (id: string): Promise<any[]> => {
+  return getRequest<any[]>(`/classroom/${id}/active_board_items`);
+};
+
+export const triggerSessionIdlePingAPI = async (id: string): Promise<unknown> => {
+  return postRequest<unknown, undefined>(`/classroom/${id}/idle_ping`, undefined);
 };
 
 export const fetchSessionDocuments = async (id: string): Promise<ProjectDocument[]> => {

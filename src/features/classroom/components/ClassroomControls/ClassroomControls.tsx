@@ -1,5 +1,5 @@
-import React from 'react';
-import { Mic, MicOff, Volume2, VolumeX, Paperclip, FileText, PhoneOff } from 'lucide-react';
+import React, { useState } from 'react';
+import { Mic, MicOff, Volume2, VolumeX, Paperclip, FileText, PhoneOff, StopCircle, Plus, X } from 'lucide-react';
 import { ClassroomControlsProps } from './interfaces/classroom-controls.interface';
 import { useClassroomControls } from './hooks/useClassroomControls';
 import styles from './ClassroomControls.module.css';
@@ -16,81 +16,246 @@ export const ClassroomControls: React.FC<ClassroomControlsProps> = ({
   isTranscriptOpen,
   isCompleted = false,
   onSendUserMessage,
-  isSpeechSupported = true
+  isSpeechSupported = true,
+  onInterruptAi
 }) => {
   const {
     micTooltipText,
     aiVoiceTooltipText
   } = useClassroomControls(isMuted, isAiMuted, isSpeechSupported, onSendUserMessage);
 
-  return (
-    <div className={styles.floatingBar}>
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-      {/* 2. Mute Microphone / Web Speech STT */}
-      <div className={styles.btnWrapper}>
+  const handleGridAction = (action?: () => void) => {
+    if (action) action();
+    setIsMobileMenuOpen(false);
+  };
+
+  return (
+    <div className={styles.controlsContainer}>
+      {/* 1. Desktop 6-Button Floating Bar (Hidden on Mobile) */}
+      <div className={styles.floatingBar}>
+        {/* Mic */}
+        <div className={styles.btnWrapper}>
+          <button 
+            className={`${styles.floatingBtn} ${isMuted ? styles.mutedBtn : ''} ${!isSpeechSupported ? styles.unsupportedBtn : ''}`}
+            onClick={onMicMuteToggle}
+            disabled={isCompleted || !isSpeechSupported}
+            aria-label={micTooltipText}
+          >
+            {isMuted || !isSpeechSupported ? <MicOff size={22} /> : <Mic size={22} />}
+          </button>
+          <span className={styles.tooltip}>{micTooltipText}</span>
+        </div>
+
+        {/* AI Voice */}
+        <div className={styles.btnWrapper}>
+          <button 
+            className={`${styles.floatingBtn} ${isAiMuted ? styles.mutedBtn : ''}`}
+            onClick={onAiVoiceMuteToggle}
+            disabled={isCompleted}
+            aria-label={aiVoiceTooltipText}
+          >
+            {isAiMuted ? <VolumeX size={22} /> : <Volume2 size={22} />}
+          </button>
+          <span className={styles.tooltip}>{aiVoiceTooltipText}</span>
+        </div>
+
+        {/* Interrupt AI */}
+        <div className={styles.btnWrapper}>
+          <button 
+            className={`${styles.floatingBtn} ${styles.cutoffBtn}`}
+            onClick={onInterruptAi}
+            disabled={isCompleted}
+            aria-label="Interrupt AI Response"
+          >
+            <StopCircle size={22} />
+          </button>
+          <span className={styles.tooltip}>Interrupt AI</span>
+        </div>
+
+        {/* Transcripts */}
+        <div className={styles.btnWrapper}>
+          <button 
+            className={`${styles.floatingBtn} ${isTranscriptOpen ? styles.activeBtn : ''}`} 
+            onClick={onTranscriptPanelToggle}
+            aria-label="Toggle Transcripts"
+          >
+            <FileText size={22} />
+          </button>
+          <span className={styles.tooltip}>Transcripts</span>
+        </div>
+
+        {/* Study Materials */}
+        <div className={styles.btnWrapper}>
+          <button 
+            className={`${styles.floatingBtn} ${isDocsOpen ? styles.activeBtn : ''}`} 
+            onClick={onStudyMaterialsToggle}
+            disabled={isCompleted}
+            aria-label="Upload & Manage Study Materials"
+          >
+            <Paperclip size={22} />
+          </button>
+          <span className={styles.tooltip}>Study Materials</span>
+        </div>
+
+        {/* End Call */}
+        <div className={styles.btnWrapper}>
+          <button 
+            className={`${styles.floatingBtn} ${styles.endBtn}`} 
+            onClick={onSessionEnd}
+            disabled={isCompleted}
+            aria-label="End Session & Return"
+          >
+            <PhoneOff size={18} />
+            <span className={styles.endBtnText}>End Call</span>
+          </button>
+          <span className={styles.tooltip}>End Session</span>
+        </div>
+      </div>
+
+      {/* 2. Mobile Quick Bar (4 Main Buttons + Plus Button) */}
+      <div className={styles.mobileQuickBar}>
         <button 
-          className={`${styles.floatingBtn} ${isMuted ? styles.mutedBtn : ''} ${!isSpeechSupported ? styles.unsupportedBtn : ''}`}
+          className={`${styles.quickBtn} ${isMuted ? styles.quickBtnMuted : ''} ${!isSpeechSupported ? styles.unsupportedBtn : ''}`}
           onClick={onMicMuteToggle}
           disabled={isCompleted || !isSpeechSupported}
           aria-label={micTooltipText}
         >
           {isMuted || !isSpeechSupported ? <MicOff size={22} /> : <Mic size={22} />}
         </button>
-        <span className={styles.tooltip}>{micTooltipText}</span>
-      </div>
 
-      {/* 3. Mute AI Voice */}
-      <div className={styles.btnWrapper}>
         <button 
-          className={`${styles.floatingBtn} ${isAiMuted ? styles.mutedBtn : ''}`}
+          className={`${styles.quickBtn} ${isAiMuted ? styles.quickBtnMuted : ''}`}
           onClick={onAiVoiceMuteToggle}
           disabled={isCompleted}
           aria-label={aiVoiceTooltipText}
         >
           {isAiMuted ? <VolumeX size={22} /> : <Volume2 size={22} />}
         </button>
-        <span className={styles.tooltip}>{aiVoiceTooltipText}</span>
-      </div>
 
-      {/* 4. Live Transcripts Panel Toggle (ALWAYS ENABLED) */}
-      <div className={styles.btnWrapper}>
         <button 
-          className={`${styles.floatingBtn} ${isTranscriptOpen ? styles.activeBtn : ''}`} 
-          onClick={onTranscriptPanelToggle}
-          aria-label="Toggle Transcripts"
-        >
-          <FileText size={22} />
-        </button>
-        <span className={styles.tooltip}>Transcripts</span>
-      </div>
-
-      {/* 5. Files & Study Materials Upload Drawer Toggle */}
-      <div className={styles.btnWrapper}>
-        <button 
-          className={`${styles.floatingBtn} ${isDocsOpen ? styles.activeBtn : ''}`} 
-          onClick={onStudyMaterialsToggle}
+          className={`${styles.quickBtn} ${styles.quickBtnCutoff}`}
+          onClick={onInterruptAi}
           disabled={isCompleted}
-          aria-label="Upload & Manage Study Materials"
+          aria-label="Interrupt AI"
         >
-          <Paperclip size={22} />
+          <StopCircle size={22} />
         </button>
-        <span className={styles.tooltip}>Study Materials</span>
-      </div>
 
-      {/* 6. End Session & Return */}
-      <div className={styles.btnWrapper}>
         <button 
-          className={`${styles.floatingBtn} ${styles.endBtn}`} 
+          className={`${styles.quickBtn} ${styles.quickBtnEnd}`}
           onClick={onSessionEnd}
           disabled={isCompleted}
-          aria-label="End Session & Return"
+          aria-label="End Call"
         >
-          <PhoneOff size={18} />
-          <span>End Call</span>
+          <PhoneOff size={20} />
         </button>
-        <span className={styles.tooltip}>End Session</span>
+
+        <button 
+          className={`${styles.quickBtn} ${styles.quickBtnPlus}`}
+          onClick={() => setIsMobileMenuOpen(true)}
+          aria-label="All Controls Grid"
+        >
+          <Plus size={24} />
+        </button>
       </div>
+
+      {/* 3. Mobile Grid Sheet Overlay */}
+      {isMobileMenuOpen && (
+        <>
+          <div className={styles.mobileOverlay} onClick={() => setIsMobileMenuOpen(false)} />
+          <div className={styles.mobileGridSheet}>
+            <div className={styles.sheetHeader}>
+              <h3 className={styles.sheetTitle}>All Controls</h3>
+              <button 
+                className={styles.closeSheetBtn} 
+                onClick={() => setIsMobileMenuOpen(false)}
+                aria-label="Close menu"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className={styles.mobileGrid}>
+              {/* Mic */}
+              <button 
+                className={`${styles.gridItem} ${isMuted ? styles.gridItemMuted : ''}`}
+                onClick={() => handleGridAction(onMicMuteToggle)}
+                disabled={isCompleted || !isSpeechSupported}
+              >
+                <div className={styles.gridItemIcon}>
+                  {isMuted || !isSpeechSupported ? <MicOff size={22} /> : <Mic size={22} />}
+                </div>
+                <span className={styles.gridItemLabel}>
+                  {isMuted || !isSpeechSupported ? 'Mic Off' : 'Mic On'}
+                </span>
+              </button>
+
+              {/* AI Voice */}
+              <button 
+                className={`${styles.gridItem} ${isAiMuted ? styles.gridItemMuted : ''}`}
+                onClick={() => handleGridAction(onAiVoiceMuteToggle)}
+                disabled={isCompleted}
+              >
+                <div className={styles.gridItemIcon}>
+                  {isAiMuted ? <VolumeX size={22} /> : <Volume2 size={22} />}
+                </div>
+                <span className={styles.gridItemLabel}>
+                  {isAiMuted ? 'Voice Off' : 'Voice On'}
+                </span>
+              </button>
+
+              {/* Interrupt AI */}
+              <button 
+                className={`${styles.gridItem} ${styles.gridItemInterrupt}`}
+                onClick={() => handleGridAction(onInterruptAi)}
+                disabled={isCompleted}
+              >
+                <div className={styles.gridItemIcon}>
+                  <StopCircle size={22} />
+                </div>
+                <span className={styles.gridItemLabel}>Interrupt</span>
+              </button>
+
+              {/* Transcripts */}
+              <button 
+                className={`${styles.gridItem} ${isTranscriptOpen ? styles.gridItemActive : ''}`}
+                onClick={() => handleGridAction(onTranscriptPanelToggle)}
+              >
+                <div className={styles.gridItemIcon}>
+                  <FileText size={22} />
+                </div>
+                <span className={styles.gridItemLabel}>Transcripts</span>
+              </button>
+
+              {/* Study Materials */}
+              <button 
+                className={`${styles.gridItem} ${isDocsOpen ? styles.gridItemActive : ''}`}
+                onClick={() => handleGridAction(onStudyMaterialsToggle)}
+                disabled={isCompleted}
+              >
+                <div className={styles.gridItemIcon}>
+                  <Paperclip size={22} />
+                </div>
+                <span className={styles.gridItemLabel}>Materials</span>
+              </button>
+
+              {/* End Call */}
+              <button 
+                className={`${styles.gridItem} ${styles.gridItemEnd}`}
+                onClick={() => handleGridAction(onSessionEnd)}
+                disabled={isCompleted}
+              >
+                <div className={styles.gridItemIcon}>
+                  <PhoneOff size={22} />
+                </div>
+                <span className={styles.gridItemLabel}>End Call</span>
+              </button>
+            </div>
+          </div>
+        </>
+      )}
     </div>
   );
 };
-

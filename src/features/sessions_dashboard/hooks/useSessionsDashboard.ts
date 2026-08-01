@@ -1,7 +1,8 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Project } from '@/core/interfaces/session.interface';
-import { fetchUserProjects } from '@/core/services/project.service';
+import { fetchUserProjects, updateProject, deleteProjectAPI } from '@/core/services/project.service';
 import { useAuthStore } from '@/core/store/authStore';
+import { showAlert } from '@/core/shared/alert';
 
 export const useSessionsDashboard = () => {
   const [projects, setProjects] = useState<Project[]>([]);
@@ -34,6 +35,24 @@ export const useSessionsDashboard = () => {
     },
     actions: {
       loadProjects,
+      renameProject: async (projectId: string, newName: string) => {
+        try {
+          await updateProject(projectId, { name: newName });
+          setProjects((prev) => prev.map((p) => (p.id === projectId ? { ...p, name: newName } : p)));
+          showAlert.success('Project renamed successfully');
+        } catch (err) {
+          showAlert.error('Failed to rename project');
+        }
+      },
+      deleteProject: async (projectId: string) => {
+        try {
+          await deleteProjectAPI(projectId);
+          setProjects((prev) => prev.filter((p) => p.id !== projectId));
+          showAlert.success('Project deleted successfully');
+        } catch (err) {
+          showAlert.error('Failed to delete project');
+        }
+      },
     },
   };
 };

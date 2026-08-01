@@ -1,4 +1,4 @@
-import { Project, TutorPersona, TutorLanguage, PriorKnowledgeLevel } from '@/core/interfaces/session.interface';
+import { Project, TutorPersona, TutorLanguage, PriorKnowledgeLevel, TokenManagementLevel } from '@/core/interfaces/session.interface';
 import { SessionOptions } from '@/core/interfaces/session-ui.interface';
 import { AnalyzerOptionsResponse } from '../services/project_details_api.service';
 
@@ -33,9 +33,17 @@ export interface OverviewSlice {
   editedTutorPersona: TutorPersona;
   editedLanguage: TutorLanguage;
   editedPriorKnowledge: PriorKnowledgeLevel;
+  editedTutorVoice: string;
+  editedMaxTokens: TokenManagementLevel;
+  editedPingTimeout: number;
+  editedSessionTimeout: number;
   setEditedTutorPersona: (persona: TutorPersona) => void;
   setEditedLanguage: (lang: TutorLanguage) => void;
   setEditedPriorKnowledge: (pk: PriorKnowledgeLevel) => void;
+  setEditedTutorVoice: (voice: string) => void;
+  setEditedMaxTokens: (tokens: TokenManagementLevel) => void;
+  setEditedPingTimeout: (timeout: number) => void;
+  setEditedSessionTimeout: (timeout: number) => void;
   saveOverview: () => Promise<void>;
   cancelOverviewEdit: () => void;
 }
@@ -54,7 +62,7 @@ export interface AnalyzerSlice {
 export interface DocumentSlice {
   documents: any[];
   fetchDocuments: () => Promise<boolean>;
-  addDocument: (file: File) => Promise<boolean>;
+  addDocument: (doc: any) => void;
   removeDocument: (docId: string) => Promise<boolean>;
 }
 
@@ -70,6 +78,7 @@ export interface SessionSlice {
   setNewSessionGoal: (goal: string) => void;
   createSession: () => Promise<void>;
   deleteSession: (sessionId: string) => Promise<void>;
+  renameSession: (sessionId: string, newName: string) => Promise<void>;
   deleteProject: () => Promise<void>;
 }
 

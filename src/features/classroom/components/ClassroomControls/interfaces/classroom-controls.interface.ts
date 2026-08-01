@@ -11,4 +11,5 @@ export interface ClassroomControlsProps {
   isCompleted?: boolean;
   onSendUserMessage?: (text: string) => void;
   isSpeechSupported?: boolean;
+  onInterruptAi?: () => void;
 }

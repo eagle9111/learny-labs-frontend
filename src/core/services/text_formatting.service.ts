@@ -11,6 +11,15 @@ export class TextFormattingService {
 
     // 1. Remove board tags if present
     s = s.replace(/\[BOARD\][\s\S]*?\[\/BOARD\]/gi, '');
+    s = s.replace(/\[\/?BOARD\]/gi, '');
+
+    // 1b. Clean Markdown bold (** / __), italic (* / _), headers (#), backticks, strikethrough for UI display
+    s = s.replace(/(\*\*|__)(.*?)\1/g, '$2');
+    s = s.replace(/(\*|_)(.*?)\1/g, '$2');
+    s = s.replace(/(~~)(.*?)\1/g, '$2');
+    s = s.replace(/`([^`]+)`/g, '$1');
+    s = s.replace(/^#+\s+/gm, '');
+    s = s.replace(/[*_~#]/g, '');
 
     // 2. Fractions: \frac{A}{B} -> A / B or A / (B)
     s = s.replace(/\\frac\{([^}]+)\}\{([^}]+)\}/gi, (_match, num, den) => {

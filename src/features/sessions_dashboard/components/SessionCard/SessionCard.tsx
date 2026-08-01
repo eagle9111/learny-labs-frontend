@@ -1,11 +1,13 @@
-import React from 'react';
-import { Plus } from 'lucide-react';
+import React, { useState, useRef, useEffect } from 'react';
+import { Plus, MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
 import { Project } from '@/core/interfaces/session.interface';
 import styles from './SessionCard.module.css';
 
 interface SessionCardProps {
   project: Project;
   onClick: () => void;
+  onEdit?: () => void;
+  onDelete?: () => void;
 }
 
 const getGradient = (name: string) => {
@@ -35,9 +37,43 @@ const getInitials = (name: string) => {
   return secondWord ? (firstWord[0] + secondWord[0]) : firstWord[0];
 };
 
-export const SessionCard: React.FC<SessionCardProps> = ({ project, onClick }) => {
+export const SessionCard: React.FC<SessionCardProps> = ({ project, onClick, onEdit, onDelete }) => {
   const initials = getInitials(project.name);
   const gradient = getGradient(project.name);
+  
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setIsDropdownOpen(false);
+      }
+    };
+    if (isDropdownOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [isDropdownOpen]);
+
+  const handleMenuClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setIsDropdownOpen(!isDropdownOpen);
+  };
+
+  const handleEditClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setIsDropdownOpen(false);
+    onEdit?.();
+  };
+
+  const handleDeleteClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setIsDropdownOpen(false);
+    onDelete?.();
+  };
 
   return (
     <div className={styles.cardContainer} onClick={onClick}>
@@ -46,6 +82,31 @@ export const SessionCard: React.FC<SessionCardProps> = ({ project, onClick }) =>
         style={{ background: gradient }}
       >
         <span className={styles.initials}>{initials}</span>
+        
+        {(onEdit || onDelete) && (
+          <div className={styles.menuContainer} ref={dropdownRef}>
+            <button 
+              className={styles.menuButton} 
+              onClick={handleMenuClick}
+            >
+              <MoreHorizontal size={20} />
+            </button>
+            {isDropdownOpen && (
+              <div className={styles.dropdownMenu}>
+                {onEdit && (
+                  <button className={styles.dropdownItem} onClick={handleEditClick}>
+                    <Pencil size={14} /> Rename
+                  </button>
+                )}
+                {onDelete && (
+                  <button className={`${styles.dropdownItem} ${styles.dangerItem}`} onClick={handleDeleteClick}>
+                    <Trash2 size={14} /> Delete
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        )}
       </div>
       <div className={styles.title}>{project.name}</div>
     </div>

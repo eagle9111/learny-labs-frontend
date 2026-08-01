@@ -23,7 +23,9 @@ export const useBoardGrid = () => {
     contentType: BoardContentType = 'text',
     priority: BoardPriority = 'medium',
     title?: string,
-    description?: string
+    description?: string,
+    width?: string,
+    height?: string
   ) => {
     if (!content || !content.trim()) return;
 
@@ -35,7 +37,9 @@ export const useBoardGrid = () => {
         priority,
         timestamp: new Date().toISOString(),
         title,
-        description
+        description,
+        width,
+        height
       };
 
       return boardGridService.addItemWithEviction(prevItems, newItem, window.innerWidth);

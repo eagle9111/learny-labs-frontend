@@ -129,7 +129,7 @@ export const Select: React.FC<SelectProps> = ({
                 className={`${styles.dropdownOption} ${opt.value === value ? styles.dropdownOptionSelected : ''}`}
                 onClick={() => selectOption(opt.value)}
               >
-                <span>{opt.label}</span>
+                <span className={styles.dropdownOptionText}>{opt.label}</span>
                 {opt.value === value && <Check size={16} className={styles.checkIcon} />}
               </div>
             ))

@@ -59,7 +59,7 @@ export const projectDetailsApiService = {
   fetchProjectSessions: async (projectId: string): Promise<Session[]> => {
     return await fetchProjectSessions(projectId);
   },
-  createSessionInProject: async (projectId: string, name: string, maxTime: number, learningGoal?: string): Promise<Session> => {
+  createSessionInProject: async (projectId: string, name: string, maxTime: number, learningGoal: string): Promise<Session> => {
     return await createProjectSession(projectId, { name, max_time_minutes: maxTime, learning_goal: learningGoal });
   }
 };

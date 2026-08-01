@@ -1,0 +1,32 @@
+.wrapper {
+  width: 100%;
+  padding: 1rem;
+  background: #ffffff;
+  border-radius: 12px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow-x: auto;
+}
+
+.container {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.container svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.error {
+  color: #ef4444;
+  background: rgba(239, 68, 68, 0.1);
+  padding: 1rem;
+  border-radius: 8px;
+  border: 1px solid rgba(239, 68, 68, 0.2);
+  font-family: 'Inter', system-ui, sans-serif;
+  text-align: center;
+  width: 100%;
+}

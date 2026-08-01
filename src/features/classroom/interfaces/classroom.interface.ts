@@ -20,6 +20,7 @@ export interface TranscriptMessage {
   messageType?: 'conversation' | 'explanation' | 'combined';
   rawText?: string;
   targetText?: string;
+  displayedLength?: number;
 }
 
 export interface ClassroomState {

@@ -25,7 +25,7 @@ export class BoardGridService {
   public calculateItemSpan(contentType: BoardContentType, content: string, maxCapacity: number): number {
     let span = 4;
 
-    if (contentType === 'drawing' || contentType === 'graph' || contentType === 'image') {
+    if (contentType === 'drawing' || contentType === 'graph' || contentType === 'image' || contentType === 'mermaid_diagram') {
       span = 6;
     } else if (contentType === 'formula') {
       span = 4;
@@ -54,32 +54,11 @@ export class BoardGridService {
       gridSpan: span
     };
 
-    let itemsCopy = [...currentItems];
-    let totalUsedSpan = itemsCopy.reduce((sum, item) => sum + item.gridSpan, 0);
-
-    // Evict lowest priority and oldest items until new item fits within maxCapacity
-    while (totalUsedSpan + span > maxCapacity && itemsCopy.length > 0) {
-      // Sort items by priority ascending (lowest weight first), then timestamp ascending (oldest first)
-      itemsCopy.sort((a, b) => {
-        const weightA = PRIORITY_WEIGHTS[a.priority] || 2;
-        const weightB = PRIORITY_WEIGHTS[b.priority] || 2;
-
-        if (weightA !== weightB) {
-          return weightA - weightB; // Lowest priority evicted first
-        }
-
-        // If priority is equal, evict oldest timestamp first (LRU)
-        return new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime();
-      });
-
-      // Remove the candidate item
-      const evicted = itemsCopy.shift();
-      if (evicted) {
-        totalUsedSpan -= evicted.gridSpan;
-      }
-    }
-
-    return [...itemsCopy, fullNewItem];
+    // Per user request, the frontend must render everything and NEVER auto-evict.
+    // The AI is responsible for removing items using the 'remove' action when they are no longer needed.
+    // We still calculate the gridSpan so the item knows how wide it should be.
+    
+    return [...currentItems, fullNewItem];
   }
 }
 

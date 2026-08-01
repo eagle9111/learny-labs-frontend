@@ -3,6 +3,7 @@ export class AudioPlayerService {
   private isMuted: boolean = false;
   private playingListeners: Set<(isPlaying: boolean) => void> = new Set();
   private isPlaying: boolean = false;
+  private playingTimeout: NodeJS.Timeout | null = null;
   
   // Sequential streaming state
   private audioQueue: AudioBuffer[] = [];
@@ -57,6 +58,11 @@ export class AudioPlayerService {
   private async processQueue(): Promise<void> {
     if (this.isProcessingQueue || this.audioQueue.length === 0) return;
     
+    if (this.playingTimeout) {
+      clearTimeout(this.playingTimeout);
+      this.playingTimeout = null;
+    }
+
     this.isProcessingQueue = true;
     this.notifyPlaying(true);
     
@@ -80,10 +86,21 @@ export class AudioPlayerService {
     }
     
     this.isProcessingQueue = false;
-    this.notifyPlaying(false);
+    if (this.audioQueue.length === 0) {
+      this.playingTimeout = setTimeout(() => {
+        this.playingTimeout = null;
+        if (this.audioQueue.length === 0 && !this.isProcessingQueue) {
+          this.notifyPlaying(false);
+        }
+      }, 250);
+    }
   }
 
   public stopAndClear(): void {
+    if (this.playingTimeout) {
+      clearTimeout(this.playingTimeout);
+      this.playingTimeout = null;
+    }
     this.audioQueue = [];
     if (this.currentSource) {
       try {

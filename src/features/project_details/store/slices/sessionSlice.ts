@@ -1,7 +1,7 @@
 import { StateCreator } from 'zustand';
 import { SessionSlice, ProjectDetailsState } from '../types';
 import { projectDetailsApiService } from '../../services/project_details_api.service';
-import { deleteSessionAPI } from '@/core/services/session.service';
+import { deleteSessionAPI, updateSession } from '@/core/services/session.service';
 import { deleteProjectAPI } from '@/core/services/project.service';
 import { showAlert } from '@/core/shared/alert';
 
@@ -31,13 +31,17 @@ export const createSessionSlice: StateCreator<
       showAlert.error("Session duration must be between 15 and 60 minutes");
       return;
     }
+    if (!newSessionGoal.trim()) {
+      showAlert.error("Learning goal is required");
+      return;
+    }
     set({ isCreatingSession: true });
     try {
       const newSession = await projectDetailsApiService.createSessionInProject(
         project.id, 
         newSessionName.trim(), 
         newSessionTime,
-        newSessionGoal.trim() || undefined
+        newSessionGoal.trim()
       );
       updateProjectInState({ sessions: [...(project.sessions || []), newSession] });
       set({ isNewSessionModalOpen: false, newSessionGoal: '' });
@@ -53,6 +57,19 @@ export const createSessionSlice: StateCreator<
     updateProjectInState({
       sessions: (project.sessions || []).filter((s) => s.id !== sessionId),
     });
+  },
+  renameSession: async (sessionId, newName) => {
+    const { project, updateProjectInState } = get();
+    if (!project) return;
+    try {
+      await updateSession(sessionId, { name: newName });
+      updateProjectInState({
+        sessions: (project.sessions || []).map((s) => s.id === sessionId ? { ...s, name: newName } : s),
+      });
+      showAlert.success("Session renamed successfully");
+    } catch (err) {
+      showAlert.error("Failed to rename session");
+    }
   },
   deleteProject: async () => {
     const { project } = get();

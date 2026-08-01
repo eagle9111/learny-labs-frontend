@@ -1,10 +1,13 @@
 import { 
   fetchSession as fetchSessionApi, 
   fetchSessionTranscripts as fetchSessionTranscriptsApi, 
+  clearSessionTranscriptsAPI,
   fetchSessionBoardNotes as fetchSessionBoardNotesApi, 
   fetchSessionDocuments as fetchSessionDocumentsApi, 
   deleteDocumentAPI as deleteDocumentApi, 
-  updateSession as updateSessionApi
+  updateSession as updateSessionApi,
+  fetchSessionActiveBoardItemsAPI as fetchSessionActiveBoardItemsApi,
+  triggerSessionIdlePingAPI
 } from '@/core/services/session.service';
 import { Session, SessionTranscript, SessionBoardNote, ProjectDocument } from '@/core/interfaces/session.interface';
 
@@ -15,11 +18,20 @@ export const classroomApiService = {
   fetchSessionTranscripts: async (id: string): Promise<SessionTranscript[]> => {
     return await fetchSessionTranscriptsApi(id) as SessionTranscript[];
   },
+  clearSessionTranscripts: async (id: string): Promise<unknown> => {
+    return await clearSessionTranscriptsAPI(id);
+  },
   fetchSessionBoardNotes: async (id: string): Promise<SessionBoardNote[]> => {
     return await fetchSessionBoardNotesApi(id);
   },
   fetchSessionDocuments: async (id: string): Promise<ProjectDocument[]> => {
     return await fetchSessionDocumentsApi(id);
+  },
+  fetchSessionActiveBoardItems: async (id: string): Promise<any[]> => {
+    return await fetchSessionActiveBoardItemsApi(id);
+  },
+  triggerSessionIdlePing: async (id: string): Promise<unknown> => {
+    return await triggerSessionIdlePingAPI(id);
   },
   deleteDocument: async (documentId: string): Promise<unknown> => {
     return await deleteDocumentApi(documentId);
