@@ -134,3 +134,99 @@
     border-radius: 24px 24px 0 0;
   }
 }
+
+/* Standalone Left Bottom Floating AI Guide Button */
+.sideHelpBtn {
+  position: fixed;
+  left: 24px;
+  bottom: 28px;
+  z-index: 150;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0.7rem 1.15rem;
+  background: rgba(255, 255, 255, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 9999px;
+  color: #0f172a;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 600;
+  box-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.1), inset 0 1px 1px rgba(255, 255, 255, 0.9);
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  backdrop-filter: blur(24px) saturate(200%);
+  -webkit-backdrop-filter: blur(24px) saturate(200%);
+}
+
+.sideHelpBtn:hover {
+  background: #0f172a;
+  color: #ffffff;
+  border-color: #0f172a;
+  transform: translateY(-2px) scale(1.04);
+  box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25);
+}
+
+.sideHelpBtnIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (max-width: 768px) {
+  .sideHelpBtn {
+    top: auto;
+    bottom: 85px;
+    left: 16px;
+    transform: none;
+    padding: 0.65rem 0.85rem;
+    font-size: 0.8rem;
+  }
+  
+  .sideHelpBtn:hover {
+    transform: scale(1.05);
+  }
+}
+
+/* Bottom-Right Learny Labs Watermark Badge */
+.watermarkBadge {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 80;
+  pointer-events: none;
+  user-select: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0.4rem 0.85rem;
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 9999px;
+  opacity: 0.65;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+}
+
+.watermarkLogo {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+
+.watermarkText {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #111827;
+  letter-spacing: -0.01em;
+}
+
+@media (max-width: 768px) {
+  .watermarkBadge {
+    right: 16px;
+    bottom: 85px;
+    opacity: 0.5;
+  }
+}

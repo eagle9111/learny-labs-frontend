@@ -6,6 +6,7 @@ import { Plus } from 'lucide-react';
 import { useSessionsDashboard } from '../../hooks/useSessionsDashboard';
 import { Navbar } from '@/core/shared/components/Navbar/Navbar';
 import { SessionCard, AddProjectCard } from '../../components/SessionCard/SessionCard';
+import { getProjectSlug } from '@/core/utils/slug';
 import styles from './SessionsDashboardScreen.module.css';
 
 export const SessionsDashboardScreen: React.FC = () => {
@@ -35,10 +36,10 @@ export const SessionsDashboardScreen: React.FC = () => {
           ) : (
             <div className={styles.grid}>
               {projects.map((project) => (
-                <SessionCard 
+                <SessionCard
                   key={project.id}
                   project={project}
-                  onClick={() => router.push(`/sessions/${project.id}/options`)}
+                  onClick={() => router.push(`/sessions/${getProjectSlug(project)}`)}
                 />
               ))}
               <AddProjectCard onClick={() => router.push('/sessions/new')} />

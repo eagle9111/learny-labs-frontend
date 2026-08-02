@@ -23,7 +23,7 @@ export const AlertContainer: React.FC = () => {
       
       setTimeout(() => {
         setAlerts(prev => prev.filter(a => a.id !== id));
-      }, 2000);
+      }, 4000);
     };
 
     window.addEventListener('app-alert', processNewAlert);
@@ -34,11 +34,13 @@ export const AlertContainer: React.FC = () => {
     <div className={styles.container}>
       {alerts.map(alert => (
         <div key={alert.id} className={`${styles.alert} ${styles[alert.type]}`}>
-          {alert.type === 'error' && <AlertCircle size={20} />}
-          {alert.type === 'success' && <CheckCircle size={20} />}
-          {alert.type === 'warning' && <AlertTriangle size={20} />}
-          {alert.type === 'info' && <Info size={20} />}
-          <span>{alert.message}</span>
+          <div className={styles.icon}>
+            {alert.type === 'error' && <AlertCircle size={18} />}
+            {alert.type === 'success' && <CheckCircle size={18} />}
+            {alert.type === 'warning' && <AlertTriangle size={18} />}
+            {alert.type === 'info' && <Info size={18} />}
+          </div>
+          <span className={styles.message}>{alert.message}</span>
         </div>
       ))}
     </div>

@@ -2,12 +2,13 @@
 
 import React, { useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
-import { Loader2, LayoutDashboard, MessageSquare, Settings2, Pencil, Check, X, Files, Plus } from 'lucide-react';
+import { Loader2, LayoutDashboard, MessageSquare, Settings2, Pencil, Check, X, Files, Plus, Image, Workflow } from 'lucide-react';
 import { SideNav, SideNavItem } from '@/core/shared/components/SideNav/SideNav';
 import { useProjectDetailsStore } from '../../store/projectDetailsStore';
 import { Navbar } from '@/core/shared/components/Navbar/Navbar';
 import { InfoTooltip } from '@/core/shared/components/InfoTooltip/InfoTooltip';
 import { SessionFileDropzone } from '@/features/session_setup/components/SessionFileDropzone/SessionFileDropzone';
+import { getProjectSlug } from '@/core/utils/slug';
 import styles from '../ProjectViews.module.css';
 
 export const ProjectDetailsLayoutView = ({ children }: { children: React.ReactNode }) => {
@@ -52,29 +53,49 @@ export const ProjectDetailsLayoutView = ({ children }: { children: React.ReactNo
   };
 
   if (!project) return null;
-  const id = project.id;
-  const isTranscriptsPage = pathname.endsWith('/transcripts');
+  const slug = getProjectSlug(project);
+  const isMediaPage = pathname.includes('/transcripts') || pathname.includes('/media/');
   const [isSideNavOpen, setIsSideNavOpen] = useState(false);
 
   const topItems: SideNavItem[] = [
     {
       id: 'dashboard',
-      path: `/sessions/${id}/options`,
+      path: `/sessions/${slug}`,
       label: 'Dashboard',
       icon: <LayoutDashboard size={20} />
     },
     {
       id: 'transcripts',
-      path: `/sessions/${id}/options/transcripts`,
+      path: `/sessions/${slug}/transcripts`,
       label: 'Transcript Logs',
       icon: <MessageSquare size={20} />
+    },
+    {
+      id: 'media',
+      path: `/sessions/${slug}/media/images`,
+      label: 'Media',
+      icon: <Image size={20} />,
+      children: [
+        {
+          id: 'media-images',
+          path: `/sessions/${slug}/media/images`,
+          label: 'Images',
+          icon: <Image size={16} />
+        },
+        {
+          id: 'media-diagrams',
+          path: `/sessions/${slug}/media/diagrams`,
+          label: 'Diagrams',
+          icon: <Workflow size={16} />
+        }
+      ]
     }
   ];
 
   const bottomItems: SideNavItem[] = [
     {
       id: 'settings',
-      path: `/sessions/${id}/options/settings`,
+      path: `/sessions/${slug}/settings`,
       label: 'Settings',
       icon: <Settings2 size={20} />
     }
@@ -133,6 +154,7 @@ export const ProjectDetailsLayoutView = ({ children }: { children: React.ReactNo
             <button 
               className={styles.startLearningBtn} 
               onClick={() => {
+                if ((project.sessions?.length || 0) >= 10) return;
                 setNewSessionName(`Session ${(project.sessions?.length || 0) + 1}`);
                 setNewSessionTime(15);
                 setIsNewSessionModalOpen(true);
@@ -157,8 +179,8 @@ export const ProjectDetailsLayoutView = ({ children }: { children: React.ReactNo
 
         {/* Main Content Area */}
         <div className={styles.projectMainArea}>
-          <div className={isTranscriptsPage ? styles.transcriptsScrollArea : styles.scrollArea}>
-            <div className={isTranscriptsPage ? styles.transcriptsContentWrapper : styles.contentWrapper}>
+          <div className={isMediaPage ? styles.transcriptsScrollArea : styles.scrollArea}>
+            <div className={isMediaPage ? styles.transcriptsContentWrapper : styles.contentWrapper}>
               {children}
             </div>
           </div>

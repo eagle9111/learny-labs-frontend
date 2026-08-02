@@ -1,5 +1,5 @@
 import { getRequest, postRequest, patchRequest, deleteRequest, AxiosProgressEvent } from '@/core/apis/api_helpers';
-import { Session, SessionTranscript, SessionBoardNote, ProjectDocument, PaginatedTranscriptsResponse } from '../interfaces/session.interface';
+import { Session, SessionTranscript, SessionBoardNote, ProjectDocument, PaginatedTranscriptsResponse, SessionImage, SessionDiagram, PaginatedSessionImagesResponse, PaginatedSessionDiagramsResponse } from '../interfaces/session.interface';
 import { SessionOptions } from '../interfaces/session-ui.interface';
 
 export const uploadDocument = async (
@@ -117,4 +117,38 @@ export const downloadSessionTranscriptsExport = async (id: string, format: strin
     responseType: 'blob'
   });
 };
+
+export const fetchSessionImages = async (
+  id: string,
+  page = 1,
+  pageSize = 12
+): Promise<PaginatedSessionImagesResponse> => {
+  return getRequest<PaginatedSessionImagesResponse>(
+    `/sessions/${id}/media/images?page=${page}&page_size=${pageSize}`
+  );
+};
+
+export const deleteSessionImage = async (sessionId: string, imageId: string): Promise<unknown> => {
+  return deleteRequest<unknown>(`/sessions/${sessionId}/media/images/${imageId}`);
+};
+
+export const deleteBatchSessionImages = async (sessionId: string, imageIds: string[]): Promise<unknown> => {
+  return postRequest<unknown, { image_ids: string[] }>(`/sessions/${sessionId}/media/images/delete-batch`, {
+    image_ids: imageIds
+  });
+};
+
+export const fetchSessionDiagrams = async (
+  id: string,
+  page = 1,
+  pageSize = 10,
+  contentType?: string
+): Promise<PaginatedSessionDiagramsResponse> => {
+  const typeParam = contentType ? `&content_type=${contentType}` : '';
+  return getRequest<PaginatedSessionDiagramsResponse>(
+    `/sessions/${id}/media/diagrams?page=${page}&page_size=${pageSize}${typeParam}`
+  );
+};
+
+
 

@@ -8,10 +8,12 @@ export const useBoardGrid = () => {
     typeof window !== 'undefined' ? window.innerWidth : 1024
   );
 
-  // Monitor window resize to handle dynamic screen grid capacities
+  // Monitor window resize to handle dynamic screen grid capacities & recalibrate spans
   useEffect(() => {
     const handleResize = () => {
-      setScreenWidth(window.innerWidth);
+      const currentWidth = window.innerWidth;
+      setScreenWidth(currentWidth);
+      setGridItems((prevItems) => boardGridService.recalibrateGridSpans(prevItems, currentWidth));
     };
 
     window.addEventListener('resize', handleResize);
@@ -25,13 +27,15 @@ export const useBoardGrid = () => {
     title?: string,
     description?: string,
     width?: string,
-    height?: string
+    height?: string,
+    id?: string
   ) => {
     if (!content || !content.trim()) return;
 
     setGridItems((prevItems) => {
+      const itemId = id || `grid-item-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`;
       const newItem: Omit<BoardGridItem, 'gridSpan'> = {
-        id: `grid-item-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`,
+        id: itemId,
         content: content.trim(),
         contentType,
         priority,
@@ -51,7 +55,10 @@ export const useBoardGrid = () => {
   }, []);
 
   const removeBoardItem = useCallback((id: string) => {
-    setGridItems((prevItems) => prevItems.filter(item => item.id !== id));
+    setGridItems((prevItems) => {
+      const filtered = prevItems.filter(item => item.id !== id);
+      return boardGridService.recalibrateGridSpans(filtered, window.innerWidth);
+    });
   }, []);
 
   const maxCapacity = boardGridService.getMaxGridCapacity(screenWidth);

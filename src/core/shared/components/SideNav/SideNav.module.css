@@ -48,12 +48,57 @@
 }
 
 .sideNavItemActive {
-  background: var(--color-brand-primary-bg, rgba(37, 99, 235, 0.1));
-  color: var(--color-brand-primary, #2563eb);
+  background: var(--color-brand-secondary, #f3f4f6);
+  color: var(--color-brand-primary, #111827);
+  font-weight: 700;
 }
 
 .sideNavText {
   flex: 1;
+}
+
+/* Dropdown group styles */
+.sideNavGroup {
+  display: flex;
+  flex-direction: column;
+}
+
+.sideNavGroupToggle {
+  position: relative;
+}
+
+.sideNavChevron {
+  flex-shrink: 0;
+  color: var(--color-text-secondary);
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.sideNavChevronOpen {
+  transform: rotate(180deg);
+}
+
+.sideNavChildren {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.sideNavChildrenOpen {
+  grid-template-rows: 1fr;
+}
+
+.sideNavChildrenInner {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding-top: 0.25rem;
+}
+
+.sideNavChildItem {
+  padding-left: 2.75rem;
+  font-size: 0.88rem;
+  font-weight: 500;
 }
 
 /* Mobile drawer classes */

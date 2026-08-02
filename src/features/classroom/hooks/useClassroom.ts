@@ -31,7 +31,18 @@ export const useClassroom = (sessionId: string) => {
   const [isAiMuted, setIsAiMuted] = useState(false);
   const [isDocsOpen, setIsDocsOpen] = useState(false);
   const [isTranscriptOpen, setIsTranscriptOpen] = useState(false);
+  const [isHelpOpen, setIsHelpOpen] = useState(false);
   const [status, setStatus] = useState<ConnectionStatus>('connecting');
+  const [isUserSpeaking, setIsUserSpeaking] = useState(false);
+
+  useEffect(() => {
+    const unsubscribe = audioRecorderService.subscribeSpeechState((speaking) => {
+      setIsUserSpeaking(speaking);
+    });
+    return () => {
+      unsubscribe();
+    };
+  }, []);
 
   const { gridItems, addBoardItem, removeBoardItem, clearBoard } = useBoardGrid();
 
@@ -109,7 +120,7 @@ export const useClassroom = (sessionId: string) => {
           // Clear board just in case, though it should be empty on mount
           clearBoard();
           items.forEach((item) => {
-            addBoardItem(item.content, item.content_type, item.priority, item.title, item.description);
+            addBoardItem(item.content, item.content_type, item.priority, item.title, item.description, undefined, undefined, item.id);
           });
         }
       })
@@ -156,6 +167,7 @@ export const useClassroom = (sessionId: string) => {
     setIsDocsOpen((prev) => !prev);
   };
   const toggleTranscript = () => setIsTranscriptOpen((prev) => !prev);
+  const toggleHelp = () => setIsHelpOpen((prev) => !prev);
 
   const clearTranscripts = useCallback(() => {
     setTranscripts([]);
@@ -205,6 +217,7 @@ export const useClassroom = (sessionId: string) => {
       documents,
       isDocsOpen,
       isTranscriptOpen,
+      isHelpOpen,
       transcripts,
       gridItems,
       status,
@@ -218,13 +231,15 @@ export const useClassroom = (sessionId: string) => {
       timeConsumedSeconds,
       idleWarningTime,
 
-      isSpeechSupported: audioRecorderService.isSpeechSupported()
+      isSpeechSupported: audioRecorderService.isSpeechSupported(),
+      isUserSpeaking
     },
     actions: {
       toggleMute,
       toggleAiMute,
       toggleDocs,
       toggleTranscript,
+      toggleHelp,
       clearTranscripts,
       sendUserMessage,
       addDocument,

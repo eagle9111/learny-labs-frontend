@@ -9,7 +9,7 @@ export class SessionEndToolService {
     audioPlayerService.cleanup();
     classroomService.cleanup();
     if (projectId) {
-      router.push(`/sessions/${projectId}/options`);
+      router.push(`/sessions/${projectId}`);
     } else {
       router.push('/');
     }

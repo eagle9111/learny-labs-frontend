@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { User, Globe, Brain, Layers, Plus, Search, MoreVertical } from 'lucide-react';
+import { User, Globe, Brain, Layers, Plus, Search, MoreVertical, GraduationCap, BookOpen } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useProjectDetailsStore } from '../../store/projectDetailsStore';
 import { useConfirmDialogStore } from '@/core/store/confirmDialogStore';
@@ -35,85 +35,108 @@ export const ProjectDashboardView = () => {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [menuOpenId]);
 
+  const sortedSessions = React.useMemo(() => {
+    if (!project?.sessions) return [];
+    return [...project.sessions].sort(
+      (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+    );
+  }, [project?.sessions]);
+
   if (!project) return null;
 
   return (
     <div className={styles.tabContent}>
       <div className={styles.pageContainer}>
         
-        {/* Read-only Project Overview */}
+        {/* Enterprise Project Overview Section */}
         <div className={styles.sidebarCard} style={{ marginBottom: '2rem' }}>
           <div className={styles.sidebarCardHeader}>
             <Search size={16} />
             <h3>Project Overview</h3>
           </div>
           
-          <div className={styles.sidebarCardBody}>
-            <div className={styles.metadataList}>
-              {/* Tutor Persona */}
-              <div className={styles.metaListItem}>
-                <div className={styles.metaListLabel}>
-                  <User size={16} /> Tutor Persona
+          <div className={styles.overviewGrid}>
+            {/* Tutor Persona */}
+            <div className={styles.overviewMetaCard}>
+              <div className={styles.overviewMetaIcon}>
+                <User size={20} />
+              </div>
+              <div className={styles.overviewMetaContent}>
+                <div className={styles.overviewMetaLabelRow}>
+                  <span>Tutor Persona</span>
                   <InfoTooltip content="The personality and teaching behavior of the AI tutor." />
                 </div>
-                <div className={styles.metaListValueArea}>
-                  <span className={styles.metaListValue}>{project.tutor_persona}</span>
-                </div>
+                <span className={styles.overviewMetaVal}>{project.tutor_persona || 'Standard'}</span>
               </div>
+            </div>
 
-              {/* Language */}
-              <div className={styles.metaListItem}>
-                <div className={styles.metaListLabel}>
-                  <Globe size={16} /> Language
+            {/* Language */}
+            <div className={styles.overviewMetaCard}>
+              <div className={styles.overviewMetaIcon}>
+                <Globe size={20} />
+              </div>
+              <div className={styles.overviewMetaContent}>
+                <div className={styles.overviewMetaLabelRow}>
+                  <span>Language</span>
                   <InfoTooltip content="The primary communication language used by the AI tutor." />
                 </div>
-                <div className={styles.metaListValueArea}>
-                  <span className={styles.metaListValue}>{project.language}</span>
-                </div>
+                <span className={styles.overviewMetaVal}>{project.language || 'English'}</span>
               </div>
+            </div>
 
-              {/* Prior Knowledge */}
-              <div className={styles.metaListItem}>
-                <div className={styles.metaListLabel}>
-                  <Brain size={16} /> Prior Knowledge
+            {/* Prior Knowledge */}
+            <div className={styles.overviewMetaCard}>
+              <div className={styles.overviewMetaIcon}>
+                <Brain size={20} />
+              </div>
+              <div className={styles.overviewMetaContent}>
+                <div className={styles.overviewMetaLabelRow}>
+                  <span>Prior Knowledge</span>
                   <InfoTooltip content="Your initial familiarity with the subject to calibrate instructions." />
                 </div>
-                <div className={styles.metaListValueArea}>
-                  <span className={styles.metaListValue}>{project.prior_knowledge}</span>
-                </div>
+                <span className={styles.overviewMetaVal}>{project.prior_knowledge || 'None'}</span>
               </div>
+            </div>
 
-              {/* Subject */}
-              <div className={styles.metaListItem}>
-                <div className={styles.metaListLabel}>
-                  <Layers size={16} /> Subject
+            {/* Subject */}
+            <div className={styles.overviewMetaCard}>
+              <div className={styles.overviewMetaIcon}>
+                <BookOpen size={20} />
+              </div>
+              <div className={styles.overviewMetaContent}>
+                <div className={styles.overviewMetaLabelRow}>
+                  <span>Subject</span>
                   <InfoTooltip content="The primary academic subject of the project." />
                 </div>
-                <div className={styles.metaListValueArea}>
-                  <span className={styles.metaListValue}>{project.subject || 'Not yet determined'}</span>
-                </div>
+                <span className={styles.overviewMetaVal}>{project.subject || 'General'}</span>
               </div>
+            </div>
 
-              {/* Grade Level */}
-              <div className={styles.metaListItem}>
-                <div className={styles.metaListLabel}>
-                  <Layers size={16} /> Grade Level
+            {/* Grade Level */}
+            <div className={styles.overviewMetaCard}>
+              <div className={styles.overviewMetaIcon}>
+                <GraduationCap size={20} />
+              </div>
+              <div className={styles.overviewMetaContent}>
+                <div className={styles.overviewMetaLabelRow}>
+                  <span>Grade Level</span>
                   <InfoTooltip content="The target academic difficulty and study tier." />
                 </div>
-                <div className={styles.metaListValueArea}>
-                  <span className={styles.metaListValue}>{project.grade_level || 'Not yet determined'}</span>
-                </div>
+                <span className={styles.overviewMetaVal}>{project.grade_level || 'General Study'}</span>
               </div>
+            </div>
 
-              {/* Curriculum */}
-              <div className={styles.metaListItem}>
-                <div className={styles.metaListLabel}>
-                  <Layers size={16} /> Curriculum
-                  <InfoTooltip content="The regional standards applied." />
+            {/* Curriculum */}
+            <div className={styles.overviewMetaCard}>
+              <div className={styles.overviewMetaIcon}>
+                <Layers size={20} />
+              </div>
+              <div className={styles.overviewMetaContent}>
+                <div className={styles.overviewMetaLabelRow}>
+                  <span>Curriculum</span>
+                  <InfoTooltip content="The regional academic standards applied." />
                 </div>
-                <div className={styles.metaListValueArea}>
-                  <span className={styles.metaListValue}>{project.curriculum || 'Not yet determined'}</span>
-                </div>
+                <span className={styles.overviewMetaVal}>{project.curriculum || 'Standard'}</span>
               </div>
             </div>
           </div>
@@ -142,7 +165,7 @@ export const ProjectDashboardView = () => {
           </div>
           
           <div className={styles.sidebarCardBody} style={{ padding: 0 }}>
-            {!project.sessions || project.sessions.length === 0 ? (
+            {sortedSessions.length === 0 ? (
               <div className={styles.emptySessionsState}>
                 <Brain size={40} className={styles.emptyStateIcon} />
                 <p className={styles.emptyStateText}>No active chat sessions inside this project yet.</p>
@@ -159,7 +182,7 @@ export const ProjectDashboardView = () => {
               </div>
             ) : (
               <div className={styles.sessionsList}>
-                {project.sessions.map((s: Session) => {
+                {sortedSessions.map((s: Session) => {
                   const remaining = Math.max(0, s.max_time_minutes - s.time_consumed_minutes);
                   const isDone = remaining <= 0;
                   const percentConsumed = Math.min(100, Math.round((s.time_consumed_minutes / s.max_time_minutes) * 100));

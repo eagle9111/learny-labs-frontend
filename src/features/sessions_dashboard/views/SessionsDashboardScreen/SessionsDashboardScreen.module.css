@@ -66,15 +66,18 @@
   .scrollArea {
     padding: 16px;
   }
+
   .header {
     flex-direction: row;
     align-items: center;
     gap: 12px;
     margin-bottom: 20px;
   }
+
   .pageTitle {
     font-size: 1.25rem;
   }
+
   .newProjectBtn {
     padding: 8px 14px;
     font-size: 0.8rem;
@@ -85,9 +88,11 @@
 .scrollArea::-webkit-scrollbar {
   width: 6px;
 }
+
 .scrollArea::-webkit-scrollbar-track {
   background: transparent;
 }
+
 .scrollArea::-webkit-scrollbar-thumb {
   background: var(--color-border-subtle);
   border-radius: 4px;
@@ -198,20 +203,26 @@
 .modalBody::-webkit-scrollbar {
   width: 6px;
 }
+
 .modalBody::-webkit-scrollbar-track {
   background: transparent;
 }
+
 .modalBody::-webkit-scrollbar-thumb {
   background: var(--color-border-subtle);
   border-radius: 4px;
 }
 
 @keyframes fadeIn {
-  to { opacity: 1; }
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes slideUp {
-  to { transform: translateY(0); }
+  to {
+    transform: translateY(0);
+  }
 }
 
 /* Rename Modal Styles */
@@ -241,8 +252,15 @@
 }
 
 @keyframes slideUp {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .modalTitle {

@@ -17,7 +17,7 @@ interface UseClassroomLiveSessionProps {
   parseBoardAndCleanText: (text: string) => { cleanText: string; boardText: string | null };
   clearBoard: () => void;
   removeBoardItem: (id: string) => void;
-  addBoardItem: (content: string, contentType?: any, priority?: any, title?: string, description?: string, width?: string, height?: string) => void;
+  addBoardItem: (content: string, contentType?: any, priority?: any, title?: string, description?: string, width?: string, height?: string, id?: string) => void;
   onFinalSpeechText: (text: string) => void;
   setStatus: React.Dispatch<React.SetStateAction<ConnectionStatus>>;
 }
@@ -280,10 +280,14 @@ export const useClassroomLiveSession = ({
     const unsubscribeBoardGrid = classroomService.subscribeBoardGrid((data) => {
       if (data.action === 'clear') {
         clearBoard();
-      } else if (data.action === 'remove' && data.id) {
-        removeBoardItem(data.id);
+      } else if (data.action === 'remove') {
+        if (data.id) {
+          removeBoardItem(data.id);
+        } else {
+          clearBoard();
+        }
       } else if (data.content) {
-        addBoardItem(data.content, data.content_type, data.priority, data.title, data.description, data.width, data.height);
+        addBoardItem(data.content, data.content_type, data.priority, data.title, data.description, data.width, data.height, data.id);
       }
     });
 

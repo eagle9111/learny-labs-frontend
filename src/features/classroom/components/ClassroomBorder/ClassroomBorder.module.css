@@ -7,7 +7,7 @@
   background: transparent;
   color: #1a1a1a;
   z-index: 50;
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: var(--font-family-sans);
   box-sizing: border-box;
 }
 

@@ -27,9 +27,9 @@ export const TranscriptFilters: React.FC<TranscriptFiltersProps> = ({
   variant = 'md',
 }) => {
   const senderOptions = [
-    { value: TranscriptSenderFilter.BOTH, label: 'Both' },
-    { value: TranscriptSenderFilter.ONLY_ME, label: 'Only Me' },
-    { value: TranscriptSenderFilter.ONLY_AI, label: 'Only AI' },
+    { value: TranscriptSenderFilter.BOTH, label: 'All Speakers' },
+    { value: TranscriptSenderFilter.ONLY_ME, label: 'User Messages' },
+    { value: TranscriptSenderFilter.ONLY_AI, label: 'AI Responses' },
   ];
 
   const timeFilterOptions = [

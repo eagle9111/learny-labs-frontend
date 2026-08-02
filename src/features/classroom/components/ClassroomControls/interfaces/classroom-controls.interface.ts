@@ -12,4 +12,10 @@ export interface ClassroomControlsProps {
   onSendUserMessage?: (text: string) => void;
   isSpeechSupported?: boolean;
   onInterruptAi?: () => void;
+  onHelpToggle?: () => void;
+  isHelpOpen?: boolean;
+  isRecording?: boolean;
+  recordingTimeDisplay?: string;
+  onScreenRecordToggle?: () => void;
+  isUserSpeaking?: boolean;
 }

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Mic, MicOff, Volume2, VolumeX, Paperclip, FileText, PhoneOff, StopCircle, Plus, X } from 'lucide-react';
+import { Mic, MicOff, Volume2, VolumeX, Paperclip, FileText, PhoneOff, StopCircle, Plus, X, HelpCircle, Video, VideoOff } from 'lucide-react';
 import { ClassroomControlsProps } from './interfaces/classroom-controls.interface';
 import { useClassroomControls } from './hooks/useClassroomControls';
 import styles from './ClassroomControls.module.css';
@@ -17,7 +17,13 @@ export const ClassroomControls: React.FC<ClassroomControlsProps> = ({
   isCompleted = false,
   onSendUserMessage,
   isSpeechSupported = true,
-  onInterruptAi
+  onInterruptAi,
+  onHelpToggle,
+  isHelpOpen,
+  isRecording = false,
+  recordingTimeDisplay = '0:00',
+  onScreenRecordToggle,
+  isUserSpeaking = false
 }) => {
   const {
     micTooltipText,
@@ -25,20 +31,42 @@ export const ClassroomControls: React.FC<ClassroomControlsProps> = ({
   } = useClassroomControls(isMuted, isAiMuted, isSpeechSupported, onSendUserMessage);
 
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [showTip, setShowTip] = useState(true);
+
+  React.useEffect(() => {
+    const timer = setTimeout(() => {
+      setShowTip(false);
+    }, 8000);
+    return () => clearTimeout(timer);
+  }, []);
 
   const handleGridAction = (action?: () => void) => {
     if (action) action();
     setIsMobileMenuOpen(false);
   };
 
+  const isSpeechActive = !isMuted && isSpeechSupported && isUserSpeaking;
+
   return (
     <div className={styles.controlsContainer}>
-      {/* 1. Desktop 6-Button Floating Bar (Hidden on Mobile) */}
+      {/* 1. Desktop Floating Dock */}
       <div className={styles.floatingBar}>
         {/* Mic */}
         <div className={styles.btnWrapper}>
+          {/* Animated Soundwave Listening Indicator directly above Mic button */}
+          {isSpeechActive && (
+            <div className={styles.listeningPopover}>
+              <div className={styles.soundWaveform}>
+                <span className={styles.waveBar1} />
+                <span className={styles.waveBar2} />
+                <span className={styles.waveBar3} />
+              </div>
+              <span>Listening...</span>
+            </div>
+          )}
+
           <button 
-            className={`${styles.floatingBtn} ${isMuted ? styles.mutedBtn : ''} ${!isSpeechSupported ? styles.unsupportedBtn : ''}`}
+            className={`${styles.floatingBtn} ${isMuted ? styles.mutedBtn : ''} ${!isSpeechSupported ? styles.unsupportedBtn : ''} ${isSpeechActive ? styles.activeMicBtn : ''}`}
             onClick={onMicMuteToggle}
             disabled={isCompleted || !isSpeechSupported}
             aria-label={micTooltipText}
@@ -99,6 +127,35 @@ export const ClassroomControls: React.FC<ClassroomControlsProps> = ({
           <span className={styles.tooltip}>Study Materials</span>
         </div>
 
+        {/* Screen & Audio Recorder */}
+        {onScreenRecordToggle && (
+          <div className={styles.btnWrapper}>
+            {showTip && !isRecording && (
+              <div className={styles.recordingTipPopover}>
+                <span>💡 Tip: You can record this session! Saved to your device.</span>
+                <button 
+                  className={styles.dismissTipBtn}
+                  onClick={() => setShowTip(false)}
+                  aria-label="Dismiss tip"
+                >
+                  <X size={12} />
+                </button>
+              </div>
+            )}
+            <button 
+              className={`${styles.floatingBtn} ${isRecording ? styles.recordingBtn : ''}`}
+              onClick={onScreenRecordToggle}
+              aria-label={isRecording ? `Stop Screen Recording (${recordingTimeDisplay})` : 'Start Local Screen Recording'}
+              title={isRecording ? `Recording... ${recordingTimeDisplay}` : 'Record Screen & Audio'}
+            >
+              {isRecording ? <VideoOff size={22} /> : <Video size={22} />}
+            </button>
+            <span className={styles.tooltip}>
+              {isRecording ? `REC ${recordingTimeDisplay}` : 'Record Screen'}
+            </span>
+          </div>
+        )}
+
         {/* End Call */}
         <div className={styles.btnWrapper}>
           <button 
@@ -114,8 +171,9 @@ export const ClassroomControls: React.FC<ClassroomControlsProps> = ({
         </div>
       </div>
 
-      {/* 2. Mobile Quick Bar (4 Main Buttons + Plus Button) */}
+      {/* 2. Mobile Quick Bar (Mic, Transcripts, Record, End Call, Plus Button) */}
       <div className={styles.mobileQuickBar}>
+        {/* 1. Mic */}
         <button 
           className={`${styles.quickBtn} ${isMuted ? styles.quickBtnMuted : ''} ${!isSpeechSupported ? styles.unsupportedBtn : ''}`}
           onClick={onMicMuteToggle}
@@ -125,24 +183,27 @@ export const ClassroomControls: React.FC<ClassroomControlsProps> = ({
           {isMuted || !isSpeechSupported ? <MicOff size={22} /> : <Mic size={22} />}
         </button>
 
+        {/* 2. Transcripts */}
         <button 
-          className={`${styles.quickBtn} ${isAiMuted ? styles.quickBtnMuted : ''}`}
-          onClick={onAiVoiceMuteToggle}
-          disabled={isCompleted}
-          aria-label={aiVoiceTooltipText}
+          className={`${styles.quickBtn} ${isTranscriptOpen ? styles.quickBtnActive : ''}`}
+          onClick={onTranscriptPanelToggle}
+          aria-label="Toggle Transcripts"
         >
-          {isAiMuted ? <VolumeX size={22} /> : <Volume2 size={22} />}
+          <FileText size={22} />
         </button>
 
-        <button 
-          className={`${styles.quickBtn} ${styles.quickBtnCutoff}`}
-          onClick={onInterruptAi}
-          disabled={isCompleted}
-          aria-label="Interrupt AI"
-        >
-          <StopCircle size={22} />
-        </button>
+        {/* 3. Screen Record */}
+        {onScreenRecordToggle && (
+          <button 
+            className={`${styles.quickBtn} ${isRecording ? styles.quickBtnMuted : ''}`}
+            onClick={onScreenRecordToggle}
+            aria-label="Record Screen"
+          >
+            {isRecording ? <VideoOff size={22} /> : <Video size={22} />}
+          </button>
+        )}
 
+        {/* 4. End Call */}
         <button 
           className={`${styles.quickBtn} ${styles.quickBtnEnd}`}
           onClick={onSessionEnd}
@@ -152,6 +213,7 @@ export const ClassroomControls: React.FC<ClassroomControlsProps> = ({
           <PhoneOff size={20} />
         </button>
 
+        {/* 5. Plus Button (+) */}
         <button 
           className={`${styles.quickBtn} ${styles.quickBtnPlus}`}
           onClick={() => setIsMobileMenuOpen(true)}
@@ -240,6 +302,21 @@ export const ClassroomControls: React.FC<ClassroomControlsProps> = ({
                 </div>
                 <span className={styles.gridItemLabel}>Materials</span>
               </button>
+
+              {/* Screen & Audio Recorder */}
+              {onScreenRecordToggle && (
+                <button 
+                  className={`${styles.gridItem} ${isRecording ? styles.gridItemMuted : ''}`}
+                  onClick={() => handleGridAction(onScreenRecordToggle)}
+                >
+                  <div className={styles.gridItemIcon}>
+                    {isRecording ? <VideoOff size={22} /> : <Video size={22} />}
+                  </div>
+                  <span className={styles.gridItemLabel}>
+                    {isRecording ? `REC ${recordingTimeDisplay}` : 'Record'}
+                  </span>
+                </button>
+              )}
 
               {/* End Call */}
               <button 

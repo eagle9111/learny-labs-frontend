@@ -26,8 +26,6 @@ export class SessionFileService {
     const groupedFiles: GroupedFiles = {
       image: [],
       document: [],
-      audio: [],
-      video: [],
       other: [],
     };
 
@@ -39,14 +37,8 @@ export class SessionFileService {
       if (['png', 'jpg', 'jpeg', 'gif'].includes(ext)) {
         groupedFiles.image.push({ doc, originalIndex: index });
         matched = true;
-      } else if (['pdf', 'txt', 'doc', 'docx'].includes(ext)) {
+      } else if (['pdf', 'txt', 'doc', 'docx', 'csv', 'md', 'json'].includes(ext)) {
         groupedFiles.document.push({ doc, originalIndex: index });
-        matched = true;
-      } else if (['mp3', 'wav', 'ogg'].includes(ext)) {
-        groupedFiles.audio.push({ doc, originalIndex: index });
-        matched = true;
-      } else if (['mp4', 'mov', 'avi'].includes(ext)) {
-        groupedFiles.video.push({ doc, originalIndex: index });
         matched = true;
       }
 
@@ -58,3 +50,4 @@ export class SessionFileService {
     return groupedFiles;
   }
 }
+

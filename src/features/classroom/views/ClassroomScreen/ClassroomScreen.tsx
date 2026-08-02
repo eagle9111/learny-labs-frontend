@@ -1,20 +1,23 @@
 'use client';
 
 import React from 'react';
-import { X } from 'lucide-react';
+import { X, HelpCircle } from 'lucide-react';
 import { ClassroomScreenProps, AIState } from '../../interfaces/classroom.interface';
 import { useClassroom } from '../../hooks/useClassroom';
+import { useScreenRecorder } from '../../hooks/useScreenRecorder';
 import { ClassroomBorder } from '../../components/ClassroomBorder/ClassroomBorder';
 import { ClassroomControls } from '../../components/ClassroomControls/ClassroomControls';
 import { ClassroomLoader } from '../../components/ClassroomLoader/ClassroomLoader';
 import { ClassroomDisplay } from '../../components/ClassroomDisplay/ClassroomDisplay';
 import { ClassroomTranscripts } from '../../components/ClassroomTranscripts/ClassroomTranscripts';
 import { SessionCompletedModal } from '../../components/SessionCompletedModal/SessionCompletedModal';
+import { ClassroomHelpModal } from '../../components/ClassroomHelpModal/ClassroomHelpModal';
 import { SessionFileDropzone } from '@/features/session_setup/components/SessionFileDropzone/SessionFileDropzone';
 import styles from './ClassroomScreen.module.css';
 
 export const ClassroomScreen: React.FC<ClassroomScreenProps> = ({ sessionId }) => {
   const { state, actions } = useClassroom(sessionId);
+  const { isRecording, recordingTimeDisplay, toggleRecording } = useScreenRecorder();
 
   return (
     <div className={styles.container}>
@@ -22,6 +25,25 @@ export const ClassroomScreen: React.FC<ClassroomScreenProps> = ({ sessionId }) =
       {state.isCompleted && (
         <SessionCompletedModal onReturn={actions.endSession} />
       )}
+
+      {/* Classroom AI Help & Guide Modal */}
+      <ClassroomHelpModal 
+        isOpen={state.isHelpOpen} 
+        onClose={actions.toggleHelp} 
+      />
+
+      {/* Standalone Left Floating AI Guide Button */}
+      <button 
+        className={styles.sideHelpBtn} 
+        onClick={actions.toggleHelp}
+        aria-label="Open AI Guide & Tips"
+        title="AI Tutor Guide & Tips"
+      >
+        <span className={styles.sideHelpBtnIcon}>
+          <HelpCircle size={20} />
+        </span>
+        <span>AI Guide</span>
+      </button>
 
       {/* White Border Board & Real Top Status with Ping */}
       <ClassroomBorder 
@@ -73,6 +95,12 @@ export const ClassroomScreen: React.FC<ClassroomScreenProps> = ({ sessionId }) =
         onSendUserMessage={actions.sendUserMessage}
         isSpeechSupported={state.isSpeechSupported}
         onInterruptAi={actions.interruptAi}
+        onHelpToggle={actions.toggleHelp}
+        isHelpOpen={state.isHelpOpen}
+        isRecording={isRecording}
+        recordingTimeDisplay={recordingTimeDisplay}
+        onScreenRecordToggle={toggleRecording}
+        isUserSpeaking={state.isUserSpeaking}
       />
 
       {/* Live Transcripts Floating Panel (Bottom-Right) */}

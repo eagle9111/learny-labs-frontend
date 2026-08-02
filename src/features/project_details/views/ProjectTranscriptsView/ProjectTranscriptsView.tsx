@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Files, User, Sparkles, SlidersHorizontal, X, Download, ChevronRight, ChevronLeft, FileText, FileCode, FileType } from 'lucide-react';
 import { useProjectDetailsStore } from '../../store/projectDetailsStore';
 import { Select } from '@/core/shared/components/Select/Select';
@@ -18,6 +18,15 @@ export const ProjectTranscriptsView = () => {
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
   const [isMobileExportOpen, setIsMobileExportOpen] = useState(false);
   const [exportStep, setExportStep] = useState<'root' | 'filtered' | 'all'>('root');
+
+  useEffect(() => {
+    if (!selectedTranscriptSessionId && project?.sessions && project.sessions.length > 0) {
+      const sorted = [...project.sessions].sort(
+        (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+      );
+      setSelectedTranscriptSessionId(sorted[0].id);
+    }
+  }, [project?.sessions, selectedTranscriptSessionId, setSelectedTranscriptSessionId]);
 
   const {
     senderFilter,
@@ -76,16 +85,26 @@ export const ProjectTranscriptsView = () => {
   return (
     <div className={styles.transcriptsTabContent}>
       <div className={styles.transcriptsSidebarCard}>
-        <div className={styles.sidebarCardHeader}>
-          <Files size={16} />
-          <h3>Transcripts Logs</h3>
-        </div>
-        <div className={styles.transcriptsSidebarCardBody}>
-          
-          {/* Unified Premium Controls Toolbar */}
-          <div className={styles.transcriptsToolbar}>
-            <div className={styles.toolbarSelector}>
-              <span className={styles.toolbarLabel}>Session Log</span>
+        {/* Unified Header & Controls Bar */}
+        <div className={styles.mediaUnifiedHeader}>
+          <div className={styles.mediaHeaderTitleSection}>
+            <div className={styles.mediaHeaderIconBadge}>
+              <Files size={18} />
+            </div>
+            <div className={styles.mediaHeaderMeta}>
+              <h3 className={styles.mediaHeaderHeading}>Transcript Logs</h3>
+              <span className={styles.mediaHeaderSubtext}>
+                {selectedTranscriptSessionId && hasTranscripts
+                  ? 'Conversation history & dialogue logs'
+                  : selectedTranscriptSessionId
+                  ? 'No transcript records'
+                  : 'Select a session'}
+              </span>
+            </div>
+          </div>
+
+          <div className={styles.mediaHeaderControlsSection}>
+            <div className={styles.mediaSessionSelectWrapper}>
               <Select
                 options={[{ value: '', label: 'Select session...' }, ...(project?.sessions || []).map(s => ({ value: s.id, label: s.name }))]}
                 value={selectedTranscriptSessionId}
@@ -113,7 +132,7 @@ export const ProjectTranscriptsView = () => {
                 
                 {/* Actions Toolbar */}
                 <div className={styles.toolbarActions}>
-                  {/* Filter button — mobile only, hidden on desktop */}
+                  {/* Filter button — mobile only */}
                   <button
                     className={`${styles.mobileFilterBtn} ${isAnyFilterActive ? styles.mobileFilterBtnActive : ''}`}
                     onClick={() => setIsMobileFilterOpen(true)}
@@ -132,7 +151,7 @@ export const ProjectTranscriptsView = () => {
                     />
                   </div>
 
-                  {/* Mobile export button — opens slide-up sheet */}
+                  {/* Mobile export button */}
                   <button
                     className={styles.mobileExportBtn}
                     onClick={openMobileExport}
@@ -146,6 +165,9 @@ export const ProjectTranscriptsView = () => {
               </>
             )}
           </div>
+        </div>
+
+        <div className={styles.transcriptsSidebarCardBody}>
           
           {/* Chat Viewer Area */}
           <div className={styles.transcriptViewer}>

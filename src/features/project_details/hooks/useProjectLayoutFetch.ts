@@ -2,39 +2,71 @@ import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { projectDetailsApiService } from '../services/project_details_api.service';
 import { useProjectDetailsStore } from '../store/projectDetailsStore';
+import { fetchUserProjects } from '@/core/services/project.service';
+import { resolveProjectFromSlug } from '@/core/utils/slug';
+import { useAuthStore } from '@/core/store/authStore';
 
 export const useProjectLayoutFetch = () => {
   const params = useParams();
   const router = useRouter();
-  const id = params.id as string;
+  const idOrSlug = params?.id as string;
+  const user = useAuthStore((state) => state.user);
   const project = useProjectDetailsStore((state) => state.project);
   const setProject = useProjectDetailsStore((state) => state.setProject);
   const fetchOptions = useProjectDetailsStore((state) => state.fetchOptions);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!id) return;
+    if (!idOrSlug || !user) return;
     setLoading(true);
-    // Also fetch options when layout loads
     fetchOptions();
-    projectDetailsApiService.fetchProject(id)
-      .then((projectData) => {
-        setProject(projectData);
-        setLoading(false);
-      })
-      .catch(err => {
-        console.error(err);
-        router.push('/');
-      });
-    
-    // Cleanup project on unmount
+
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(idOrSlug);
+
+    if (isUuid) {
+      projectDetailsApiService.fetchProject(idOrSlug)
+        .then((projectData) => {
+          setProject(projectData);
+          setLoading(false);
+        })
+        .catch((err) => {
+          if (err?.response?.status !== 401) {
+            console.error('Failed to fetch project by UUID:', err);
+          }
+          if (err?.response?.status === 404) {
+            router.push('/');
+          }
+        });
+    } else {
+      fetchUserProjects()
+        .then((projects) => {
+          const matched = resolveProjectFromSlug(idOrSlug, projects);
+          if (matched) {
+            return projectDetailsApiService.fetchProject(matched.id);
+          }
+          throw new Error('Project not found for slug');
+        })
+        .then((fullProject) => {
+          setProject(fullProject);
+          setLoading(false);
+        })
+        .catch((err) => {
+          if (err?.response?.status !== 401) {
+            console.error('Failed to resolve project slug:', err);
+          }
+          if (err?.response?.status === 404 || err?.message === 'Project not found for slug') {
+            router.push('/');
+          }
+        });
+    }
+
     return () => setProject(null);
-  }, [id, router, setProject, fetchOptions]);
+  }, [idOrSlug, user, router, setProject, fetchOptions]);
 
   return {
     project,
     setProject,
     loading,
-    id,
+    id: idOrSlug,
   };
 };

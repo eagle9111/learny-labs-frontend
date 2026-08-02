@@ -108,4 +108,44 @@ export interface PaginatedTranscriptsResponse {
   page_size: number;
 }
 
+export enum DiagramContentType {
+  JSON_TABLE = 'json_table',
+  JSON_CHART = 'json_chart',
+  MERMAID_DIAGRAM = 'mermaid_diagram',
+  GRAPH = 'graph',
+  DIAGRAM = 'diagram',
+  DRAWING = 'drawing',
+}
+
+export interface SessionImage {
+  id: string;
+  session_id: string;
+  title: string;
+  image_url: string;
+  created_at: string;
+}
+
+export interface SessionDiagram {
+  id: string;
+  session_id: string;
+  content_type: DiagramContentType;
+  content: string;
+  created_at: string;
+}
+
+export interface PaginatedSessionImagesResponse {
+  items: SessionImage[];
+  total: number;
+  page: number;
+  page_size: number;
+  has_more: boolean;
+}
+
+export interface PaginatedSessionDiagramsResponse {
+  items: SessionDiagram[];
+  total: number;
+  page: number;
+  page_size: number;
+  has_more: boolean;
+}
 

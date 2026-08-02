@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { MAX_TOTAL_SIZE_BYTES, MAX_TOTAL_SIZE_MB, validateFile } from '@/core/utils/fileValidation';
+import { MAX_TOTAL_SIZE_BYTES, MAX_TOTAL_SIZE_MB, validateFile, validatePdfPageCount } from '@/core/utils/fileValidation';
 import { sessionSetupApiService } from '../services/session_setup_api.service';
 import { SessionFileService } from '../services/session_file.service';
 import { uploadProjectDocument } from '@/core/services/project.service';
@@ -27,6 +27,12 @@ export const useSessionFileDropzone = (
         if (errorMsg) {
           showAlert.error(errorMsg);
           continue; // Skip invalid files
+        }
+
+        const pdfPageError = await validatePdfPageCount(file);
+        if (pdfPageError) {
+          showAlert.error(pdfPageError);
+          continue;
         }
 
         // We check size against max allowed
@@ -69,6 +75,8 @@ export const useSessionFileDropzone = (
           
           addDocument(uploadedDoc);
         } catch (err: any) {
+          const detailMsg = err?.response?.data?.detail || err?.message || "Failed to upload document.";
+          showAlert.error(detailMsg);
           break; // Stop attempting to upload remaining files
         } finally {
           setUploadingFiles(prev => {

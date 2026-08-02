@@ -20,7 +20,7 @@ const getGradient = (name: string) => {
     'linear-gradient(135deg, #34d399 0%, #059669 100%)', // Emerald Green
     'linear-gradient(135deg, #22d3ee 0%, #0891b2 100%)', // Cyan
   ];
-  
+
   let hash = 0;
   for (let i = 0; i < name.length; i++) {
     hash = name.charCodeAt(i) + ((hash << 5) - hash);
@@ -40,7 +40,7 @@ const getInitials = (name: string) => {
 export const SessionCard: React.FC<SessionCardProps> = ({ project, onClick, onEdit, onDelete }) => {
   const initials = getInitials(project.name);
   const gradient = getGradient(project.name);
-  
+
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -77,16 +77,16 @@ export const SessionCard: React.FC<SessionCardProps> = ({ project, onClick, onEd
 
   return (
     <div className={styles.cardContainer} onClick={onClick}>
-      <div 
-        className={styles.tile} 
+      <div
+        className={styles.tile}
         style={{ background: gradient }}
       >
         <span className={styles.initials}>{initials}</span>
-        
+
         {(onEdit || onDelete) && (
           <div className={styles.menuContainer} ref={dropdownRef}>
-            <button 
-              className={styles.menuButton} 
+            <button
+              className={styles.menuButton}
               onClick={handleMenuClick}
             >
               <MoreHorizontal size={20} />

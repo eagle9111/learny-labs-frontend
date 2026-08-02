@@ -1,5 +1,5 @@
 import React from 'react';
-import { UploadCloud, Eye, Image as ImageIcon, FileText, Music, Video, Trash2 } from 'lucide-react';
+import { UploadCloud, Eye, Image as ImageIcon, FileText, Trash2 } from 'lucide-react';
 import { SessionFileDropzoneProps } from '@/core/interfaces/session-ui.interface';
 import { InfoTooltip } from '@/core/shared/components/InfoTooltip/InfoTooltip';
 import { SearchInput } from '@/core/shared/components/SearchInput/SearchInput';
@@ -22,7 +22,7 @@ export const SessionFileDropzone: React.FC<SessionFileDropzoneProps> = ({
     <div className={styles.formGroup}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
         <label className={styles.label}>Study Materials</label>
-        <InfoTooltip content="Supported formats: Images (PNG/JPG up to 5MB), Docs (PDF/TXT up to 15MB), Audio (MP3/WAV up to 10MB), Videos (MP4 up to 50MB)" />
+        <InfoTooltip content="Supported formats: Images (PNG/JPG up to 3MB), Documents (PDF/CSV/MD/TXT/DOCX up to 10MB). Max 50MB total." />
       </div>
       <div 
         className={styles.fileDropZone}
@@ -118,8 +118,6 @@ export const SessionFileDropzone: React.FC<SessionFileDropzoneProps> = ({
                         <div className={styles.fileTypeIcon}>
                           {category === 'image' && <ImageIcon size={20} />}
                           {category === 'document' && <FileText size={20} />}
-                          {category === 'audio' && <Music size={20} />}
-                          {category === 'video' && <Video size={20} />}
                           {category === 'other' && <FileText size={20} />}
                         </div>
                         <div className={styles.fileDetails}>

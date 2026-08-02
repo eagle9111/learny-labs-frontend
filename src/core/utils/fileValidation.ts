@@ -1,5 +1,6 @@
-export const MAX_TOTAL_SIZE_MB = 100;
+export const MAX_TOTAL_SIZE_MB = 50;
 export const MAX_TOTAL_SIZE_BYTES = MAX_TOTAL_SIZE_MB * 1024 * 1024;
+export const MAX_DOCUMENT_PAGES = 30;
 
 interface FileValidationRules {
   types: string[];
@@ -14,19 +15,9 @@ export const ALLOWED_TYPES: Record<string, FileValidationRules> = {
     maxSizeBytes: 3 * 1024 * 1024,
   },
   document: {
-    types: ['application/pdf', 'application/json', 'text/markdown','application/csv','text/plain', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'],
+    types: ['application/pdf', 'application/json', 'text/markdown', 'text/csv', 'application/csv', 'text/plain', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'],
     maxSizeMB: 10,
     maxSizeBytes: 10 * 1024 * 1024,
-  },
-  audio: {
-    types: ['audio/mpeg', 'audio/mp3', 'audio/wav', 'audio/ogg'],
-    maxSizeMB: 10,
-    maxSizeBytes: 10 * 1024 * 1024,
-  },
-  video: {
-    types: ['video/mp4', 'video/webm'],
-    maxSizeMB: 50,
-    maxSizeBytes: 50 * 1024 * 1024,
   },
 };
 
@@ -43,7 +34,7 @@ export const validateFile = (file: File): string | null => {
   }
 
   if (!matchedCategory || !matchedRules) {
-    return `File "${file.name}" has an unsupported type. Allowed types are images, documents (PDF/TXT/DOCX), audio, and video.`;
+    return `File "${file.name}" has an unsupported type. Allowed types are images (PNG/JPG) and documents (PDF/CSV/MD/TXT/DOCX).`;
   }
 
   if (file.size > matchedRules.maxSizeBytes) {
@@ -53,3 +44,41 @@ export const validateFile = (file: File): string | null => {
   
   return null; // Valid
 };
+
+export const validatePdfPageCount = async (file: File): Promise<string | null> => {
+  if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
+    return null;
+  }
+  try {
+    const arrayBuffer = await file.arrayBuffer();
+    const text = new TextDecoder('latin1').decode(arrayBuffer);
+    
+    const countMatches = text.match(/\/Count\s+(\d+)/g);
+    let maxPagesFound = 0;
+    if (countMatches) {
+      for (const match of countMatches) {
+        const num = parseInt(match.replace(/[^0-9]/g, ''), 10);
+        if (num > maxPagesFound) {
+          maxPagesFound = num;
+        }
+      }
+    }
+    
+    if (maxPagesFound === 0) {
+      const pageMatches = text.match(/\/Type\s*\/Page\b/g);
+      if (pageMatches) {
+        maxPagesFound = pageMatches.length;
+      }
+    }
+
+    if (maxPagesFound > MAX_DOCUMENT_PAGES) {
+      const cleanName = file.name.length > 28 ? `${file.name.substring(0, 25)}...` : file.name;
+      return `"${cleanName}" exceeds the limit of ${MAX_DOCUMENT_PAGES} pages (${maxPagesFound} pages found).`;
+    }
+  } catch (err) {
+    // If client-side parsing fails, fallback to backend validation
+  }
+  return null;
+};
+
+

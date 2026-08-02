@@ -152,15 +152,15 @@ export const ProjectSettingsView = () => {
   };
 
   const maxTokensOptions = [
-    { value: TokenManagementLevel.SHORT, label: 'Short (Concise ~250 tokens)' },
-    { value: TokenManagementLevel.MEDIUM, label: 'Medium (Balanced ~500 tokens)' },
-    { value: TokenManagementLevel.LONG, label: 'Long (Detailed ~1000 tokens)' },
+    { value: TokenManagementLevel.SHORT, label: 'Short' },
+    { value: TokenManagementLevel.MEDIUM, label: 'Medium' },
+    { value: TokenManagementLevel.LONG, label: 'Long' },
   ];
   const getMaxTokensLabel = (val?: string) => {
     switch (val?.toLowerCase()) {
-      case 'short': return 'Short (Concise ~250 tokens)';
-      case 'long': return 'Long (Detailed ~1000 tokens)';
-      default: return 'Medium (Balanced ~500 tokens)';
+      case 'short': return 'Short';
+      case 'long': return 'Long';
+      default: return 'Medium';
     }
   };
 
@@ -451,8 +451,9 @@ export const ProjectSettingsView = () => {
               {/* Token Management (Response Length) */}
               <div className={styles.metaListItem}>
                 <div className={styles.metaListLabel}>
-                  <Brain size={16} /> Token Management (Response Length)
-                  <InfoTooltip content="Controls maximum generated tokens per AI answer: Short (~250 tokens), Medium (~500 tokens), or Long (~1000 tokens)." />
+                  <Brain size={16} /> Response Length
+                  <InfoTooltip content="Controls maximum generated tokens per AI answer: Short (Up to 100 tokens max), Medium (Up to 300 tokens max), or Long (Up to 600 tokens max)." />
+
                 </div>
                 <div className={styles.metaListValueArea}>
                   {editingField === 'max_tokens' ? (
