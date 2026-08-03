@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
-import { Mic, MicOff, Volume2, VolumeX, Paperclip, FileText, PhoneOff, StopCircle, Plus, X, HelpCircle, Video, VideoOff } from 'lucide-react';
+import { Mic, MicOff, Volume2, VolumeX, BookOpen, MessageSquareText, PhoneOff, Hand, X, Sparkles, Video, VideoOff } from 'lucide-react';
 import { ClassroomControlsProps } from './interfaces/classroom-controls.interface';
 import { useClassroomControls } from './hooks/useClassroomControls';
 import styles from './ClassroomControls.module.css';
 
-export const ClassroomControls: React.FC<ClassroomControlsProps> = ({ 
-  isMuted, 
-  onMicMuteToggle, 
+export const ClassroomControls: React.FC<ClassroomControlsProps> = ({
+  isMuted,
+  onMicMuteToggle,
   isAiMuted,
   onAiVoiceMuteToggle,
   onSessionEnd,
@@ -27,10 +27,19 @@ export const ClassroomControls: React.FC<ClassroomControlsProps> = ({
 }) => {
   const {
     micTooltipText,
-    aiVoiceTooltipText
+    aiVoiceTooltipText,
+    isMobileMenuOpen,
+    toggleMobileMenu,
+    closeMobileMenu,
+    handleGridAction,
+    handleQuickBarTouchStart,
+    handleQuickBarTouchMove,
+    handleQuickBarTouchEnd,
+    handleSheetTouchStart,
+    handleSheetTouchMove,
+    handleSheetTouchEnd
   } = useClassroomControls(isMuted, isAiMuted, isSpeechSupported, onSendUserMessage);
 
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [showTip, setShowTip] = useState(true);
 
   React.useEffect(() => {
@@ -39,11 +48,6 @@ export const ClassroomControls: React.FC<ClassroomControlsProps> = ({
     }, 8000);
     return () => clearTimeout(timer);
   }, []);
-
-  const handleGridAction = (action?: () => void) => {
-    if (action) action();
-    setIsMobileMenuOpen(false);
-  };
 
   const isSpeechActive = !isMuted && isSpeechSupported && isUserSpeaking;
 
@@ -65,7 +69,7 @@ export const ClassroomControls: React.FC<ClassroomControlsProps> = ({
             </div>
           )}
 
-          <button 
+          <button
             className={`${styles.floatingBtn} ${isMuted ? styles.mutedBtn : ''} ${!isSpeechSupported ? styles.unsupportedBtn : ''} ${isSpeechActive ? styles.activeMicBtn : ''}`}
             onClick={onMicMuteToggle}
             disabled={isCompleted || !isSpeechSupported}
@@ -78,7 +82,7 @@ export const ClassroomControls: React.FC<ClassroomControlsProps> = ({
 
         {/* AI Voice */}
         <div className={styles.btnWrapper}>
-          <button 
+          <button
             className={`${styles.floatingBtn} ${isAiMuted ? styles.mutedBtn : ''}`}
             onClick={onAiVoiceMuteToggle}
             disabled={isCompleted}
@@ -91,38 +95,38 @@ export const ClassroomControls: React.FC<ClassroomControlsProps> = ({
 
         {/* Interrupt AI */}
         <div className={styles.btnWrapper}>
-          <button 
+          <button
             className={`${styles.floatingBtn} ${styles.cutoffBtn}`}
             onClick={onInterruptAi}
             disabled={isCompleted}
             aria-label="Interrupt AI Response"
           >
-            <StopCircle size={22} />
+            <Hand size={22} />
           </button>
           <span className={styles.tooltip}>Interrupt AI</span>
         </div>
 
         {/* Transcripts */}
         <div className={styles.btnWrapper}>
-          <button 
-            className={`${styles.floatingBtn} ${isTranscriptOpen ? styles.activeBtn : ''}`} 
+          <button
+            className={`${styles.floatingBtn} ${isTranscriptOpen ? styles.activeBtn : ''}`}
             onClick={onTranscriptPanelToggle}
             aria-label="Toggle Transcripts"
           >
-            <FileText size={22} />
+            <MessageSquareText size={22} />
           </button>
           <span className={styles.tooltip}>Transcripts</span>
         </div>
 
         {/* Study Materials */}
         <div className={styles.btnWrapper}>
-          <button 
-            className={`${styles.floatingBtn} ${isDocsOpen ? styles.activeBtn : ''}`} 
+          <button
+            className={`${styles.floatingBtn} ${isDocsOpen ? styles.activeBtn : ''}`}
             onClick={onStudyMaterialsToggle}
             disabled={isCompleted}
             aria-label="Upload & Manage Study Materials"
           >
-            <Paperclip size={22} />
+            <BookOpen size={22} />
           </button>
           <span className={styles.tooltip}>Study Materials</span>
         </div>
@@ -133,7 +137,7 @@ export const ClassroomControls: React.FC<ClassroomControlsProps> = ({
             {showTip && !isRecording && (
               <div className={styles.recordingTipPopover}>
                 <span>💡 Tip: You can record this session! Saved to your device.</span>
-                <button 
+                <button
                   className={styles.dismissTipBtn}
                   onClick={() => setShowTip(false)}
                   aria-label="Dismiss tip"
@@ -142,7 +146,7 @@ export const ClassroomControls: React.FC<ClassroomControlsProps> = ({
                 </button>
               </div>
             )}
-            <button 
+            <button
               className={`${styles.floatingBtn} ${isRecording ? styles.recordingBtn : ''}`}
               onClick={onScreenRecordToggle}
               aria-label={isRecording ? `Stop Screen Recording (${recordingTimeDisplay})` : 'Start Local Screen Recording'}
@@ -158,8 +162,8 @@ export const ClassroomControls: React.FC<ClassroomControlsProps> = ({
 
         {/* End Call */}
         <div className={styles.btnWrapper}>
-          <button 
-            className={`${styles.floatingBtn} ${styles.endBtn}`} 
+          <button
+            className={`${styles.floatingBtn} ${styles.endBtn}`}
             onClick={onSessionEnd}
             disabled={isCompleted}
             aria-label="End Session & Return"
@@ -171,68 +175,89 @@ export const ClassroomControls: React.FC<ClassroomControlsProps> = ({
         </div>
       </div>
 
-      {/* 2. Mobile Quick Bar (Mic, Transcripts, Record, End Call, Plus Button) */}
-      <div className={styles.mobileQuickBar}>
-        {/* 1. Mic */}
-        <button 
-          className={`${styles.quickBtn} ${isMuted ? styles.quickBtnMuted : ''} ${!isSpeechSupported ? styles.unsupportedBtn : ''}`}
-          onClick={onMicMuteToggle}
-          disabled={isCompleted || !isSpeechSupported}
-          aria-label={micTooltipText}
+      {/* 2. Mobile Quick Bar (Mic, Transcripts, Record, End Call + Swipe Up) */}
+      <div 
+        className={styles.mobileQuickBar}
+        onTouchStart={handleQuickBarTouchStart}
+        onTouchMove={handleQuickBarTouchMove}
+        onTouchEnd={handleQuickBarTouchEnd}
+      >
+        <div 
+          className={styles.swipeIndicatorBar}
+          onClick={toggleMobileMenu}
+          role="button"
+          aria-label="Toggle All Controls"
         >
-          {isMuted || !isSpeechSupported ? <MicOff size={22} /> : <Mic size={22} />}
-        </button>
+          <span className={styles.swipeHandle} />
+        </div>
 
-        {/* 2. Transcripts */}
-        <button 
-          className={`${styles.quickBtn} ${isTranscriptOpen ? styles.quickBtnActive : ''}`}
-          onClick={onTranscriptPanelToggle}
-          aria-label="Toggle Transcripts"
-        >
-          <FileText size={22} />
-        </button>
-
-        {/* 3. Screen Record */}
-        {onScreenRecordToggle && (
-          <button 
-            className={`${styles.quickBtn} ${isRecording ? styles.quickBtnMuted : ''}`}
-            onClick={onScreenRecordToggle}
-            aria-label="Record Screen"
+        <div className={styles.quickBarButtonsRow}>
+          {/* 1. Mic */}
+          <button
+            className={`${styles.quickBtn} ${isMuted ? styles.quickBtnMuted : ''} ${!isSpeechSupported ? styles.unsupportedBtn : ''}`}
+            onClick={onMicMuteToggle}
+            disabled={isCompleted || !isSpeechSupported}
+            aria-label={micTooltipText}
           >
-            {isRecording ? <VideoOff size={22} /> : <Video size={22} />}
+            {isMuted || !isSpeechSupported ? <MicOff size={22} /> : <Mic size={22} />}
           </button>
-        )}
 
-        {/* 4. End Call */}
-        <button 
-          className={`${styles.quickBtn} ${styles.quickBtnEnd}`}
-          onClick={onSessionEnd}
-          disabled={isCompleted}
-          aria-label="End Call"
-        >
-          <PhoneOff size={20} />
-        </button>
+          {/* 2. Transcripts */}
+          <button
+            className={`${styles.quickBtn} ${isTranscriptOpen ? styles.quickBtnActive : ''}`}
+            onClick={onTranscriptPanelToggle}
+            aria-label="Toggle Transcripts"
+          >
+            <MessageSquareText size={22} />
+          </button>
 
-        {/* 5. Plus Button (+) */}
-        <button 
-          className={`${styles.quickBtn} ${styles.quickBtnPlus}`}
-          onClick={() => setIsMobileMenuOpen(true)}
-          aria-label="All Controls Grid"
-        >
-          <Plus size={24} />
-        </button>
+          {/* 3. Screen Record */}
+          {onScreenRecordToggle && (
+            <button
+              className={`${styles.quickBtn} ${isRecording ? styles.quickBtnMuted : ''}`}
+              onClick={onScreenRecordToggle}
+              aria-label="Record Screen"
+            >
+              {isRecording ? <VideoOff size={22} /> : <Video size={22} />}
+            </button>
+          )}
+
+          {/* 4. End Call */}
+          <button
+            className={`${styles.quickBtn} ${styles.quickBtnEnd}`}
+            onClick={onSessionEnd}
+            disabled={isCompleted}
+            aria-label="End Call"
+          >
+            <PhoneOff size={20} />
+          </button>
+        </div>
       </div>
 
       {/* 3. Mobile Grid Sheet Overlay */}
       {isMobileMenuOpen && (
         <>
-          <div className={styles.mobileOverlay} onClick={() => setIsMobileMenuOpen(false)} />
-          <div className={styles.mobileGridSheet}>
+          <div className={styles.mobileOverlay} onClick={closeMobileMenu} />
+          <div 
+            className={styles.mobileGridSheet}
+            onTouchStart={handleSheetTouchStart}
+            onTouchMove={handleSheetTouchMove}
+            onTouchEnd={handleSheetTouchEnd}
+          >
+            <div 
+              className={styles.swipeIndicatorBar}
+              onClick={toggleMobileMenu}
+              role="button"
+              aria-label="Toggle All Controls"
+            >
+              <span className={styles.swipeHandle} />
+            </div>
+
             <div className={styles.sheetHeader}>
               <h3 className={styles.sheetTitle}>All Controls</h3>
-              <button 
-                className={styles.closeSheetBtn} 
-                onClick={() => setIsMobileMenuOpen(false)}
+              <button
+                className={styles.closeSheetBtn}
+                onClick={closeMobileMenu}
                 aria-label="Close menu"
               >
                 <X size={18} />
@@ -240,77 +265,65 @@ export const ClassroomControls: React.FC<ClassroomControlsProps> = ({
             </div>
 
             <div className={styles.mobileGrid}>
-              {/* Mic */}
-              <button 
+              {/* 1. Mic */}
+              <button
                 className={`${styles.gridItem} ${isMuted ? styles.gridItemMuted : ''}`}
                 onClick={() => handleGridAction(onMicMuteToggle)}
                 disabled={isCompleted || !isSpeechSupported}
               >
                 <div className={styles.gridItemIcon}>
-                  {isMuted || !isSpeechSupported ? <MicOff size={22} /> : <Mic size={22} />}
+                  {isMuted || !isSpeechSupported ? <MicOff size={20} /> : <Mic size={20} />}
                 </div>
                 <span className={styles.gridItemLabel}>
                   {isMuted || !isSpeechSupported ? 'Mic Off' : 'Mic On'}
                 </span>
               </button>
 
-              {/* AI Voice */}
-              <button 
+              {/* 2. AI Voice */}
+              <button
                 className={`${styles.gridItem} ${isAiMuted ? styles.gridItemMuted : ''}`}
                 onClick={() => handleGridAction(onAiVoiceMuteToggle)}
                 disabled={isCompleted}
               >
                 <div className={styles.gridItemIcon}>
-                  {isAiMuted ? <VolumeX size={22} /> : <Volume2 size={22} />}
+                  {isAiMuted ? <VolumeX size={20} /> : <Volume2 size={20} />}
                 </div>
                 <span className={styles.gridItemLabel}>
                   {isAiMuted ? 'Voice Off' : 'Voice On'}
                 </span>
               </button>
 
-              {/* Interrupt AI */}
-              <button 
-                className={`${styles.gridItem} ${styles.gridItemInterrupt}`}
-                onClick={() => handleGridAction(onInterruptAi)}
-                disabled={isCompleted}
-              >
-                <div className={styles.gridItemIcon}>
-                  <StopCircle size={22} />
-                </div>
-                <span className={styles.gridItemLabel}>Interrupt</span>
-              </button>
-
-              {/* Transcripts */}
-              <button 
+              {/* 3. Transcripts */}
+              <button
                 className={`${styles.gridItem} ${isTranscriptOpen ? styles.gridItemActive : ''}`}
                 onClick={() => handleGridAction(onTranscriptPanelToggle)}
               >
                 <div className={styles.gridItemIcon}>
-                  <FileText size={22} />
+                  <MessageSquareText size={20} />
                 </div>
                 <span className={styles.gridItemLabel}>Transcripts</span>
               </button>
 
-              {/* Study Materials */}
-              <button 
+              {/* 4. Study Materials */}
+              <button
                 className={`${styles.gridItem} ${isDocsOpen ? styles.gridItemActive : ''}`}
                 onClick={() => handleGridAction(onStudyMaterialsToggle)}
                 disabled={isCompleted}
               >
                 <div className={styles.gridItemIcon}>
-                  <Paperclip size={22} />
+                  <BookOpen size={20} />
                 </div>
                 <span className={styles.gridItemLabel}>Materials</span>
               </button>
 
-              {/* Screen & Audio Recorder */}
+              {/* 5. Screen & Audio Recorder */}
               {onScreenRecordToggle && (
-                <button 
+                <button
                   className={`${styles.gridItem} ${isRecording ? styles.gridItemMuted : ''}`}
                   onClick={() => handleGridAction(onScreenRecordToggle)}
                 >
                   <div className={styles.gridItemIcon}>
-                    {isRecording ? <VideoOff size={22} /> : <Video size={22} />}
+                    {isRecording ? <VideoOff size={20} /> : <Video size={20} />}
                   </div>
                   <span className={styles.gridItemLabel}>
                     {isRecording ? `REC ${recordingTimeDisplay}` : 'Record'}
@@ -318,14 +331,39 @@ export const ClassroomControls: React.FC<ClassroomControlsProps> = ({
                 </button>
               )}
 
-              {/* End Call */}
-              <button 
+              {/* 6. AI Guide & Help */}
+              {onHelpToggle && (
+                <button
+                  className={`${styles.gridItem} ${isHelpOpen ? styles.gridItemActive : ''}`}
+                  onClick={() => handleGridAction(onHelpToggle)}
+                >
+                  <div className={styles.gridItemIcon}>
+                    <Sparkles size={20} />
+                  </div>
+                  <span className={styles.gridItemLabel}>AI Guide</span>
+                </button>
+              )}
+
+              {/* 7. Interrupt AI */}
+              <button
+                className={`${styles.gridItem} ${styles.gridItemInterrupt}`}
+                onClick={() => handleGridAction(onInterruptAi)}
+                disabled={isCompleted}
+              >
+                <div className={styles.gridItemIcon}>
+                  <Hand size={20} />
+                </div>
+                <span className={styles.gridItemLabel}>Interrupt</span>
+              </button>
+
+              {/* 8. End Call */}
+              <button
                 className={`${styles.gridItem} ${styles.gridItemEnd}`}
                 onClick={() => handleGridAction(onSessionEnd)}
                 disabled={isCompleted}
               >
                 <div className={styles.gridItemIcon}>
-                  <PhoneOff size={22} />
+                  <PhoneOff size={20} />
                 </div>
                 <span className={styles.gridItemLabel}>End Call</span>
               </button>
@@ -336,3 +374,4 @@ export const ClassroomControls: React.FC<ClassroomControlsProps> = ({
     </div>
   );
 };
+

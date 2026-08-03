@@ -35,15 +35,15 @@ export interface OverviewSlice {
   editedPriorKnowledge: PriorKnowledgeLevel;
   editedTutorVoice: string;
   editedMaxTokens: TokenManagementLevel;
-  editedPingTimeout: number;
-  editedSessionTimeout: number;
+  editedPingTimeout: number | string;
+  editedSessionTimeout: number | string;
   setEditedTutorPersona: (persona: TutorPersona) => void;
   setEditedLanguage: (lang: TutorLanguage) => void;
   setEditedPriorKnowledge: (pk: PriorKnowledgeLevel) => void;
   setEditedTutorVoice: (voice: string) => void;
   setEditedMaxTokens: (tokens: TokenManagementLevel) => void;
-  setEditedPingTimeout: (timeout: number) => void;
-  setEditedSessionTimeout: (timeout: number) => void;
+  setEditedPingTimeout: (timeout: number | string) => void;
+  setEditedSessionTimeout: (timeout: number | string) => void;
   saveOverview: () => Promise<void>;
   cancelOverviewEdit: () => void;
 }

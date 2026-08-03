@@ -15,7 +15,7 @@ export const ProjectDetailsLayoutView = ({ children }: { children: React.ReactNo
   const router = useRouter();
   const pathname = usePathname();
   const project = useProjectDetailsStore((state) => state.project);
-  
+
   const isEditingTitle = useProjectDetailsStore(s => s.isEditingTitle);
   const editedTitle = useProjectDetailsStore(s => s.editedTitle);
   const isSaving = useProjectDetailsStore(s => s.isSaving);
@@ -111,10 +111,10 @@ export const ProjectDetailsLayoutView = ({ children }: { children: React.ReactNo
           <div className={styles.titleSection}>
             {isEditingTitle ? (
               <>
-                <input 
-                  type="text" 
-                  value={editedTitle} 
-                  onChange={(e) => setEditedTitle(e.target.value)} 
+                <input
+                  type="text"
+                  value={editedTitle}
+                  onChange={(e) => setEditedTitle(e.target.value)}
                   className={styles.titleInput}
                   autoFocus
                   onKeyDown={(e) => {
@@ -143,16 +143,16 @@ export const ProjectDetailsLayoutView = ({ children }: { children: React.ReactNo
         }
         actions={
           <div className={styles.topbarActionsContainer}>
-            <button 
-              className={styles.toggleSidebarBtn} 
+            <button
+              className={styles.toggleSidebarBtn}
               onClick={handleToggleDocs}
               title="Toggle Study Materials"
             >
-              <Files size={20} /> 
+              <Files size={20} />
               <span className={styles.toggleSidebarText}>Files</span>
             </button>
-            <button 
-              className={styles.startLearningBtn} 
+            <button
+              className={styles.startLearningBtn}
               onClick={() => {
                 if ((project.sessions?.length || 0) >= 10) return;
                 setNewSessionName(`Session ${(project.sessions?.length || 0) + 1}`);
@@ -170,11 +170,11 @@ export const ProjectDetailsLayoutView = ({ children }: { children: React.ReactNo
 
       <div className={styles.appLayout}>
         {/* Global SideNav Component */}
-        <SideNav 
-          topItems={topItems} 
-          bottomItems={bottomItems} 
-          isOpen={isSideNavOpen} 
-          onClose={() => setIsSideNavOpen(false)} 
+        <SideNav
+          topItems={topItems}
+          bottomItems={bottomItems}
+          isOpen={isSideNavOpen}
+          onClose={() => setIsSideNavOpen(false)}
         />
 
         {/* Main Content Area */}
@@ -199,7 +199,7 @@ export const ProjectDetailsLayoutView = ({ children }: { children: React.ReactNo
               </button>
             </div>
             <div className={styles.docsSidebarContent}>
-              <SessionFileDropzone 
+              <SessionFileDropzone
                 documents={documents}
                 addDocument={addDocument}
                 removeDocument={(index: number) => {

@@ -1,4 +1,4 @@
-export type BoardContentType = 'text' | 'drawing' | 'graph' | 'formula' | 'image' | 'json_table' | 'json_chart' | 'mermaid_diagram';
+export type BoardContentType = 'text' | 'drawing' | 'graph' | 'formula' | 'image' | 'json_table' | 'json_chart' | 'json_quiz' | 'mermaid_diagram';
 export type BoardPriority = 'high' | 'medium' | 'low';
 
 export interface BoardGridItem {

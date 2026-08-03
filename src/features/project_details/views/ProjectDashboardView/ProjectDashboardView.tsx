@@ -47,14 +47,14 @@ export const ProjectDashboardView = () => {
   return (
     <div className={styles.tabContent}>
       <div className={styles.pageContainer}>
-        
+
         {/* Enterprise Project Overview Section */}
         <div className={styles.sidebarCard} style={{ marginBottom: '2rem' }}>
           <div className={styles.sidebarCardHeader}>
             <Search size={16} />
             <h3>Project Overview</h3>
           </div>
-          
+
           <div className={styles.overviewGrid}>
             {/* Tutor Persona */}
             <div className={styles.overviewMetaCard}>
@@ -148,7 +148,7 @@ export const ProjectDashboardView = () => {
             <Brain size={16} />
             <h3 className={styles.cardTitle}>Tutoring Chat Sessions ({project.sessions?.length || 0} / 10)</h3>
             <div style={{ marginLeft: 'auto' }}>
-              <button 
+              <button
                 className={styles.createSessionBtn}
                 style={{ padding: '0.4rem 0.75rem', fontSize: '0.85rem' }}
                 onClick={() => {
@@ -163,13 +163,13 @@ export const ProjectDashboardView = () => {
               </button>
             </div>
           </div>
-          
+
           <div className={styles.sidebarCardBody} style={{ padding: 0 }}>
             {sortedSessions.length === 0 ? (
               <div className={styles.emptySessionsState}>
                 <Brain size={40} className={styles.emptyStateIcon} />
                 <p className={styles.emptyStateText}>No active chat sessions inside this project yet.</p>
-                <button 
+                <button
                   onClick={() => {
                     setNewSessionName(`Session 1`);
                     setNewSessionTime(15);
@@ -212,8 +212,8 @@ export const ProjectDashboardView = () => {
                           <span className={styles.remainingText}>{isDone ? 'Finished' : `${remaining}m left`}</span>
                         </div>
                         <div className={styles.progressBarBg}>
-                          <div 
-                            className={styles.progressBarFill} 
+                          <div
+                            className={styles.progressBarFill}
                             style={{ width: `${percentConsumed}%` }}
                             data-done={isDone}
                           />
@@ -221,17 +221,18 @@ export const ProjectDashboardView = () => {
                       </div>
 
                       <div className={styles.sessionRowRight}>
-                        {isDone && (
+                        {isDone ? (
                           <span className={`${styles.statusBadge} ${styles.statusCompleted}`}>
                             Completed
                           </span>
+                        ) : (
+                          <button className={styles.joinBtn} onClick={() => router.push(`/classroom/${s.id}`)}>
+                            Enter Session
+                          </button>
                         )}
-                        <button className={styles.joinBtn} onClick={() => router.push(`/classroom/${s.id}`)}>
-                          Enter Session
-                        </button>
                         <div className={`${styles.menuContainer} ${menuOpenId === s.id ? styles.menuContainerOpen : ''}`} ref={menuOpenId === s.id ? menuRef : null}>
-                          <button 
-                            className={styles.menuButton} 
+                          <button
+                            className={styles.menuButton}
                             onClick={(e) => { e.stopPropagation(); setMenuOpenId(menuOpenId === s.id ? null : s.id); }}
                             aria-label="More options"
                           >
@@ -239,22 +240,22 @@ export const ProjectDashboardView = () => {
                           </button>
                           {menuOpenId === s.id && (
                             <div className={styles.dropdownMenu}>
-                              <button 
-                                className={styles.dropdownItem} 
-                                onClick={(e) => { 
-                                  e.stopPropagation(); 
-                                  setMenuOpenId(null); 
-                                  setRenameSessionId(s.id); 
-                                  setRenameSessionName(s.name); 
+                              <button
+                                className={styles.dropdownItem}
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setMenuOpenId(null);
+                                  setRenameSessionId(s.id);
+                                  setRenameSessionName(s.name);
                                 }}
                               >
                                 Rename
                               </button>
-                              <button 
-                                className={`${styles.dropdownItem} ${styles.dangerItem}`} 
-                                onClick={async (e) => { 
-                                  e.stopPropagation(); 
-                                  setMenuOpenId(null); 
+                              <button
+                                className={`${styles.dropdownItem} ${styles.dangerItem}`}
+                                onClick={async (e) => {
+                                  e.stopPropagation();
+                                  setMenuOpenId(null);
                                   const isConfirmed = await confirm({
                                     title: "Delete Session",
                                     message: "Are you sure you want to completely delete this session and all its data?",
@@ -287,7 +288,7 @@ export const ProjectDashboardView = () => {
         <div className={styles.modalOverlay}>
           <div className={styles.modalContent}>
             <h3 className={styles.modalTitle}>Rename Session</h3>
-            <input 
+            <input
               autoFocus
               className={styles.modalInput}
               value={renameSessionName}
@@ -303,13 +304,13 @@ export const ProjectDashboardView = () => {
               }}
             />
             <div className={styles.modalActions}>
-              <button 
-                className={styles.modalBtnCancel} 
+              <button
+                className={styles.modalBtnCancel}
                 onClick={() => setRenameSessionId(null)}
               >
                 Cancel
               </button>
-              <button 
+              <button
                 className={styles.modalBtnSave}
                 disabled={!renameSessionName.trim()}
                 onClick={() => {

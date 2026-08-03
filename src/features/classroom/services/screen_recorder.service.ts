@@ -140,10 +140,13 @@ export class ScreenRecorderService {
 
   private getSupportedMimeType(): string {
     const types = [
+      'video/mp4;codecs=avc1,mp4a',
+      'video/mp4;codecs=h264,aac',
+      'video/mp4;codecs=avc1',
+      'video/mp4',
       'video/webm;codecs=vp9,opus',
       'video/webm;codecs=vp8,opus',
-      'video/webm',
-      'video/mp4'
+      'video/webm'
     ];
     for (const type of types) {
       if (MediaRecorder.isTypeSupported(type)) {

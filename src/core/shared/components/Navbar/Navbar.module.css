@@ -484,16 +484,23 @@
     padding: 0 14px;
   }
 
-  /* Compact button styling inside mobile subHeader actions */
+  /* Mobile subHeader actions - allow button text labels */
+  .subHeaderActions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
   .subHeaderActions button span {
-    display: none !important;
+    display: inline-block !important;
+    font-size: 0.775rem;
+    font-weight: 600;
   }
   .subHeaderActions button {
-    padding: 6px !important;
-    gap: 0 !important;
-    border-radius: 50% !important;
-    width: 34px !important;
-    height: 34px !important;
+    padding: 0.35rem 0.65rem !important;
+    gap: 0.35rem !important;
+    border-radius: 9999px !important;
+    width: auto !important;
+    height: auto !important;
     justify-content: center !important;
   }
 }

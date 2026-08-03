@@ -25,7 +25,14 @@ export const GridItemTypewriter: React.FC<GridItemTypewriterProps> = ({ text }) 
               <table className={styles.markdownTable} {...props} />
             </div>
           ),
-          p: ({ node, ...props }) => <span className={styles.markdownP} {...props} />
+          h1: ({ node, ...props }) => <h1 className={styles.markdownH1} {...props} />,
+          h2: ({ node, ...props }) => <h2 className={styles.markdownH2} {...props} />,
+          h3: ({ node, ...props }) => <h3 className={styles.markdownH3} {...props} />,
+          p: ({ node, ...props }) => <p className={styles.markdownP} {...props} />,
+          ul: ({ node, ...props }) => <ul className={styles.markdownUl} {...props} />,
+          ol: ({ node, ...props }) => <ol className={styles.markdownOl} {...props} />,
+          li: ({ node, ...props }) => <li className={styles.markdownLi} {...props} />,
+          strong: ({ node, ...props }) => <strong className={styles.markdownStrong} {...props} />
         }}
       >
         {formattedContent + (isTyping ? ' |' : '')}

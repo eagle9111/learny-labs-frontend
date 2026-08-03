@@ -1,7 +1,9 @@
 'use client';
 
-import React, { useState } from 'react';
-import { X, Sparkles, Mic, Layout, RotateCcw, Maximize2, MessageSquare, VolumeX, Video, ShieldCheck } from 'lucide-react';
+import React from 'react';
+import Image from 'next/image';
+import learnyLabsLogo from '@/assets/logo/learny_labs_icon.png';
+import { X, Sparkles, Mic, Layout, RotateCcw, Maximize2, MessageSquare, VolumeX, Video, ShieldCheck, HelpCircle, BookOpen, Layers, CheckCircle2 } from 'lucide-react';
 import styles from './ClassroomHelpModal.module.css';
 
 interface ClassroomHelpModalProps {
@@ -9,9 +11,140 @@ interface ClassroomHelpModalProps {
   onClose: () => void;
 }
 
-export const ClassroomHelpModal: React.FC<ClassroomHelpModalProps> = ({ isOpen, onClose }) => {
-  const [activeTab, setActiveTab] = useState<'basics' | 'recording' | 'board' | 'memory' | 'tips'>('basics');
+interface GuideItem {
+  id: string;
+  icon: React.ReactNode;
+  title: string;
+  description: string;
+  tip?: string;
+  tag?: string;
+}
 
+interface GuideSection {
+  category: string;
+  items: GuideItem[];
+}
+
+const HELP_SECTIONS: GuideSection[] = [
+  {
+    category: 'Voice & AI Interactions',
+    items: [
+      {
+        id: 'natural-voice',
+        icon: <Mic size={20} />,
+        title: 'Natural Voice Dialogue',
+        description: 'Speak naturally into your microphone. The AI Tutor listens continuously and responds with human-like speech.',
+        tag: 'Voice'
+      },
+      {
+        id: 'hybrid-input',
+        icon: <MessageSquare size={20} />,
+        title: 'Text & Chat Input',
+        description: 'Prefer typing? Use the bottom text bar or Transcripts panel to type questions or math problems anytime.',
+        tag: 'Text'
+      },
+      {
+        id: 'instant-interrupt',
+        icon: <VolumeX size={20} />,
+        title: 'Instant AI Interrupt',
+        description: 'Start speaking or tap the Interrupt button to pause the AI instantly whenever you want to clarify a point.',
+        tag: 'Control'
+      },
+      {
+        id: 'speech-pacing',
+        icon: <Sparkles size={20} />,
+        title: 'Real-time Pacing & Speed',
+        description: 'Tell the AI to slow down, explain simpler, or give more examples. It adapts to your learning pace.',
+        tag: 'Pacing'
+      }
+    ]
+  },
+  {
+    category: 'Interactive Live Blackboard',
+    items: [
+      {
+        id: 'smart-layout',
+        icon: <Layout size={20} />,
+        title: 'Smart Screen Layout',
+        description: 'The blackboard automatically arranges explanation cards so everything stays clean, balanced, and easy to read.',
+        tag: 'Visual'
+      },
+      {
+        id: 'visual-charts',
+        icon: <Layers size={20} />,
+        title: 'Interactive Visuals & Formulas',
+        description: 'The AI generates tables, graphs, charts, and formulas on demand. Say "Put this in a table!" to trigger visual cards.',
+        tag: 'Board'
+      },
+      {
+        id: 'full-detail-view',
+        icon: <Maximize2 size={20} />,
+        title: 'Full Detail Inspection',
+        description: 'Tap the maximize icon on any board card to inspect notes in full screen and copy formulas with a single tap.',
+        tag: 'Inspect'
+      }
+    ]
+  },
+  {
+    category: 'Board Memory & Recall',
+    items: [
+      {
+        id: 'full-history',
+        icon: <RotateCcw size={20} />,
+        title: 'Persistent Board Memory',
+        description: 'When notes are cleared from the screen, they remain stored in session memory—nothing is lost.',
+        tag: 'Memory'
+      },
+      {
+        id: 'easy-restore',
+        icon: <BookOpen size={20} />,
+        title: 'Voice Restoration',
+        description: 'Just say: "Bring back the last table" or "Restore that diagram" to bring any past visual card back instantly.',
+        tag: 'Recall'
+      }
+    ]
+  },
+  {
+    category: 'Local Recording & Privacy',
+    items: [
+      {
+        id: 'screen-record',
+        icon: <Video size={20} />,
+        title: 'Clean Screen & Audio Capture',
+        description: 'Tap Record in controls to capture your session video, student speech, and AI responses directly.',
+        tag: 'Recorder'
+      },
+      {
+        id: 'local-privacy',
+        icon: <ShieldCheck size={20} />,
+        title: '100% Local Device Storage',
+        description: 'All recordings are saved directly to your local downloads folder. Nothing is stored on external servers.',
+        tag: 'Privacy'
+      }
+    ]
+  },
+  {
+    category: 'Study Hacks & Shortcuts',
+    items: [
+      {
+        id: 'diagnostic-quiz',
+        icon: <CheckCircle2 size={20} />,
+        title: 'Diagnostic Self-Testing',
+        description: 'Ask: "Quiz me with 3 quick questions on what we just covered" to reinforce active recall.',
+        tag: 'Quiz'
+      },
+      {
+        id: 'multi-language',
+        icon: <HelpCircle size={20} />,
+        title: 'Multi-Language Support',
+        description: 'The AI Tutor speaks fluently in multiple languages. Ask it to explain in Japanese, Spanish, or Arabic anytime.',
+        tag: 'Language'
+      }
+    ]
+  }
+];
+
+export const ClassroomHelpModal: React.FC<ClassroomHelpModalProps> = ({ isOpen, onClose }) => {
   if (!isOpen) return null;
 
   return (
@@ -21,11 +154,11 @@ export const ClassroomHelpModal: React.FC<ClassroomHelpModalProps> = ({ isOpen, 
         <div className={styles.header}>
           <div className={styles.headerTitle}>
             <div className={styles.headerIconWrapper}>
-              <Sparkles size={22} />
+              <Image src={learnyLabsLogo} alt="Learny Labs Logo" width={26} height={26} priority className={styles.logoImage} />
             </div>
             <div>
-              <h2>How to Use AI Tutor</h2>
-              <p>Master your live classroom experience with simple tips & tricks</p>
+              <h2>AI Tutor Guide & Capabilities</h2>
+              <p>Everything you can do in your interactive live classroom</p>
             </div>
           </div>
           <button className={styles.closeBtn} onClick={onClose} aria-label="Close help modal">
@@ -33,228 +166,40 @@ export const ClassroomHelpModal: React.FC<ClassroomHelpModalProps> = ({ isOpen, 
           </button>
         </div>
 
-        {/* Navigation Tabs */}
-        <div className={styles.tabsRow}>
-          <button
-            className={`${styles.tabBtn} ${activeTab === 'basics' ? styles.tabBtnActive : ''}`}
-            onClick={() => setActiveTab('basics')}
-          >
-            Voice & Chat Basics
-          </button>
-          <button
-            className={`${styles.tabBtn} ${activeTab === 'recording' ? styles.tabBtnActive : ''}`}
-            onClick={() => setActiveTab('recording')}
-          >
-            Local Recording
-          </button>
-          <button
-            className={`${styles.tabBtn} ${activeTab === 'board' ? styles.tabBtnActive : ''}`}
-            onClick={() => setActiveTab('board')}
-          >
-            Live Blackboard
-          </button>
-          <button
-            className={`${styles.tabBtn} ${activeTab === 'memory' ? styles.tabBtnActive : ''}`}
-            onClick={() => setActiveTab('memory')}
-          >
-            Board Memory & Restore
-          </button>
-          <button
-            className={`${styles.tabBtn} ${activeTab === 'tips' ? styles.tabBtnActive : ''}`}
-            onClick={() => setActiveTab('tips')}
-          >
-            Study Hacks
-          </button>
+        {/* Continuous List Body */}
+        <div className={styles.bodyContent}>
+          {HELP_SECTIONS.map((section) => (
+            <div key={section.category} className={styles.sectionGroup}>
+              <h3 className={styles.sectionHeader}>{section.category}</h3>
+              
+              <div className={styles.itemList}>
+                {section.items.map((item) => (
+                  <div key={item.id} className={styles.listItemCard}>
+                    <div className={styles.itemIconBox}>
+                      {item.icon}
+                    </div>
+                    <div className={styles.itemMainInfo}>
+                      <div className={styles.itemHeaderRow}>
+                        <h4 className={styles.itemTitle}>{item.title}</h4>
+                        {item.tag && <span className={styles.itemTagBadge}>{item.tag}</span>}
+                      </div>
+                      <p className={styles.itemDescription}>{item.description}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
         </div>
 
-        {/* Body Content */}
-        <div className={styles.bodyContent}>
-          {activeTab === 'basics' && (
-            <>
-              <h3 className={styles.sectionTitle}>Voice & Interaction Basics</h3>
-              <div className={styles.guideGrid}>
-                <div className={styles.guideCard}>
-                  <div className={styles.guideCardHeader}>
-                    <div className={styles.guideIconWrapper}>
-                      <Mic size={18} />
-                    </div>
-                    <h4>Natural Voice Dialogue</h4>
-                  </div>
-                  <p>Speak naturally into your microphone. The AI Tutor listens continuously and responds with clear, human speech.</p>
-                </div>
-
-                <div className={styles.guideCard}>
-                  <div className={styles.guideCardHeader}>
-                    <div className={styles.guideIconWrapper}>
-                      <MessageSquare size={18} />
-                    </div>
-                    <h4>Text & Hybrid Input</h4>
-                  </div>
-                  <p>Prefer typing? Use the bottom chat bar to type questions or math problems anytime during your session.</p>
-                </div>
-
-                <div className={styles.guideCard}>
-                  <div className={styles.guideCardHeader}>
-                    <div className={styles.guideIconWrapper}>
-                      <VolumeX size={18} />
-                    </div>
-                    <h4>Instant Interrupt & Mute</h4>
-                  </div>
-                  <p>Simply start speaking or tap the microphone button to interrupt the AI immediately if you want to clarify a point.</p>
-                </div>
-
-                <div className={styles.guideCard}>
-                  <div className={styles.guideCardHeader}>
-                    <div className={styles.guideIconWrapper}>
-                      <Sparkles size={18} />
-                    </div>
-                    <h4>Real-time Pacing</h4>
-                  </div>
-                  <p>Ask the AI to slow down, explain simpler, or give more examples. The AI adapts its speed to your pace.</p>
-                </div>
-              </div>
-
-              <div className={styles.tipBox}>
-                <strong>Pro Tip:</strong> Open the Transcripts panel anytime to review past spoken messages or copy notes.
-              </div>
-            </>
-          )}
-
-          {activeTab === 'recording' && (
-            <>
-              <h3 className={styles.sectionTitle}>Local Screen & Audio Recording</h3>
-              <div className={styles.guideGrid}>
-                <div className={styles.guideCard}>
-                  <div className={styles.guideCardHeader}>
-                    <div className={styles.guideIconWrapper}>
-                      <Video size={18} />
-                    </div>
-                    <h4>Clean Tab Capture</h4>
-                  </div>
-                  <p>Tap the Record button in the control bar to capture your screen video, student speech, and AI responses cleanly.</p>
-                </div>
-
-                <div className={styles.guideCard}>
-                  <div className={styles.guideCardHeader}>
-                    <div className={styles.guideIconWrapper}>
-                      <ShieldCheck size={18} />
-                    </div>
-                    <h4>100% Local Device Storage</h4>
-                  </div>
-                  <p>All video files are saved directly to your local device downloads folder. Nothing is sent to external servers.</p>
-                </div>
-              </div>
-
-              <div className={styles.tipBox}>
-                <strong>Privacy Guaranteed:</strong> Your screen recordings remain 100% private on your own device.
-              </div>
-            </>
-          )}
-
-          {activeTab === 'board' && (
-            <>
-              <h3 className={styles.sectionTitle}>Interactive Live Blackboard</h3>
-              <div className={styles.guideGrid}>
-                <div className={styles.guideCard}>
-                  <div className={styles.guideCardHeader}>
-                    <div className={styles.guideIconWrapper}>
-                      <Layout size={18} />
-                    </div>
-                    <h4>Smart Screen Layout</h4>
-                  </div>
-                  <p>The blackboard automatically arranges cards so everything is clean, balanced, and easy to read on your screen.</p>
-                </div>
-
-                <div className={styles.guideCard}>
-                  <div className={styles.guideCardHeader}>
-                    <div className={styles.guideIconWrapper}>
-                      <Sparkles size={18} />
-                    </div>
-                    <h4>Interactive Visuals</h4>
-                  </div>
-                  <p>The AI automatically generates clear tables, charts, diagrams, and math formulas to help explain complex topics.</p>
-                </div>
-
-                <div className={styles.guideCard}>
-                  <div className={styles.guideCardHeader}>
-                    <div className={styles.guideIconWrapper}>
-                      <Maximize2 size={18} />
-                    </div>
-                    <h4>Full Detail View</h4>
-                  </div>
-                  <p>Click any card to inspect it in full screen and copy notes or formulas with a single tap.</p>
-                </div>
-              </div>
-
-              <div className={styles.tipBox}>
-                <strong>Visual Learning:</strong> Tell the AI: <em>"Can you draw a chart for this comparison?"</em> or <em>"Put this into a table!"</em> and it will render on the board.
-              </div>
-            </>
-          )}
-
-          {activeTab === 'memory' && (
-            <>
-              <h3 className={styles.sectionTitle}>Board Memory & Undo</h3>
-              <div className={styles.guideGrid}>
-                <div className={styles.guideCard}>
-                  <div className={styles.guideCardHeader}>
-                    <div className={styles.guideIconWrapper}>
-                      <RotateCcw size={18} />
-                    </div>
-                    <h4>Full Board History</h4>
-                  </div>
-                  <p>When notes or drawings are cleared from the screen, they are safely stored in memory—nothing is lost.</p>
-                </div>
-
-                <div className={styles.guideCard}>
-                  <div className={styles.guideCardHeader}>
-                    <div className={styles.guideIconWrapper}>
-                      <Sparkles size={18} />
-                    </div>
-                    <h4>Easy Restoration</h4>
-                  </div>
-                  <p>Just say: <em>"Bring back the last table"</em> or <em>"Restore that diagram"</em> to bring any item back instantly.</p>
-                </div>
-              </div>
-
-              <div className={styles.tipBox}>
-                <strong>Always Saved:</strong> Pick up right where you left off whenever you re-open your session with all your visuals saved.
-              </div>
-            </>
-          )}
-
-          {activeTab === 'tips' && (
-            <>
-              <h3 className={styles.sectionTitle}>High-Impact Study Hacks</h3>
-              <div className={styles.guideGrid}>
-                <div className={styles.guideCard}>
-                  <div className={styles.guideCardHeader}>
-                    <div className={styles.guideIconWrapper}>
-                      <Sparkles size={18} />
-                    </div>
-                    <h4>Diagnostic Practice</h4>
-                  </div>
-                  <p>Ask: <em>"Test me with 3 quick questions on what we just learned!"</em> to reinforce your recall.</p>
-                </div>
-
-                <div className={styles.guideCard}>
-                  <div className={styles.guideCardHeader}>
-                    <div className={styles.guideIconWrapper}>
-                      <Layout size={18} />
-                    </div>
-                    <h4>Step-by-Step Breakdown</h4>
-                  </div>
-                  <p>If a solution feels complex, say: <em>"Break this down step-by-step on the board."</em></p>
-                </div>
-              </div>
-
-              <div className={styles.tipBox}>
-                <strong>Language Support:</strong> The AI speaks fluently in multiple languages. Ask it to explain in Japanese, Spanish, or Arabic anytime!
-              </div>
-            </>
-          )}
+        {/* Footer info banner */}
+        <div className={styles.modalFooter}>
+          <p className={styles.footerNote}>
+            💡 <strong>Pro Tip:</strong> You can ask the AI Tutor to adapt its explanations or create custom quizzes anytime using your voice or chat!
+          </p>
         </div>
       </div>
     </div>
   );
 };
+

@@ -2,6 +2,7 @@ import { Maximize2 } from 'lucide-react';
 import { DrawingRenderer } from './DrawingRenderer';
 import { JsonTableRenderer } from '../JsonTableRenderer/JsonTableRenderer';
 import { JsonChartRenderer } from '../JsonChartRenderer/JsonChartRenderer';
+import { JsonQuizRenderer } from '../JsonQuizRenderer/JsonQuizRenderer';
 import { MermaidRenderer } from '../MermaidRenderer/MermaidRenderer';
 import { GridItemTypewriter } from './GridItemTypewriter';
 import { NodeModal } from './NodeModal';
@@ -68,8 +69,9 @@ export const ClassroomDisplay: React.FC<ClassroomDisplayProps> = ({
         <div className={styles.boardCard}>
           <div className={styles.boardBody}>
             <div className={`${styles.boardGridContainer} ${isSingleItem ? styles.singleItemGrid : ''} ${isCompact ? styles.compactGrid : ''}`}>
-              {orderedItems.map((item) => {
+              {orderedItems.map((item, idx) => {
                 const itemStyle = getItemStyle(item.id);
+                const isFocused = idx === orderedItems.length - 1; // Most recent active item being discussed
 
                 return (
                   <div
@@ -112,6 +114,8 @@ export const ClassroomDisplay: React.FC<ClassroomDisplayProps> = ({
                       <JsonTableRenderer content={item.content} />
                     ) : item.contentType === 'json_chart' ? (
                       <JsonChartRenderer content={item.content} />
+                    ) : item.contentType === 'json_quiz' ? (
+                      <JsonQuizRenderer jsonString={item.content} />
                     ) : item.contentType === 'mermaid_diagram' ? (
                       <MermaidRenderer content={item.content} />
                     ) : (

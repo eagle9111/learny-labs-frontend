@@ -1,4 +1,4 @@
-import { useState, useCallback, FormEvent } from 'react';
+import { useState, useCallback, useRef, FormEvent, TouchEvent } from 'react';
 
 export const useClassroomControls = (
   isMuted: boolean, 
@@ -7,6 +7,11 @@ export const useClassroomControls = (
   onSendUserMessage?: (text: string) => void
 ) => {
   const [inputText, setInputText] = useState('');
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  const barTouchStartYRef = useRef<number | null>(null);
+  const sheetTouchStartYRef = useRef<number | null>(null);
+  const isSwipingRef = useRef<boolean>(false);
 
   const handleSubmitText = useCallback((e?: FormEvent) => {
     if (e) e.preventDefault();
@@ -15,6 +20,79 @@ export const useClassroomControls = (
     onSendUserMessage(trimmed);
     setInputText('');
   }, [inputText, onSendUserMessage]);
+
+  const toggleMobileMenu = useCallback(() => {
+    setIsMobileMenuOpen((prev) => !prev);
+  }, []);
+
+  const closeMobileMenu = useCallback(() => {
+    setIsMobileMenuOpen(false);
+  }, []);
+
+  const openMobileMenu = useCallback(() => {
+    setIsMobileMenuOpen(true);
+  }, []);
+
+  const handleGridAction = useCallback((action?: () => void) => {
+    if (action) action();
+    setIsMobileMenuOpen(false);
+  }, []);
+
+  // Quick bar touch swipe handlers (Swipe UP to open)
+  const handleQuickBarTouchStart = useCallback((e: TouchEvent<HTMLDivElement>) => {
+    barTouchStartYRef.current = e.touches[0].clientY;
+    isSwipingRef.current = false;
+  }, []);
+
+  const handleQuickBarTouchMove = useCallback((e: TouchEvent<HTMLDivElement>) => {
+    if (barTouchStartYRef.current === null || isSwipingRef.current) return;
+    const currentY = e.touches[0].clientY;
+    const deltaY = barTouchStartYRef.current - currentY; // positive delta means swipe up
+    if (deltaY > 20) {
+      isSwipingRef.current = true;
+      setIsMobileMenuOpen(true);
+    }
+  }, []);
+
+  const handleQuickBarTouchEnd = useCallback((e: TouchEvent<HTMLDivElement>) => {
+    if (barTouchStartYRef.current !== null && !isSwipingRef.current) {
+      const endY = e.changedTouches[0].clientY;
+      const deltaY = barTouchStartYRef.current - endY;
+      if (deltaY > 20) {
+        setIsMobileMenuOpen(true);
+      }
+    }
+    barTouchStartYRef.current = null;
+    isSwipingRef.current = false;
+  }, []);
+
+  // Grid sheet touch swipe handlers (Swipe DOWN to close)
+  const handleSheetTouchStart = useCallback((e: TouchEvent<HTMLDivElement>) => {
+    sheetTouchStartYRef.current = e.touches[0].clientY;
+    isSwipingRef.current = false;
+  }, []);
+
+  const handleSheetTouchMove = useCallback((e: TouchEvent<HTMLDivElement>) => {
+    if (sheetTouchStartYRef.current === null || isSwipingRef.current) return;
+    const currentY = e.touches[0].clientY;
+    const deltaY = currentY - sheetTouchStartYRef.current; // positive delta means swipe down
+    if (deltaY > 30) {
+      isSwipingRef.current = true;
+      setIsMobileMenuOpen(false);
+    }
+  }, []);
+
+  const handleSheetTouchEnd = useCallback((e: TouchEvent<HTMLDivElement>) => {
+    if (sheetTouchStartYRef.current !== null && !isSwipingRef.current) {
+      const endY = e.changedTouches[0].clientY;
+      const deltaY = endY - sheetTouchStartYRef.current;
+      if (deltaY > 30) {
+        setIsMobileMenuOpen(false);
+      }
+    }
+    sheetTouchStartYRef.current = null;
+    isSwipingRef.current = false;
+  }, []);
 
   const micTooltipText = !isSpeechSupported
     ? 'Speech STT not supported in Firefox (Use text input)'
@@ -30,7 +108,21 @@ export const useClassroomControls = (
     handleSubmitText,
     micTooltipText,
     aiVoiceTooltipText,
-    isSpeechSupported
+    isSpeechSupported,
+    isMobileMenuOpen,
+    setIsMobileMenuOpen,
+    toggleMobileMenu,
+    closeMobileMenu,
+    openMobileMenu,
+    handleGridAction,
+    handleQuickBarTouchStart,
+    handleQuickBarTouchMove,
+    handleQuickBarTouchEnd,
+    handleSheetTouchStart,
+    handleSheetTouchMove,
+    handleSheetTouchEnd
   };
 };
+
+
 

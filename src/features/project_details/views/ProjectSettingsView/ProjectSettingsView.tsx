@@ -106,17 +106,26 @@ export const ProjectSettingsView = () => {
   const setEditedTutorVoice = useProjectDetailsStore(s => s.setEditedTutorVoice);
 
   // ---------- timeout validation ----------
-  const PING_MIN = 8;  const PING_MAX = 30;
-  const SESSION_MIN = 24; const SESSION_MAX = 100;
+  const PING_MIN = 30;  const PING_MAX = 300;
+  const SESSION_MIN = 100; const SESSION_MAX = 900;
 
-  const pingError = editedPingTimeout < PING_MIN || editedPingTimeout > PING_MAX
+  const numPing = editedPingTimeout === '' || editedPingTimeout === null || editedPingTimeout === undefined ? NaN : Number(editedPingTimeout);
+  const numSession = editedSessionTimeout === '' || editedSessionTimeout === null || editedSessionTimeout === undefined ? NaN : Number(editedSessionTimeout);
+
+  const pingError = Number.isNaN(numPing) || numPing < PING_MIN || numPing > PING_MAX
     ? `Must be ${PING_MIN}–${PING_MAX}s`
-    : editedPingTimeout * 3 > editedSessionTimeout
-    ? `Must be ≤ session timeout / 3 (≤ ${Math.floor(editedSessionTimeout / 3)}s)` : null;
-  const sessionError = editedSessionTimeout < SESSION_MIN || editedSessionTimeout > SESSION_MAX
+    : !Number.isNaN(numSession) && numPing >= numSession
+    ? `Must be less than session timeout (< ${numSession}s)` : null;
+  const sessionError = Number.isNaN(numSession) || numSession < SESSION_MIN || numSession > SESSION_MAX
     ? `Must be ${SESSION_MIN}–${SESSION_MAX}s`
-    : editedSessionTimeout < editedPingTimeout * 3
-    ? `Must be ≥ 3× ping timeout (≥ ${editedPingTimeout * 3}s)` : null;
+    : !Number.isNaN(numPing) && numSession <= numPing
+    ? `Must be greater than ping timeout (> ${numPing}s)` : null;
+
+  const handleStartEdit = (field: string) => {
+    cancelOverviewEdit();
+    cancelAnalyzerEdit();
+    setEditingField(field);
+  };
 
   const handleSaveOverview = async () => {
     if (editingField === 'ping_timeout' && pingError) return;
@@ -496,7 +505,10 @@ export const ProjectSettingsView = () => {
                         <input 
                           type="number"
                           value={editedPingTimeout}
-                          onChange={(e) => setEditedPingTimeout(parseInt(e.target.value) || 0)}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setEditedPingTimeout(val === '' ? '' : parseInt(val, 10));
+                          }}
                           className={styles.inputField}
                           min={PING_MIN}
                           max={PING_MAX}
@@ -513,8 +525,8 @@ export const ProjectSettingsView = () => {
                     </div>
                   ) : (
                     <>
-                      <span className={styles.metaListValue}>{project.ping_timeout_seconds}s</span>
-                      <button className={styles.metaEditIconBtn} onClick={() => setEditingField('ping_timeout')}>
+                      <span className={styles.metaListValue}>{Math.max(30, project.ping_timeout_seconds ?? 30)}s</span>
+                      <button className={styles.metaEditIconBtn} onClick={() => handleStartEdit('ping_timeout')}>
                         <Pencil size={14} />
                       </button>
                     </>
@@ -535,7 +547,10 @@ export const ProjectSettingsView = () => {
                         <input 
                           type="number"
                           value={editedSessionTimeout}
-                          onChange={(e) => setEditedSessionTimeout(parseInt(e.target.value) || 0)}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            setEditedSessionTimeout(val === '' ? '' : parseInt(val, 10));
+                          }}
                           className={styles.inputField}
                           min={SESSION_MIN}
                           max={SESSION_MAX}
@@ -552,8 +567,8 @@ export const ProjectSettingsView = () => {
                     </div>
                   ) : (
                     <>
-                      <span className={styles.metaListValue}>{project.session_timeout_seconds}s</span>
-                      <button className={styles.metaEditIconBtn} onClick={() => setEditingField('session_timeout')}>
+                      <span className={styles.metaListValue}>{Math.max(100, project.session_timeout_seconds ?? 100)}s</span>
+                      <button className={styles.metaEditIconBtn} onClick={() => handleStartEdit('session_timeout')}>
                         <Pencil size={14} />
                       </button>
                     </>

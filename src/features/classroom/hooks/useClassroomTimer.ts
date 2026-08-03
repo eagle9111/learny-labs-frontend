@@ -25,8 +25,8 @@ export const useClassroomTimer = ({ sessionId, aiState, status, onMaxTimeReached
   const [gradeLevel, setGradeLevel] = useState<string>('');
   const [sessionLanguage, setSessionLanguage] = useState<string>('english');
   const [sessionLanguageCode, setSessionLanguageCode] = useState<string>('en-US');
-  const [pingTimeoutSeconds, setPingTimeoutSeconds] = useState<number>(8);
-  const [sessionTimeoutSeconds, setSessionTimeoutSeconds] = useState<number>(25);
+  const [pingTimeoutSeconds, setPingTimeoutSeconds] = useState<number>(20);
+  const [sessionTimeoutSeconds, setSessionTimeoutSeconds] = useState<number>(100);
 
   const lastActiveTimestampRef = useRef<number>(Date.now());
   const isUserSpeakingRef = useRef<boolean>(false);

@@ -108,6 +108,9 @@ export const useClassroom = (sessionId: string) => {
         const grouped = ClassroomTranscriptProcessorService.groupSessionTranscripts(data);
         if (grouped.length > 0) {
           setTranscripts(grouped);
+        } else {
+          // Brand new session: AI Tutor proactively initiates the greeting and lesson setup!
+          classroomService.sendUserText("[SESSION_START: Introduce yourself warmly as the AI Tutor, welcome the student, state today's lesson goal, set up an initial welcoming note on the board, and ask an opening question]");
         }
       })
       .catch((err) => {

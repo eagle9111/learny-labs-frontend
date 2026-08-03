@@ -5,10 +5,9 @@ export class AudioPlayerService {
   private isPlaying: boolean = false;
   private playingTimeout: NodeJS.Timeout | null = null;
   
-  // Sequential streaming state
-  private audioQueue: AudioBuffer[] = [];
-  private isProcessingQueue: boolean = false;
-  private currentSource: AudioBufferSourceNode | null = null;
+  // High-precision timeline scheduling
+  private nextStartTime: number = 0;
+  private activeSources: Set<AudioBufferSourceNode> = new Set();
 
   public subscribePlaying(listener: (isPlaying: boolean) => void): () => void {
     this.playingListeners.add(listener);
@@ -24,7 +23,7 @@ export class AudioPlayerService {
   }
 
   constructor() {
-    // We will initialize AudioContext on first user interaction to comply with browser autoplay policies
+    // AudioContext initialized on user interaction or first play call
   }
 
   private getAudioContext(): AudioContext {
@@ -50,50 +49,50 @@ export class AudioPlayerService {
     }
 
     const audioBuffer = await ctx.decodeAudioData(bytes.buffer);
-    this.audioQueue.push(audioBuffer);
-    
-    this.processQueue();
+    this.scheduleAudioBuffer(audioBuffer);
   }
 
-  private async processQueue(): Promise<void> {
-    if (this.isProcessingQueue || this.audioQueue.length === 0) return;
-    
+  private scheduleAudioBuffer(buffer: AudioBuffer): void {
+    const ctx = this.getAudioContext();
+    const now = ctx.currentTime;
+
+    // Reset nextStartTime if it lags behind current time or is uninitialized
+    if (this.nextStartTime < now) {
+      this.nextStartTime = now + 0.05; // 50ms safety offset for seamless startup
+    }
+
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.connect(ctx.destination);
+
+    this.activeSources.add(source);
+
     if (this.playingTimeout) {
       clearTimeout(this.playingTimeout);
       this.playingTimeout = null;
     }
-
-    this.isProcessingQueue = true;
     this.notifyPlaying(true);
-    
-    while (this.audioQueue.length > 0) {
-      const buffer = this.audioQueue.shift();
-      if (!buffer) continue;
+
+    source.onended = () => {
+      this.activeSources.delete(source);
       
-      await new Promise<void>((resolve) => {
-        const ctx = this.getAudioContext();
-        this.currentSource = ctx.createBufferSource();
-        this.currentSource.buffer = buffer;
-        this.currentSource.connect(ctx.destination);
-        
-        this.currentSource.onended = () => {
-          this.currentSource = null;
-          resolve();
-        };
-        
-        this.currentSource.start(0);
-      });
-    }
-    
-    this.isProcessingQueue = false;
-    if (this.audioQueue.length === 0) {
-      this.playingTimeout = setTimeout(() => {
-        this.playingTimeout = null;
-        if (this.audioQueue.length === 0 && !this.isProcessingQueue) {
-          this.notifyPlaying(false);
+      const currentNow = ctx.currentTime;
+      // If all active scheduled sources have finished playing and no future audio is scheduled
+      if (this.activeSources.size === 0 && currentNow >= this.nextStartTime - 0.1) {
+        if (this.playingTimeout) {
+          clearTimeout(this.playingTimeout);
         }
-      }, 250);
-    }
+        this.playingTimeout = setTimeout(() => {
+          this.playingTimeout = null;
+          if (this.activeSources.size === 0 && ctx.currentTime >= this.nextStartTime - 0.1) {
+            this.notifyPlaying(false);
+          }
+        }, 500); // 500ms jitter buffer prevents stutter/flashing between chunks
+      }
+    };
+
+    source.start(this.nextStartTime);
+    this.nextStartTime += buffer.duration;
   }
 
   public stopAndClear(): void {
@@ -101,18 +100,17 @@ export class AudioPlayerService {
       clearTimeout(this.playingTimeout);
       this.playingTimeout = null;
     }
-    this.audioQueue = [];
-    if (this.currentSource) {
+
+    for (const source of this.activeSources) {
       try {
-        this.currentSource.stop();
-        this.currentSource.disconnect();
+        source.stop();
+        source.disconnect();
       } catch (e) {
-        // Ignore stop errors if already stopped
+        // Ignore stop errors
       }
-      this.currentSource = null;
     }
-    
-    this.isProcessingQueue = false;
+    this.activeSources.clear();
+    this.nextStartTime = 0;
     this.notifyPlaying(false);
   }
 

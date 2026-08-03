@@ -22,8 +22,8 @@ export const createCoreSlice: StateCreator<
       editedGradeLevel: project?.grade_level || '',
       editedCurriculum: project?.curriculum || '',
       editedMaxTokens: project?.max_tokens_level || TokenManagementLevel.MEDIUM,
-      editedPingTimeout: project?.ping_timeout_seconds ?? 8,
-      editedSessionTimeout: project?.session_timeout_seconds ?? 25,
+      editedPingTimeout: Math.max(30, project?.ping_timeout_seconds ?? 30),
+      editedSessionTimeout: Math.max(100, project?.session_timeout_seconds ?? 100),
       selectedTranscriptSessionId: project?.sessions && project.sessions.length > 0 
         ? [...project.sessions].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())[0].id 
         : ''

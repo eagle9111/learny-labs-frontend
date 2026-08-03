@@ -15,8 +15,8 @@ export const createOverviewSlice: StateCreator<
   editedPriorKnowledge: PriorKnowledgeLevel.NONE,
   editedTutorVoice: "MALE",
   editedMaxTokens: TokenManagementLevel.MEDIUM,
-  editedPingTimeout: 8,
-  editedSessionTimeout: 25,
+  editedPingTimeout: 30,
+  editedSessionTimeout: 100,
   setEditedTutorPersona: (p) => set({ editedTutorPersona: p }),
   setEditedLanguage: (l) => set({ editedLanguage: l }),
   setEditedPriorKnowledge: (p) => set({ editedPriorKnowledge: p }),
@@ -35,8 +35,8 @@ export const createOverviewSlice: StateCreator<
         prior_knowledge: editedPriorKnowledge,
         tutor_voice: editedTutorVoice,
         max_tokens_level: editedMaxTokens,
-        ping_timeout_seconds: editedPingTimeout,
-        session_timeout_seconds: editedSessionTimeout
+        ping_timeout_seconds: Math.max(30, Number(editedPingTimeout)),
+        session_timeout_seconds: Math.max(100, Number(editedSessionTimeout))
       });
       updateProjectInState(updated);
       showAlert.success("Project configuration updated");
@@ -52,8 +52,8 @@ export const createOverviewSlice: StateCreator<
       editedPriorKnowledge: project?.prior_knowledge || PriorKnowledgeLevel.NONE,
       editedTutorVoice: project?.tutor_voice || "MALE",
       editedMaxTokens: project?.max_tokens_level || TokenManagementLevel.MEDIUM,
-      editedPingTimeout: project?.ping_timeout_seconds ?? 8,
-      editedSessionTimeout: project?.session_timeout_seconds ?? 25
+      editedPingTimeout: Math.max(30, project?.ping_timeout_seconds ?? 30),
+      editedSessionTimeout: Math.max(100, project?.session_timeout_seconds ?? 100)
     });
   },
 });
