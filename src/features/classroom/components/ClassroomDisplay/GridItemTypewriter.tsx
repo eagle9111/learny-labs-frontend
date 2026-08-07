@@ -11,8 +11,34 @@ interface GridItemTypewriterProps {
   text: string;
 }
 
+// Detect and convert AI's unwanted JSON output in text blocks to Markdown
+const preprocessText = (rawText: string): string => {
+  const trimmed = rawText.trim();
+  if (trimmed.startsWith('{') && trimmed.endsWith('}')) {
+    try {
+      const parsed = JSON.parse(trimmed);
+      let listItems: string[] | undefined = undefined;
+      
+      if (Array.isArray(parsed.steps)) listItems = parsed.steps;
+      else if (Array.isArray(parsed.options)) listItems = parsed.options;
+      else if (Array.isArray(parsed.items)) listItems = parsed.items;
+      else if (Array.isArray(parsed.points)) listItems = parsed.points;
+
+      if (parsed.title && listItems) {
+        return `### ${parsed.title}\n\n${listItems.map((item: string) => `- ${item}`).join('\n')}`;
+      } else if (listItems) {
+        return listItems.map((item: string) => `- ${item}`).join('\n');
+      }
+    } catch (e) {
+      // Not valid JSON, return original
+    }
+  }
+  return rawText;
+};
+
 export const GridItemTypewriter: React.FC<GridItemTypewriterProps> = ({ text }) => {
-  const { formattedContent, isTyping } = useTypewriter(text);
+  const preprocessedText = React.useMemo(() => preprocessText(text), [text]);
+  const { formattedContent, isTyping } = useTypewriter(preprocessedText);
 
   return (
     <div className={styles.explanationText}>

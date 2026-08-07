@@ -15,7 +15,8 @@ export const useSessionsDashboard = () => {
     fetchUserProjects()
       .then((data) => setProjects(data))
       .catch((err) => {
-        if (err?.response?.status !== 401) {
+        const status = err?.status ?? err?.response?.status;
+        if (status !== 401 && err?.name !== 'AbortError') {
           console.error("Failed to load projects:", err);
         }
       })

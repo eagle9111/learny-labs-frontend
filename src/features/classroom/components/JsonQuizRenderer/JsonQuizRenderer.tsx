@@ -76,14 +76,6 @@ export const JsonQuizRenderer: React.FC<JsonQuizRendererProps> = ({ jsonString }
         })}
       </div>
 
-      {submitted && quiz.explanation && (
-        <div className={styles.explanationBox}>
-          <div className={styles.explanationTitle}>
-            {selectedIndex === quiz.correct_index ? '✨ Correct!' : '💡 Explanation'}
-          </div>
-          <div>{quiz.explanation}</div>
-        </div>
-      )}
     </div>
   );
 };

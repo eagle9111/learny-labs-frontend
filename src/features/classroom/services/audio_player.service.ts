@@ -23,7 +23,17 @@ export class AudioPlayerService {
   }
 
   constructor() {
-    // AudioContext initialized on user interaction or first play call
+    if (typeof window !== 'undefined') {
+      const unlockAudio = () => {
+        if (this.audioContext && this.audioContext.state === 'suspended') {
+          this.audioContext.resume().catch(() => {});
+        }
+      };
+      window.addEventListener('pointerdown', unlockAudio, { passive: true });
+      window.addEventListener('keydown', unlockAudio, { passive: true });
+      window.addEventListener('click', unlockAudio, { passive: true });
+      window.addEventListener('touchstart', unlockAudio, { passive: true });
+    }
   }
 
   private getAudioContext(): AudioContext {
@@ -34,22 +44,27 @@ export class AudioPlayerService {
   }
 
   public async playBase64Audio(base64Data: string): Promise<void> {
-    if (this.isMuted) return;
+    if (this.isMuted || !base64Data) return;
     
-    const ctx = this.getAudioContext();
-    if (ctx.state === 'suspended') {
-      await ctx.resume();
-    }
+    try {
+      const ctx = this.getAudioContext();
+      if (ctx.state === 'suspended') {
+        await ctx.resume();
+      }
 
-    const binaryString = window.atob(base64Data);
-    const len = binaryString.length;
-    const bytes = new Uint8Array(len);
-    for (let i = 0; i < len; i++) {
-      bytes[i] = binaryString.charCodeAt(i);
-    }
+      const binaryString = window.atob(base64Data);
+      const len = binaryString.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+        bytes[i] = binaryString.charCodeAt(i);
+      }
 
-    const audioBuffer = await ctx.decodeAudioData(bytes.buffer);
-    this.scheduleAudioBuffer(audioBuffer);
+      const bufferCopy = bytes.buffer.slice(0);
+      const audioBuffer = await ctx.decodeAudioData(bufferCopy);
+      this.scheduleAudioBuffer(audioBuffer);
+    } catch (err) {
+      console.warn('[AudioPlayerService] Failed to play base64 audio chunk:', err);
+    }
   }
 
   private scheduleAudioBuffer(buffer: AudioBuffer): void {

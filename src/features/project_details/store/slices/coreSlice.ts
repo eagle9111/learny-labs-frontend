@@ -3,6 +3,8 @@ import { CoreSlice, ProjectDetailsState } from '../types';
 import { TutorPersona, TutorLanguage, PriorKnowledgeLevel, TokenManagementLevel } from '@/core/interfaces/session.interface';
 import { projectDetailsApiService } from '../../services/project_details_api.service';
 
+import { VoicesAPI } from '../../services/voices_api.service';
+
 export const createCoreSlice: StateCreator<
   ProjectDetailsState,
   [],
@@ -39,13 +41,15 @@ export const createCoreSlice: StateCreator<
   setIsSaving: (isSaving) => set({ isSaving }),
   sessionOptions: null,
   analyzerOptions: null,
+  availableVoices: [],
   fetchOptions: async () => {
     try {
-      const [sessOpts, analyzerOpts] = await Promise.all([
+      const [sessOpts, analyzerOpts, voicesRes] = await Promise.all([
         projectDetailsApiService.fetchSessionOptions(),
-        projectDetailsApiService.fetchQuestionAnalyzerOptions()
+        projectDetailsApiService.fetchQuestionAnalyzerOptions(),
+        VoicesAPI.getAvailableVoices()
       ]);
-      set({ sessionOptions: sessOpts, analyzerOptions: analyzerOpts });
+      set({ sessionOptions: sessOpts, analyzerOptions: analyzerOpts, availableVoices: voicesRes.voices });
     } catch (err) {
       console.error("Failed to load options", err);
     }

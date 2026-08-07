@@ -4,10 +4,11 @@ import React, { useState } from 'react';
 import { useAuthStore } from '@/core/store/authStore';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LogOut, Home, ArrowLeft, Menu, X, Plus } from 'lucide-react';
+import { Home, ArrowLeft, Menu, X, Plus } from 'lucide-react';
 import Image from 'next/image';
 import learnyLabsLogo from '@/assets/logo/learny_labs_icon.png';
 import { DropdownMenu, DropdownItem } from '../DropdownMenu/DropdownMenu';
+import { UserProfileMenu } from '@/features/user_profile/components/UserProfileMenu/UserProfileMenu';
 import styles from './Navbar.module.css';
 
 interface NavbarProps {
@@ -86,31 +87,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           )}
 
           {/* Profile Section */}
-          <div className={styles.profileSection}>
-            <DropdownMenu 
-              trigger={
-                <div className={styles.profileContainer}>
-                  <div className={styles.profileMeta}>
-                    {user.pic ? (
-                      <img src={user.pic} alt="Profile" className={styles.profilePic} />
-                    ) : (
-                      <div className={styles.profilePicFallback}>
-                        {user.full_name?.charAt(0).toUpperCase() || 'U'}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              }
-              items={[
-                { 
-                  label: 'Log out', 
-                  icon: <LogOut size={16} />,
-                  danger: true, 
-                  onClick: logoutUser 
-                }
-              ]}
-            />
-          </div>
+          <UserProfileMenu />
         </div>
       </header>
 

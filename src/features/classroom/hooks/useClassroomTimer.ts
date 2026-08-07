@@ -27,6 +27,8 @@ export const useClassroomTimer = ({ sessionId, aiState, status, onMaxTimeReached
   const [sessionLanguageCode, setSessionLanguageCode] = useState<string>('en-US');
   const [pingTimeoutSeconds, setPingTimeoutSeconds] = useState<number>(20);
   const [sessionTimeoutSeconds, setSessionTimeoutSeconds] = useState<number>(100);
+  const [vadInterruptionEnabled, setVadInterruptionEnabled] = useState<boolean>(true);
+  const [agentMode, setAgentMode] = useState<string>('normal');
 
   const lastActiveTimestampRef = useRef<number>(Date.now());
   const isUserSpeakingRef = useRef<boolean>(false);
@@ -64,8 +66,9 @@ export const useClassroomTimer = ({ sessionId, aiState, status, onMaxTimeReached
 
   // Load initial session details (time limit, time consumed, project metadata) without fetching documents API
   useEffect(() => {
-    classroomApiService.fetchSession(sessionId)
-      .then((sessionData) => {
+    const loadSessionData = async () => {
+      try {
+        const sessionData = await classroomApiService.fetchSession(sessionId);
         if (sessionData) {
           if (sessionData.name) setSessionName(sessionData.name);
           if (sessionData.max_time_minutes) setMaxTimeMinutes(sessionData.max_time_minutes);
@@ -79,36 +82,40 @@ export const useClassroomTimer = ({ sessionId, aiState, status, onMaxTimeReached
           }
           if (sessionData.project_id) {
             setProjectId(sessionData.project_id);
-            // Fetch project to get language and grade_level
-            projectDetailsApiService.fetchProject(sessionData.project_id)
-              .then((projectData) => {
-                if (projectData) {
-                  if (projectData.language) setSessionLanguage(projectData.language);
-                  if (projectData.grade_level) setGradeLevel(projectData.grade_level);
-                  if (projectData.ping_timeout_seconds !== undefined) setPingTimeoutSeconds(projectData.ping_timeout_seconds);
-                  if (projectData.session_timeout_seconds !== undefined) setSessionTimeoutSeconds(projectData.session_timeout_seconds);
-                  
-                  // Map language to BCP47 code
-                  const langMap: Record<string, string> = {
-                    english: 'en-US',
-                    spanish: 'es-ES',
-                    french: 'fr-FR',
-                    german: 'de-DE',
-                    arabic: 'ar-SA'
-                  };
-                  const code = langMap[projectData.language.toLowerCase()] || 'en-US';
-                  setSessionLanguageCode(code);
-                }
-              })
-              .catch((err) => console.error('Failed to load project details for session:', err));
+            try {
+              const projectData = await projectDetailsApiService.fetchProject(sessionData.project_id);
+              if (projectData) {
+                if (projectData.language) setSessionLanguage(projectData.language);
+                if (projectData.grade_level) setGradeLevel(projectData.grade_level);
+                if (projectData.ping_timeout_seconds !== undefined) setPingTimeoutSeconds(projectData.ping_timeout_seconds);
+                if (projectData.session_timeout_seconds !== undefined) setSessionTimeoutSeconds(projectData.session_timeout_seconds);
+                if (projectData.vad_interruption !== undefined) setVadInterruptionEnabled(projectData.vad_interruption);
+                if (projectData.agent_mode) setAgentMode(projectData.agent_mode);
+                
+                // Map language to BCP47 code
+                const langMap: Record<string, string> = {
+                  english: 'en-US',
+                  spanish: 'es-ES',
+                  french: 'fr-FR',
+                  german: 'de-DE',
+                  arabic: 'ar-SA'
+                };
+                const code = langMap[projectData.language.toLowerCase()] || 'en-US';
+                setSessionLanguageCode(code);
+              }
+            } catch (err) {
+              console.error('Failed to load project details for session:', err);
+            }
           }
         }
-        setIsLoaded(true);
-      })
-      .catch((err) => {
+      } catch (err) {
         console.error('Failed to load session details in classroom:', err);
+      } finally {
         setIsLoaded(true);
-      });
+      }
+    };
+    
+    loadSessionData();
   }, [sessionId]);
 
   const fetchDocuments = async (): Promise<boolean> => {
@@ -216,6 +223,8 @@ export const useClassroomTimer = ({ sessionId, aiState, status, onMaxTimeReached
     addDocument,
     removeDocument,
     pingTimeoutSeconds,
-    sessionTimeoutSeconds
+    sessionTimeoutSeconds,
+    vadInterruptionEnabled,
+    agentMode
   };
 };

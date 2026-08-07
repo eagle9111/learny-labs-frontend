@@ -11,13 +11,14 @@ export const useProjectLayoutFetch = () => {
   const router = useRouter();
   const idOrSlug = params?.id as string;
   const user = useAuthStore((state) => state.user);
+  const authLoading = useAuthStore((state) => state.loading);
   const project = useProjectDetailsStore((state) => state.project);
   const setProject = useProjectDetailsStore((state) => state.setProject);
   const fetchOptions = useProjectDetailsStore((state) => state.fetchOptions);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!idOrSlug || !user) return;
+    if (!idOrSlug || authLoading || !user) return;
     setLoading(true);
     fetchOptions();
 
@@ -30,10 +31,11 @@ export const useProjectLayoutFetch = () => {
           setLoading(false);
         })
         .catch((err) => {
-          if (err?.response?.status !== 401) {
+          const status = err?.status ?? err?.response?.status;
+          if (status !== 401 && err?.name !== 'AbortError') {
             console.error('Failed to fetch project by UUID:', err);
           }
-          if (err?.response?.status === 404) {
+          if (status === 404) {
             router.push('/');
           }
         });
@@ -51,17 +53,18 @@ export const useProjectLayoutFetch = () => {
           setLoading(false);
         })
         .catch((err) => {
-          if (err?.response?.status !== 401) {
+          const status = err?.status ?? err?.response?.status;
+          if (status !== 401 && err?.name !== 'AbortError') {
             console.error('Failed to resolve project slug:', err);
           }
-          if (err?.response?.status === 404 || err?.message === 'Project not found for slug') {
+          if (status === 404 || err?.message === 'Project not found for slug') {
             router.push('/');
           }
         });
     }
 
     return () => setProject(null);
-  }, [idOrSlug, user, router, setProject, fetchOptions]);
+  }, [idOrSlug, user, authLoading, router, setProject, fetchOptions]);
 
   return {
     project,

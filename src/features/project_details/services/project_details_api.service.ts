@@ -7,7 +7,8 @@ import {
   updateProject, 
   createProjectSession,
   fetchProjectSessions,
-  fetchProjectDocuments as fetchProjectDocumentsAPI
+  fetchProjectDocuments as fetchProjectDocumentsAPI,
+  fetchProjectReports
 } from '@/core/services/project.service';
 import { Session, ProjectDocument, SessionTranscript, Project } from '@/core/interfaces/session.interface';
 import { SessionOptions } from '@/core/interfaces/session-ui.interface';
@@ -61,5 +62,8 @@ export const projectDetailsApiService = {
   },
   createSessionInProject: async (projectId: string, name: string, maxTime: number, learningGoal: string): Promise<Session> => {
     return await createProjectSession(projectId, { name, max_time_minutes: maxTime, learning_goal: learningGoal });
+  },
+  fetchProjectReports: async (projectId: string, timeFilter: string, sortOrder: string): Promise<any> => {
+    return await fetchProjectReports(projectId, timeFilter, sortOrder);
   }
 };

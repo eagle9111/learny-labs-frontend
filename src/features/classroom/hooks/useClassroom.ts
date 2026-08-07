@@ -32,7 +32,10 @@ export const useClassroom = (sessionId: string) => {
   const [isDocsOpen, setIsDocsOpen] = useState(false);
   const [isTranscriptOpen, setIsTranscriptOpen] = useState(false);
   const [isHelpOpen, setIsHelpOpen] = useState(false);
-  const [status, setStatus] = useState<ConnectionStatus>('connecting');
+  const [status, setStatus] = useState<ConnectionStatus>('disconnected');
+  const [initialTranscriptCheckDone, setInitialTranscriptCheckDone] = useState(false);
+  const [hasPastTranscripts, setHasPastTranscripts] = useState(false);
+  const hasSentInitialGreeting = useRef(false);
   const [isUserSpeaking, setIsUserSpeaking] = useState(false);
 
   useEffect(() => {
@@ -73,6 +76,8 @@ export const useClassroom = (sessionId: string) => {
     sessionLanguageCode,
     pingTimeoutSeconds,
     sessionTimeoutSeconds,
+    vadInterruptionEnabled,
+    agentMode,
     fetchDocuments,
     addDocument,
     removeDocument
@@ -94,12 +99,13 @@ export const useClassroom = (sessionId: string) => {
     isCompleted,
     transcripts,
     pingTimeoutSeconds,
-    sessionTimeoutSeconds
+    sessionTimeoutSeconds,
+    agentMode
   });
 
   const endSession = useCallback(() => {
-    sessionEndToolService.execute(router, projectId);
-  }, [projectId, router]);
+    sessionEndToolService.execute(router, sessionId, projectId);
+  }, [projectId, router, sessionId]);
 
   // Load past transcripts and board notes from DB on mount
   useEffect(() => {
@@ -108,13 +114,15 @@ export const useClassroom = (sessionId: string) => {
         const grouped = ClassroomTranscriptProcessorService.groupSessionTranscripts(data);
         if (grouped.length > 0) {
           setTranscripts(grouped);
+          setHasPastTranscripts(true);
         } else {
-          // Brand new session: AI Tutor proactively initiates the greeting and lesson setup!
-          classroomService.sendUserText("[SESSION_START: Introduce yourself warmly as the AI Tutor, welcome the student, state today's lesson goal, set up an initial welcoming note on the board, and ask an opening question]");
+          setHasPastTranscripts(false);
         }
+        setInitialTranscriptCheckDone(true);
       })
       .catch((err) => {
         console.error('Failed to load past session transcripts:', err);
+        setInitialTranscriptCheckDone(true);
       });
 
     classroomApiService.fetchSessionActiveBoardItems(sessionId)
@@ -132,6 +140,19 @@ export const useClassroom = (sessionId: string) => {
       });
   }, [sessionId, setTranscripts, addBoardItem, clearBoard]);
 
+  useEffect(() => {
+    if (isLoaded && initialTranscriptCheckDone && status === 'connected' && !hasSentInitialGreeting.current) {
+      hasSentInitialGreeting.current = true;
+      if (hasPastTranscripts) {
+        // AI Tutor proactively resumes and speaks its greeting turn!
+        classroomService.sendUserText("[SESSION_RESUME: Welcome the student back warmly in the language specified in your context, briefly recap where we left off, and ask how they want to proceed today]");
+      } else {
+        // Brand new session: AI Tutor proactively initiates the greeting and lesson setup!
+        classroomService.sendUserText("[SESSION_START: Introduce yourself warmly as the AI Tutor in the language specified in your context, welcome the student, state today's lesson goal, set up an initial welcoming note on the board, and ask an opening question]");
+      }
+    }
+  }, [isLoaded, initialTranscriptCheckDone, status, hasPastTranscripts]);
+
   const { pingMs } = useClassroomLiveSession({
     sessionId,
     isLoaded,
@@ -147,6 +168,7 @@ export const useClassroom = (sessionId: string) => {
     removeBoardItem,
     addBoardItem,
     setStatus,
+    vadInterruptionEnabled,
     onFinalSpeechText: (textToSend) => {
       if (sendUserMessageRef.current) {
         sendUserMessageRef.current(textToSend);

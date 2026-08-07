@@ -51,7 +51,6 @@
   box-sizing: border-box;
   padding: 0;
   margin: 0;
-  font-family: var(--font-family-sans);
 }
 
 html,
@@ -94,4 +93,38 @@ input:focus, textarea:focus, select:focus {
   outline: none;
   border-color: var(--color-border-focus);
   box-shadow: 0 0 0 1px var(--color-border-focus);
+}
+
+.markdown-transcript-container p {
+  margin: 0 0 8px 0;
+}
+.markdown-transcript-container p:last-child {
+  margin-bottom: 0;
+}
+.markdown-transcript-container ul, 
+.markdown-transcript-container ol {
+  margin-top: 4px;
+  margin-bottom: 4px;
+  padding-left: 20px;
+}
+
+/* Fix for KaTeX Copy-Paste Spacing Issue */
+.katex-html {
+  user-select: none;
+  -webkit-user-select: none;
+}
+.katex-mathml {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+/* Protect KaTeX layout */
+.katex {
+  line-height: 1.2;
+}
+.katex * {
+  box-sizing: content-box !important;
+}
+.katex-display {
+  margin: 1em 0;
 }

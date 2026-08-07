@@ -91,15 +91,23 @@ export const ClassroomTranscripts: React.FC<ClassroomTranscriptsProps> = ({
 
       {/* Direct Text Input Form inside Transcripts Footer */}
       <form onSubmit={handleSubmitText} className={styles.inputForm}>
-        <input 
-          type="text"
-          value={inputText}
-          onChange={(e) => setInputText(e.target.value)}
-          placeholder="Type a message or question..."
-          className={styles.textInput}
-          disabled={isCompleted}
-          aria-label="Type message"
-        />
+        <div className={styles.inputWrapper}>
+          <input 
+            type="text"
+            value={inputText}
+            onChange={(e) => setInputText(e.target.value)}
+            placeholder="Type a message or question..."
+            className={`${styles.textInput} ${inputText.length > 400 ? styles.textInputWithCounter : ''}`}
+            disabled={isCompleted}
+            maxLength={500}
+            aria-label="Type message"
+          />
+          {inputText.length > 400 && (
+            <span className={`${styles.charCounter} ${inputText.length >= 500 ? styles.charCounterDanger : ''}`}>
+              {inputText.length}/500
+            </span>
+          )}
+        </div>
         <button 
           type="submit" 
           className={styles.sendBtn}

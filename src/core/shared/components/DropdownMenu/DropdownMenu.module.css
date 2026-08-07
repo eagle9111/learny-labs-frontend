@@ -17,16 +17,16 @@
   right: 0;
   left: auto;
   margin-top: 8px;
-  background-color: var(--color-surface-elevated);
-  border: 1px solid var(--color-border-subtle);
+  background-color: var(--color-surface-elevated, #ffffff);
+  border: 1px solid var(--color-border-subtle, #e5e7eb);
   border-radius: 12px;
   box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
-  min-width: 160px;
-  padding: 0.5rem;
+  min-width: 240px; /* Wider for ElevenLabs look */
+  padding: 0.5rem 0; /* Padding top/bottom, 0 left/right for full bleed */
   z-index: 50;
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  overflow: hidden; /* Prevent items from spilling out of rounded corners */
 }
 
 .item {
@@ -34,40 +34,53 @@
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  padding: 0.625rem 0.75rem;
-  border-radius: 8px;
+  padding: 0.625rem 1rem;
   border: none;
   font-size: 0.875rem;
   font-weight: 500;
-  color: #333;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  color: var(--color-text-primary, #111827);
+  transition: background-color 0.1s ease, color 0.1s ease;
   background-color: transparent;
   cursor: pointer;
+  white-space: nowrap;
+  text-align: left;
 }
 
 .item:hover {
-  background-color: #f5f5f5;
-  color: #000;
+  background-color: var(--color-surface-hover, #f3f4f6);
+  color: var(--color-text-primary, #000000);
+}
+
+.itemLabel {
+  flex-grow: 1;
+}
+
+.separator {
+  height: 1px;
+  background-color: var(--color-border-subtle, #e5e7eb);
+  margin: 0.25rem 0;
+  width: 100%;
 }
 
 .itemIcon {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #666;
+  color: var(--color-text-secondary, #4b5563);
   transition: color 0.15s ease;
+  flex-shrink: 0;
 }
 
 .item:hover .itemIcon {
-  color: #000;
+  color: var(--color-text-primary, #000000);
 }
 
 .danger {
-  color: #ef4444;
+  color: var(--color-status-error, #ef4444);
 }
 
 .danger .itemIcon {
-  color: #ef4444;
+  color: var(--color-status-error, #ef4444);
 }
 
 .danger:hover {

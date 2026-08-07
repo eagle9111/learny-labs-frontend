@@ -28,6 +28,13 @@ export class ProjectDetailsFormatterService {
     }));
   }
 
+  public static getAgentModeOptions(): SelectOption[] {
+    return [
+      { value: 'normal', label: 'Normal' },
+      { value: 'auto', label: 'Auto (Proactive Teacher)' }
+    ];
+  }
+
   public static getTutorLanguageOptions(backendOptions?: SessionOptions | null): SelectOption[] {
     if (backendOptions && backendOptions.languages && backendOptions.languages.length > 0) {
       return backendOptions.languages.map((item) => {

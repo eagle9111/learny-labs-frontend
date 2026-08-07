@@ -20,6 +20,7 @@ interface UseClassroomLiveSessionProps {
   addBoardItem: (content: string, contentType?: any, priority?: any, title?: string, description?: string, width?: string, height?: string, id?: string) => void;
   onFinalSpeechText: (text: string) => void;
   setStatus: React.Dispatch<React.SetStateAction<ConnectionStatus>>;
+  vadInterruptionEnabled?: boolean;
 }
 
 export const useClassroomLiveSession = ({
@@ -37,7 +38,8 @@ export const useClassroomLiveSession = ({
   removeBoardItem,
   addBoardItem,
   onFinalSpeechText,
-  setStatus
+  setStatus,
+  vadInterruptionEnabled = true
 }: UseClassroomLiveSessionProps) => {
   const [pingMs, setPingMs] = useState<number>(0);
   
@@ -63,8 +65,14 @@ export const useClassroomLiveSession = ({
       setPingMs(newPingMs);
 
       if (newStatus === 'connected') {
-        setAiState((prev) => (prev === AIState.SETUP ? AIState.LISTENING : prev));
-        
+        // If past transcripts exist on an existing session, transition out of SETUP state immediately
+        setTranscripts((prev) => {
+          if (prev.length > 0) {
+            setAiState((aiPrev) => (aiPrev === AIState.SETUP ? AIState.LISTENING : aiPrev));
+          }
+          return prev;
+        });
+
         audioRecorderService.stop();
         audioRecorderService.clearRecordedAudio();
         
@@ -73,10 +81,12 @@ export const useClassroomLiveSession = ({
           (interimText) => {
             const text = interimText.trim();
             if (!text) return;
-            if (aiStateRef.current === AIState.SPEAKING || audioPlayerService.getIsPlaying()) {
-              audioPlayerService.stopAndClear();
-              classroomService.interruptCurrentResponse();
-              setAiState(AIState.LISTENING);
+            if (vadInterruptionEnabled) {
+              if (aiStateRef.current === AIState.SPEAKING || audioPlayerService.getIsPlaying()) {
+                audioPlayerService.stopAndClear();
+                classroomService.interruptCurrentResponse();
+                setAiState(AIState.LISTENING);
+              }
             }
             setTranscripts((prev) => {
               const index = prev.findIndex((msg) => msg.id === 'user-interim');
@@ -150,6 +160,28 @@ export const useClassroomLiveSession = ({
       }
     });
 
+    const unsubscribeAudioFallback = classroomService.subscribeAudioFallback((text) => {
+      if (!text) return;
+      
+      console.log(`[TTS] Using Web Speech API (Local Fallback) for: "${text.substring(0, 30)}..."`);
+      const utterance = new SpeechSynthesisUtterance(text);
+      if (sessionLanguageCode) {
+        utterance.lang = sessionLanguageCode;
+      }
+      
+      utterance.onstart = () => {
+        setAiState(AIState.SPEAKING);
+      };
+      
+      utterance.onend = () => {
+        if (!isAiTurnActiveRef.current) {
+          setAiState(AIState.LISTENING);
+        }
+      };
+      
+      window.speechSynthesis.speak(utterance);
+    });
+
     const unsubscribeState = classroomService.subscribeState((newAiState) => {
       if (newAiState === AIState.LISTENING) {
         isAiTurnActiveRef.current = false;
@@ -171,29 +203,31 @@ export const useClassroomLiveSession = ({
         const last = prev[prev.length - 1];
 
         if (msg.sender === 'user') {
-          if (msg.text && msg.text.includes('[SYSTEM EVENT')) {
+          if (msg.text && (msg.text.includes('[SYSTEM EVENT') || msg.text.startsWith('[SESSION_') || msg.text.startsWith('[QUIZ RESPONSE'))) {
             return prev;
           }
           isAiTurnActiveRef.current = false;
           msg.messageType = 'conversation';
 
-          if (last && last.sender === 'user') {
+          // Only update in-place if it's the live interim bubble for the active user turn
+          if (last && last.sender === 'user' && (last.isInterim || last.id === 'user-interim')) {
             const updated = [...prev];
-            if (msg.isInterim) {
-              updated[updated.length - 1] = { ...last, text: msg.text, isInterim: true };
-            } else {
-              const prevText = last.isInterim ? '' : last.text;
-              const needsSpace = prevText && !prevText.endsWith(' ') && !msg.text.startsWith(' ');
-              const mergedText = prevText ? `${prevText}${needsSpace ? ' ' : ''}${msg.text.trim()}` : msg.text.trim();
-              updated[updated.length - 1] = { ...msg, text: mergedText, isInterim: false };
-            }
+            updated[updated.length - 1] = {
+              ...last,
+              id: msg.isInterim ? 'user-interim' : (msg.id || `user-${Date.now()}`),
+              text: msg.text.trim(),
+              isInterim: !!msg.isInterim
+            };
             return updated;
           }
           return [...prev, msg];
         }
 
         if (msg.sender === 'ai') {
-          if (last && last.sender === 'ai') {
+          setAiState((prevAi) => (prevAi === AIState.SETUP ? AIState.SPEAKING : prevAi));
+          
+          // If this is a streaming chunk of the active AI turn, update the existing active bubble
+          if (last && last.sender === 'ai' && isAiTurnActiveRef.current) {
             const updated = [...prev];
             const prevRaw = last.rawText || last.text;
             const needsSpace = !prevRaw.endsWith(' ') && !msg.text.startsWith(' ');
@@ -213,6 +247,7 @@ export const useClassroomLiveSession = ({
             };
             return updated;
           } else {
+            // Start of a brand new AI turn: create a separate message bubble
             isAiTurnActiveRef.current = true;
             const rawText = msg.text;
             const { cleanText, boardText } = parseBoardAndCleanText(rawText);
@@ -220,9 +255,10 @@ export const useClassroomLiveSession = ({
 
             const newMsg: TranscriptMessage = {
               ...msg,
+              id: msg.id || `ai-${Date.now()}-${Math.random()}`,
               rawText,
               targetText,
-              displayedLength: 0, // ALWAYS 0 when AI turn starts! Text will reveal with audio.
+              displayedLength: 0, // Reveals progressively with audio
               text: '',
               explanation: boardText || undefined,
               messageType: boardText ? (cleanText ? 'combined' : 'explanation') : 'conversation'
@@ -291,7 +327,20 @@ export const useClassroomLiveSession = ({
       }
     });
 
+    // Safety fallback: Dismiss setup loader after 8s if AI response takes long
+    const setupSafetyTimer = setTimeout(() => {
+      setAiState((prev) => (prev === AIState.SETUP ? AIState.LISTENING : prev));
+    }, 8000);
+
+    // Add beforeunload listener to guarantee cleanup if user closes tab
+    const handleBeforeUnload = () => {
+      classroomService.cleanup();
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+
     return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+      clearTimeout(setupSafetyTimer);
       audioRecorderService.stop();
       audioPlayerService.cleanup();
       clearInterval(animInterval);
@@ -300,6 +349,7 @@ export const useClassroomLiveSession = ({
       unsubscribePlaying();
       unsubscribeTranscript();
       unsubscribeBoardGrid();
+      unsubscribeAudioFallback();
       classroomService.cleanup();
     };
   }, [sessionId, isLoaded, isCompleted, isPaused, addBoardItem, clearBoard, removeBoardItem, sessionLanguageCode]);

@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { MAX_TOTAL_SIZE_BYTES, MAX_TOTAL_SIZE_MB, validateFile, validatePdfPageCount } from '@/core/utils/fileValidation';
+import { MAX_TOTAL_SIZE_BYTES, MAX_TOTAL_SIZE_MB, validateFile, validateDocumentLength } from '@/core/utils/fileValidation';
 import { sessionSetupApiService } from '../services/session_setup_api.service';
 import { SessionFileService } from '../services/session_file.service';
 import { uploadProjectDocument } from '@/core/services/project.service';
@@ -29,9 +29,9 @@ export const useSessionFileDropzone = (
           continue; // Skip invalid files
         }
 
-        const pdfPageError = await validatePdfPageCount(file);
-        if (pdfPageError) {
-          showAlert.error(pdfPageError);
+        const lengthError = await validateDocumentLength(file);
+        if (lengthError) {
+          showAlert.error(lengthError);
           continue;
         }
 

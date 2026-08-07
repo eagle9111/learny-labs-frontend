@@ -53,3 +53,7 @@ export const uploadProjectDocument = async (
 export const fetchProjectDocuments = async (projectId: string): Promise<ProjectDocument[]> => {
   return getRequest<ProjectDocument[]>(`/projects/${projectId}/documents`);
 };
+
+export const fetchProjectReports = async (projectId: string, timeFilter: string = 'all_time', sortOrder: string = 'newest'): Promise<any> => {
+  return getRequest<any>(`/projects/${projectId}/reports?time_filter=${timeFilter}&sort_order=${sortOrder}`);
+};

@@ -19,6 +19,11 @@ export enum TutorPersona {
   SOCRATIC = 'socratic',
 }
 
+export enum AgentMode {
+  NORMAL = 'normal',
+  AUTO = 'auto',
+}
+
 export enum TokenManagementLevel {
   SHORT = 'short',
   MEDIUM = 'medium',
@@ -40,6 +45,7 @@ export interface Project {
   prior_knowledge: PriorKnowledgeLevel;
   language: TutorLanguage;
   tutor_persona?: TutorPersona;
+  agent_mode: AgentMode;
   
   subject?: string;
   grade_level?: string;
@@ -49,6 +55,7 @@ export interface Project {
 
   ping_timeout_seconds: number;
   session_timeout_seconds: number;
+  vad_interruption?: boolean;
 
   created_at: string;
   updated_at: string;

@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
-import { Loader2, LayoutDashboard, MessageSquare, Settings2, Pencil, Check, X, Files, Plus, Image, Workflow } from 'lucide-react';
+import { Loader2, LayoutDashboard, MessageSquare, Settings2, Pencil, Check, X, Files, Plus, Image, Workflow, PieChart } from 'lucide-react';
 import { SideNav, SideNavItem } from '@/core/shared/components/SideNav/SideNav';
 import { useProjectDetailsStore } from '../../store/projectDetailsStore';
 import { Navbar } from '@/core/shared/components/Navbar/Navbar';
@@ -89,6 +89,12 @@ export const ProjectDetailsLayoutView = ({ children }: { children: React.ReactNo
           icon: <Workflow size={16} />
         }
       ]
+    },
+    {
+      id: 'reports',
+      path: `/sessions/${slug}/reports`,
+      label: 'Reports',
+      icon: <PieChart size={20} />
     }
   ];
 

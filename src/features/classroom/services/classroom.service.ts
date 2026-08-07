@@ -17,6 +17,21 @@ class ClassroomService {
   private analyzerListeners: Set<AnalyzerListener> = new Set();
   private boardGridListeners: Set<BoardGridListener> = new Set();
   private studentIntentListeners: Set<StudentIntentListener> = new Set();
+  private audioFallbackListeners: Set<(text: string) => void> = new Set();
+
+  public subscribeAudioFallback(listener: (text: string) => void): () => void {
+    this.audioFallbackListeners.add(listener);
+    return () => this.audioFallbackListeners.delete(listener);
+  }
+
+  private notifyAudioFallbackListeners(text: string): void {
+    this.audioFallbackListeners.forEach(l => l(text));
+  }
+
+  private notifyStatusListeners(status: ConnectionStatus, pingMs?: number): void {
+    this.statusListeners.forEach((l) => l(status, pingMs || 0));
+  }
+
   private currentStatus: ConnectionStatus = 'disconnected';
   private currentPingMs: number = 0;
   private activeSessionId: string | null = null;
@@ -78,6 +93,7 @@ class ClassroomService {
               if (data.type === 'transcript' && data.sender === 'ai' && data.text) {
                 fullResponseText += data.text + ' ';
               } else if (data.type === 'audio' && data.audioContent) {
+                console.log('[TTS] Using Piper Neural TTS (Server generated) for chunk.');
                 audioPlayerService.playBase64Audio(data.audioContent);
               }
               this.handleServerEvent(data);
@@ -142,6 +158,7 @@ class ClassroomService {
             try {
               const data = JSON.parse(dataStr);
               if (data.type === 'audio' && data.audioContent) {
+                console.log('[TTS] Using Piper Neural TTS (Server generated) for chunk.');
                 audioPlayerService.playBase64Audio(data.audioContent);
               }
               this.handleServerEvent(data);
@@ -176,6 +193,14 @@ class ClassroomService {
     if (data.type === 'error') {
       console.error('[ClassroomService] Received error event:', data.message);
       this.notifyStateListeners(AIState.LISTENING);
+      const errMsg: TranscriptMessage = {
+        id: `${Date.now()}-${Math.random()}`,
+        sender: 'ai',
+        text: `*[System: ${data.message || 'AI service is temporarily resting due to high load. Please try again in a few minutes.'}]*`,
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        isInterim: false
+      };
+      this.notifyTranscriptListeners(errMsg);
       return;
     }
 
@@ -198,6 +223,8 @@ class ClassroomService {
       this.notifyBoardGridListeners(data);
     } else if (data.type === 'student_intent_update') {
       this.notifyStudentIntentListeners(data);
+    } else if (data.type === 'audio_fallback' && data.text) {
+      this.notifyAudioFallbackListeners(data.text);
     }
   }
 

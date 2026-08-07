@@ -24,6 +24,7 @@ vi.mock('../../services/audio_player.service', () => ({
   audioPlayerService: {
     stopAndClear: vi.fn(),
     cleanup: vi.fn(),
+    subscribePlaying: vi.fn().mockReturnValue(() => {}),
   },
 }));
 

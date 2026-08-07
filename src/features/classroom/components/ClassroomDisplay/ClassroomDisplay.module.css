@@ -105,6 +105,19 @@
   box-sizing: border-box;
 }
 
+.explanationText :global(.katex-display) {
+  margin: 0.75rem 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.25rem 0;
+}
+
+.explanationText :global(.katex) {
+  font-size: 1.1em;
+  color: #0f172a;
+  white-space: normal;
+}
+
 .markdownH1,
 .markdownH2,
 .markdownH3 {
@@ -134,6 +147,7 @@
   color: #334155;
   line-height: 1.6;
   text-align: left;
+  white-space: pre-line;
 }
 
 .markdownP:last-child {
@@ -940,6 +954,19 @@
   font-size: 1.15rem;
   line-height: 1.7;
   color: #1f2937;
+}
+
+.explanationTextModal :global(.katex-display) {
+  margin: 1rem 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.5rem 0;
+}
+
+.explanationTextModal :global(.katex) {
+  font-size: 1.2em;
+  color: #0f172a;
+  white-space: normal;
 }
 
 .imageCardWrapper {

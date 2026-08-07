@@ -247,6 +247,25 @@
   border-top: 1px solid var(--color-border-strong);
 }
 
+.inputWrapper {
+  position: relative;
+  flex: 1;
+  display: flex;
+}
+
+.charCounter {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 11px;
+  color: var(--color-text-secondary);
+}
+
+.charCounterDanger {
+  color: #ff4d4f;
+}
+
 .textInput {
   flex: 1;
   background: var(--color-surface-elevated);
@@ -257,6 +276,10 @@
   font-size: 0.88rem;
   outline: none;
   transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.textInputWithCounter {
+  padding-right: 45px;
 }
 
 .textInput:focus {
@@ -297,44 +320,61 @@
   cursor: not-allowed;
 }
 
-/* Mobile Responsiveness (Compact, unobtrusive popup on small screens) */
+/* Mobile Responsiveness (Bottom Sheet Modal on small screens) */
 @media (max-width: 640px) {
   .transcriptCard {
-    bottom: 82px;
-    right: 16px;
-    left: 16px;
-    width: auto;
-    max-width: none;
-    height: 240px;
-    max-height: 35vh;
-    border-radius: 16px;
+    bottom: 0;
+    right: 0;
+    left: 0;
+    width: 100%;
+    max-width: 100vw;
+    height: 60vh;
+    max-height: 85vh;
+    border-radius: 24px 24px 0 0;
+    border-bottom: none;
+    border-left: none;
+    border-right: none;
+    z-index: 1000;
+    animation: slideUpSheet 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  @keyframes slideUpSheet {
+    from {
+      opacity: 0;
+      transform: translateY(100%);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
 
   .cardHeader {
-    padding: 10px 14px;
+    padding: 14px 18px;
+    border-radius: 24px 24px 0 0;
   }
 
   .cardTitle {
-    font-size: 0.85rem;
+    font-size: 0.95rem;
   }
 
   .messagesArea {
-    padding: 12px;
-    gap: 12px;
+    padding: 16px;
+    gap: 14px;
   }
 
   .messageRow {
-    max-width: 98%;
+    max-width: 95%;
   }
 
   .messageText {
-    font-size: 0.8rem;
-    padding: 8px 12px;
-    border-radius: 10px;
+    font-size: 0.85rem;
+    padding: 10px 14px;
+    border-radius: 12px;
   }
 
   .avatar {
-    width: 26px;
-    height: 26px;
+    width: 28px;
+    height: 28px;
   }
 }

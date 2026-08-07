@@ -1,103 +1,315 @@
 export class TextFormattingService {
+  private static readonly SUPER_MAP: Record<string, string> = {
+    '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴',
+    '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹',
+    '+': '⁺', '-': '⁻', '=': '⁼', '(': '⁽', ')': '⁾', '*': '﹡',
+    'a': 'ᵃ', 'b': 'ᵇ', 'c': 'ᶜ', 'd': 'ᵈ', 'e': 'ᵉ', 'f': 'ᶠ', 'g': 'ᵍ', 'h': 'ʰ',
+    'i': 'ⁱ', 'j': 'ʲ', 'k': 'ᵏ', 'l': 'ˡ', 'm': 'ᵐ', 'n': 'ⁿ', 'o': 'ᵒ', 'p': 'ᵖ',
+    'r': 'ʳ', 's': 'ˢ', 't': 'ᵗ', 'u': 'ᵘ', 'v': 'ᵛ', 'w': 'ʷ', 'x': 'ˣ', 'y': 'ʸ', 'z': 'ᶻ',
+    'A': 'ᴬ', 'B': 'ᴮ', 'D': 'ᴰ', 'E': 'ᴱ', 'G': 'ᴳ', 'H': 'ᴴ', 'I': 'ᴵ', 'J': 'ᴶ',
+    'K': 'ᴷ', 'L': 'ᴸ', 'M': 'ᴹ', 'N': 'ᴺ', 'O': 'ᴼ', 'P': 'ᴾ', 'R': 'ᴿ', 'T': 'ᵀ',
+    'U': 'ᵁ', 'V': 'ⱽ', 'W': 'ᵂ'
+  };
+
+  private static readonly SUB_MAP: Record<string, string> = {
+    '0': '₀', '1': '₁', '2': '₂', '3': '₃', '4': '₄',
+    '5': '₅', '6': '₆', '7': '₇', '8': '₈', '9': '₉',
+    '+': '₊', '-': '₋', '=': '₌', '(': '₍', ')': '₎',
+    'a': 'ₐ', 'e': 'ₑ', 'h': 'ₕ', 'i': 'ᵢ', 'j': 'ⱼ', 'k': 'ₖ', 'l': 'ₗ', 'm': 'ₘ',
+    'n': 'ₙ', 'o': 'ₒ', 'p': 'ₚ', 'r': 'ᵣ', 's': 'ₛ', 't': 'ₜ', 'u': 'ᵤ', 'v': 'ᵥ', 'x': 'ₓ'
+  };
 
   /**
-   * Formats text for UI components (Transcripts, Logs, Board text).
-   * Converts LaTeX expressions into clean, human-readable math with Unicode symbols.
+   * Normalizes line breaks and raw string escapes like /n, \n, \\n, <br>
+   * into clean Markdown and text line breaks.
+   */
+  public static normalizeNewlines(text: string): string {
+    if (!text) return '';
+    let s = text;
+
+    // Convert literal escaped newlines (e.g. from JSON payloads: "\\n")
+    s = s.replace(/\\n/g, '\n');
+
+    // Convert HTML break tags
+    s = s.replace(/<br\s*\/?>/gi, '\n');
+
+    // Convert stray "/n" or "/N" used accidentally by LLMs as line breaks
+    // Matches "/n" at start of line, after punctuation, before Markdown tokens (#, -, *, 1., $) or letters
+    s = s.replace(/(?:^|(?<=[.,;:!?\s]))\/[nN](?=(?:[\s\-*#1-9$a-zA-Z]|$))/g, '\n');
+    s = s.replace(/\/n/g, '\n');
+
+    return s;
+  }
+
+  /**
+   * Converts LaTeX expressions and mathematical terms into clean, human-readable Unicode math.
+   * Used for Speech transcripts, logs, and plain-text UI rendering.
    */
   public static formatForDisplay(text: string): string {
     if (!text) return '';
 
-    let s = text;
+    let s = this.normalizeNewlines(text);
 
     // 1. Remove board tags if present
-    s = s.replace(/\[BOARD\][\s\S]*?\[\/BOARD\]/gi, '');
-    s = s.replace(/\[\/?BOARD\]/gi, '');
+    s = s.replace(/\[BOARD(?:\s+ADD|\s+RESTORE)?\][\s\S]*?\[\/BOARD(?:\s+ADD|\s+RESTORE)?\]/gi, '');
+    s = s.replace(/\[\/?BOARD(?:\s+ADD|\s+RESTORE)?\]/gi, '');
 
-    // 1b. Clean Markdown bold (** / __), italic (* / _), headers (#), backticks, strikethrough for UI display
+    // 2. Clean Markdown formatting for plain text speech/logs
     s = s.replace(/(\*\*|__)(.*?)\1/g, '$2');
     s = s.replace(/(\*|_)(.*?)\1/g, '$2');
     s = s.replace(/(~~)(.*?)\1/g, '$2');
     s = s.replace(/`([^`]+)`/g, '$1');
     s = s.replace(/^#+\s+/gm, '');
-    s = s.replace(/[*_~#]/g, '');
 
-    // 2. Fractions: \frac{A}{B} -> A / B or A / (B)
+    // 3. Fractions: \frac{A}{B} -> A / B or A / (B)
     s = s.replace(/\\frac\{([^}]+)\}\{([^}]+)\}/gi, (_match, num, den) => {
       const cleanNum = num.replace(/\\text\{([^}]+)\}/gi, '$1').trim();
       const cleanDen = den.replace(/\\text\{([^}]+)\}/gi, '$1').trim();
 
       const formattedNum = cleanNum;
-      const formattedDen = (cleanDen.includes('+') || cleanDen.includes('-')) && !cleanDen.startsWith('(')
+      const formattedDen = (cleanDen.includes('+') || cleanDen.includes('-') || cleanDen.includes('*') || cleanDen.includes('/') || cleanDen.includes('×') || cleanDen.includes('·')) && !cleanDen.startsWith('(')
         ? `(${cleanDen})`
         : cleanDen;
 
       return `${formattedNum} / ${formattedDen}`;
     });
 
-    // 3. Superscripts / Exponents
-    const superMap: Record<string, string> = {
-      '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴',
-      '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹',
-      '+': '⁺', '-': '⁻', '=': '⁼', '(': '⁽', ')': '⁾',
-      'n': 'ⁿ', 'i': 'ⁱ', 'x': 'ˣ'
-    };
-
-    s = s.replace(/([a-zA-Z0-9])\^([0-9nix\+\-]=?)/g, (_, base, exp) => {
-      return base + (superMap[exp] || `^${exp}`);
-    });
-
-    s = s.replace(/([a-zA-Z0-9])\^\{([^}]+)\}/g, (_, base, exp) => {
-      const converted = exp.split('').map((char: string) => superMap[char] || char).join('');
+    // 4. Superscripts & Exponents (e.g. x^{2}, 10^{5}, x^2, e^{-x})
+    s = s.replace(/([a-zA-Z0-9\)])\^\{([^}]+)\}/g, (_, base, exp) => {
+      const converted = exp.split('').map((char: string) => this.SUPER_MAP[char] || char).join('');
       return base + converted;
     });
 
-    // 4. Common Math Symbols & Operators
-    s = s.replace(/\\int/gi, '∫');
-    s = s.replace(/\\oint/gi, '∮');
+    s = s.replace(/([a-zA-Z0-9\)])\^([0-9a-zA-Z\+\-]+)/g, (_, base, exp) => {
+      const converted = exp.split('').map((char: string) => this.SUPER_MAP[char] || `^${char}`).join('');
+      return base + converted;
+    });
+
+    // 5. Subscripts (e.g. x_{0}, H_{2}O, a_{net}, v_1, x_0)
+    s = s.replace(/([a-zA-Z0-9\)])_\{([^}]+)\}/g, (_, base, sub) => {
+      const converted = sub.split('').map((char: string) => this.SUB_MAP[char] || char).join('');
+      return base + converted;
+    });
+
+    s = s.replace(/([a-zA-Z0-9\)])_([0-9a-zA-Z\+\-]+)/g, (_, base, sub) => {
+      const converted = sub.split('').map((char: string) => this.SUB_MAP[char] || `_${char}`).join('');
+      return base + converted;
+    });
+
+    // 6. Greek letters (full alphabet + uppercase + typos like lamda)
+    s = s.replace(/\\lambda\b|\blamda\b/gi, 'λ');
+    s = s.replace(/\\Lambda\b/g, 'Λ');
+    s = s.replace(/\\alpha\b/gi, 'α');
+    s = s.replace(/\\beta\b/gi, 'β');
+    s = s.replace(/\\gamma\b/gi, 'γ');
+    s = s.replace(/\\Gamma\b/g, 'Γ');
+    s = s.replace(/\\delta\b/gi, 'δ');
+    s = s.replace(/\\Delta\b/g, 'Δ');
+    s = s.replace(/\\epsilon\b|\\varepsilon\b/gi, 'ε');
+    s = s.replace(/\\zeta\b/gi, 'ζ');
+    s = s.replace(/\\eta\b/gi, 'η');
+    s = s.replace(/\\theta\b|\\vartheta\b/gi, 'θ');
+    s = s.replace(/\\Theta\b/g, 'Θ');
+    s = s.replace(/\\iota\b/gi, 'ι');
+    s = s.replace(/\\kappa\b/gi, 'κ');
+    s = s.replace(/\\mu\b/gi, 'μ');
+    s = s.replace(/\\nu\b/gi, 'ν');
+    s = s.replace(/\\xi\b/gi, 'ξ');
+    s = s.replace(/\\Xi\b/g, 'Ξ');
+    s = s.replace(/\\pi\b/gi, 'π');
+    s = s.replace(/\\Pi\b/g, 'Π');
+    s = s.replace(/\\rho\b/gi, 'ρ');
+    s = s.replace(/\\sigma\b/gi, 'σ');
+    s = s.replace(/\\Sigma\b/g, 'Σ');
+    s = s.replace(/\\tau\b/gi, 'τ');
+    s = s.replace(/\\upsilon\b/gi, 'υ');
+    s = s.replace(/\\Upsilon\b/g, 'Υ');
+    s = s.replace(/\\phi\b|\\varphi\b/gi, 'φ');
+    s = s.replace(/\\Phi\b/g, 'Φ');
+    s = s.replace(/\\chi\b/gi, 'χ');
+    s = s.replace(/\\psi\b/gi, 'ψ');
+    s = s.replace(/\\Psi\b/g, 'Ψ');
+    s = s.replace(/\\omega\b/gi, 'ω');
+    s = s.replace(/\\Omega\b/g, 'Ω');
+
+    // 7. Roots and Integrals
+    s = s.replace(/\\sqrt\[([^\]]+)\]\{([^}]+)\}/gi, '$1√($2)');
     s = s.replace(/\\sqrt\{([^}]+)\}/gi, '√($1)');
     s = s.replace(/\\sqrt/gi, '√');
+    s = s.replace(/\\iiint/gi, '∭');
+    s = s.replace(/\\iint/gi, '∬');
+    s = s.replace(/\\int/gi, '∫');
+    s = s.replace(/\\oint/gi, '∮');
+    s = s.replace(/\\sum/gi, '∑');
+    s = s.replace(/\\prod/gi, '∏');
+
+    // 8. Math Operators & Relations
     s = s.replace(/\\cdot/gi, '·');
     s = s.replace(/\\times/gi, '×');
     s = s.replace(/\\div/gi, '÷');
     s = s.replace(/\\pm/gi, '±');
+    s = s.replace(/\\mp/gi, '∓');
     s = s.replace(/\\approx/gi, '≈');
+    s = s.replace(/\\equiv/gi, '≡');
+    s = s.replace(/\\sim/gi, '∼');
     s = s.replace(/\\neq/gi, '≠');
-    s = s.replace(/\\le/gi, '≤');
-    s = s.replace(/\\ge/gi, '≥');
+    s = s.replace(/\\le\b|\\leq\b/gi, '≤');
+    s = s.replace(/\\ge\b|\\geq\b/gi, '≥');
     s = s.replace(/\\infty/gi, '∞');
     s = s.replace(/\\partial/gi, '∂');
+    s = s.replace(/\\nabla/gi, '∇');
+    s = s.replace(/\\degree|\^\\circ/gi, '°');
 
-    // 5. Greek letters
-    s = s.replace(/\\alpha/gi, 'α');
-    s = s.replace(/\\beta/gi, 'β');
-    s = s.replace(/\\gamma/gi, 'γ');
-    s = s.replace(/\\delta/gi, 'δ');
-    s = s.replace(/\\theta/gi, 'θ');
-    s = s.replace(/\\pi/gi, 'π');
-    s = s.replace(/\\sigma/gi, 'σ');
-    s = s.replace(/\\omega/gi, 'ω');
+    // 9. Arrows & Logic
+    s = s.replace(/\\iff\b|\\Leftrightarrow\b/gi, '⇔');
+    s = s.replace(/\\implies\b|\\Rightarrow\b/gi, '⇒');
+    s = s.replace(/\\Leftarrow\b/gi, '⇐');
+    s = s.replace(/\\to\b|\\rightarrow\b/gi, '→');
+    s = s.replace(/\\leftarrow\b/gi, '←');
+    s = s.replace(/\\forall\b/gi, '∀');
+    s = s.replace(/\\exists\b/gi, '∃');
+    s = s.replace(/\\in\b/gi, '∈');
+    s = s.replace(/\\notin\b/gi, '∉');
+    s = s.replace(/\\subset\b/gi, '⊂');
+    s = s.replace(/\\subseteq\b/gi, '⊆');
+    s = s.replace(/\\cup\b/gi, '∪');
+    s = s.replace(/\\cap\b/gi, '∩');
 
-    // 6. LaTeX spacing and structural commands
+    // 10. LaTeX Spacing & Formatting Wrappers
     s = s.replace(/\\,/g, ' ');
     s = s.replace(/\\;/g, ' ');
     s = s.replace(/\\:/g, ' ');
     s = s.replace(/\\!/g, '');
-    s = s.replace(/\\quad/g, ' ');
-    s = s.replace(/\\qquad/g, ' ');
+    s = s.replace(/\\quad/g, '   ');
+    s = s.replace(/\\qquad/g, '      ');
     s = s.replace(/\\left|\\right/gi, '');
+    s = s.replace(/\\mathbf\{([^}]+)\}/gi, '$1');
+    s = s.replace(/\\mathit\{([^}]+)\}/gi, '$1');
     s = s.replace(/\\text\{([^}]+)\}/gi, '$1');
 
-    // 7. Strip math mode dollar signs ($...$ or $$...$$)
+    // 11. Strip math mode dollar signs for plain speech/text
     s = s.replace(/\$\$([\s\S]*?)\$\$/g, '$1');
     s = s.replace(/\$([^$]+)\$/g, '$1');
+    
+    // 12. Strip any alternative LaTeX math block delimiters
+    s = s.replace(/\\\[([\s\S]*?)\\\]/g, '$1');
+    s = s.replace(/\\\(([\s\S]*?)\\\)/g, '$1');
+    
+    // 13. Aggressively strip any remaining stray $ signs to ensure pure text
+    s = s.replace(/\$/g, '');
 
-    return s;
+    return s.trim();
+  }
+
+  private static readonly REV_SUPER_MAP: Record<string, string> = {
+    '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4',
+    '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9',
+    '⁺': '+', '⁻': '-', '⁼': '=', '⁽': '(', '⁾': ')',
+    'ⁿ': 'n', 'ⁱ': 'i', 'ˣ': 'x', 'ʸ': 'y', 'ᶻ': 'z',
+    'ᵃ': 'a', 'ᵇ': 'b', 'ᶜ': 'c', 'ᵈ': 'd', 'ᵉ': 'e', 'ᶠ': 'f', 'ᵍ': 'g', 'ʰ': 'h',
+    'ʲ': 'j', 'ᵏ': 'k', 'ˡ': 'l', 'ᵐ': 'm', 'ᵒ': 'o', 'ᵖ': 'p', 'ʳ': 'r', 'ˢ': 's',
+    'ᵗ': 't', 'ᵘ': 'u', 'ᵛ': 'v', 'ʷ': 'w'
+  };
+
+  /**
+   * Cleans and normalizes LaTeX math expressions so KaTeX parses them without syntax errors.
+   * Converts Unicode math symbols (×, ², ³, ⁴, ·) and plain words inside formulas to valid LaTeX.
+   */
+  public static normalizeLatexForKatex(formula: string): string {
+    if (!formula) return '';
+
+    let f = formula;
+
+    // 1. Convert Unicode superscripts to ^{...} (e.g. 10²⁴ -> 10^{24})
+    f = f.replace(/([0-9a-zA-Z\)])([⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿⁱˣʸᶻᵃᵇᶜᵈᵉᶠᵍʰʲᵏˡᵐᵒᵖʳˢᵗᵘᵛʷ]+)/g, (_, base, exp) => {
+      const converted = exp.split('').map((ch: string) => this.REV_SUPER_MAP[ch] || ch).join('');
+      return `${base}^{${converted}}`;
+    });
+
+    // 2. Convert Unicode math operators to LaTeX equivalents
+    f = f.replace(/×\s*/g, '\\times ');
+    f = f.replace(/·\s*/g, '\\cdot ');
+    f = f.replace(/÷\s*/g, '\\div ');
+    f = f.replace(/±\s*/g, '\\pm ');
+    f = f.replace(/∓\s*/g, '\\mp ');
+    f = f.replace(/≠\s*/g, '\\neq ');
+    f = f.replace(/≤\s*/g, '\\le ');
+    f = f.replace(/≥\s*/g, '\\ge ');
+    f = f.replace(/≈\s*/g, '\\approx ');
+    f = f.replace(/∞/g, '\\infty ');
+    f = f.replace(/°/g, '^\\circ ');
+
+    // 3. Fix common phonetic terms in math (e.g. lamda -> \lambda)
+    f = f.replace(/\blamda\b/gi, '\\lambda');
+
+    return f;
   }
 
   /**
-   * Formats text specifically for Blackboard display card rendering.
+   * Formats text specifically for Blackboard display cards rendered via ReactMarkdown + KaTeX.
+   * Normalizes newlines, ensures LaTeX math notation is preserved and properly delimited with $ or $$,
+   * and converts loose/unwrapped math expressions into human-readable notation.
    */
   public static formatForBoard(text: string): string {
-    return this.formatForDisplay(text);
+    if (!text) return '';
+
+    // 1. Normalize all forms of newlines (/n, \\n, <br>)
+    let s = this.normalizeNewlines(text);
+
+    // 2. Remove board tags
+    s = s.replace(/\[BOARD(?:\s+ADD|\s+RESTORE)?\]/gi, '');
+    s = s.replace(/\[\/BOARD(?:\s+ADD|\s+RESTORE)?\]/gi, '');
+
+    // 3. Fix common typos in AI responses (e.g. "lamda" -> "\lambda")
+    s = s.replace(/\blamda\b/gi, '\\lambda');
+
+    // 4. Ensure standalone multi-line equations written with \[ ... \] are converted to $$ ... $$
+    s = s.replace(/\\\[([\s\S]*?)\\\]/g, (_, formula) => `$$\n${this.normalizeLatexForKatex(formula.trim())}\n$$`);
+
+    // 5. Ensure inline equations written with \( ... \) are converted to $ ... $
+    s = s.replace(/\\\(([\s\S]*?)\\\)/g, (_, formula) => `$${this.normalizeLatexForKatex(formula.trim())}$`);
+
+    // 6. Normalize existing $$ ... $$ blocks
+    s = s.replace(/\$\$([\s\S]*?)\$\$/g, (_, formula) => `$$${this.normalizeLatexForKatex(formula)}$$`);
+
+    // 7. Normalize existing $ ... $ blocks
+    s = s.replace(/\$([^\$\n]+)\$/g, (_, formula) => `$${this.normalizeLatexForKatex(formula)}$`);
+
+    // 8. Detect unwrapped equation blocks containing \frac, \sqrt, powers, or equals
+    // We split by existing $...$ and $$...$$ to only apply this to text OUTSIDE math blocks
+    const parts = s.split(/(\$\$[\s\S]*?\$\$|\$[^\$]+\$)/g);
+    for (let i = 0; i < parts.length; i++) {
+      // Even indices are outside math blocks
+      if (i % 2 === 0) {
+        let textPart = parts[i];
+        
+        // If line contains an equation with \frac or \sqrt
+        textPart = textPart.replace(/(?:^|\n)([a-zA-Z\\][a-zA-Z0-9_\^\s]*=\s*(?:\\frac|\\sqrt|[^$\n=]+)[^$\n]*)(?=\n|$)/g, (match, eq) => {
+          if (eq.includes('\\frac') || eq.includes('\\sqrt') || eq.includes('^') || eq.includes('×') || eq.includes('\\times') || eq.includes('\\lambda')) {
+            return `\n$$${this.normalizeLatexForKatex(eq.trim())}$$\n`;
+          }
+          return match;
+        });
+
+        // Convert standalone \frac{A}{B} to $\frac{A}{B}$
+        textPart = textPart.replace(/(\\frac\{[^}]+\}\{[^}]+\})/g, (_, frac) => `$${this.normalizeLatexForKatex(frac)}$`);
+
+        // Convert standalone \sqrt{A} to $\sqrt{A}$
+        textPart = textPart.replace(/(\\sqrt(?:\[[^\]]+\])?\{[^}]+\})/g, (_, sqrt) => `$${this.normalizeLatexForKatex(sqrt)}$`);
+
+        // Convert standalone Greek letters to $\lambda$, etc.
+        const greekPattern = /\\(lambda|Lambda|alpha|beta|gamma|Gamma|delta|Delta|epsilon|varepsilon|zeta|eta|theta|Theta|iota|kappa|mu|nu|xi|Xi|pi|Pi|rho|sigma|Sigma|tau|upsilon|Upsilon|phi|varphi|Phi|chi|psi|Psi|omega|Omega)\b/g;
+        textPart = textPart.replace(greekPattern, (match) => `$${match}$`);
+        
+        parts[i] = textPart;
+      }
+    }
+    s = parts.join('');
+    
+    // Clean up double wrapped $$...$$ inside $...$
+    s = s.replace(/\$\$(\$[^\$]+\$)\$\$/g, '$1');
+
+    return s;
   }
 }
+

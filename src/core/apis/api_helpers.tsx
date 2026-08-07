@@ -1,8 +1,8 @@
 import { showAlert } from '@/core/shared/alert';
 
-let rawApiUrl = process.env.NEXT_PUBLIC_API_URL;
+let rawApiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api/v1';
 
-// Sanitize URL to handle potential Vercel environment variable formatting typos (like missing "//" after the protocol)
+// Sanitize URL to handle potential formatting issues
 if (rawApiUrl) {
   rawApiUrl = rawApiUrl.trim();
   if (rawApiUrl.startsWith('http:') && !rawApiUrl.startsWith('http://')) {
@@ -14,7 +14,15 @@ if (rawApiUrl) {
   }
 }
 
-const API_URL = rawApiUrl;
+const API_URL = rawApiUrl.replace(/\/+$/, '');
+
+export const formatApiUrl = (url: string): string => {
+  if (url.startsWith('http://') || url.startsWith('https://')) {
+    return url;
+  }
+  const cleanUrl = url.startsWith('/') ? url : `/${url}`;
+  return `${API_URL}${cleanUrl}`;
+};
 
 export interface AxiosProgressEvent {
   loaded: number;
@@ -35,6 +43,7 @@ export class ApiError extends Error {
   status: number;
   url: string;
   data: any;
+  response?: { status: number; data: any };
 
   constructor(message: string, status: number, url: string, data?: any) {
     super(message);
@@ -42,6 +51,7 @@ export class ApiError extends Error {
     this.status = status;
     this.url = url;
     this.data = data;
+    this.response = { status, data };
   }
 }
 
@@ -84,6 +94,8 @@ const uploadRequestWithXHR = async <T,>(
     if (!config.headers || !Object.keys(config.headers).some(k => k.toLowerCase() === 'ngrok-skip-browser-warning')) {
       xhr.setRequestHeader('ngrok-skip-browser-warning', 'true');
     }
+    // CSRF protection header
+    xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
 
     if (config.onUploadProgress && xhr.upload) {
       xhr.upload.onprogress = (event) => {
@@ -205,9 +217,7 @@ const request = async <T,>(
   config?: AxiosRequestConfig,
   isRetry = false
 ): Promise<T> => {
-  const fullUrl = url.startsWith('http://') || url.startsWith('https://') 
-    ? url 
-    : `${API_URL}${url}`;
+  const fullUrl = formatApiUrl(url);
 
   // If onUploadProgress is specified, route through our XMLHttpRequest helper
   if (config?.onUploadProgress) {
@@ -229,6 +239,9 @@ const request = async <T,>(
   if (!headers.has('ngrok-skip-browser-warning')) {
     headers.set('ngrok-skip-browser-warning', 'true');
   }
+
+  // CSRF protection header
+  headers.set('X-Requested-With', 'XMLHttpRequest');
 
   const fetchOptions: RequestInit = {
     method,
@@ -362,11 +375,13 @@ export const deleteRequest = async <T,>(url: string, config?: AxiosRequestConfig
 };
 
 export const postStreamRequest = async (url: string, data?: unknown, signal?: AbortSignal, isRetry = false): Promise<Response> => {
-  const response = await fetch(`${API_URL}${url}`, {
+  const fullUrl = formatApiUrl(url);
+  const response = await fetch(fullUrl, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
       'ngrok-skip-browser-warning': 'true',
+      'X-Requested-With': 'XMLHttpRequest',
     },
     body: data ? JSON.stringify(data) : undefined,
     credentials: 'include',

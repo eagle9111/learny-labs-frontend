@@ -118,14 +118,15 @@ export async function downloadImagesAsPdf(
         <style>
           @page {
             size: A4 portrait;
-            margin: 15mm;
+            margin: 0;
           }
           body {
             font-family: system-ui, -apple-system, sans-serif;
             margin: 0;
-            padding: 0;
+            padding: 15mm;
             background: #ffffff;
             color: #111827;
+            box-sizing: border-box;
           }
           .page {
             page-break-after: always;
@@ -133,8 +134,8 @@ export async function downloadImagesAsPdf(
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            min-height: 85vh;
-            padding: 20px 0;
+            min-height: calc(100vh - 30mm);
+            padding: 0;
             box-sizing: border-box;
           }
           .page:last-child {
@@ -197,44 +198,26 @@ export async function downloadDiagramsAsPdf(
         <style>
           @page {
             size: A4 portrait;
-            margin: 15mm;
+            margin: 0;
           }
           body {
             font-family: system-ui, -apple-system, sans-serif;
             margin: 0;
-            padding: 0;
+            padding: 15mm;
             background: #ffffff;
             color: #111827;
+            box-sizing: border-box;
           }
           .diagram-card {
             page-break-after: always;
-            margin-bottom: 24px;
-            padding: 20px;
-            border: 1px solid #e5e7eb;
-            border-radius: 12px;
+            margin-bottom: 32px;
+            padding: 0;
+            border: none;
             box-sizing: border-box;
             background: #ffffff;
           }
           .diagram-card:last-child {
             page-break-after: avoid;
-          }
-          .diagram-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            border-bottom: 1px solid #f3f4f6;
-            padding-bottom: 12px;
-            margin-bottom: 16px;
-          }
-          .badge {
-            display: inline-block;
-            padding: 4px 12px;
-            border-radius: 100px;
-            font-size: 13px;
-            font-weight: 700;
-            background: #f3f4f6;
-            color: #111827;
-            border: 1px solid #e5e7eb;
           }
           .content {
             overflow: auto;
@@ -264,9 +247,6 @@ export async function downloadDiagramsAsPdf(
           .map(
             (card) => `
           <div class="diagram-card">
-            <div class="diagram-header">
-              <span class="badge">${escapeHtml(card.title)}</span>
-            </div>
             <div class="content">
               ${card.htmlContent}
             </div>

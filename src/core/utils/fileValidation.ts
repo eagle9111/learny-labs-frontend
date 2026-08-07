@@ -45,39 +45,62 @@ export const validateFile = (file: File): string | null => {
   return null; // Valid
 };
 
-export const validatePdfPageCount = async (file: File): Promise<string | null> => {
-  if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
-    return null;
-  }
-  try {
-    const arrayBuffer = await file.arrayBuffer();
-    const text = new TextDecoder('latin1').decode(arrayBuffer);
-    
-    const countMatches = text.match(/\/Count\s+(\d+)/g);
-    let maxPagesFound = 0;
-    if (countMatches) {
-      for (const match of countMatches) {
-        const num = parseInt(match.replace(/[^0-9]/g, ''), 10);
-        if (num > maxPagesFound) {
-          maxPagesFound = num;
+export const MAX_CHARS_PER_PAGE = 3000;
+export const MAX_DOCUMENT_CHARS = MAX_DOCUMENT_PAGES * MAX_CHARS_PER_PAGE;
+
+export const validateDocumentLength = async (file: File): Promise<string | null> => {
+  const cleanName = file.name.length > 28 ? `${file.name.substring(0, 25)}...` : file.name;
+
+  if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
+    try {
+      const arrayBuffer = await file.arrayBuffer();
+      const text = new TextDecoder('latin1').decode(arrayBuffer);
+      
+      const countMatches = text.match(/\/Count\s+(\d+)/g);
+      let maxPagesFound = 0;
+      if (countMatches) {
+        for (const match of countMatches) {
+          const num = parseInt(match.replace(/[^0-9]/g, ''), 10);
+          if (num > maxPagesFound) {
+            maxPagesFound = num;
+          }
         }
       }
-    }
-    
-    if (maxPagesFound === 0) {
-      const pageMatches = text.match(/\/Type\s*\/Page\b/g);
-      if (pageMatches) {
-        maxPagesFound = pageMatches.length;
+      
+      if (maxPagesFound === 0) {
+        const pageMatches = text.match(/\/Type\s*\/Page\b/g);
+        if (pageMatches) {
+          maxPagesFound = pageMatches.length;
+        }
       }
-    }
 
-    if (maxPagesFound > MAX_DOCUMENT_PAGES) {
-      const cleanName = file.name.length > 28 ? `${file.name.substring(0, 25)}...` : file.name;
-      return `"${cleanName}" exceeds the limit of ${MAX_DOCUMENT_PAGES} pages (${maxPagesFound} pages found).`;
+      if (maxPagesFound > MAX_DOCUMENT_PAGES) {
+        return `"${cleanName}" exceeds the limit of ${MAX_DOCUMENT_PAGES} pages (${maxPagesFound} pages found).`;
+      }
+    } catch (err) {
+      // Fallback to backend validation
     }
-  } catch (err) {
-    // If client-side parsing fails, fallback to backend validation
+    return null;
   }
+
+  // Text-based files
+  if (
+    ['text/markdown', 'text/csv', 'application/csv', 'text/plain', 'application/json'].includes(file.type) ||
+    file.name.toLowerCase().match(/\.(txt|md|csv|json)$/)
+  ) {
+    try {
+      const text = await file.text();
+      if (text.length > MAX_DOCUMENT_CHARS) {
+        const estPages = Math.floor(text.length / MAX_CHARS_PER_PAGE) + 1;
+        return `"${cleanName}" exceeds the length limit. Estimated ${estPages} pages. Max allowed is ${MAX_DOCUMENT_PAGES} pages.`;
+      }
+    } catch (err) {
+      // Fallback to backend validation
+    }
+    return null;
+  }
+
+  // DOCX files will be validated by the backend (which parses the XML)
   return null;
 };
 

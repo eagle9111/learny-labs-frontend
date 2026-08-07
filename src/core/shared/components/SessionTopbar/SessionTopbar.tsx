@@ -1,7 +1,6 @@
 import React from 'react';
-import { useAuthStore } from '@/core/store/authStore';
-import { LogOut, ArrowLeft } from 'lucide-react';
-import { DropdownMenu } from '../DropdownMenu/DropdownMenu';
+import { ArrowLeft } from 'lucide-react';
+import { UserProfileMenu } from '@/features/user_profile/components/UserProfileMenu/UserProfileMenu';
 import styles from './SessionTopbar.module.css';
 
 interface SessionTopbarProps {
@@ -12,9 +11,6 @@ interface SessionTopbarProps {
 }
 
 export const SessionTopbar: React.FC<SessionTopbarProps> = ({ title, subtitle, actions, onBack }) => {
-  const user = useAuthStore((state) => state.user);
-  const logoutUser = useAuthStore((state) => state.logoutUser);
-
   return (
     <div className={styles.topbar}>
       <div className={styles.titleSection}>
@@ -38,31 +34,7 @@ export const SessionTopbar: React.FC<SessionTopbarProps> = ({ title, subtitle, a
       <div className={styles.actionsSection}>
         {actions}
         
-        {user && (
-          <DropdownMenu 
-            trigger={
-              <div className={styles.profileContainer}>
-                <div className={styles.profileMeta}>
-                  {user.pic ? (
-                    <img src={user.pic} alt="Profile" className={styles.profilePic} />
-                  ) : (
-                    <div className={styles.profilePicFallback}>
-                      {user.full_name?.charAt(0).toUpperCase() || 'U'}
-                    </div>
-                  )}
-                </div>
-              </div>
-            }
-            items={[
-              { 
-                label: 'Log out', 
-                icon: <LogOut size={16} />,
-                danger: true, 
-                onClick: logoutUser 
-              }
-            ]}
-          />
-        )}
+        <UserProfileMenu />
       </div>
     </div>
   );

@@ -49,11 +49,11 @@ enum SttState {
 }
 
 // Minimum confidence threshold to accept a Web Speech result (0–1 scale)
-const MIN_CONFIDENCE = 0.35;
+const MIN_CONFIDENCE = 0.0;
 // Duration (ms) after AI stops speaking to keep dropping STT results (residual echo)
-const COOLDOWN_DURATION_MS = 900;
-// Silence timeout (ms) after last recognized speech to finalize user turn
-const TURN_SILENCE_MS = 1500;
+const COOLDOWN_DURATION_MS = 150;
+// Silence timeout (ms) after last recognized speech to finalize user turn (responsive voice turn-taking)
+const TURN_SILENCE_MS = 750;
 // Minimum character length to accept a final turn
 const MIN_TURN_LENGTH = 2;
 // VAD amplitude threshold for detecting speech
@@ -181,6 +181,10 @@ export class AudioRecorderService {
     }
   }
 
+  // Deduplication guard to prevent duplicate speech sends
+  private lastSentText: string = '';
+  private lastSentTime: number = 0;
+
   // --- STT Buffer Management ---
 
   private accumulatedFinalText: string = '';
@@ -215,7 +219,7 @@ export class AudioRecorderService {
     // Small delay to let Chrome clean up the previous session
     setTimeout(() => {
       this.ensureSpeechRecognitionRunning();
-    }, 100);
+    }, 50);
   }
 
   public ensureSpeechRecognitionRunning(): void {
@@ -250,9 +254,24 @@ export class AudioRecorderService {
       this.lastSpokenText = '';
       this.accumulatedFinalText = '';
 
-      if (finalText && finalText.length >= MIN_TURN_LENGTH && onTurnComplete) {
+      // Immediately abort recognition to prevent trailing duplicate events from browser buffer
+      this.abortSpeechRecognition();
+
+      const now = Date.now();
+      const isDuplicate = finalText === this.lastSentText && (now - this.lastSentTime < 1200);
+
+      if (finalText && finalText.length >= MIN_TURN_LENGTH && !isDuplicate && onTurnComplete) {
+        this.lastSentText = finalText;
+        this.lastSentTime = now;
         onTurnComplete(finalText);
       }
+
+      // Re-arm recognition cleanly for next user turn if still in listening state
+      setTimeout(() => {
+        if (this.isRecording && !this.isMuted && !this.isSystemPaused && this.sttState === SttState.LISTENING) {
+          this.ensureSpeechRecognitionRunning();
+        }
+      }, 60);
     };
 
     // Subscribe to AI audio playback to drive state transitions
@@ -265,13 +284,13 @@ export class AudioRecorderService {
       if (isPlaying) {
         this.transitionTo(SttState.SUPPRESSED);
       } else if (this.sttState === SttState.SUPPRESSED) {
-        // Debounce transition to COOLDOWN by 400ms to handle micro-gaps between streaming audio chunks
+        // Fast transition to COOLDOWN (100ms) so user can respond immediately after AI finishes
         this.suppressDebounceTimer = setTimeout(() => {
           this.suppressDebounceTimer = null;
           if (this.sttState === SttState.SUPPRESSED && !audioPlayerService.getIsPlaying()) {
             this.transitionTo(SttState.COOLDOWN);
           }
-        }, 400);
+        }, 100);
       }
     });
 
@@ -404,26 +423,22 @@ export class AudioRecorderService {
           }
 
           let interimTranscript = '';
-          let hasLowConfidence = false;
 
           for (let i = event.resultIndex; i < event.results.length; i++) {
             const res = event.results[i];
-            if (res.isFinal) {
-              // Confidence filter: reject low-confidence finals (likely background/echo bleed)
-              if (res[0].confidence > 0 && res[0].confidence < MIN_CONFIDENCE) {
-                console.log(`[STT] Rejected low-confidence result (${(res[0].confidence * 100).toFixed(0)}%): "${res[0].transcript.trim()}"`);
-                hasLowConfidence = true;
-                continue;
-              }
-              this.accumulatedFinalText += ' ' + res[0].transcript;
-            } else {
-              interimTranscript += res[0].transcript;
-            }
-          }
+            const transcript = res[0]?.transcript || '';
+            if (!transcript.trim()) continue;
 
-          // If all results were low-confidence, skip entirely
-          if (hasLowConfidence && !this.accumulatedFinalText.trim() && !interimTranscript.trim()) {
-            return;
+            if (res.isFinal) {
+              const currentTrimmed = this.accumulatedFinalText.trim();
+              const toAdd = transcript.trim();
+              // Prevent duplicate phrase repetition within the same accumulation
+              if (!currentTrimmed.endsWith(toAdd)) {
+                this.accumulatedFinalText = (this.accumulatedFinalText ? `${this.accumulatedFinalText} ${toAdd}` : toAdd).trim();
+              }
+            } else {
+              interimTranscript = (interimTranscript ? `${interimTranscript} ${transcript.trim()}` : transcript.trim()).trim();
+            }
           }
 
           const combinedLiveText = `${this.accumulatedFinalText} ${interimTranscript}`.trim();
@@ -434,7 +449,7 @@ export class AudioRecorderService {
               this.onInterimTranscript(combinedLiveText);
             }
 
-            // Reset silence timer
+            // Reset silence timer with optimized responsive timeout
             if (this.speechSilenceTimer) clearTimeout(this.speechSilenceTimer);
             this.speechSilenceTimer = setTimeout(() => {
               triggerTurnComplete();

@@ -7,7 +7,8 @@ import {
   deleteDocumentAPI as deleteDocumentApi, 
   updateSession as updateSessionApi,
   fetchSessionActiveBoardItemsAPI as fetchSessionActiveBoardItemsApi,
-  triggerSessionIdlePingAPI
+  triggerSessionIdlePingAPI,
+  completeSessionAPI
 } from '@/core/services/session.service';
 import { Session, SessionTranscript, SessionBoardNote, ProjectDocument } from '@/core/interfaces/session.interface';
 
@@ -32,6 +33,9 @@ export const classroomApiService = {
   },
   triggerSessionIdlePing: async (id: string): Promise<unknown> => {
     return await triggerSessionIdlePingAPI(id);
+  },
+  completeSession: async (id: string): Promise<unknown> => {
+    return await completeSessionAPI(id);
   },
   deleteDocument: async (documentId: string): Promise<unknown> => {
     return await deleteDocumentApi(documentId);

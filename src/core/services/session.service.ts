@@ -57,6 +57,10 @@ export const updateSession = async (id: string, payload: Record<string, unknown>
   return patchRequest<Session, Record<string, unknown>>(`/sessions/${id}`, payload);
 };
 
+export const completeSessionAPI = async (id: string): Promise<unknown> => {
+  return postRequest<unknown, undefined>(`/sessions/${id}/complete`);
+};
+
 export const deleteDocumentAPI = async (documentId: string): Promise<unknown> => {
   return deleteRequest<unknown>(`/documents/${documentId}`);
 };

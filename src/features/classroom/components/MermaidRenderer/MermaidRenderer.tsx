@@ -43,8 +43,6 @@ export const MermaidRenderer: React.FC<MermaidRendererProps> = ({ content }) => 
           containerRef.current.innerHTML = svg;
         }
       } catch (e) {
-        console.error("Failed to render Mermaid diagram:", e);
-        
         // Clean up stranded elements left in the document body by Mermaid upon error
         const strandedElement = document.getElementById('d' + id);
         if (strandedElement) {
@@ -55,7 +53,8 @@ export const MermaidRenderer: React.FC<MermaidRendererProps> = ({ content }) => 
         document.querySelectorAll('svg[id^="dmermaid-"]').forEach(el => el.remove());
 
         if (containerRef.current) {
-          containerRef.current.innerHTML = `<div class="${styles.error}">Invalid diagram format</div>`;
+          // Gracefully hide the error from the user's board
+          containerRef.current.innerHTML = `<div style="text-align: center; padding: 20px; color: var(--color-text-secondary); font-size: 0.85rem; opacity: 0.7;">Visual unavailable</div>`;
         }
       }
     };

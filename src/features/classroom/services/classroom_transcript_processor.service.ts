@@ -12,7 +12,7 @@ export class ClassroomTranscriptProcessorService {
       const sender = t.sender === 'user' ? 'user' : 'ai';
       const last = grouped[grouped.length - 1];
       const cleanT = t.text ? t.text.trim() : '';
-      if (!cleanT) continue;
+      if (!cleanT || cleanT.startsWith('[SESSION_') || cleanT.startsWith('[SYSTEM EVENT')) continue;
 
       if (last && last.sender === sender) {
         const needsSpace = !last.text.endsWith(' ') && !cleanT.startsWith(' ');

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Outfit, Plus_Jakarta_Sans, Inter, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
+import 'katex/dist/katex.min.css';
 import { AuthInitializer } from '@/core/auth/AuthInitializer';
 import { AuthGuard } from '@/core/guards/AuthGuard/AuthGuard';
 import { AppLayout } from '@/core/shared/components/AppLayout/AppLayout';

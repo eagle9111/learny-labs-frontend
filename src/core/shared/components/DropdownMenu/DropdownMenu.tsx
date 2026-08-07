@@ -3,14 +3,15 @@ import { useState, useRef, useEffect, ReactNode } from 'react';
 import styles from './DropdownMenu.module.css';
 
 export interface DropdownItem {
-  label: string;
+  label?: string;
   icon?: ReactNode;
-  onClick: () => void;
+  onClick?: () => void;
   danger?: boolean;
+  separator?: boolean;
 }
 
 export interface DropdownMenuProps {
-  trigger: ReactNode;
+  trigger: ReactNode | ((isOpen: boolean) => ReactNode);
   items: DropdownItem[];
 }
 
@@ -32,24 +33,30 @@ export const DropdownMenu = ({ trigger, items }: DropdownMenuProps) => {
   return (
     <div className={styles.container} ref={menuRef}>
       <div onClick={() => setIsOpen(!isOpen)} className={styles.triggerWrapper}>
-        {trigger}
+        {typeof trigger === 'function' ? trigger(isOpen) : trigger}
       </div>
       
       {isOpen && (
         <div className={styles.menu}>
-          {items.map((item, index) => (
-            <button
-              key={index}
-              className={`${styles.item} ${item.danger ? styles.danger : ''}`}
-              onClick={() => {
-                item.onClick();
-                setIsOpen(false);
-              }}
-            >
-              {item.icon && <span className={styles.itemIcon}>{item.icon}</span>}
-              <span className={styles.itemLabel}>{item.label}</span>
-            </button>
-          ))}
+          {items.map((item, index) => {
+            if (item.separator) {
+              return <div key={`sep-${index}`} className={styles.separator} />;
+            }
+            
+            return (
+              <button
+                key={index}
+                className={`${styles.item} ${item.danger ? styles.danger : ''}`}
+                onClick={() => {
+                  item.onClick?.();
+                  setIsOpen(false);
+                }}
+              >
+                {item.icon && <span className={styles.itemIcon}>{item.icon}</span>}
+                <span className={styles.itemLabel}>{item.label}</span>
+              </button>
+            );
+          })}
         </div>
       )}
     </div>

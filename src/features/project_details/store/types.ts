@@ -1,6 +1,7 @@
-import { Project, TutorPersona, TutorLanguage, PriorKnowledgeLevel, TokenManagementLevel } from '@/core/interfaces/session.interface';
+import { Project, TutorPersona, TutorLanguage, PriorKnowledgeLevel, TokenManagementLevel, AgentMode } from '@/core/interfaces/session.interface';
 import { SessionOptions } from '@/core/interfaces/session-ui.interface';
 import { AnalyzerOptionsResponse } from '../services/project_details_api.service';
+import { VoiceOption } from '../services/voices_api.service';
 
 export interface CoreSlice {
   project: Project | null;
@@ -10,6 +11,7 @@ export interface CoreSlice {
   setIsSaving: (isSaving: boolean) => void;
   sessionOptions: SessionOptions | null;
   analyzerOptions: AnalyzerOptionsResponse | null;
+  availableVoices: VoiceOption[];
   fetchOptions: () => Promise<void>;
 }
 
@@ -31,19 +33,23 @@ export interface TitleSlice {
 
 export interface OverviewSlice {
   editedTutorPersona: TutorPersona;
+  editedAgentMode: AgentMode;
   editedLanguage: TutorLanguage;
   editedPriorKnowledge: PriorKnowledgeLevel;
   editedTutorVoice: string;
   editedMaxTokens: TokenManagementLevel;
   editedPingTimeout: number | string;
   editedSessionTimeout: number | string;
+  editedVadInterruption: boolean;
   setEditedTutorPersona: (persona: TutorPersona) => void;
+  setEditedAgentMode: (mode: AgentMode) => void;
   setEditedLanguage: (lang: TutorLanguage) => void;
   setEditedPriorKnowledge: (pk: PriorKnowledgeLevel) => void;
   setEditedTutorVoice: (voice: string) => void;
   setEditedMaxTokens: (tokens: TokenManagementLevel) => void;
   setEditedPingTimeout: (timeout: number | string) => void;
   setEditedSessionTimeout: (timeout: number | string) => void;
+  setEditedVadInterruption: (enabled: boolean) => void;
   saveOverview: () => Promise<void>;
   cancelOverviewEdit: () => void;
 }
