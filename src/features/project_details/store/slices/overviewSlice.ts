@@ -1,6 +1,6 @@
 import { StateCreator } from 'zustand';
 import { OverviewSlice, ProjectDetailsState } from '../types';
-import { TutorPersona, TutorLanguage, PriorKnowledgeLevel, TokenManagementLevel, AgentMode } from '@/core/interfaces/session.interface';
+import { TutorPersona, TutorLanguage, PriorKnowledgeLevel, TokenManagementLevel } from '@/core/interfaces/session.interface';
 import { projectDetailsApiService } from '../../services/project_details_api.service';
 import { showAlert } from '@/core/shared/alert';
 
@@ -11,7 +11,6 @@ export const createOverviewSlice: StateCreator<
   OverviewSlice
 > = (set, get) => ({
   editedTutorPersona: TutorPersona.ENCOURAGING,
-  editedAgentMode: AgentMode.NORMAL,
   editedLanguage: TutorLanguage.ENGLISH,
   editedPriorKnowledge: PriorKnowledgeLevel.NONE,
   editedTutorVoice: "MALE",
@@ -20,7 +19,6 @@ export const createOverviewSlice: StateCreator<
   editedSessionTimeout: 100,
   editedVadInterruption: true,
   setEditedTutorPersona: (p) => set({ editedTutorPersona: p }),
-  setEditedAgentMode: (m) => set({ editedAgentMode: m }),
   setEditedLanguage: (l) => {
     const { availableVoices } = get();
     const langMap: Record<string, string> = {
@@ -43,13 +41,12 @@ export const createOverviewSlice: StateCreator<
   setEditedSessionTimeout: (timeout) => set({ editedSessionTimeout: timeout }),
   setEditedVadInterruption: (enabled) => set({ editedVadInterruption: enabled }),
   saveOverview: async () => {
-    const { project, editedTutorPersona, editedAgentMode, editedLanguage, editedPriorKnowledge, editedTutorVoice, editedMaxTokens, editedPingTimeout, editedSessionTimeout, editedVadInterruption, updateProjectInState } = get();
+    const { project, editedTutorPersona, editedLanguage, editedPriorKnowledge, editedTutorVoice, editedMaxTokens, editedPingTimeout, editedSessionTimeout, editedVadInterruption, updateProjectInState } = get();
     if (!project) return;
     set({ isSaving: true });
     try {
       const updated = await projectDetailsApiService.updateProject(project.id, {
         tutor_persona: editedTutorPersona,
-        agent_mode: editedAgentMode,
         language: editedLanguage,
         prior_knowledge: editedPriorKnowledge,
         tutor_voice: editedTutorVoice,
@@ -68,7 +65,6 @@ export const createOverviewSlice: StateCreator<
     const { project } = get();
     set({
       editedTutorPersona: project?.tutor_persona || TutorPersona.ENCOURAGING,
-      editedAgentMode: project?.agent_mode || AgentMode.NORMAL,
       editedLanguage: project?.language || TutorLanguage.ENGLISH,
       editedPriorKnowledge: project?.prior_knowledge || PriorKnowledgeLevel.NONE,
       editedTutorVoice: project?.tutor_voice || "MALE",

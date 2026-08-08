@@ -11,7 +11,6 @@ interface UseAutoPauseProps {
   transcripts: TranscriptMessage[];
   pingTimeoutSeconds?: number;
   sessionTimeoutSeconds?: number;
-  agentMode?: string;
 }
 
 export const useAutoPause = ({
@@ -21,7 +20,6 @@ export const useAutoPause = ({
   transcripts,
   pingTimeoutSeconds = 20,
   sessionTimeoutSeconds = 100,
-  agentMode = 'normal',
 }: UseAutoPauseProps) => {
   const [isPaused, setIsPaused] = useState(false);
   const [idleWarningTime, setIdleWarningTime] = useState<number | null>(null);
@@ -95,7 +93,7 @@ export const useAutoPause = ({
     const now = Date.now();
     const alreadyElapsed = now - idleStartRef.current;
 
-    const pingDelayMs = agentMode === 'auto' ? 150 : pingTimeoutSeconds * 1000;
+    const pingDelayMs = pingTimeoutSeconds * 1000;
     const warningDelayMs = Math.max(0, (sessionTimeoutSeconds - 10) * 1000);
 
     // Schedule ping (if not already sent)

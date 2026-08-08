@@ -15,6 +15,7 @@ import { micMuteToolService } from '../services/tools/mic_mute_tool.service';
 import { aiVoiceMuteToolService } from '../services/tools/ai_voice_mute_tool.service';
 import { sessionEndToolService } from '../services/tools/session_end_tool.service';
 import { aiCutoffToolService } from '../services/tools/ai_cutoff_tool.service';
+import { useTokenBudget } from '@/core/hooks/useTokenBudget';
 
 export const useClassroom = (sessionId: string) => {
   const router = useRouter();
@@ -37,6 +38,21 @@ export const useClassroom = (sessionId: string) => {
   const [hasPastTranscripts, setHasPastTranscripts] = useState(false);
   const hasSentInitialGreeting = useRef(false);
   const [isUserSpeaking, setIsUserSpeaking] = useState(false);
+  const { isLocked, resetCountdownFormatted } = useTokenBudget();
+  const [isTokenLimitExceeded, setIsTokenLimitExceeded] = useState(false);
+
+  useEffect(() => {
+    if (isLocked) {
+      setIsTokenLimitExceeded(true);
+    }
+  }, [isLocked]);
+
+  useEffect(() => {
+    const unsubscribe = classroomService.subscribeTokenLimit(() => {
+      setIsTokenLimitExceeded(true);
+    });
+    return () => unsubscribe();
+  }, []);
 
   useEffect(() => {
     const unsubscribe = audioRecorderService.subscribeSpeechState((speaking) => {
@@ -77,7 +93,6 @@ export const useClassroom = (sessionId: string) => {
     pingTimeoutSeconds,
     sessionTimeoutSeconds,
     vadInterruptionEnabled,
-    agentMode,
     fetchDocuments,
     addDocument,
     removeDocument
@@ -99,8 +114,7 @@ export const useClassroom = (sessionId: string) => {
     isCompleted,
     transcripts,
     pingTimeoutSeconds,
-    sessionTimeoutSeconds,
-    agentMode
+    sessionTimeoutSeconds
   });
 
   const endSession = useCallback(() => {
@@ -234,6 +248,17 @@ export const useClassroom = (sessionId: string) => {
   const sendUserMessageRef = useRef(sendUserMessage);
   sendUserMessageRef.current = sendUserMessage;
 
+  const handleExitTokenLimit = useCallback(() => {
+    audioRecorderService.stop();
+    audioPlayerService.cleanup();
+    classroomService.cleanup();
+    if (projectId) {
+      router.push(`/sessions/${projectId}`);
+    } else {
+      router.push('/');
+    }
+  }, [projectId, router]);
+
   return {
     state: {
       aiState,
@@ -249,6 +274,8 @@ export const useClassroom = (sessionId: string) => {
       pingMs,
       isPaused,
       isCompleted,
+      isTokenLimitExceeded,
+      resetCountdownFormatted,
       sessionName,
       projectId,
       gradeLevel,
@@ -270,6 +297,7 @@ export const useClassroom = (sessionId: string) => {
       addDocument,
       removeDocument,
       endSession,
+      handleExitTokenLimit,
       interruptAi,
       setAiState,
       resumeSession,

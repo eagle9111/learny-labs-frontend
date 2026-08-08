@@ -2,15 +2,17 @@
 
 import React from 'react';
 import { useRouter } from 'next/navigation';
-import { Plus } from 'lucide-react';
+import { Plus, Lock } from 'lucide-react';
 import { useSessionsDashboard } from '../../hooks/useSessionsDashboard';
 import { Navbar } from '@/core/shared/components/Navbar/Navbar';
 import { SessionCard, AddProjectCard } from '../../components/SessionCard/SessionCard';
 import { getProjectSlug } from '@/core/utils/slug';
+import { useTokenBudget } from '@/core/hooks/useTokenBudget';
 import styles from './SessionsDashboardScreen.module.css';
 
 export const SessionsDashboardScreen: React.FC = () => {
   const router = useRouter();
+  const { isLocked } = useTokenBudget();
   const { state } = useSessionsDashboard();
   const { projects, isLoading } = state;
 
@@ -23,8 +25,15 @@ export const SessionsDashboardScreen: React.FC = () => {
           {/* Page header row — title on mobile + New Project button */}
           <div className={styles.header}>
             <h2 className={styles.pageTitle}>Projects</h2>
-            <button className={styles.newProjectBtn} onClick={() => router.push('/sessions/new')}>
-              <Plus size={16} />
+            <button
+              className={styles.newProjectBtn}
+              onClick={() => {
+                if (!isLocked) router.push('/sessions/new');
+              }}
+              disabled={isLocked}
+              title={isLocked ? 'Daily token credit limit reached.' : 'New Project'}
+            >
+              {isLocked ? <Lock size={16} /> : <Plus size={16} />}
               <span>New Project</span>
             </button>
           </div>
@@ -42,7 +51,11 @@ export const SessionsDashboardScreen: React.FC = () => {
                   onClick={() => router.push(`/sessions/${getProjectSlug(project)}`)}
                 />
               ))}
-              <AddProjectCard onClick={() => router.push('/sessions/new')} />
+              <AddProjectCard
+                onClick={() => {
+                  if (!isLocked) router.push('/sessions/new');
+                }}
+              />
             </div>
           )}
         </div>

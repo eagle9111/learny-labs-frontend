@@ -13,9 +13,10 @@ export interface DropdownItem {
 export interface DropdownMenuProps {
   trigger: ReactNode | ((isOpen: boolean) => ReactNode);
   items: DropdownItem[];
+  header?: ReactNode;
 }
 
-export const DropdownMenu = ({ trigger, items }: DropdownMenuProps) => {
+export const DropdownMenu = ({ trigger, items, header }: DropdownMenuProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -38,6 +39,7 @@ export const DropdownMenu = ({ trigger, items }: DropdownMenuProps) => {
       
       {isOpen && (
         <div className={styles.menu}>
+          {header && <div className={styles.menuHeader}>{header}</div>}
           {items.map((item, index) => {
             if (item.separator) {
               return <div key={`sep-${index}`} className={styles.separator} />;

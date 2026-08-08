@@ -1,23 +1,30 @@
 import { useState, useCallback } from 'react';
 import { SessionImage, SessionDiagram } from '@/core/interfaces/session.interface';
-import { fetchSessionImages, fetchSessionDiagrams, deleteSessionImage, deleteBatchSessionImages } from '@/core/services/session.service';
+import { fetchSessionImages, fetchSessionDiagrams, fetchSessionSimulations, deleteSessionImage, deleteBatchSessionImages } from '@/core/services/session.service';
 import { showAlert } from '@/core/shared/alert';
 
 interface UseSessionMediaResult {
   images: SessionImage[];
   diagrams: SessionDiagram[];
+  simulations: SessionDiagram[];
   isLoadingImages: boolean;
   isLoadingDiagrams: boolean;
+  isLoadingSimulations: boolean;
   isLoadingMoreImages: boolean;
   isLoadingMoreDiagrams: boolean;
+  isLoadingMoreSimulations: boolean;
   hasMoreImages: boolean;
   hasMoreDiagrams: boolean;
+  hasMoreSimulations: boolean;
   imageTotal: number;
   diagramTotal: number;
+  simulationTotal: number;
   imagePage: number;
   diagramPage: number;
+  simulationPage: number;
   loadImages: (sessionId: string, page?: number, append?: boolean) => Promise<void>;
   loadDiagrams: (sessionId: string, contentType?: string, page?: number, append?: boolean) => Promise<void>;
+  loadSimulations: (sessionId: string, page?: number, append?: boolean) => Promise<void>;
   removeImage: (sessionId: string, imageId: string) => Promise<boolean>;
   removeBatchImages: (sessionId: string, imageIds: string[]) => Promise<boolean>;
 }
@@ -25,20 +32,27 @@ interface UseSessionMediaResult {
 export const useSessionMedia = (): UseSessionMediaResult => {
   const [images, setImages] = useState<SessionImage[]>([]);
   const [diagrams, setDiagrams] = useState<SessionDiagram[]>([]);
+  const [simulations, setSimulations] = useState<SessionDiagram[]>([]);
   
   const [isLoadingImages, setIsLoadingImages] = useState(false);
   const [isLoadingDiagrams, setIsLoadingDiagrams] = useState(false);
+  const [isLoadingSimulations, setIsLoadingSimulations] = useState(false);
+
   const [isLoadingMoreImages, setIsLoadingMoreImages] = useState(false);
   const [isLoadingMoreDiagrams, setIsLoadingMoreDiagrams] = useState(false);
+  const [isLoadingMoreSimulations, setIsLoadingMoreSimulations] = useState(false);
   
   const [hasMoreImages, setHasMoreImages] = useState(false);
   const [hasMoreDiagrams, setHasMoreDiagrams] = useState(false);
+  const [hasMoreSimulations, setHasMoreSimulations] = useState(false);
   
   const [imageTotal, setImageTotal] = useState(0);
   const [diagramTotal, setDiagramTotal] = useState(0);
+  const [simulationTotal, setSimulationTotal] = useState(0);
 
   const [imagePage, setImagePage] = useState(1);
   const [diagramPage, setDiagramPage] = useState(1);
+  const [simulationPage, setSimulationPage] = useState(1);
 
   const loadImages = useCallback(async (sessionId: string, page = 1, append = false) => {
     if (!sessionId) {
@@ -106,6 +120,39 @@ export const useSessionMedia = (): UseSessionMediaResult => {
     }
   }, []);
 
+  const loadSimulations = useCallback(async (sessionId: string, page = 1, append = false) => {
+    if (!sessionId) {
+      setSimulations([]);
+      setHasMoreSimulations(false);
+      setSimulationTotal(0);
+      return;
+    }
+
+    if (append) {
+      setIsLoadingMoreSimulations(true);
+    } else {
+      setIsLoadingSimulations(true);
+    }
+
+    try {
+      const res = await fetchSessionSimulations(sessionId, page, 10);
+      if (append) {
+        setSimulations((prev) => [...prev, ...(res.items || [])]);
+      } else {
+        setSimulations(res.items || []);
+      }
+      setHasMoreSimulations(res.has_more);
+      setSimulationTotal(res.total);
+      setSimulationPage(page);
+    } catch {
+      showAlert.error('Failed to load simulations.');
+      if (!append) setSimulations([]);
+    } finally {
+      setIsLoadingSimulations(false);
+      setIsLoadingMoreSimulations(false);
+    }
+  }, []);
+
   const removeImage = useCallback(async (sessionId: string, imageId: string): Promise<boolean> => {
     try {
       await deleteSessionImage(sessionId, imageId);
@@ -135,18 +182,25 @@ export const useSessionMedia = (): UseSessionMediaResult => {
   return {
     images,
     diagrams,
+    simulations,
     isLoadingImages,
     isLoadingDiagrams,
+    isLoadingSimulations,
     isLoadingMoreImages,
     isLoadingMoreDiagrams,
+    isLoadingMoreSimulations,
     hasMoreImages,
     hasMoreDiagrams,
+    hasMoreSimulations,
     imageTotal,
     diagramTotal,
+    simulationTotal,
     imagePage,
     diagramPage,
+    simulationPage,
     loadImages,
     loadDiagrams,
+    loadSimulations,
     removeImage,
     removeBatchImages,
   };

@@ -2,6 +2,7 @@ import { ConnectionStatus, AIState, TranscriptMessage } from '../interfaces/clas
 import { BoardContentType, BoardPriority } from '../interfaces/board-grid.interface';
 import { audioPlayerService } from './audio_player.service';
 import { postStreamRequest } from '@/core/apis/api_helpers';
+import { showAlert } from '@/core/shared/alert';
 
 type StatusListener = (status: ConnectionStatus, pingMs: number) => void;
 type StateListener = (aiState: AIState) => void;
@@ -93,7 +94,6 @@ class ClassroomService {
               if (data.type === 'transcript' && data.sender === 'ai' && data.text) {
                 fullResponseText += data.text + ' ';
               } else if (data.type === 'audio' && data.audioContent) {
-                console.log('[TTS] Using Piper Neural TTS (Server generated) for chunk.');
                 audioPlayerService.playBase64Audio(data.audioContent);
               }
               this.handleServerEvent(data);
@@ -106,6 +106,10 @@ class ClassroomService {
     } catch (err: any) {
       if (err.name === 'AbortError') {
         console.log('[ClassroomService] Chat request aborted.');
+      } else if (err.status === 429 || err.message?.includes('429')) {
+        console.warn('[ClassroomService] Daily token budget reached (HTTP 429).');
+        this.notifyTokenLimitListeners();
+        this.notifyStateListeners(AIState.LISTENING);
       } else {
         console.error('[ClassroomService] Stream chat error:', err);
         this.updateStatus('disconnected', 0);
@@ -158,7 +162,6 @@ class ClassroomService {
             try {
               const data = JSON.parse(dataStr);
               if (data.type === 'audio' && data.audioContent) {
-                console.log('[TTS] Using Piper Neural TTS (Server generated) for chunk.');
                 audioPlayerService.playBase64Audio(data.audioContent);
               }
               this.handleServerEvent(data);
@@ -209,10 +212,21 @@ class ClassroomService {
     } else if (data.type === 'turn_complete') {
       this.notifyStateListeners(AIState.LISTENING);
     } else if (data.type === 'transcript' && data.text) {
+      const cleanText = data.text.replace(/<intent\b[^>]*>[\s\S]*?<\/intent>/gi, '').trim();
+      if (!cleanText) return;
+      if (
+        cleanText.startsWith('[SESSION_') ||
+        cleanText.startsWith('[SYSTEM EVENT') ||
+        cleanText.startsWith('[SIMULATION CREATED]') ||
+        cleanText.startsWith('[BOARD ADD]') ||
+        cleanText.startsWith('[BOARD RESTORE]') ||
+        cleanText.startsWith('[Visual Rendered:')
+      ) return;
+
       const msg: TranscriptMessage = {
         id: `${Date.now()}-${Math.random()}`,
         sender: data.sender === 'user' ? 'user' : 'ai',
-        text: data.text,
+        text: cleanText,
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         isInterim: false
       };
@@ -299,6 +313,19 @@ class ClassroomService {
 
   private notifyBoardGridListeners(data: { action?: 'clear' | 'remove' | 'add'; id?: string; content?: string; content_type?: BoardContentType; priority?: BoardPriority; title?: string; description?: string }): void {
     this.boardGridListeners.forEach((fn) => fn(data));
+  }
+
+  private tokenLimitListeners: Set<() => void> = new Set();
+
+  public subscribeTokenLimit(listener: () => void): () => void {
+    this.tokenLimitListeners.add(listener);
+    return () => {
+      this.tokenLimitListeners.delete(listener);
+    };
+  }
+
+  private notifyTokenLimitListeners(): void {
+    this.tokenLimitListeners.forEach((fn) => fn());
   }
 
   private notifyStudentIntentListeners(data: { understanding: string; state: string; insight: string }): void {

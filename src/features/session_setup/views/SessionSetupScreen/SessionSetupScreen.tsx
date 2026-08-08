@@ -2,12 +2,13 @@
 
 import React from 'react';
 import { useRouter } from 'next/navigation';
-import { Loader2, ArrowRight, ArrowLeft, Sparkles } from 'lucide-react';
+import { Loader2, ArrowRight, ArrowLeft, Sparkles, Lock } from 'lucide-react';
 import { useSessionSetup } from '../../hooks/useSessionSetup';
 import { Navbar } from '@/core/shared/components/Navbar/Navbar';
 import { Select } from '@/core/shared/components/Select/Select';
 import { Project } from '@/core/interfaces/session.interface';
 import { TutorLanguage, TutorPersona, PriorKnowledgeLevel } from '@/core/interfaces/session.interface';
+import { useTokenBudget } from '@/core/hooks/useTokenBudget';
 import styles from './SessionSetupScreen.module.css';
 
 interface SessionSetupScreenProps {
@@ -17,6 +18,7 @@ interface SessionSetupScreenProps {
 
 export const SessionSetupScreen: React.FC<SessionSetupScreenProps> = ({ editSession, onClose }) => {
   const router = useRouter();
+  const { isLocked } = useTokenBudget();
   const { state, actions } = useSessionSetup(editSession, onClose);
 
   return (
@@ -168,12 +170,18 @@ export const SessionSetupScreen: React.FC<SessionSetupScreenProps> = ({ editSess
                   type="submit" 
                   form="setup-form"
                   className={`${styles.navButton} ${styles.btnPrimary}`}
-                  disabled={state.isLoading}
+                  disabled={state.isLoading || isLocked}
+                  title={isLocked ? 'Daily token credit limit reached.' : 'Create Project'}
                 >
                   {state.isLoading ? (
                     <>
                       <Loader2 className="animate-spin" size={16} />
                       Creating Project...
+                    </>
+                  ) : isLocked ? (
+                    <>
+                      <Lock size={16} />
+                      Create Project
                     </>
                   ) : (
                     'Create Project'

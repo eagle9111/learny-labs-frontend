@@ -28,7 +28,6 @@ export const useClassroomTimer = ({ sessionId, aiState, status, onMaxTimeReached
   const [pingTimeoutSeconds, setPingTimeoutSeconds] = useState<number>(20);
   const [sessionTimeoutSeconds, setSessionTimeoutSeconds] = useState<number>(100);
   const [vadInterruptionEnabled, setVadInterruptionEnabled] = useState<boolean>(true);
-  const [agentMode, setAgentMode] = useState<string>('normal');
 
   const lastActiveTimestampRef = useRef<number>(Date.now());
   const isUserSpeakingRef = useRef<boolean>(false);
@@ -90,7 +89,6 @@ export const useClassroomTimer = ({ sessionId, aiState, status, onMaxTimeReached
                 if (projectData.ping_timeout_seconds !== undefined) setPingTimeoutSeconds(projectData.ping_timeout_seconds);
                 if (projectData.session_timeout_seconds !== undefined) setSessionTimeoutSeconds(projectData.session_timeout_seconds);
                 if (projectData.vad_interruption !== undefined) setVadInterruptionEnabled(projectData.vad_interruption);
-                if (projectData.agent_mode) setAgentMode(projectData.agent_mode);
                 
                 // Map language to BCP47 code
                 const langMap: Record<string, string> = {
@@ -224,7 +222,6 @@ export const useClassroomTimer = ({ sessionId, aiState, status, onMaxTimeReached
     removeDocument,
     pingTimeoutSeconds,
     sessionTimeoutSeconds,
-    vadInterruptionEnabled,
-    agentMode
+    vadInterruptionEnabled
   };
 };

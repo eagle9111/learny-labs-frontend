@@ -2,7 +2,7 @@ import React from 'react';
 import { Settings2, Pencil, Check, X, User, Globe, Brain, Layers } from 'lucide-react';
 import { useProjectDetailsStore } from '../../../store/projectDetailsStore';
 import { ProjectDetailsFormatterService } from '../../../services/project_details_formatter.service';
-import { TutorPersona, TutorLanguage, PriorKnowledgeLevel, AgentMode } from '@/core/interfaces/session.interface';
+import { TutorPersona, TutorLanguage, PriorKnowledgeLevel } from '@/core/interfaces/session.interface';
 import { Select } from '@/core/shared/components/Select/Select';
 import { InfoTooltip } from '@/core/shared/components/InfoTooltip/InfoTooltip';
 import styles from '../../ProjectViews.module.css';
@@ -29,9 +29,6 @@ export const ProjectConfigurationSection: React.FC<ProjectConfigurationSectionPr
 
   const editedTutorPersona = useProjectDetailsStore(s => s.editedTutorPersona);
   const setEditedTutorPersona = useProjectDetailsStore(s => s.setEditedTutorPersona);
-  
-  const editedAgentMode = useProjectDetailsStore(s => s.editedAgentMode);
-  const setEditedAgentMode = useProjectDetailsStore(s => s.setEditedAgentMode);
   
   const editedLanguage = useProjectDetailsStore(s => s.editedLanguage);
   const setEditedLanguage = useProjectDetailsStore(s => s.setEditedLanguage);

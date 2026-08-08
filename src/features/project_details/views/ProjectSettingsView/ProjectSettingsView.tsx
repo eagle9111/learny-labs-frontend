@@ -4,7 +4,6 @@ import { useProjectDetailsStore } from '../../store/projectDetailsStore';
 import { ProjectConfigurationSection } from './components/ProjectConfigurationSection';
 import { PersonalizationSection } from './components/PersonalizationSection';
 import { DangerZoneSection } from './components/DangerZoneSection';
-import { AgentModeSection } from './components/AgentModeSection';
 import styles from '../ProjectViews.module.css';
 
 export const ProjectSettingsView = () => {
@@ -44,13 +43,6 @@ export const ProjectSettingsView = () => {
     <div className={styles.tabContent}>
       <div className={styles.pageContainer}>
         
-        <AgentModeSection
-          editingField={editingField}
-          handleStartEdit={handleStartEdit}
-          handleSaveOverview={handleSaveOverview}
-          cancelEdit={cancelEdit}
-        />
-
         <ProjectConfigurationSection
           editingField={editingField}
           handleStartEdit={handleStartEdit}

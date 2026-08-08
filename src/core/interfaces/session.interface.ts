@@ -19,11 +19,6 @@ export enum TutorPersona {
   SOCRATIC = 'socratic',
 }
 
-export enum AgentMode {
-  NORMAL = 'normal',
-  AUTO = 'auto',
-}
-
 export enum TokenManagementLevel {
   SHORT = 'short',
   MEDIUM = 'medium',
@@ -45,7 +40,6 @@ export interface Project {
   prior_knowledge: PriorKnowledgeLevel;
   language: TutorLanguage;
   tutor_persona?: TutorPersona;
-  agent_mode: AgentMode;
   
   subject?: string;
   grade_level?: string;
@@ -122,6 +116,7 @@ export enum DiagramContentType {
   GRAPH = 'graph',
   DIAGRAM = 'diagram',
   DRAWING = 'drawing',
+  SIMULATION = 'simulation',
 }
 
 export interface SessionImage {

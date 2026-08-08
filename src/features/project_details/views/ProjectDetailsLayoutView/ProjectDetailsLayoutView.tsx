@@ -2,18 +2,20 @@
 
 import React, { useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
-import { Loader2, LayoutDashboard, MessageSquare, Settings2, Pencil, Check, X, Files, Plus, Image, Workflow, PieChart } from 'lucide-react';
+import { Loader2, LayoutDashboard, MessageSquare, Settings2, Pencil, Check, X, Files, Plus, Image, Workflow, PieChart, Lock, Atom } from 'lucide-react';
 import { SideNav, SideNavItem } from '@/core/shared/components/SideNav/SideNav';
 import { useProjectDetailsStore } from '../../store/projectDetailsStore';
 import { Navbar } from '@/core/shared/components/Navbar/Navbar';
 import { InfoTooltip } from '@/core/shared/components/InfoTooltip/InfoTooltip';
 import { SessionFileDropzone } from '@/features/session_setup/components/SessionFileDropzone/SessionFileDropzone';
 import { getProjectSlug } from '@/core/utils/slug';
+import { useTokenBudget } from '@/core/hooks/useTokenBudget';
 import styles from '../ProjectViews.module.css';
 
 export const ProjectDetailsLayoutView = ({ children }: { children: React.ReactNode }) => {
   const router = useRouter();
   const pathname = usePathname();
+  const { isLocked, resetCountdownFormatted } = useTokenBudget();
   const project = useProjectDetailsStore((state) => state.project);
 
   const isEditingTitle = useProjectDetailsStore(s => s.isEditingTitle);
@@ -87,6 +89,12 @@ export const ProjectDetailsLayoutView = ({ children }: { children: React.ReactNo
           path: `/sessions/${slug}/media/diagrams`,
           label: 'Diagrams',
           icon: <Workflow size={16} />
+        },
+        {
+          id: 'media-simulations',
+          path: `/sessions/${slug}/media/simulations`,
+          label: 'Simulations',
+          icon: <Atom size={16} />
         }
       ]
     },
@@ -160,15 +168,22 @@ export const ProjectDetailsLayoutView = ({ children }: { children: React.ReactNo
             <button
               className={styles.startLearningBtn}
               onClick={() => {
-                if ((project.sessions?.length || 0) >= 10) return;
+                if (isLocked || (project.sessions?.length || 0) >= 10) return;
                 setNewSessionName(`Session ${(project.sessions?.length || 0) + 1}`);
                 setNewSessionTime(15);
                 setIsNewSessionModalOpen(true);
               }}
-              disabled={(project.sessions?.length || 0) >= 10}
-              title={(project.sessions?.length || 0) >= 10 ? "Project session limit reached (max 10 sessions)" : "Start a new tutoring chat session"}
+              disabled={(project.sessions?.length || 0) >= 10 || isLocked}
+              title={
+                isLocked
+                  ? 'Daily token credit limit reached.'
+                  : (project.sessions?.length || 0) >= 10
+                  ? 'Project session limit reached (max 10 sessions)'
+                  : 'Start a new tutoring chat session'
+              }
             >
-              <Plus size={16} /> <span className={styles.startLearningText}>New Session</span>
+              {isLocked ? <Lock size={16} /> : <Plus size={16} />}{' '}
+              <span className={styles.startLearningText}>New Session</span>
             </button>
           </div>
         }
@@ -293,10 +308,17 @@ export const ProjectDetailsLayoutView = ({ children }: { children: React.ReactNo
                 <button
                   type="submit"
                   className={`${styles.modalButton} ${styles.modalButtonPrimary}`}
-                  disabled={isCreatingSession || !newSessionName.trim() || !newSessionGoal.trim()}
+                  disabled={isCreatingSession || !newSessionName.trim() || !newSessionGoal.trim() || isLocked}
+                  title={isLocked ? 'Daily token credit limit reached.' : 'Create Session'}
                 >
                   <span className={styles.modalBtnIcon}>
-                    {isCreatingSession ? <Loader2 size={16} className="animate-spin" /> : <Plus size={16} />}
+                    {isCreatingSession ? (
+                      <Loader2 size={16} className="animate-spin" />
+                    ) : isLocked ? (
+                      <Lock size={16} />
+                    ) : (
+                      <Plus size={16} />
+                    )}
                     {isCreatingSession ? 'Creating...' : 'Create Session'}
                   </span>
                 </button>

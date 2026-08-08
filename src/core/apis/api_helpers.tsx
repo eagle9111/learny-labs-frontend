@@ -1,5 +1,7 @@
 import { showAlert } from '@/core/shared/alert';
 
+export { showAlert };
+
 let rawApiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api/v1';
 
 // Sanitize URL to handle potential formatting issues
@@ -434,7 +436,9 @@ export const postStreamRequest = async (url: string, data?: unknown, signal?: Ab
   }
 
   if (!response.ok) {
-    throw new Error(`HTTP stream request failed with status: ${response.status}`);
+    const err = new Error(`HTTP stream request failed with status: ${response.status}`);
+    (err as any).status = response.status;
+    throw err;
   }
   
   return response;

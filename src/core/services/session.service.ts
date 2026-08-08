@@ -154,5 +154,15 @@ export const fetchSessionDiagrams = async (
   );
 };
 
+export const fetchSessionSimulations = async (
+  id: string,
+  page = 1,
+  pageSize = 10
+): Promise<PaginatedSessionDiagramsResponse> => {
+  return getRequest<PaginatedSessionDiagramsResponse>(
+    `/sessions/${id}/media/simulations?page=${page}&page_size=${pageSize}`
+  );
+};
+
 
 

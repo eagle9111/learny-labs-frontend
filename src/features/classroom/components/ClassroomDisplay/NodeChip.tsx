@@ -8,6 +8,7 @@ import {
   Binary,
   FileText,
   Maximize2,
+  Sparkles,
   Plus,
   X
 } from 'lucide-react';
@@ -23,6 +24,8 @@ interface NodeChipProps {
 
 const renderContentTypeIcon = (type: BoardContentType) => {
   switch (type) {
+    case 'simulation':
+      return <Sparkles className={styles.nodeIconSvg} size={18} />;
     case 'json_table':
       return <Table2 className={styles.nodeIconSvg} size={18} />;
     case 'json_chart':

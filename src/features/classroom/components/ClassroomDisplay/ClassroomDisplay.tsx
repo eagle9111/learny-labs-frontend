@@ -4,6 +4,7 @@ import { JsonTableRenderer } from '../JsonTableRenderer/JsonTableRenderer';
 import { JsonChartRenderer } from '../JsonChartRenderer/JsonChartRenderer';
 import { JsonQuizRenderer } from '../JsonQuizRenderer/JsonQuizRenderer';
 import { MermaidRenderer } from '../MermaidRenderer/MermaidRenderer';
+import { SimulationRenderer } from '../SimulationRenderer/SimulationRenderer';
 import { GridItemTypewriter } from './GridItemTypewriter';
 import { NodeModal } from './NodeModal';
 import { ClassroomDisplayProps } from './interfaces/classroom-display.interface';
@@ -118,6 +119,10 @@ export const ClassroomDisplay: React.FC<ClassroomDisplayProps> = ({
                       <JsonQuizRenderer jsonString={item.content} />
                     ) : item.contentType === 'mermaid_diagram' ? (
                       <MermaidRenderer content={item.content} />
+                    ) : item.contentType === 'simulation' ? (
+                      <div className={styles.simulationCardWrapper}>
+                        <SimulationRenderer content={item.content} mode="compact" />
+                      </div>
                     ) : (
                       <GridItemTypewriter text={item.content} />
                     )}

@@ -25,8 +25,16 @@ export class AudioPlayerService {
   constructor() {
     if (typeof window !== 'undefined') {
       const unlockAudio = () => {
-        if (this.audioContext && this.audioContext.state === 'suspended') {
-          this.audioContext.resume().catch(() => {});
+        if (this.audioContext) {
+          if (this.audioContext.state === 'suspended') {
+            this.audioContext.resume().catch(() => {});
+          }
+          if (this.audioContext.state === 'running') {
+            window.removeEventListener('pointerdown', unlockAudio);
+            window.removeEventListener('keydown', unlockAudio);
+            window.removeEventListener('click', unlockAudio);
+            window.removeEventListener('touchstart', unlockAudio);
+          }
         }
       };
       window.addEventListener('pointerdown', unlockAudio, { passive: true });

@@ -11,6 +11,7 @@ import { ClassroomLoader } from '../../components/ClassroomLoader/ClassroomLoade
 import { ClassroomDisplay } from '../../components/ClassroomDisplay/ClassroomDisplay';
 import { ClassroomTranscripts } from '../../components/ClassroomTranscripts/ClassroomTranscripts';
 import { SessionCompletedModal } from '../../components/SessionCompletedModal/SessionCompletedModal';
+import { TokenLimitModal } from '../../components/TokenLimitModal/TokenLimitModal';
 import { ClassroomHelpModal } from '../../components/ClassroomHelpModal/ClassroomHelpModal';
 import { SessionFileDropzone } from '@/features/session_setup/components/SessionFileDropzone/SessionFileDropzone';
 import styles from './ClassroomScreen.module.css';
@@ -21,6 +22,14 @@ export const ClassroomScreen: React.FC<ClassroomScreenProps> = ({ sessionId }) =
 
   return (
     <div className={styles.container}>
+      {/* Daily Token Limit Reached Modal */}
+      {state.isTokenLimitExceeded && (
+        <TokenLimitModal
+          countdownText={state.resetCountdownFormatted || '00h 00m 00s'}
+          onExit={actions.handleExitTokenLimit}
+        />
+      )}
+
       {/* Session Completed Popup Modal */}
       {state.isCompleted && (
         <SessionCompletedModal onReturn={actions.endSession} />

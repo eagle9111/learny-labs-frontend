@@ -1,4 +1,4 @@
-import { Project, TutorPersona, TutorLanguage, PriorKnowledgeLevel, TokenManagementLevel, AgentMode } from '@/core/interfaces/session.interface';
+import { Project, TutorPersona, TutorLanguage, PriorKnowledgeLevel, TokenManagementLevel } from '@/core/interfaces/session.interface';
 import { SessionOptions } from '@/core/interfaces/session-ui.interface';
 import { AnalyzerOptionsResponse } from '../services/project_details_api.service';
 import { VoiceOption } from '../services/voices_api.service';
@@ -33,7 +33,6 @@ export interface TitleSlice {
 
 export interface OverviewSlice {
   editedTutorPersona: TutorPersona;
-  editedAgentMode: AgentMode;
   editedLanguage: TutorLanguage;
   editedPriorKnowledge: PriorKnowledgeLevel;
   editedTutorVoice: string;
@@ -42,7 +41,6 @@ export interface OverviewSlice {
   editedSessionTimeout: number | string;
   editedVadInterruption: boolean;
   setEditedTutorPersona: (persona: TutorPersona) => void;
-  setEditedAgentMode: (mode: AgentMode) => void;
   setEditedLanguage: (lang: TutorLanguage) => void;
   setEditedPriorKnowledge: (pk: PriorKnowledgeLevel) => void;
   setEditedTutorVoice: (voice: string) => void;

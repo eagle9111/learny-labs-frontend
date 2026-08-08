@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
 import { useAuthStore } from '@/core/store/authStore';
 import { useRouter } from 'next/navigation';
-import { LogOut, ChevronDown } from 'lucide-react';
+import { LogOut, ChevronDown, User } from 'lucide-react';
 import { DropdownMenu } from '@/core/shared/components/DropdownMenu/DropdownMenu';
 import { UserProfileModal } from '../UserProfileModal/UserProfileModal';
+import { TokenArcAvatar, TokenBudgetHeaderCard } from '../TokenArcAvatar/TokenArcAvatar';
 import styles from './UserProfileMenu.module.css';
 
 export const UserProfileMenu = () => {
@@ -18,15 +19,13 @@ export const UserProfileMenu = () => {
     <>
       <div className={styles.profileSection}>
         <DropdownMenu 
+          header={<TokenBudgetHeaderCard />}
           trigger={(isOpen) => (
             <div className={styles.profileContainer}>
-              {user.pic ? (
-                <img src={user.pic} alt="Profile" className={styles.profilePic} />
-              ) : (
-                <div className={styles.profilePicFallback}>
-                  {user.full_name?.charAt(0).toUpperCase() || 'U'}
-                </div>
-              )}
+              <TokenArcAvatar
+                userPic={user.pic}
+                userName={user.full_name || 'User'}
+              />
               <div className={`${styles.chevronBadge} ${isOpen ? styles.chevronBadgeOpen : ''}`}>
                 <ChevronDown size={12} strokeWidth={3} />
               </div>
@@ -35,6 +34,7 @@ export const UserProfileMenu = () => {
           items={[
             { 
               label: 'Profile Settings', 
+              icon: <User size={16} />,
               onClick: () => setIsModalOpen(true) 
             },
             {

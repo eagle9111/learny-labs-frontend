@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -11,6 +12,7 @@ import { JsonTableRenderer } from '../JsonTableRenderer/JsonTableRenderer';
 import { JsonChartRenderer } from '../JsonChartRenderer/JsonChartRenderer';
 import { JsonQuizRenderer } from '../JsonQuizRenderer/JsonQuizRenderer';
 import { MermaidRenderer } from '../MermaidRenderer/MermaidRenderer';
+import { SimulationRenderer } from '../SimulationRenderer/SimulationRenderer';
 import { TextFormattingService } from '@/core/services/text_formatting.service';
 import styles from './ClassroomDisplay.module.css';
 
@@ -20,9 +22,29 @@ interface NodeModalProps {
 }
 
 export const NodeModal: React.FC<NodeModalProps> = ({ item, onClose }) => {
-  if (!item) return null;
+  const [mounted, setMounted] = useState(false);
 
-  return (
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (!item || !mounted) return null;
+
+  if (item.contentType === 'simulation') {
+    return createPortal(
+      <div className={styles.simulationModalOverlay} onClick={onClose}>
+        <div className={styles.simulationModalContainer} onClick={(e) => e.stopPropagation()}>
+          <button className={styles.simulationModalCloseBtn} onClick={onClose} title="Close full screen simulation">
+            <X size={20} />
+          </button>
+          <SimulationRenderer content={item.content} mode="full" />
+        </div>
+      </div>,
+      document.body
+    );
+  }
+
+  return createPortal(
     <div className={styles.nodeModalOverlay} onClick={onClose}>
       <div 
         className={styles.nodeModalContainer} 
@@ -75,6 +97,7 @@ export const NodeModal: React.FC<NodeModalProps> = ({ item, onClose }) => {
           )}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
