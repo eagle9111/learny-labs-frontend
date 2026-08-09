@@ -3,6 +3,8 @@ import { X, Bot, User, MessageSquare, Trash2, Send, BookOpen } from 'lucide-reac
 import { ClassroomTranscriptsProps } from './interfaces/classroom-transcripts.interface';
 import { useClassroomTranscripts } from './hooks/useClassroomTranscripts';
 import { TextFormattingService } from '@/core/services/text_formatting.service';
+import { ClassroomPipelinePill } from '../ClassroomPipelinePill/ClassroomPipelinePill';
+import appIcon from '@/assets/logo/learny_labs_icon.png';
 import styles from './ClassroomTranscripts.module.css';
 
 export const ClassroomTranscripts: React.FC<ClassroomTranscriptsProps> = ({
@@ -18,7 +20,7 @@ export const ClassroomTranscripts: React.FC<ClassroomTranscriptsProps> = ({
 
   if (!isOpen) return null;
 
-  const handleSubmitText = (e: React.FormEvent) => {
+  const handleSubmitText = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!inputText.trim() || !onSendUserMessage || isCompleted) return;
     onSendUserMessage(inputText.trim());
@@ -66,7 +68,7 @@ export const ClassroomTranscripts: React.FC<ClassroomTranscriptsProps> = ({
               className={`${styles.messageRow} ${item.sender === 'user' ? styles.userRow : styles.aiRow} ${item.isInterim ? styles.interimRow : ''}`}
             >
               <div className={styles.avatar}>
-                {item.sender === 'user' ? <User size={14} /> : <Bot size={14} />}
+                {item.sender === 'user' ? <User size={14} /> : <img src={appIcon.src} alt="AI" className={styles.aiIconImage} />}
               </div>
               <div className={styles.messageBubble}>
                 <div className={styles.senderName}>
@@ -86,6 +88,7 @@ export const ClassroomTranscripts: React.FC<ClassroomTranscriptsProps> = ({
             </div>
           ))
         )}
+        <ClassroomPipelinePill />
         <div ref={bottomRef} />
       </div>
 

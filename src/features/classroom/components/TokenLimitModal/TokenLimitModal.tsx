@@ -23,7 +23,7 @@ export const TokenLimitModal: React.FC<TokenLimitModalProps> = ({
         <h2 className={styles.title}>Daily Token Limit Reached</h2>
 
         <p className={styles.description}>
-          You have consumed your daily quota of AI token credits. Live tutoring and new session activity are paused until midnight.
+          You have consumed your daily quota of AI token credits. Live tutoring and new session activity are paused They will Reset In Few Hours.
         </p>
 
         <div className={styles.timerBadge}>

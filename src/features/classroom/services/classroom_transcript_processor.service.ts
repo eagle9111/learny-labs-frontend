@@ -1,5 +1,6 @@
 import { SessionTranscript } from '@/core/interfaces/session.interface';
 import { TranscriptMessage } from '../interfaces/classroom.interface';
+import { parseBoardAndCleanText } from '../utils/board_parser';
 
 export class ClassroomTranscriptProcessorService {
   public static groupSessionTranscripts(rawTranscripts: SessionTranscript[]): TranscriptMessage[] {
@@ -19,13 +20,32 @@ export class ClassroomTranscriptProcessorService {
         cleanT.startsWith('[SIMULATION CREATED]') ||
         cleanT.startsWith('[BOARD ADD]') ||
         cleanT.startsWith('[BOARD RESTORE]') ||
-        cleanT.startsWith('[Visual Rendered:')
+        cleanT.startsWith('[Visual Rendered:') ||
+        cleanT.startsWith('[QUIZ RESPONSE')
       ) continue;
 
-      if (last && last.sender === sender) {
-        const needsSpace = !last.text.endsWith(' ') && !cleanT.startsWith(' ');
-        last.text = `${last.text}${needsSpace ? ' ' : ''}${cleanT}`;
+      if (sender === 'ai') {
+        const { cleanText, boardText } = parseBoardAndCleanText(cleanT);
+        cleanT = cleanText || boardText || '';
+        
+        // Skip if still empty
+        if (!cleanT) continue;
+        
+        let msgType: 'conversation' | 'explanation' | 'combined' = 'conversation';
+        if (boardText) {
+          msgType = cleanText ? 'combined' : 'explanation';
+        }
+        
+        grouped.push({
+          id: t.id,
+          sender: sender,
+          text: cleanT,
+          timestamp: new Date(t.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          messageType: msgType,
+          explanation: boardText || undefined,
+        });
       } else {
+        if (!cleanT) continue;
         grouped.push({
           id: t.id,
           sender: sender,

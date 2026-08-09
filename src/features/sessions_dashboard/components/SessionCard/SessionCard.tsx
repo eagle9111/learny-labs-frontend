@@ -1,48 +1,20 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Plus, MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
-import { Project } from '@/core/interfaces/session.interface';
+import { MoreHorizontal, Pencil, Trash2, ArrowRight, Layers, Clock } from 'lucide-react';
+import { SessionCardProps } from './SessionCard.interface';
+import { getSubjectIcon, getLanguageLabel, getTimeAgo, getThemeClass } from '../../utils/card_helpers';
 import styles from './SessionCard.module.css';
 
-interface SessionCardProps {
-  project: Project;
-  onClick: () => void;
-  onEdit?: () => void;
-  onDelete?: () => void;
-}
-
-const getGradient = (name: string) => {
-  const gradients = [
-    'linear-gradient(135deg, #60a5fa 0%, #2563eb 100%)', // Bright Blue
-    'linear-gradient(135deg, #ff8a65 0%, #f4511e 100%)', // Bright Coral/Orange
-    'linear-gradient(135deg, #ffb74d 0%, #f57c00 100%)', // Bright Amber/Yellow
-    'linear-gradient(135deg, #c084fc 0%, #9333ea 100%)', // Bright Purple
-    'linear-gradient(135deg, #f472b6 0%, #db2777 100%)', // Pink
-    'linear-gradient(135deg, #34d399 0%, #059669 100%)', // Emerald Green
-    'linear-gradient(135deg, #22d3ee 0%, #0891b2 100%)', // Cyan
-  ];
-
-  let hash = 0;
-  for (let i = 0; i < name.length; i++) {
-    hash = name.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  const index = Math.abs(hash) % gradients.length;
-  return gradients[index];
-};
-
-const getInitials = (name: string) => {
-  if (!name) return '';
-  const words = name.trim().split(/\s+/);
-  const firstWord = words[0];
-  const secondWord = words[1] || '';
-  return secondWord ? (firstWord[0] + secondWord[0]) : firstWord[0];
-};
-
 export const SessionCard: React.FC<SessionCardProps> = ({ project, onClick, onEdit, onDelete }) => {
-  const initials = getInitials(project.name);
-  const gradient = getGradient(project.name);
-
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+
+  const themeClass = getThemeClass(project.name, project.subject, styles);
+  const IconComponent = getSubjectIcon(project.name, project.subject);
+  const languageLabel = getLanguageLabel(project.language);
+  const sessionCount = project.sessions?.length || 0;
+  const knowledgeLevel = project.prior_knowledge || 'beginner';
+  const displaySubject = project.subject || 'General Study';
+  const realTimeAgo = getTimeAgo(project.updated_at || project.created_at);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -77,30 +49,30 @@ export const SessionCard: React.FC<SessionCardProps> = ({ project, onClick, onEd
 
   return (
     <div className={styles.cardContainer} onClick={onClick}>
-      <div
-        className={styles.tile}
-        style={{ background: gradient }}
-      >
-        <span className={styles.initials}>{initials}</span>
+      {/* Header Banner */}
+      <div className={styles.cardBanner}>
+        <div className={styles.iconGroup}>
+          <div className={`${styles.iconBadge} ${themeClass}`}>
+            <IconComponent size={18} />
+          </div>
+          <span className={styles.subjectPill}>{displaySubject}</span>
+        </div>
 
         {(onEdit || onDelete) && (
           <div className={styles.menuContainer} ref={dropdownRef}>
-            <button
-              className={styles.menuButton}
-              onClick={handleMenuClick}
-            >
-              <MoreHorizontal size={20} />
+            <button className={styles.menuButton} onClick={handleMenuClick} title="Options">
+              <MoreHorizontal size={18} />
             </button>
             {isDropdownOpen && (
               <div className={styles.dropdownMenu}>
                 {onEdit && (
                   <button className={styles.dropdownItem} onClick={handleEditClick}>
-                    <Pencil size={14} /> Rename
+                    <Pencil size={13} /> Rename
                   </button>
                 )}
                 {onDelete && (
                   <button className={`${styles.dropdownItem} ${styles.dangerItem}`} onClick={handleDeleteClick}>
-                    <Trash2 size={14} /> Delete
+                    <Trash2 size={13} /> Delete
                   </button>
                 )}
               </div>
@@ -108,23 +80,31 @@ export const SessionCard: React.FC<SessionCardProps> = ({ project, onClick, onEd
           </div>
         )}
       </div>
-      <div className={styles.title}>{project.name}</div>
-    </div>
-  );
-};
 
-interface AddProjectCardProps {
-  onClick: () => void;
-}
+      {/* Card Body */}
+      <div className={styles.cardBody}>
+        <h3 className={styles.title}>{project.name}</h3>
 
-export const AddProjectCard: React.FC<AddProjectCardProps> = ({ onClick }) => {
-  return (
-    <div className={styles.cardContainer} onClick={onClick}>
-      <div className={styles.addTile}>
-        <Plus size={28} className={styles.addIcon} />
-        <span className={styles.addLabel}>New Project</span>
+        <div className={styles.metaRow}>
+          <span className={styles.metaPill}>
+            <Layers size={12} /> {sessionCount} {sessionCount === 1 ? 'session' : 'sessions'}
+          </span>
+          <span className={styles.langPill}>{languageLabel}</span>
+          <span className={styles.levelPill}>{knowledgeLevel}</span>
+        </div>
       </div>
-      <div className={styles.title}>New Project</div>
+
+      {/* Card Action Footer */}
+      <div className={styles.cardFooter}>
+        <div className={styles.footerLeft}>
+          <Clock size={13} />
+          <span>{realTimeAgo}</span>
+        </div>
+        <div className={styles.footerRight}>
+          <span>Open</span>
+          <ArrowRight size={14} className={styles.arrowIcon} />
+        </div>
+      </div>
     </div>
   );
 };

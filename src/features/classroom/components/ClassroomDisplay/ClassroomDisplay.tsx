@@ -39,6 +39,7 @@ export const ClassroomDisplay: React.FC<ClassroomDisplayProps> = ({
       onPointerUp={handlePointerUp}
     >
       {isCompleted ? (
+
         <div className={styles.pauseOverlay}>
           <div className={styles.pauseContent}>
             <h2>Session Completed</h2>

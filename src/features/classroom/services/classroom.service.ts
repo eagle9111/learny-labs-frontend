@@ -10,6 +10,16 @@ type TranscriptListener = (message: TranscriptMessage) => void;
 type AnalyzerListener = (data: { subject?: string; grade_level?: string }) => void;
 export type BoardGridListener = (data: { action?: 'clear' | 'remove' | 'add'; id?: string; content?: string; content_type?: BoardContentType; priority?: BoardPriority; title?: string; description?: string; width?: string; height?: string; }) => void;
 export type StudentIntentListener = (data: { understanding: string; state: string; insight: string }) => void;
+export type PipelineLogData = {
+  step: string;
+  tool_name?: string;
+  args?: any;
+  intent?: any;
+  label: string;
+  iconType: 'context' | 'thinking' | 'tool' | 'intent' | 'complete';
+};
+
+export type PipelineLogListener = (data: PipelineLogData) => void;
 
 class ClassroomService {
   private statusListeners: Set<StatusListener> = new Set();
@@ -19,6 +29,16 @@ class ClassroomService {
   private boardGridListeners: Set<BoardGridListener> = new Set();
   private studentIntentListeners: Set<StudentIntentListener> = new Set();
   private audioFallbackListeners: Set<(text: string) => void> = new Set();
+  private pipelineLogListeners: Set<PipelineLogListener> = new Set();
+
+  public subscribePipelineLog(listener: PipelineLogListener): () => void {
+    this.pipelineLogListeners.add(listener);
+    return () => this.pipelineLogListeners.delete(listener);
+  }
+
+  private notifyPipelineLogListeners(data: PipelineLogData): void {
+    this.pipelineLogListeners.forEach(l => l(data));
+  }
 
   public subscribeAudioFallback(listener: (text: string) => void): () => void {
     this.audioFallbackListeners.add(listener);
@@ -48,8 +68,6 @@ class ClassroomService {
   public async sendUserText(text: string): Promise<void> {
     if (!this.activeSessionId || !text.trim()) return;
 
-    this.notifyStateListeners(AIState.THINKING);
-
     // Abort any ongoing stream request first
     if (this.abortController) {
       this.abortController.abort();
@@ -57,9 +75,6 @@ class ClassroomService {
     this.abortController = new AbortController();
 
     try {
-      // The backend will now automatically use the project's saved tutor_voice setting.
-      // We pass undefined for gender, which will be overridden by the backend.
-
       const response = await postStreamRequest(
         `/classroom/${this.activeSessionId}/chat`,
         { message: text.trim() },
@@ -70,8 +85,6 @@ class ClassroomService {
       if (!reader) {
         throw new Error('Response body reader is unavailable');
       }
-
-      this.notifyStateListeners(AIState.SPEAKING);
 
       const decoder = new TextDecoder();
       let buffer = '';
@@ -94,11 +107,12 @@ class ClassroomService {
               if (data.type === 'transcript' && data.sender === 'ai' && data.text) {
                 fullResponseText += data.text + ' ';
               } else if (data.type === 'audio' && data.audioContent) {
+                this.notifyStateListeners(AIState.SPEAKING);
                 audioPlayerService.playBase64Audio(data.audioContent);
               }
               this.handleServerEvent(data);
             } catch (err) {
-              console.warn('Failed to parse SSE line JSON:', dataStr, err);
+              console.warn('[ClassroomService] Failed to parse SSE line:', dataStr, err);
             }
           }
         }
@@ -106,15 +120,22 @@ class ClassroomService {
     } catch (err: any) {
       if (err.name === 'AbortError') {
         console.log('[ClassroomService] Chat request aborted.');
-      } else if (err.status === 429 || err.message?.includes('429')) {
-        console.warn('[ClassroomService] Daily token budget reached (HTTP 429).');
-        this.notifyTokenLimitListeners();
-        this.notifyStateListeners(AIState.LISTENING);
-      } else {
-        console.error('[ClassroomService] Stream chat error:', err);
-        this.updateStatus('disconnected', 0);
-        this.notifyStateListeners(AIState.LISTENING);
+        return;
       }
+      if (err.status === 429) {
+        console.warn('[ClassroomService] Daily token budget reached (HTTP 429).');
+        // Handle token limit notification if implemented
+        return;
+      }
+      console.error('[ClassroomService] Stream chat error:', err);
+      const errMsg: TranscriptMessage = {
+        id: `${Date.now()}-${Math.random()}`,
+        sender: 'ai',
+        text: `*[System: ${err.message || 'AI service is temporarily resting due to high load. Please try again in a few minutes.'}]*`,
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        isInterim: false
+      };
+      this.notifyTranscriptListeners(errMsg);
     } finally {
       this.abortController = null;
     }
@@ -193,6 +214,8 @@ class ClassroomService {
   }
 
   private handleServerEvent(data: any): void {
+    if (!data || !data.type) return;
+
     if (data.type === 'error') {
       console.error('[ClassroomService] Received error event:', data.message);
       this.notifyStateListeners(AIState.LISTENING);
@@ -207,11 +230,21 @@ class ClassroomService {
       return;
     }
 
-    if (data.type === 'ai_state' && data.state) {
+    if (data.type === 'agent_pipeline_log') {
+      const logData = this.mapPipelineLogEvent(data);
+      if (logData) {
+        this.notifyPipelineLogListeners(logData);
+        // Pipeline events (except end) indicate AI is thinking
+        if (data.step !== 'pipeline_end') {
+          this.notifyStateListeners(AIState.THINKING);
+        }
+      }
+    } else if (data.type === 'ai_state' && data.state) {
       this.notifyStateListeners(data.state as AIState);
     } else if (data.type === 'turn_complete') {
       this.notifyStateListeners(AIState.LISTENING);
     } else if (data.type === 'transcript' && data.text) {
+      this.notifyStateListeners(AIState.SPEAKING);
       const cleanText = data.text.replace(/<intent\b[^>]*>[\s\S]*?<\/intent>/gi, '').trim();
       if (!cleanText) return;
       if (
@@ -241,6 +274,49 @@ class ClassroomService {
       this.notifyAudioFallbackListeners(data.text);
     }
   }
+
+  private mapPipelineLogEvent(data: any): PipelineLogData | null {
+    const step = data.step as string;
+
+    if (step === 'pipeline_start') {
+      return { step, label: 'Loading context...', iconType: 'context' };
+    } else if (step === 'thinking') {
+      return { step, label: 'Reasoning...', iconType: 'thinking' };
+    } else if (step === 'analyzing_intent') {
+      return { step, intent: data.intent, label: 'Analyzing comprehension...', iconType: 'intent' };
+    } else if (step === 'tool_exec') {
+      const toolName = data.tool_name as string;
+      const args = data.args;
+      let label: string;
+
+      if (toolName === 'manage_board_grid') {
+        const action = args?.action;
+        if (action === 'clear') label = 'Clearing board...';
+        else if (action === 'add') label = 'Updating board...';
+        else if (action === 'remove' || action === 'hide') label = 'Removing board item...';
+        else label = 'Managing board...';
+      } else if (toolName === 'render_simulation') {
+        label = 'Building simulation...';
+      } else if (toolName === 'search_web') {
+        label = 'Searching web...';
+      } else if (toolName === 'search_image') {
+        label = 'Finding visual reference...';
+      } else if (toolName === 'read_project_document') {
+        label = 'Reading document...';
+      } else if (toolName === 'read_board_item') {
+        label = 'Reviewing board item...';
+      } else {
+        label = `Executing ${toolName}...`;
+      }
+
+      return { step, tool_name: toolName, args, label, iconType: 'tool' };
+    } else if (step === 'pipeline_end') {
+      return { step, label: 'Response complete', iconType: 'complete' };
+    }
+
+    return null;
+  }
+
 
   public sendAudioChunk(buffer: ArrayBuffer): void {
     // Legacy support, stubbed for pure text/whisper pipeline integration in next task

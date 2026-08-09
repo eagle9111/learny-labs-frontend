@@ -1,125 +1,82 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
-import { Loader2, LayoutDashboard, MessageSquare, Settings2, Pencil, Check, X, Files, Plus, Image, Workflow, PieChart, Lock, Atom } from 'lucide-react';
-import { SideNav, SideNavItem } from '@/core/shared/components/SideNav/SideNav';
-import { useProjectDetailsStore } from '../../store/projectDetailsStore';
-import { Navbar } from '@/core/shared/components/Navbar/Navbar';
-import { InfoTooltip } from '@/core/shared/components/InfoTooltip/InfoTooltip';
-import { SessionFileDropzone } from '@/features/session_setup/components/SessionFileDropzone/SessionFileDropzone';
+import {
+  LayoutDashboard,
+  MessageSquare,
+  Image,
+  Workflow,
+  Atom,
+  PieChart,
+  Settings2,
+  Check,
+  Pencil,
+  Plus,
+  Files,
+  X,
+  Lock,
+} from 'lucide-react';
+import { useProjectDetailsStore } from '@/features/project_details/store/projectDetailsStore';
 import { getProjectSlug } from '@/core/utils/slug';
+import { SessionFileDropzone } from '@/features/session_setup/components/SessionFileDropzone/SessionFileDropzone';
+import { CreateSessionModal } from '@/features/project_details/components/CreateSessionModal/CreateSessionModal';
+import { InfoTooltip } from '@/core/shared/components/InfoTooltip/InfoTooltip';
+import { Navbar } from '@/core/shared/components/Navbar/Navbar';
 import { useTokenBudget } from '@/core/hooks/useTokenBudget';
 import styles from '../ProjectViews.module.css';
 
-export const ProjectDetailsLayoutView = ({ children }: { children: React.ReactNode }) => {
+export interface ProjectDetailsLayoutProps {
+  children: React.ReactNode;
+}
+
+export const ProjectDetailsLayoutView: React.FC<ProjectDetailsLayoutProps> = ({ children }) => {
   const router = useRouter();
   const pathname = usePathname();
-  const { isLocked, resetCountdownFormatted } = useTokenBudget();
-  const project = useProjectDetailsStore((state) => state.project);
+  const { isLocked } = useTokenBudget();
 
-  const isEditingTitle = useProjectDetailsStore(s => s.isEditingTitle);
-  const editedTitle = useProjectDetailsStore(s => s.editedTitle);
-  const isSaving = useProjectDetailsStore(s => s.isSaving);
-  const isDocsSidebarOpen = useProjectDetailsStore(s => s.isDocsSidebarOpen);
-  const documents = useProjectDetailsStore(s => s.documents);
-  const isNewSessionModalOpen = useProjectDetailsStore(s => s.isNewSessionModalOpen);
-  const newSessionName = useProjectDetailsStore(s => s.newSessionName);
-  const newSessionTime = useProjectDetailsStore(s => s.newSessionTime);
-  const newSessionGoal = useProjectDetailsStore(s => s.newSessionGoal);
-  const isCreatingSession = useProjectDetailsStore(s => s.isCreatingSession);
+  const project = useProjectDetailsStore((s) => s.project);
+  const isEditingTitle = useProjectDetailsStore((s) => s.isEditingTitle);
+  const editedTitle = useProjectDetailsStore((s) => s.editedTitle);
+  const isSaving = useProjectDetailsStore((s) => s.isSaving);
+  const isDocsSidebarOpen = useProjectDetailsStore((s) => s.isDocsSidebarOpen);
+  const documents = useProjectDetailsStore((s) => s.documents);
 
-  const setEditedTitle = useProjectDetailsStore(s => s.setEditedTitle);
-  const saveTitle = useProjectDetailsStore(s => s.saveTitle);
-  const cancelTitleEdit = useProjectDetailsStore(s => s.cancelTitleEdit);
-  const setIsEditingTitle = useProjectDetailsStore(s => s.setIsEditingTitle);
-  const setIsDocsSidebarOpen = useProjectDetailsStore(s => s.setIsDocsSidebarOpen);
-  const addDocument = useProjectDetailsStore(s => s.addDocument);
-  const removeDocument = useProjectDetailsStore(s => s.removeDocument);
-  const setNewSessionName = useProjectDetailsStore(s => s.setNewSessionName);
-  const setNewSessionTime = useProjectDetailsStore(s => s.setNewSessionTime);
-  const setIsNewSessionModalOpen = useProjectDetailsStore(s => s.setIsNewSessionModalOpen);
-  const createSession = useProjectDetailsStore(s => s.createSession);
-  const setNewSessionGoal = useProjectDetailsStore(s => s.setNewSessionGoal);
-  const fetchDocuments = useProjectDetailsStore(s => s.fetchDocuments);
+  const setIsEditingTitle = useProjectDetailsStore((s) => s.setIsEditingTitle);
+  const setEditedTitle = useProjectDetailsStore((s) => s.setEditedTitle);
+  const saveTitle = useProjectDetailsStore((s) => s.saveTitle);
+  const cancelTitleEdit = useProjectDetailsStore((s) => s.cancelTitleEdit);
+  const setIsDocsSidebarOpen = useProjectDetailsStore((s) => s.setIsDocsSidebarOpen);
+  const addDocument = useProjectDetailsStore((s) => s.addDocument);
+  const removeDocument = useProjectDetailsStore((s) => s.removeDocument);
 
-  const handleToggleDocs = async () => {
-    if (!isDocsSidebarOpen) {
-      const success = await fetchDocuments();
-      if (success) {
-        setIsDocsSidebarOpen(true);
-      }
-    } else {
-      setIsDocsSidebarOpen(false);
-    }
+  const [isNewSessionModalOpen, setIsNewSessionModalOpen] = useState(false);
+  const [newSessionName, setNewSessionName] = useState('');
+  const [newSessionTime, setNewSessionTime] = useState(15);
+
+  const handleToggleDocs = () => {
+    setIsDocsSidebarOpen(!isDocsSidebarOpen);
   };
 
   if (!project) return null;
   const slug = getProjectSlug(project);
   const isMediaPage = pathname.includes('/transcripts') || pathname.includes('/media/');
-  const [isSideNavOpen, setIsSideNavOpen] = useState(false);
 
-  const topItems: SideNavItem[] = [
-    {
-      id: 'dashboard',
-      path: `/sessions/${slug}`,
-      label: 'Dashboard',
-      icon: <LayoutDashboard size={20} />
-    },
-    {
-      id: 'transcripts',
-      path: `/sessions/${slug}/transcripts`,
-      label: 'Transcript Logs',
-      icon: <MessageSquare size={20} />
-    },
-    {
-      id: 'media',
-      path: `/sessions/${slug}/media/images`,
-      label: 'Media',
-      icon: <Image size={20} />,
-      children: [
-        {
-          id: 'media-images',
-          path: `/sessions/${slug}/media/images`,
-          label: 'Images',
-          icon: <Image size={16} />
-        },
-        {
-          id: 'media-diagrams',
-          path: `/sessions/${slug}/media/diagrams`,
-          label: 'Diagrams',
-          icon: <Workflow size={16} />
-        },
-        {
-          id: 'media-simulations',
-          path: `/sessions/${slug}/media/simulations`,
-          label: 'Simulations',
-          icon: <Atom size={16} />
-        }
-      ]
-    },
-    {
-      id: 'reports',
-      path: `/sessions/${slug}/reports`,
-      label: 'Reports',
-      icon: <PieChart size={20} />
-    }
-  ];
-
-  const bottomItems: SideNavItem[] = [
-    {
-      id: 'settings',
-      path: `/sessions/${slug}/settings`,
-      label: 'Settings',
-      icon: <Settings2 size={20} />
-    }
+  const projectNavTabs = [
+    { path: `/sessions/${slug}`, label: 'Overview', icon: LayoutDashboard },
+    { path: `/sessions/${slug}/transcripts`, label: 'Transcript Logs', icon: MessageSquare },
+    { path: `/sessions/${slug}/media/images`, label: 'Images', icon: Image },
+    { path: `/sessions/${slug}/media/diagrams`, label: 'Diagrams', icon: Workflow },
+    { path: `/sessions/${slug}/media/simulations`, label: 'Simulations', icon: Atom },
+    { path: `/sessions/${slug}/reports`, label: 'Reports', icon: PieChart },
+    { path: `/sessions/${slug}/settings`, label: 'Settings', icon: Settings2 },
   ];
 
   return (
     <div className={styles.container}>
       <Navbar
         onBack={() => router.push('/')}
-        onMenuToggle={() => setIsSideNavOpen(!isSideNavOpen)}
         hideMenuOnDesktop={true}
         title={
           <div className={styles.titleSection}>
@@ -138,9 +95,6 @@ export const ProjectDetailsLayoutView = ({ children }: { children: React.ReactNo
                 />
                 <button className={styles.saveBtn} onClick={saveTitle} disabled={isSaving}>
                   <Check size={20} />
-                </button>
-                <button className={styles.cancelBtn} onClick={cancelTitleEdit} disabled={isSaving}>
-                  <X size={20} />
                 </button>
               </>
             ) : (
@@ -173,37 +127,47 @@ export const ProjectDetailsLayoutView = ({ children }: { children: React.ReactNo
                 setNewSessionTime(15);
                 setIsNewSessionModalOpen(true);
               }}
-              disabled={(project.sessions?.length || 0) >= 10 || isLocked}
+              disabled={isLocked || (project.sessions?.length || 0) >= 10}
               title={
                 isLocked
-                  ? 'Daily token credit limit reached.'
+                  ? 'Daily token limit reached'
                   : (project.sessions?.length || 0) >= 10
                   ? 'Project session limit reached (max 10 sessions)'
                   : 'Start a new tutoring chat session'
               }
             >
-              {isLocked ? <Lock size={16} /> : <Plus size={16} />}{' '}
+              {isLocked ? <Lock size={16} /> : <Plus size={16} />}
               <span className={styles.startLearningText}>New Session</span>
             </button>
           </div>
         }
       />
 
-      <div className={styles.appLayout}>
-        {/* Global SideNav Component */}
-        <SideNav
-          topItems={topItems}
-          bottomItems={bottomItems}
-          isOpen={isSideNavOpen}
-          onClose={() => setIsSideNavOpen(false)}
-        />
+      {/* Horizontal Project Sub-Navigation Tab Bar */}
+      <nav className={styles.projectNavTabBar}>
+        {projectNavTabs.map((tab) => {
+          const Icon = tab.icon;
+          const isActive = pathname === tab.path;
+          return (
+            <Link
+              key={tab.path}
+              href={tab.path}
+              className={`${styles.projectNavTabItem} ${
+                isActive ? styles.activeProjectNavTabItem : ''
+              }`}
+            >
+              <Icon size={16} />
+              <span>{tab.label}</span>
+            </Link>
+          );
+        })}
+      </nav>
 
-        {/* Main Content Area */}
-        <div className={styles.projectMainArea}>
-          <div className={isMediaPage ? styles.transcriptsScrollArea : styles.scrollArea}>
-            <div className={isMediaPage ? styles.transcriptsContentWrapper : styles.contentWrapper}>
-              {children}
-            </div>
+      {/* Main Content Area */}
+      <div className={styles.projectMainArea}>
+        <div className={isMediaPage ? styles.transcriptsScrollArea : styles.scrollArea}>
+          <div className={isMediaPage ? styles.transcriptsContentWrapper : styles.contentWrapper}>
+            {children}
           </div>
         </div>
       </div>
@@ -238,94 +202,16 @@ export const ProjectDetailsLayoutView = ({ children }: { children: React.ReactNo
 
       {/* New Session Modal */}
       {isNewSessionModalOpen && (
-        <div className={styles.modalOverlay} onClick={() => setIsNewSessionModalOpen(false)}>
-          <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
-            <div className={styles.modalHeader}>
-              <h2 className={styles.modalTitle}>New Session</h2>
-              <button
-                className={styles.modalCloseBtn}
-                onClick={() => setIsNewSessionModalOpen(false)}
-                aria-label="Close modal"
-              >
-                <X size={20} />
-              </button>
-            </div>
-            <form onSubmit={(e) => { e.preventDefault(); createSession(); }}>
-              <div className={styles.modalBody}>
-                <div className={styles.modalFormGroup}>
-                  <label className={styles.modalLabel}>
-                    Session Name <span className={styles.requiredStar}>*</span>
-                  </label>
-                  <input
-                    type="text"
-                    value={newSessionName}
-                    onChange={(e) => setNewSessionName(e.target.value)}
-                    placeholder="e.g. Session 1"
-                    className={styles.modalInput}
-                    required
-                    autoFocus
-                  />
-                </div>
-                <div className={styles.modalFormGroupGap8}>
-                  <label className={styles.modalLabel} style={{ display: 'flex', justifyContent: 'space-between' }}>
-                    <span>Duration</span>
-                    <span style={{ color: 'var(--color-brand-primary, #111827)', fontWeight: 600 }}>{newSessionTime} min</span>
-                  </label>
-                  <input
-                    type="range"
-                    min={15}
-                    max={60}
-                    step={1}
-                    value={newSessionTime}
-                    className={styles.rangeInput}
-                    style={{ background: `linear-gradient(to right, var(--color-brand-primary, #111827) ${((newSessionTime - 15) / (60 - 15)) * 100}%, var(--color-border-subtle, #e5e7eb) ${((newSessionTime - 15) / (60 - 15)) * 100}%)` }}
-                    onChange={(e) => setNewSessionTime(Number(e.target.value))}
-                  />
-                </div>
-                <div className={styles.modalFormGroupGap8}>
-                  <label className={styles.modalLabel}>
-                    Learning Goal <span className={styles.requiredStar}>*</span>
-                  </label>
-                  <input
-                    type="text"
-                    value={newSessionGoal}
-                    onChange={(e) => setNewSessionGoal(e.target.value)}
-                    className={styles.modalInput}
-                    placeholder="What do you want to learn today?"
-                    required
-                  />
-                </div>
-              </div>
-              <div className={styles.modalFooter}>
-                <button
-                  type="button"
-                  className={`${styles.modalButton} ${styles.modalButtonSecondary}`}
-                  onClick={() => setIsNewSessionModalOpen(false)}
-                  disabled={isCreatingSession}
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className={`${styles.modalButton} ${styles.modalButtonPrimary}`}
-                  disabled={isCreatingSession || !newSessionName.trim() || !newSessionGoal.trim() || isLocked}
-                  title={isLocked ? 'Daily token credit limit reached.' : 'Create Session'}
-                >
-                  <span className={styles.modalBtnIcon}>
-                    {isCreatingSession ? (
-                      <Loader2 size={16} className="animate-spin" />
-                    ) : isLocked ? (
-                      <Lock size={16} />
-                    ) : (
-                      <Plus size={16} />
-                    )}
-                    {isCreatingSession ? 'Creating...' : 'Create Session'}
-                  </span>
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+        <CreateSessionModal
+          isOpen={isNewSessionModalOpen}
+          onClose={() => setIsNewSessionModalOpen(false)}
+          sessionName={newSessionName}
+          setSessionName={setNewSessionName}
+          sessionTime={newSessionTime}
+          setSessionTime={setNewSessionTime}
+          projectId={project.id}
+          existingSessionsCount={project.sessions?.length || 0}
+        />
       )}
     </div>
   );

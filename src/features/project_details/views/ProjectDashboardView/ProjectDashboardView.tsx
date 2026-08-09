@@ -47,125 +47,129 @@ export const ProjectDashboardView = () => {
   if (!project) return null;
 
   return (
-    <div className={styles.container}>
-      <div className={styles.scrollArea}>
-        <div className={styles.contentWrapper}>
-          {/* Project Overview Section */}
-          <div className={styles.sidebarCard}>
-            <div className={styles.sidebarCardHeader}>
-              <Search size={16} />
-              <h3>Project Overview</h3>
+    <>
+      {/* Project Overview Section */}
+      <div className={styles.sidebarCard}>
+        <div className={styles.sidebarCardHeader}>
+          <div className={styles.sidebarCardHeaderTitleGroup}>
+            <Search size={16} />
+            <h3>Project Overview</h3>
+          </div>
+        </div>
+
+        <div className={styles.sidebarCardBody}>
+          <div className={styles.overviewGrid}>
+            <div className={styles.overviewMetaCard}>
+              <div className={styles.overviewMetaIcon}>
+                <User size={20} />
+              </div>
+              <div className={styles.overviewMetaContent}>
+                <div className={styles.overviewMetaLabelRow}>
+                  <span>Tutor Persona</span>
+                  <InfoTooltip content="The personality and teaching behavior of the AI tutor." />
+                </div>
+                <span className={styles.overviewMetaVal}>{project.tutor_persona || 'Standard'}</span>
+              </div>
             </div>
 
-            <div className={styles.overviewGrid}>
-              <div className={styles.overviewMetaCard}>
-                <div className={styles.overviewMetaIcon}>
-                  <User size={20} />
-                </div>
-                <div className={styles.overviewMetaContent}>
-                  <div className={styles.overviewMetaLabelRow}>
-                    <span>Tutor Persona</span>
-                    <InfoTooltip content="The personality and teaching behavior of the AI tutor." />
-                  </div>
-                  <span className={styles.overviewMetaVal}>{project.tutor_persona || 'Standard'}</span>
-                </div>
+            <div className={styles.overviewMetaCard}>
+              <div className={styles.overviewMetaIcon}>
+                <Globe size={20} />
               </div>
-
-              <div className={styles.overviewMetaCard}>
-                <div className={styles.overviewMetaIcon}>
-                  <Globe size={20} />
+              <div className={styles.overviewMetaContent}>
+                <div className={styles.overviewMetaLabelRow}>
+                  <span>Language</span>
+                  <InfoTooltip content="The primary communication language used by the AI tutor." />
                 </div>
-                <div className={styles.overviewMetaContent}>
-                  <div className={styles.overviewMetaLabelRow}>
-                    <span>Language</span>
-                    <InfoTooltip content="The primary communication language used by the AI tutor." />
-                  </div>
-                  <span className={styles.overviewMetaVal}>{project.language || 'English'}</span>
-                </div>
+                <span className={styles.overviewMetaVal}>{project.language || 'English'}</span>
               </div>
+            </div>
 
-              <div className={styles.overviewMetaCard}>
-                <div className={styles.overviewMetaIcon}>
-                  <Brain size={20} />
-                </div>
-                <div className={styles.overviewMetaContent}>
-                  <div className={styles.overviewMetaLabelRow}>
-                    <span>Prior Knowledge</span>
-                    <InfoTooltip content="Your initial familiarity with the subject to calibrate instructions." />
-                  </div>
-                  <span className={styles.overviewMetaVal}>{project.prior_knowledge || 'None'}</span>
-                </div>
+            <div className={styles.overviewMetaCard}>
+              <div className={styles.overviewMetaIcon}>
+                <Brain size={20} />
               </div>
-
-              <div className={styles.overviewMetaCard}>
-                <div className={styles.overviewMetaIcon}>
-                  <BookOpen size={20} />
+              <div className={styles.overviewMetaContent}>
+                <div className={styles.overviewMetaLabelRow}>
+                  <span>Prior Knowledge</span>
+                  <InfoTooltip content="Your initial familiarity with the subject to calibrate instructions." />
                 </div>
-                <div className={styles.overviewMetaContent}>
-                  <div className={styles.overviewMetaLabelRow}>
-                    <span>Subject</span>
-                    <InfoTooltip content="The primary academic subject of the project." />
-                  </div>
-                  <span className={styles.overviewMetaVal}>{project.subject || 'General'}</span>
-                </div>
+                <span className={styles.overviewMetaVal}>{project.prior_knowledge || 'None'}</span>
               </div>
+            </div>
 
-              <div className={styles.overviewMetaCard}>
-                <div className={styles.overviewMetaIcon}>
-                  <GraduationCap size={20} />
-                </div>
-                <div className={styles.overviewMetaContent}>
-                  <div className={styles.overviewMetaLabelRow}>
-                    <span>Grade Level</span>
-                    <InfoTooltip content="The target academic difficulty and study tier." />
-                  </div>
-                  <span className={styles.overviewMetaVal}>{project.grade_level || 'General Study'}</span>
-                </div>
+            <div className={styles.overviewMetaCard}>
+              <div className={styles.overviewMetaIcon}>
+                <BookOpen size={20} />
               </div>
+              <div className={styles.overviewMetaContent}>
+                <div className={styles.overviewMetaLabelRow}>
+                  <span>Subject</span>
+                  <InfoTooltip content="The primary academic subject of the project." />
+                </div>
+                <span className={styles.overviewMetaVal}>{project.subject || 'General'}</span>
+              </div>
+            </div>
 
-              <div className={styles.overviewMetaCard}>
-                <div className={styles.overviewMetaIcon}>
-                  <Layers size={20} />
+            <div className={styles.overviewMetaCard}>
+              <div className={styles.overviewMetaIcon}>
+                <GraduationCap size={20} />
+              </div>
+              <div className={styles.overviewMetaContent}>
+                <div className={styles.overviewMetaLabelRow}>
+                  <span>Grade Level</span>
+                  <InfoTooltip content="The target academic difficulty and study tier." />
                 </div>
-                <div className={styles.overviewMetaContent}>
-                  <div className={styles.overviewMetaLabelRow}>
-                    <span>Curriculum</span>
-                    <InfoTooltip content="The regional academic standards applied." />
-                  </div>
-                  <span className={styles.overviewMetaVal}>{project.curriculum || 'Standard'}</span>
+                <span className={styles.overviewMetaVal}>{project.grade_level || 'General Study'}</span>
+              </div>
+            </div>
+
+            <div className={styles.overviewMetaCard}>
+              <div className={styles.overviewMetaIcon}>
+                <Layers size={20} />
+              </div>
+              <div className={styles.overviewMetaContent}>
+                <div className={styles.overviewMetaLabelRow}>
+                  <span>Curriculum</span>
+                  <InfoTooltip content="The regional academic standards applied." />
                 </div>
+                <span className={styles.overviewMetaVal}>{project.curriculum || 'Standard'}</span>
               </div>
             </div>
           </div>
+        </div>
+      </div>
 
-          {/* Sessions List Section */}
-          <div className={styles.sidebarCard}>
-            <div className={styles.sidebarCardHeader}>
-              <Brain size={16} />
-              <h3 className={styles.cardTitle}>Tutoring Chat Sessions ({project.sessions?.length || 0} / 10)</h3>
-              <div className={styles.createSessionWrapper}>
-                <button
-                  className={styles.createSessionBtn}
-                  onClick={() => {
-                    if (isLocked) return;
-                    setNewSessionName(`Session ${(project.sessions?.length || 0) + 1}`);
-                    setNewSessionTime(15);
-                    setIsNewSessionModalOpen(true);
-                  }}
-                  disabled={(project.sessions?.length || 0) >= 10 || isLocked}
-                  title={
-                    isLocked
-                      ? 'Daily token limit reached. Session creation will resume at midnight.'
-                      : (project.sessions?.length || 0) >= 10
-                      ? 'Project session limit reached (max 10 sessions)'
-                      : 'Create a new tutoring chat session'
-                  }
-                >
-                  {isLocked ? <Lock size={14} /> : <Plus size={14} />}
-                  <span>Create Session</span>
-                </button>
-              </div>
-            </div>
+      {/* Sessions List Section */}
+      <div className={styles.sidebarCard}>
+        <div className={styles.sidebarCardHeader}>
+          <div className={styles.sidebarCardHeaderTitleGroup}>
+            <Brain size={16} />
+            <h3 className={styles.cardTitle}>Tutoring Chat Sessions ({project.sessions?.length || 0} / 10)</h3>
+          </div>
+          <div className={styles.createSessionWrapper}>
+            <button
+              className={styles.createSessionBtn}
+              onClick={() => {
+                if (isLocked) return;
+                setNewSessionName(`Session ${(project.sessions?.length || 0) + 1}`);
+                setNewSessionTime(15);
+                setIsNewSessionModalOpen(true);
+              }}
+              disabled={(project.sessions?.length || 0) >= 10 || isLocked}
+              title={
+                isLocked
+                  ? 'Daily token limit reached. Session creation will resume at midnight.'
+                  : (project.sessions?.length || 0) >= 10
+                  ? 'Project session limit reached (max 10 sessions)'
+                  : 'Create a new tutoring chat session'
+              }
+            >
+              {isLocked ? <Lock size={14} /> : <Plus size={14} />}
+              <span>Create Session</span>
+            </button>
+          </div>
+        </div>
 
             <div className={styles.sidebarCardBodyNoPadding}>
               {sortedSessions.length === 0 ? (
@@ -297,8 +301,6 @@ export const ProjectDashboardView = () => {
               )}
             </div>
           </div>
-        </div>
-      </div>
 
       {renameSessionId && (
         <div className={styles.modalOverlay}>
@@ -340,6 +342,6 @@ export const ProjectDashboardView = () => {
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 };

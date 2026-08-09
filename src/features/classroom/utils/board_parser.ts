@@ -5,6 +5,11 @@ const cleanPseudoCallTags = (text: string): string => {
   s = s.replace(/<\s*call(?::\w+)?(?:\s+[^>]*)?>[\s\S]*?(?:<\/\s*call(?::\w+)?\s*>|$)/gi, '');
   s = s.replace(/<\s*call(?::\w+)?(?:\s+[^>]*)?\/>/gi, '');
   s = s.replace(/<\/?\s*call(?::\w+)?(?:\s+[^>]*)?>/gi, '');
+  
+  // Strip Google Gemini internal function call hallucination leaks
+  s = s.replace(/call:defaultapi:\S+/gi, '');
+  s = s.replace(/manageboard_g\S+/gi, '');
+  
   return s;
 };
 

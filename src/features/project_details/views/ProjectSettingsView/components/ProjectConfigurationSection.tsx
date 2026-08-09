@@ -56,8 +56,10 @@ export const ProjectConfigurationSection: React.FC<ProjectConfigurationSectionPr
   return (
     <div className={styles.sidebarCard} style={{ marginBottom: '2rem' }}>
       <div className={styles.sidebarCardHeader}>
-        <Settings2 size={16} />
-        <h3>Project Configuration</h3>
+        <div className={styles.sidebarCardHeaderTitleGroup}>
+          <Settings2 size={16} />
+          <h3>Project Configuration</h3>
+        </div>
       </div>
       
       <div className={styles.sidebarCardBody}>

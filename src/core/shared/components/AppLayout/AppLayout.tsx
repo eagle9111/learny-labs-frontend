@@ -1,13 +1,13 @@
 'use client';
-import { usePathname } from 'next/navigation';
+
 import { ReactNode } from 'react';
-import { APP_ROUTES } from '@/core/routes/routes';
-import { Navbar } from '../Navbar/Navbar';
+import { SideNav } from '../SideNav/SideNav';
 import styles from './AppLayout.module.css';
 
 export const AppLayout = ({ children }: { children: ReactNode }) => {
   return (
     <div className={styles.layout}>
+      <SideNav />
       <main className={styles.mainContent}>
         {children}
       </main>

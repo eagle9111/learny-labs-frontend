@@ -1,153 +1,236 @@
+/* Clean Brand Palette Session Card Styles */
 .cardContainer {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 12px;
+  background: var(--color-surface-elevated, #ffffff);
+  border: 1px solid var(--color-border-strong, #e5e7eb);
+  border-radius: 12px;
+  position: relative;
   cursor: pointer;
   width: 100%;
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+  overflow: hidden;
 }
 
 .cardContainer:hover {
-  transform: translateY(-6px);
+  border-color: var(--color-border-focus, #111827);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
 }
 
-.tile {
-  width: 100%;
-  aspect-ratio: 1 / 1;
-  border-radius: 44px 12px 44px 12px;
+/* Card Header Banner */
+.cardBanner {
+  padding: 16px 20px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--color-border-subtle, #f3f4f6);
+  background: var(--color-surface-elevated-hover, #fafafa);
+}
+
+.iconGroup {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.iconBadge {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08), 0 4px 6px rgba(0, 0, 0, 0.04);
-  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-  position: relative;
+  background: var(--color-brand-secondary, #f3f4f6);
+  color: var(--color-brand-primary, #111827);
+  border: 1px solid var(--color-border-strong, #e5e7eb);
 }
 
-.cardContainer:hover .tile {
-  border-radius: 12px 44px 12px 44px;
-  box-shadow: 0 15px 30px rgba(0, 0, 0, 0.16), 0 6px 12px rgba(0, 0, 0, 0.08);
+/* Subtle Theme Accents for Icon Badges */
+.themeBlue {
+  background: #eff6ff;
+  color: #2563eb;
+  border-color: #bfdbfe;
 }
 
-.initials {
-  color: #ffffff;
-  font-size: clamp(2rem, 6vw, 3.5rem);
+.themeEmerald {
+  background: #ecfdf5;
+  color: #059669;
+  border-color: #a7f3d0;
+}
+
+.themePurple {
+  background: #f5f3ff;
+  color: #7c3aed;
+  border-color: #ddd6fe;
+}
+
+.themeAmber {
+  background: #fffbeb;
+  color: #d97706;
+  border-color: #fde68a;
+}
+
+.themeRose {
+  background: #fff1f2;
+  color: #e11d48;
+  border-color: #fecdd3;
+}
+
+.themeCyan {
+  background: #ecfeff;
+  color: #0891b2;
+  border-color: #a5f3fc;
+}
+
+.subjectPill {
+  font-size: 0.725rem;
   font-weight: 700;
-  letter-spacing: -1px;
-  user-select: none;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary, #4b5563);
+  background: var(--color-brand-secondary, #f3f4f6);
+  padding: 4px 10px;
+  border-radius: 9999px;
+}
+
+/* Card Body */
+.cardBody {
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
 }
 
 .title {
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--color-text-primary, #1f2937);
-  text-align: center;
-  max-width: 100%;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--color-text-primary, #111827);
+  line-height: 1.35;
+  margin: 0;
   display: -webkit-box;
   -webkit-box-orient: vertical;
   overflow: hidden;
   text-overflow: ellipsis;
-  line-height: 1.3;
-  max-height: 2.6em;
-  padding: 0 4px;
 }
 
-/* Add Project Card styling */
-.addTile {
-  width: 100%;
-  aspect-ratio: 1 / 1;
-  border-radius: 44px 12px 44px 12px;
+.metaRow {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
-  border: 1.5px dashed #000000;
-  background: var(--color-surface-base, #ffffff);
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02), 0 2px 4px -1px rgba(0, 0, 0, 0.01);
-  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  flex-wrap: wrap;
+  gap: 6px;
 }
 
-.addLabel {
+.metaPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--color-brand-secondary, #f3f4f6);
+  font-size: 0.775rem;
+  font-weight: 600;
+  color: #374151;
+}
+
+.langPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--color-brand-secondary, #f3f4f6);
+  font-size: 0.775rem;
+  font-weight: 700;
+  color: var(--color-text-primary, #111827);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.levelPill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 6px;
   font-size: 0.75rem;
   font-weight: 600;
-  color: var(--color-text-secondary, #94a3b8);
-  transition: color 0.3s ease;
-  letter-spacing: 0.02em;
+  text-transform: capitalize;
+  background: var(--color-brand-secondary, #f3f4f6);
+  color: var(--color-text-primary, #111827);
+  border: 1px solid var(--color-border-strong, #e5e7eb);
 }
 
-.addIcon {
-  color: var(--color-text-secondary, #94a3b8);
-  transition: color 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+/* Card Action Footer */
+.cardFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+  background: var(--color-surface-elevated, #ffffff);
+  border-top: 1px solid var(--color-border-subtle, #f3f4f6);
+  font-size: 0.825rem;
+  font-weight: 600;
+  color: var(--color-text-secondary, #6b7280);
 }
 
-.cardContainer:hover .addTile {
-  border-radius: 12px 44px 12px 44px;
-  border-color: #000000;
-  border-style: dashed;
-  background: rgba(37, 99, 235, 0.03);
-  box-shadow: 0 15px 30px rgba(0, 0, 0, 0.06), 0 6px 12px rgba(0, 0, 0, 0.03);
+.footerLeft {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
-.cardContainer:hover .addIcon,
-.cardContainer:hover .addLabel {
-  color: var(--color-brand-primary, #2563eb);
+.footerRight {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--color-text-primary, #111827);
 }
 
-/* Kebab Menu styles */
+.arrowIcon {
+  color: var(--color-text-primary, #111827);
+}
+
+/* Options Kebab Menu */
 .menuContainer {
-  position: absolute;
-  top: 12px;
-  right: 12px;
+  position: relative;
   z-index: 10;
 }
 
 .menuButton {
-  background: rgba(0, 0, 0, 0.2);
+  background: transparent;
   border: none;
-  border-radius: 50%;
-  width: 32px;
-  height: 32px;
+  border-radius: 6px;
+  width: 30px;
+  height: 30px;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: white;
+  color: #9ca3af;
   cursor: pointer;
-  transition: background 0.2s ease;
-  backdrop-filter: blur(4px);
+  transition: all 0.15s ease;
 }
 
 .menuButton:hover {
-  background: rgba(0, 0, 0, 0.4);
+  background: var(--color-brand-secondary, #e5e7eb);
+  color: var(--color-text-primary, #111827);
 }
 
 .dropdownMenu {
   position: absolute;
   top: 100%;
   right: 0;
-  margin-top: 8px;
+  margin-top: 4px;
   background: var(--color-surface-elevated, #ffffff);
-  border: 1px solid var(--color-border-subtle, #e2e8f0);
+  border: 1px solid var(--color-border-strong, #e5e7eb);
   border-radius: 8px;
-  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
   padding: 4px;
-  min-width: 140px;
+  min-width: 130px;
   display: flex;
   flex-direction: column;
   gap: 2px;
-  animation: fadeIn 0.15s ease-out;
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(-4px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  z-index: 20;
 }
 
 .dropdownItem {
@@ -155,25 +238,25 @@
   align-items: center;
   gap: 8px;
   width: 100%;
-  padding: 8px 12px;
-  border: none;
-  background: none;
+  padding: 6px 10px;
   border-radius: 6px;
-  font-size: 0.875rem;
-  color: var(--color-text-primary, #1e293b);
+  font-size: 0.825rem;
+  font-weight: 500;
+  color: var(--color-text-primary, #111827);
+  background: transparent;
+  border: none;
   cursor: pointer;
   transition: background 0.15s ease;
-  text-align: left;
 }
 
 .dropdownItem:hover {
-  background: var(--color-surface-hover, #f1f5f9);
+  background: var(--color-brand-secondary, #f3f4f6);
 }
 
 .dangerItem {
-  color: var(--color-error, #ef4444);
+  color: var(--color-error, #dc2626);
 }
 
 .dangerItem:hover {
-  background: rgba(239, 68, 68, 0.1);
+  background: var(--color-error-bg, #fef2f2);
 }

@@ -33,8 +33,10 @@ export const DangerZoneSection: React.FC = () => {
   return (
     <div className={styles.sidebarCard}>
       <div className={styles.sidebarCardHeader}>
-        <Trash2 size={16} color="var(--color-error)" />
-        <h3 style={{ color: 'var(--color-error)' }}>Danger Zone</h3>
+        <div className={styles.sidebarCardHeaderTitleGroup}>
+          <Trash2 size={16} color="var(--color-error)" />
+          <h3 style={{ color: 'var(--color-error)' }}>Danger Zone</h3>
+        </div>
       </div>
       <div className={styles.sidebarCardBody}>
         <div className={styles.dangerZone} style={{ border: 'none', padding: 0, marginTop: 0 }}>

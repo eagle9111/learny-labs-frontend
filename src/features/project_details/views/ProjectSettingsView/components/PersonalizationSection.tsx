@@ -105,8 +105,10 @@ export const PersonalizationSection: React.FC<PersonalizationSectionProps> = ({
   return (
     <div className={styles.sidebarCard} style={{ marginBottom: '2rem' }}>
       <div className={styles.sidebarCardHeader}>
-        <Volume2 size={16} />
-        <h3>Personalization</h3>
+        <div className={styles.sidebarCardHeaderTitleGroup}>
+          <Volume2 size={16} />
+          <h3>Personalization</h3>
+        </div>
       </div>
       <div className={styles.sidebarCardBody}>
         <div className={styles.metadataList}>

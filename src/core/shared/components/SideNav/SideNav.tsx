@@ -1,9 +1,11 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import Image from 'next/image';
 import { X, ChevronDown } from 'lucide-react';
+import learnyLabsLogo from '@/assets/logo/learny_labs_icon.png';
+import { useSideNav } from './hooks/useSideNav';
 import styles from './SideNav.module.css';
 
 export interface SideNavItem {
@@ -15,75 +17,77 @@ export interface SideNavItem {
 }
 
 export interface SideNavProps {
-  topItems: SideNavItem[];
+  topItems?: SideNavItem[];
   bottomItems?: SideNavItem[];
   exactMatch?: boolean;
   isOpen?: boolean;
   onClose?: () => void;
 }
 
-export const SideNav: React.FC<SideNavProps> = ({ 
-  topItems, 
-  bottomItems, 
+export const SideNav: React.FC<SideNavProps> = ({
+  topItems,
+  bottomItems,
   exactMatch = true,
   isOpen = false,
-  onClose
+  onClose,
 }) => {
-  const pathname = usePathname();
-  const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({});
-
-  const isItemActive = (path: string) => {
-    if (exactMatch) {
-      return pathname === path;
-    }
-    return pathname === path || pathname.startsWith(path + '/');
-  };
-
-  const isGroupActive = (item: SideNavItem): boolean => {
-    if (item.children) {
-      return item.children.some((child) => isItemActive(child.path));
-    }
-    return isItemActive(item.path);
-  };
-
-  const toggleGroup = (id: string) => {
-    setExpandedGroups((prev) => ({ ...prev, [id]: !prev[id] }));
-  };
-
-  const handleLinkClick = () => {
-    if (onClose) {
-      onClose();
-    }
-  };
+  const {
+    itemsToRender,
+    expandedGroups,
+    toggleGroup,
+    isItemActive,
+    isGroupActive,
+    handleLinkClick,
+  } = useSideNav({ topItems, exactMatch, onClose });
 
   const renderItem = (item: SideNavItem) => {
     if (item.children && item.children.length > 0) {
       const groupActive = isGroupActive(item);
+      const itemActive = isItemActive(item.path);
       const isExpanded = expandedGroups[item.id] ?? groupActive;
 
       return (
         <div key={item.id} className={styles.sideNavGroup}>
-          <button
-            className={`${styles.sideNavItem} ${styles.sideNavGroupToggle} ${groupActive ? styles.sideNavItemActive : ''}`}
-            onClick={() => toggleGroup(item.id)}
-            type="button"
+          <div className={styles.sideNavGroupHeader}>
+            <Link
+              href={item.path}
+              className={`${styles.sideNavItem} ${styles.sideNavGroupLink} ${
+                itemActive ? styles.sideNavItemActive : ''
+              }`}
+              onClick={handleLinkClick}
+            >
+              {item.icon}
+              <span className={styles.sideNavText}>{item.label}</span>
+            </Link>
+            <button
+              className={styles.sideNavChevronBtn}
+              onClick={() => toggleGroup(item.id)}
+              type="button"
+              aria-label={`Toggle ${item.label} dropdown`}
+            >
+              <ChevronDown
+                size={16}
+                className={`${styles.sideNavChevron} ${
+                  isExpanded ? styles.sideNavChevronOpen : ''
+                }`}
+              />
+            </button>
+          </div>
+          <div
+            className={`${styles.sideNavChildren} ${
+              isExpanded ? styles.sideNavChildrenOpen : ''
+            }`}
           >
-            {item.icon}
-            <span className={styles.sideNavText}>{item.label}</span>
-            <ChevronDown
-              size={16}
-              className={`${styles.sideNavChevron} ${isExpanded ? styles.sideNavChevronOpen : ''}`}
-            />
-          </button>
-          <div className={`${styles.sideNavChildren} ${isExpanded ? styles.sideNavChildrenOpen : ''}`}>
             <div className={styles.sideNavChildrenInner}>
-              {item.children.map((child) => {
+              {item.children.map((child: SideNavItem) => {
                 const isActive = isItemActive(child.path);
                 return (
                   <Link
                     key={child.id}
                     href={child.path}
-                    className={`${styles.sideNavItem} ${styles.sideNavChildItem} ${isActive ? styles.sideNavItemActive : ''}`}
+                    className={`${styles.sideNavItem} ${styles.sideNavChildItem} ${
+                      isActive ? styles.sideNavItemActive : ''
+                    }`}
                     onClick={handleLinkClick}
                   >
                     {child.icon}
@@ -99,9 +103,9 @@ export const SideNav: React.FC<SideNavProps> = ({
 
     const isActive = isItemActive(item.path);
     return (
-      <Link 
-        key={item.id} 
-        href={item.path} 
+      <Link
+        key={item.id}
+        href={item.path}
         className={`${styles.sideNavItem} ${isActive ? styles.sideNavItemActive : ''}`}
         onClick={handleLinkClick}
       >
@@ -113,29 +117,32 @@ export const SideNav: React.FC<SideNavProps> = ({
 
   return (
     <>
-      {/* Mobile Drawer Overlay Backdrop */}
+      {/* Mobile & Desktop Backdrop Overlay */}
       {isOpen && onClose && (
         <div className={styles.sideNavOverlay} onClick={onClose} />
       )}
 
-      <aside className={`${styles.sideNav} ${isOpen ? styles.sideNavOpen : styles.sideNavClosed}`}>
-        {/* Mobile-only Header with Close button */}
-        {onClose && (
-          <div className={styles.mobileSideNavHeader}>
-            <span className={styles.mobileSideNavTitle}>Navigation</span>
+      <aside className={`${styles.sideNav} ${isOpen ? styles.sideNavOpen : ''}`}>
+        {/* Brand Header */}
+        <div className={styles.brandHeader}>
+          <Link href="/" className={styles.logoLink} onClick={handleLinkClick}>
+            <Image src={learnyLabsLogo} alt="Learny Labs" width={28} height={28} priority />
+            <span className={styles.brandTitle}>Learny Labs</span>
+          </Link>
+          {onClose && (
             <button className={styles.mobileCloseBtn} onClick={onClose} aria-label="Close sidebar">
-              <X size={20} />
+              <X size={18} />
             </button>
-          </div>
-        )}
+          )}
+        </div>
 
         <div className={styles.sideNavTop}>
-          {topItems.map((item) => renderItem(item))}
+          {itemsToRender.map((item: SideNavItem) => renderItem(item))}
         </div>
-        
+
         {bottomItems && bottomItems.length > 0 && (
           <div className={styles.sideNavBottom}>
-            {bottomItems.map((item) => renderItem(item))}
+            {bottomItems.map((item: SideNavItem) => renderItem(item))}
           </div>
         )}
       </aside>

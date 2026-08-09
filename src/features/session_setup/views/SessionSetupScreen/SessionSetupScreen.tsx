@@ -23,13 +23,13 @@ export const SessionSetupScreen: React.FC<SessionSetupScreenProps> = ({ editSess
 
   return (
     <div className={styles.container}>
-      <Navbar 
-        title={editSession ? "Edit Project" : "New Project"} 
+      <Navbar
+        title={editSession ? "Edit Project" : "New Project"}
         onBack={() => { if (onClose) onClose(); else router.push('/'); }}
       />
       <div className={styles.content}>
         <div className={styles.formCard}>
-          
+
           {/* Step Indicator Header */}
           <div className={styles.stepsContainer}>
             <div className={`${styles.stepItem} ${state.step === 1 ? styles.stepActive : ''} ${state.step > 1 ? styles.stepCompleted : ''}`}>
@@ -49,7 +49,7 @@ export const SessionSetupScreen: React.FC<SessionSetupScreenProps> = ({ editSess
           </div>
 
           <form id="setup-form" className={styles.form} onSubmit={actions.saveSessionSettings}>
-            
+
             {/* STEP 1: Basic Info */}
             {state.step === 1 && (
               <div className={styles.stepContent}>
@@ -146,8 +146,8 @@ export const SessionSetupScreen: React.FC<SessionSetupScreenProps> = ({ editSess
 
             {/* Step Wizard Buttons Footer */}
             <div className={styles.wizardFooter}>
-              <button 
-                type="button" 
+              <button
+                type="button"
                 className={`${styles.navButton} ${styles.btnSecondary} ${state.step === 1 ? styles.hidden : ''}`}
                 onClick={actions.prevStep}
                 disabled={state.isLoading}
@@ -156,18 +156,18 @@ export const SessionSetupScreen: React.FC<SessionSetupScreenProps> = ({ editSess
               </button>
 
               {state.step < 3 ? (
-                <button 
+                <button
                   key="next-step-btn"
-                  type="button" 
+                  type="button"
                   className={`${styles.navButton} ${styles.btnPrimary}`}
                   onClick={actions.nextStep}
                 >
                   Next <ArrowRight size={16} />
                 </button>
               ) : (
-                <button 
+                <button
                   key="submit-form-btn"
-                  type="submit" 
+                  type="submit"
                   form="setup-form"
                   className={`${styles.navButton} ${styles.btnPrimary}`}
                   disabled={state.isLoading || isLocked}

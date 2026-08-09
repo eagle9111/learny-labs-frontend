@@ -9,6 +9,7 @@ import Image from 'next/image';
 import learnyLabsLogo from '@/assets/logo/learny_labs_icon.png';
 import { DropdownMenu, DropdownItem } from '../DropdownMenu/DropdownMenu';
 import { UserProfileMenu } from '@/features/user_profile/components/UserProfileMenu/UserProfileMenu';
+import { ProjectsDropdown } from '../ProjectsDropdown/ProjectsDropdown';
 import styles from './Navbar.module.css';
 
 interface NavbarProps {
@@ -20,11 +21,11 @@ interface NavbarProps {
   hideMenuOnDesktop?: boolean;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ 
-  title, 
-  onBack, 
-  actions, 
-  mobileActions, 
+export const Navbar: React.FC<NavbarProps> = ({
+  title,
+  onBack,
+  actions,
+  mobileActions,
   onMenuToggle,
   hideMenuOnDesktop = false
 }) => {
@@ -47,8 +48,8 @@ export const Navbar: React.FC<NavbarProps> = ({
           )}
 
           {/* Mobile hamburger menu toggle */}
-          <button 
-            className={`${styles.menuToggleBtn} ${hideMenuOnDesktop ? styles.hideOnDesktop : ''}`} 
+          <button
+            className={`${styles.menuToggleBtn} ${hideMenuOnDesktop ? styles.hideOnDesktop : ''}`}
             onClick={onMenuToggle || (() => setIsMenuOpen(!isMenuOpen))}
             aria-label="Toggle menu"
           >
@@ -60,20 +61,20 @@ export const Navbar: React.FC<NavbarProps> = ({
             <span className={styles.logoText}>Learny Labs</span>
           </Link>
 
-          {/* Desktop Title */}
+          {/* Desktop Title & Projects Navigation Dropdown */}
           <div className={styles.desktopTitleGroup}>
-            {title && (
-              <>
-                <div className={styles.divider} />
-                <div className={styles.titleContainer}>
-                  {typeof title === 'string' ? (
-                    <h1 className={styles.title}>{title}</h1>
-                  ) : (
-                    title
-                  )}
-                </div>
-              </>
-            )}
+            <div className={styles.divider} />
+            <div className={styles.titleContainer}>
+              {typeof title === 'string' && title.toLowerCase() === 'projects' ? (
+                <ProjectsDropdown />
+              ) : typeof title === 'string' ? (
+                <h1 className={styles.title}>{title}</h1>
+              ) : title ? (
+                title
+              ) : (
+                <ProjectsDropdown />
+              )}
+            </div>
           </div>
         </div>
 
@@ -127,8 +128,8 @@ export const Navbar: React.FC<NavbarProps> = ({
               </button>
             </div>
             <nav className={styles.drawerNav}>
-              <Link 
-                href="/" 
+              <Link
+                href="/"
                 className={`${styles.drawerNavLink} ${pathname === '/' ? styles.drawerNavLinkActive : ''}`}
                 onClick={() => setIsMenuOpen(false)}
               >
