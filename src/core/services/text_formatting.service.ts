@@ -160,6 +160,14 @@ export class TextFormattingService {
     s = s.replace(/\\nabla/gi, '∇');
     s = s.replace(/\\degree|\^\\circ/gi, '°');
 
+    // Geometry symbols & angle notation normalization
+    s = s.replace(/\\angle\b/gi, '∠');
+    s = s.replace(/\bm([A-Z]{2,4})\b/g, 'm∠$1');
+    s = s.replace(/\bm\s+([A-Z]{2,4})\b/g, 'm∠$1');
+    s = s.replace(/\bm\s*<([A-Z]{2,4})\b/g, 'm∠$1');
+    s = s.replace(/(?:\\angle|<)\s*([A-Z]{2,4})\b/g, '∠$1');
+    s = s.replace(/m∠∠/g, 'm∠');
+
     // 9. Arrows & Logic
     s = s.replace(/\\iff\b|\\Leftrightarrow\b/gi, '⇔');
     s = s.replace(/\\implies\b|\\Rightarrow\b/gi, '⇒');

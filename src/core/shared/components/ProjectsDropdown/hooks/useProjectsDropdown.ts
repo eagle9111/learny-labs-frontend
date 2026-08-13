@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { fetchUserProjects } from '@/core/services/project.service';
 import { Project } from '@/core/interfaces/session.interface';
+import { useAuthStore } from '@/core/store/authStore';
 
 const MAX_RECENT_PROJECTS = 5;
 
@@ -11,8 +12,14 @@ export const useProjectsDropdown = () => {
   const [projects, setProjects] = useState<Project[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const user = useAuthStore((state) => state.user);
 
   useEffect(() => {
+    if (!user) {
+      setProjects([]);
+      return;
+    }
+
     let isMounted = true;
     setIsLoading(true);
     fetchUserProjects()
@@ -25,7 +32,10 @@ export const useProjectsDropdown = () => {
         }
       })
       .catch((err) => {
-        console.error('Failed to load recent projects for dropdown:', err);
+        const status = err?.status ?? err?.response?.status;
+        if (status !== 401 && err?.name !== 'AbortError') {
+          console.error('Failed to load recent projects for dropdown:', err);
+        }
       })
       .finally(() => {
         if (isMounted) setIsLoading(false);
@@ -34,7 +44,7 @@ export const useProjectsDropdown = () => {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [user]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {

@@ -12,8 +12,14 @@ export const useSessionsDashboard = () => {
   const [activeTab, setActiveTab] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [viewMode, setViewMode] = useState<ViewMode>('grid');
+  const [isScrolled, setIsScrolled] = useState(false);
 
   const user = useAuthStore((state) => state.user);
+
+  const handleScroll = useCallback((e: React.UIEvent<HTMLDivElement>) => {
+    const scrollTop = e.currentTarget.scrollTop;
+    setIsScrolled(scrollTop > 15);
+  }, []);
 
   const loadProjects = useCallback(() => {
     if (!user) return;
@@ -44,6 +50,20 @@ export const useSessionsDashboard = () => {
       }
     });
     return Array.from(subjectsSet).slice(0, 5);
+  }, [projects]);
+
+  const tabCounts = useMemo(() => {
+    const counts: Record<string, number> = {
+      all: projects.length,
+      recent: Math.min(projects.length, 5),
+    };
+    projects.forEach((p) => {
+      if (p.subject && p.subject.trim()) {
+        const subj = p.subject.trim();
+        counts[subj] = (counts[subj] || 0) + 1;
+      }
+    });
+    return counts;
   }, [projects]);
 
   const filteredProjects = useMemo(() => {
@@ -92,10 +112,13 @@ export const useSessionsDashboard = () => {
       viewMode,
       stats,
       dynamicSubjectTabs,
+      tabCounts,
+      isScrolled,
       user,
     },
     actions: {
       loadProjects,
+      handleScroll,
       setActiveTab,
       setSearchQuery,
       setViewMode,

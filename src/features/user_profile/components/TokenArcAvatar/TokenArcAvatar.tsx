@@ -154,12 +154,6 @@ export const TokenBudgetHeaderCard: React.FC = () => {
         {/* Top Header Row */}
         <div className={styles.headerTitleRow}>
           <div className={styles.headerTitleGroup}>
-            <div className={styles.balanceRingIcon}>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                <circle cx="12" cy="12" r="9" strokeOpacity="0.25" />
-                <path d="M12 3 a 9 9 0 0 1 9 9" stroke="#ef4444" strokeLinecap="round" />
-              </svg>
-            </div>
             <span className={styles.headerTitleText}>Balance</span>
           </div>
 

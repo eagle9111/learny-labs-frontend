@@ -1,7 +1,7 @@
 .wrapper {
   width: 100%;
   padding: 1rem;
-  background: #ffffff;
+  background: var(--color-surface-elevated, #ffffff);
   border-radius: 12px;
   display: flex;
   justify-content: center;
@@ -20,13 +20,40 @@
   height: auto;
 }
 
-.error {
-  color: #ef4444;
-  background: rgba(239, 68, 68, 0.1);
-  padding: 1rem;
-  border-radius: 8px;
-  border: 1px solid rgba(239, 68, 68, 0.2);
-  font-family: 'Inter', system-ui, sans-serif;
-  text-align: center;
+.fallbackContainer {
   width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0.5rem;
+}
+
+.fallbackTitle {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--color-text-primary, #111827);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.fallbackList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.fallbackItem {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 0.875rem;
+  color: var(--color-text-primary, #111827);
+  background: var(--color-surface-hover, #f3f4f6);
+  padding: 6px 10px;
+  border-radius: 6px;
+}
+
+.fallbackBullet {
+  color: var(--color-text-secondary, #6b7280);
+  font-weight: 700;
 }

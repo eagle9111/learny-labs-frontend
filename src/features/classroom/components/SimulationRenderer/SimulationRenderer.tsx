@@ -27,14 +27,165 @@ interface SimulationRendererProps {
   mode?: 'compact' | 'preview' | 'full';
 }
 
+const SANDBOX_SRCDOC = `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #0f172a; }
+    canvas { width: 100%; height: 100%; display: block; }
+    #err-box {
+      position: absolute; top: 12px; left: 12px; right: 12px;
+      color: #f87171; font-family: system-ui, -apple-system, sans-serif; font-size: 13px;
+      background: rgba(15, 23, 42, 0.95); padding: 10px 14px; border-radius: 8px;
+      border: 1px solid rgba(248, 113, 113, 0.3); display: none; white-space: pre-wrap;
+      z-index: 10; box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="simCanvas"></canvas>
+  <div id="err-box"></div>
+  <script>
+    (function() {
+      const canvas = document.getElementById('simCanvas');
+      const errBox = document.getElementById('err-box');
+      const ctx = canvas.getContext('2d');
+      let compiledFn = null;
+      let params = {};
+      let isPlaying = true;
+      let time = 0;
+      let animId = null;
+
+      function setError(msg) {
+        if (msg) {
+          errBox.textContent = msg;
+          errBox.style.display = 'block';
+        } else {
+          errBox.style.display = 'none';
+        }
+      }
+
+      function resize() {
+        const dpr = window.devicePixelRatio || 1;
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        if (w > 0 && h > 0) {
+          canvas.width = Math.floor(w * dpr);
+          canvas.height = Math.floor(h * dpr);
+        }
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      function renderFrame() {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const dpr = window.devicePixelRatio || 1;
+
+        if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+          resize();
+        }
+
+        ctx.save();
+        ctx.scale(dpr, dpr);
+
+        // Canvas dark background
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(0, 0, w, h);
+
+        // Background grid lines
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+        ctx.lineWidth = 1;
+        const gridSize = Math.max(20, Math.floor(w / 20));
+        for (let x = 0; x < w; x += gridSize) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+        }
+        for (let y = 0; y < h; y += gridSize) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+        }
+
+        if (isPlaying) { time += 0.03; }
+
+        if (compiledFn) {
+          try {
+            compiledFn(ctx, w, h, time, params);
+            setError(null);
+          } catch (err) {
+            setError('Simulation Runtime Error: ' + (err?.message || String(err)));
+          }
+        } else {
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = '14px sans-serif';
+          ctx.fillText('No custom canvas code provided.', 20, Math.floor(h / 2));
+        }
+
+        ctx.restore();
+
+        if (isPlaying) {
+          animId = requestAnimationFrame(renderFrame);
+        }
+      }
+
+      window.addEventListener('message', function(ev) {
+        const msg = ev.data;
+        if (!msg || typeof msg !== 'object') return;
+
+        if (msg.type === 'INIT') {
+          let codeStr = (msg.code || '').trim();
+          if (codeStr.startsWith('\\x60\\x60\\x60')) {
+            codeStr = codeStr.replace(/^\\x60\\x60\\x60[a-z]*\\n?/, '').replace(/\\n?\\x60\\x60\\x60$/, '');
+          }
+          if (codeStr) {
+            try {
+              compiledFn = new Function('ctx', 'width', 'height', 'time', 'params', codeStr);
+              setError(null);
+            } catch (err) {
+              compiledFn = null;
+              setError('Simulation Code Error: ' + (err?.message || String(err)));
+            }
+          } else {
+            compiledFn = null;
+          }
+
+          params = msg.params || {};
+          isPlaying = msg.isPlaying !== false;
+          time = 0;
+          if (animId) cancelAnimationFrame(animId);
+          renderFrame();
+        }
+        else if (msg.type === 'UPDATE_PARAMS') {
+          params = Object.assign({}, params, msg.params);
+        }
+        else if (msg.type === 'SET_PLAYING') {
+          const wasPlaying = isPlaying;
+          isPlaying = !!msg.isPlaying;
+          if (!wasPlaying && isPlaying) {
+            if (animId) cancelAnimationFrame(animId);
+            renderFrame();
+          }
+        }
+        else if (msg.type === 'RESET') {
+          params = msg.params || {};
+          time = 0;
+          isPlaying = true;
+          if (animId) cancelAnimationFrame(animId);
+          renderFrame();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>`;
+
 export const SimulationRenderer: React.FC<SimulationRendererProps> = ({ content, mode = 'preview' }) => {
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const timeRef = useRef<number>(0);
   const [isPlaying, setIsPlaying] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isVisible, setIsVisible] = useState(true);
-
+  const [isIframeLoaded, setIsIframeLoaded] = useState(false);
 
   const toggleFullscreen = useCallback(() => {
     const container = containerRef.current;
@@ -84,7 +235,7 @@ export const SimulationRenderer: React.FC<SimulationRendererProps> = ({ content,
     };
   }, [isFullscreen]);
 
-  // IntersectionObserver to pause offscreen canvas animation loop (saves CPU/battery)
+  // IntersectionObserver to pause offscreen simulation (saves CPU/battery)
   useEffect(() => {
     const container = containerRef.current;
     if (!container || typeof IntersectionObserver === 'undefined') return;
@@ -126,14 +277,14 @@ export const SimulationRenderer: React.FC<SimulationRendererProps> = ({ content,
     };
   }, [content]);
 
-  // Parse parameter sliders dynamically - NO HARDCODED FALLBACK PRESETS
+  // Parse parameter sliders dynamically
   const controlParams: SimulationControlParam[] = useMemo(() => {
     if (!payload.parameters_json) return [];
 
     try {
       let rawJson = payload.parameters_json.trim();
-      if (rawJson.startsWith('```')) {
-        rawJson = rawJson.replace(/^```[a-z]*\n?/, '').replace(/\n?```$/, '');
+      if (rawJson.startsWith('\x60\x60\x60')) {
+        rawJson = rawJson.replace(/^\x60\x60\x60[a-z]*\n?/, '').replace(/\n?\x60\x60\x60$/, '');
       }
       const parsed = JSON.parse(rawJson);
       if (Array.isArray(parsed)) {
@@ -144,23 +295,6 @@ export const SimulationRenderer: React.FC<SimulationRendererProps> = ({ content,
     }
     return [];
   }, [payload.parameters_json]);
-
-  // Pre-compile custom canvas JS code dynamically - NO HARDCODED FALLBACK PRESETS
-  const compiledCanvas = useMemo(() => {
-    if (!payload.code || !payload.code.trim()) {
-      return { fn: null, error: null };
-    }
-    try {
-      let cleanCode = payload.code.trim();
-      if (cleanCode.startsWith('```')) {
-        cleanCode = cleanCode.replace(/^```[a-z]*\n?/, '').replace(/\n?```$/, '');
-      }
-      const fn = new Function('ctx', 'width', 'height', 'time', 'params', cleanCode);
-      return { fn, error: null };
-    } catch (err: any) {
-      return { fn: null, error: err?.message || 'Invalid JavaScript code in simulation' };
-    }
-  }, [payload.code]);
 
   // Initial parameter values state
   const [paramValues, setParamValues] = useState<Record<string, number>>(() => {
@@ -180,6 +314,42 @@ export const SimulationRenderer: React.FC<SimulationRendererProps> = ({ content,
     setParamValues(initial);
   }, [controlParams]);
 
+  // Send message to sandboxed iframe helper
+  const postToIframe = useCallback((message: any) => {
+    if (iframeRef.current?.contentWindow) {
+      iframeRef.current.contentWindow.postMessage(message, '*');
+    }
+  }, []);
+
+  // Initialize iframe content when loaded or when code changes
+  useEffect(() => {
+    if (!isIframeLoaded) return;
+    postToIframe({
+      type: 'INIT',
+      code: payload.code || '',
+      params: paramValues,
+      isPlaying: isPlaying && isVisible,
+    });
+  }, [isIframeLoaded, payload.code, postToIframe]);
+
+  // Sync parameter slider updates to iframe
+  useEffect(() => {
+    if (!isIframeLoaded) return;
+    postToIframe({
+      type: 'UPDATE_PARAMS',
+      params: paramValues,
+    });
+  }, [paramValues, isIframeLoaded, postToIframe]);
+
+  // Sync play/pause and visibility state to iframe
+  useEffect(() => {
+    if (!isIframeLoaded) return;
+    postToIframe({
+      type: 'SET_PLAYING',
+      isPlaying: isPlaying && isVisible,
+    });
+  }, [isPlaying, isVisible, isIframeLoaded, postToIframe]);
+
   const handleSliderChange = (key: string, val: number) => {
     setParamValues((prev) => ({ ...prev, [key]: val }));
   };
@@ -190,126 +360,12 @@ export const SimulationRenderer: React.FC<SimulationRendererProps> = ({ content,
       initial[p.key] = p.default;
     });
     setParamValues(initial);
-    timeRef.current = 0;
     setIsPlaying(true);
-  }, [controlParams]);
-
-
-  // Main 60fps canvas simulation loop with ResizeObserver for 100% responsiveness
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    let animId: number;
-
-    const resizeObserver = new ResizeObserver((entries) => {
-      for (const entry of entries) {
-        const { width, height } = entry.contentRect;
-        const dpr = window.devicePixelRatio || 1;
-        if (width > 0 && height > 0) {
-          canvas.width = Math.floor(width * dpr);
-          canvas.height = Math.floor(height * dpr);
-        }
-      }
+    postToIframe({
+      type: 'RESET',
+      params: initial,
     });
-
-    if (canvas.parentElement) {
-      resizeObserver.observe(canvas.parentElement);
-    }
-
-    const render = () => {
-      const clientW = canvas.parentElement?.clientWidth || canvas.clientWidth || 600;
-      const clientH = canvas.parentElement?.clientHeight || canvas.clientHeight || 350;
-      const dpr = window.devicePixelRatio || 1;
-
-      if (canvas.width !== Math.floor(clientW * dpr) || canvas.height !== Math.floor(clientH * dpr)) {
-        canvas.width = Math.floor(clientW * dpr);
-        canvas.height = Math.floor(clientH * dpr);
-      }
-
-      ctx.save();
-      ctx.scale(dpr, dpr);
-
-      const width = clientW;
-      const height = clientH;
-
-      // Dark background
-      ctx.fillStyle = '#0f172a';
-      ctx.fillRect(0, 0, width, height);
-
-      // Draw background grid lines
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
-      ctx.lineWidth = 1;
-      const gridSize = Math.max(20, Math.floor(width / 20));
-      for (let x = 0; x < width; x += gridSize) {
-        ctx.beginPath();
-        ctx.moveTo(x, 0);
-        ctx.lineTo(x, height);
-        ctx.stroke();
-      }
-      for (let y = 0; y < height; y += gridSize) {
-        ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.lineTo(width, y);
-        ctx.stroke();
-      }
-
-      if (isPlaying && isVisible) {
-        timeRef.current += 0.03;
-      }
-      const time = timeRef.current;
-
-      // Check for code compilation errors
-      if (compiledCanvas.error) {
-        ctx.fillStyle = '#f87171';
-        ctx.font = '13px sans-serif';
-        ctx.fillText('Simulation Code Error:', 20, 40);
-        ctx.fillStyle = '#cbd5e1';
-        ctx.fillText(compiledCanvas.error, 20, 65);
-        ctx.restore();
-        return;
-      }
-
-      // Check if code was provided
-      if (!compiledCanvas.fn) {
-        ctx.fillStyle = '#94a3b8';
-        ctx.font = '14px sans-serif';
-        ctx.fillText('No custom canvas code provided for this simulation.', 20, Math.floor(height / 2));
-        ctx.restore();
-        return;
-      }
-
-      // Execute custom 2D canvas drawing code dynamically
-      try {
-        compiledCanvas.fn(ctx, width, height, time, paramValues);
-      } catch (err: any) {
-        ctx.fillStyle = '#f87171';
-        ctx.font = '13px sans-serif';
-        ctx.fillText('Simulation Runtime Error:', 20, 40);
-        ctx.fillStyle = '#cbd5e1';
-        ctx.fillText(err?.message || String(err), 20, 65);
-      }
-
-      ctx.restore();
-      if (isPlaying && isVisible) {
-        animId = requestAnimationFrame(render);
-      }
-    };
-
-    if (isPlaying && isVisible) {
-      animId = requestAnimationFrame(render);
-    } else {
-      render();
-    }
-
-    return () => {
-      if (animId) cancelAnimationFrame(animId);
-      resizeObserver.disconnect();
-    };
-  }, [isPlaying, isVisible, compiledCanvas, paramValues]);
-
+  }, [controlParams, postToIframe]);
 
   const modeClass = mode === 'compact' ? styles.containerCompact : mode === 'full' ? styles.containerFull : styles.containerPreview;
 
@@ -353,9 +409,16 @@ export const SimulationRenderer: React.FC<SimulationRendererProps> = ({ content,
         </div>
       </div>
 
-      {/* Main Canvas Canvas */}
+      {/* Sandboxed Canvas iframe Container */}
       <div className={styles.canvasWrapper}>
-        <canvas ref={canvasRef} className={styles.canvas} />
+        <iframe
+          ref={iframeRef}
+          srcDoc={SANDBOX_SRCDOC}
+          sandbox="allow-scripts"
+          className={styles.canvas}
+          title={payload.title}
+          onLoad={() => setIsIframeLoaded(true)}
+        />
       </div>
 
       {/* Interactive Controls Bar */}

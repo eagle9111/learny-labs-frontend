@@ -13,7 +13,7 @@ export const createOverviewSlice: StateCreator<
   editedTutorPersona: TutorPersona.ENCOURAGING,
   editedLanguage: TutorLanguage.ENGLISH,
   editedPriorKnowledge: PriorKnowledgeLevel.NONE,
-  editedTutorVoice: "MALE",
+  editedTutorVoice: "",
   editedMaxTokens: TokenManagementLevel.MEDIUM,
   editedPingTimeout: 30,
   editedSessionTimeout: 100,
@@ -31,7 +31,7 @@ export const createOverviewSlice: StateCreator<
     const langUpper = l.toUpperCase();
     const langCode = langMap[langUpper] || langUpper;
     const filtered = availableVoices.filter(v => v.language === langCode);
-    const defaultVoice = filtered.length > 0 ? filtered[0].value : 'DEFAULT';
+    const defaultVoice = filtered.length > 0 ? filtered[0].value : '';
     set({ editedLanguage: l, editedTutorVoice: defaultVoice });
   },
   setEditedPriorKnowledge: (p) => set({ editedPriorKnowledge: p }),
@@ -62,12 +62,28 @@ export const createOverviewSlice: StateCreator<
     }
   },
   cancelOverviewEdit: () => {
-    const { project } = get();
+    const { project, availableVoices } = get();
+    const langMap: Record<string, string> = {
+      'ENGLISH': 'EN',
+      'SPANISH': 'ES',
+      'FRENCH': 'FR',
+      'GERMAN': 'DE',
+      'ARABIC': 'AR'
+    };
+    const langUpper = (project?.language || 'ENGLISH').toUpperCase();
+    const langCode = langMap[langUpper] || langUpper;
+    const filtered = availableVoices.filter(v => v.language === langCode);
+    const fallbackVoice = filtered.length > 0 ? filtered[0].value : '';
+
+    const currentVoice = project?.tutor_voice && project.tutor_voice !== 'MALE' && project.tutor_voice !== 'FEMALE' && project.tutor_voice !== 'en_us_male'
+      ? project.tutor_voice
+      : fallbackVoice;
+
     set({
       editedTutorPersona: project?.tutor_persona || TutorPersona.ENCOURAGING,
       editedLanguage: project?.language || TutorLanguage.ENGLISH,
       editedPriorKnowledge: project?.prior_knowledge || PriorKnowledgeLevel.NONE,
-      editedTutorVoice: project?.tutor_voice || "MALE",
+      editedTutorVoice: currentVoice,
       editedMaxTokens: project?.max_tokens_level || TokenManagementLevel.MEDIUM,
       editedPingTimeout: Math.max(30, project?.ping_timeout_seconds ?? 30),
       editedSessionTimeout: Math.max(100, project?.session_timeout_seconds ?? 100),

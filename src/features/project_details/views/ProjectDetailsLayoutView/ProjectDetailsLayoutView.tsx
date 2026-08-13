@@ -17,6 +17,7 @@ import {
   Files,
   X,
   Lock,
+  FileText,
 } from 'lucide-react';
 import { useProjectDetailsStore } from '@/features/project_details/store/projectDetailsStore';
 import { getProjectSlug } from '@/core/utils/slug';

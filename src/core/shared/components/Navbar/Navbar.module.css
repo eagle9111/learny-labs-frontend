@@ -2,18 +2,22 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  height: 72px;
-  padding: 0 40px;
-  background: var(--color-surface-elevated, #ffffff);
+  height: 60px;
+  padding: 0 32px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   border-bottom: 1px solid var(--color-border-strong, #e5e7eb);
   position: sticky;
   top: 0;
   z-index: 50;
+  flex-shrink: 0;
+  transition: all 0.2s ease;
 }
 
 /* Dark mode support if colors are configured */
 :global([data-theme='dark']) .header {
-  background: rgba(17, 24, 39, 0.8);
+  background: rgba(15, 23, 42, 0.9);
   border-bottom-color: rgba(255, 255, 255, 0.08);
 }
 
@@ -48,12 +52,19 @@
   gap: 8px;
 }
 
-.desktopTitleGroup {
+.titleGroup {
   display: flex;
   align-items: center;
   gap: 12px;
   min-width: 0;
   flex: 1;
+}
+
+.logoContainerSmall {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  flex-shrink: 0;
 }
 
 .desktopActions {
@@ -82,14 +93,14 @@
   left: 0;
   width: 100%;
   height: 2.5px;
-  background-color: var(--color-brand-primary, #2563eb);
+  background-color: var(--color-brand-primary, #111827);
   transform: scaleX(0);
   transform-origin: bottom right;
   transition: transform 0.25s ease-out;
 }
 
 .navLink:hover {
-  color: var(--color-brand-primary, #2563eb);
+  color: var(--color-brand-primary, #111827);
 }
 
 .navLink:hover::after {
@@ -98,7 +109,7 @@
 }
 
 .navLinkActive {
-  color: var(--color-brand-primary, #2563eb);
+  color: var(--color-brand-primary, #111827);
 }
 
 .navLinkActive::after {
@@ -119,7 +130,7 @@
 }
 
 .profileContainer:hover {
-  border-color: var(--color-brand-primary, #2563eb);
+  border-color: var(--color-brand-primary, #111827);
 }
 
 .profileMeta {
@@ -138,7 +149,7 @@
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  background: var(--color-brand-primary, #2563eb);
+  background: var(--color-brand-primary, #111827);
   color: #ffffff;
   display: flex;
   align-items: center;
@@ -170,7 +181,8 @@
 @media (min-width: 769px) {
 
   .menuToggleBtn,
-  .logoContainer {
+  .logoContainer,
+  .logoContainerSmall {
     display: none !important;
   }
 }
@@ -323,7 +335,7 @@
 }
 
 .drawerNavLink:hover {
-  color: var(--color-brand-primary, #2563eb);
+  color: var(--color-brand-primary, #111827);
   background-color: var(--color-surface-elevated-hover, #f3f4f6);
 }
 
@@ -332,8 +344,8 @@
 }
 
 .drawerNavLinkActive {
-  color: var(--color-brand-primary, #2563eb);
-  background-color: rgba(37, 99, 235, 0.08);
+  color: var(--color-brand-primary, #111827);
+  background-color: rgba(0, 0, 0, 0.05);
 }
 
 .drawerDivider {
@@ -480,10 +492,6 @@
 
   /* Hide desktop components */
   .desktopNav {
-    display: none;
-  }
-
-  .desktopTitleGroup {
     display: none;
   }
 

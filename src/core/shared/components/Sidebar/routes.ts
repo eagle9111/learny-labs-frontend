@@ -1,4 +1,4 @@
-import { Home, Circle, LucideIcon } from 'lucide-react';
+import { Home, Circle, FileText, LucideIcon } from 'lucide-react';
 
 export interface SidebarRoute {
   path: string;
@@ -8,4 +8,5 @@ export interface SidebarRoute {
 
 export const SIDEBAR_ROUTES: SidebarRoute[] = [
   { path: '/', name: 'Home', icon: Home },
+  { path: '/exams', name: 'Exams', icon: FileText },
 ];

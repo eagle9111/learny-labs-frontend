@@ -48,21 +48,19 @@ export const PersonalizationSection: React.FC<PersonalizationSectionProps> = ({
       'GERMAN': 'DE',
       'ARABIC': 'AR'
     };
-    const langUpper = language.toUpperCase();
+    const langUpper = (language || '').toUpperCase();
     const langCode = langMap[langUpper] || langUpper;
     const filtered = availableVoices.filter(v => v.language === langCode);
-    if (filtered.length > 0) {
-      return filtered;
-    }
-    return [{ value: 'DEFAULT', label: 'Default Neural (Local)' }];
+    return filtered;
   };
 
   const voiceOptions = getVoiceOptionsForLanguage(project.language);
+  const selectedVoiceValue = voiceOptions.some(o => o.value === editedTutorVoice)
+    ? editedTutorVoice
+    : (voiceOptions[0]?.value || '');
   const getVoiceLabel = (val: string) => {
     const opt = voiceOptions.find(o => o.value === val);
     if (opt) return opt.label;
-    if (val === 'MALE') return 'Male (Please update)';
-    if (val === 'FEMALE') return 'Female (Please update)';
     return val;
   };
 
@@ -123,7 +121,7 @@ export const PersonalizationSection: React.FC<PersonalizationSectionProps> = ({
                 <div style={{ flex: 1 }}>
                   <Select 
                     options={voiceOptions}
-                    value={editedTutorVoice}
+                    value={selectedVoiceValue}
                     onChange={(e) => {
                       setEditedTutorVoice(e.target.value);
                       setTimeout(() => handleSaveInternal(), 0);

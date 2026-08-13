@@ -2,11 +2,12 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import { usePathname } from 'next/navigation';
-import { BookOpen, Plus, Folder } from 'lucide-react';
+import { BookOpen, Plus, Folder, FileText } from 'lucide-react';
 import { APP_ROUTES } from '@/core/routes/routes';
 import { fetchUserProjects } from '@/core/services/project.service';
 import { Project } from '@/core/interfaces/session.interface';
 import { getProjectSlug } from '@/core/utils/slug';
+import { useAuthStore } from '@/core/store/authStore';
 import { SideNavItem } from '../SideNav';
 
 const MAX_RECENT_PROJECTS = 5;
@@ -15,6 +16,8 @@ const getRouteIcon = (path: string): React.ReactNode => {
   switch (path) {
     case '/':
       return <BookOpen size={18} />;
+    case '/exams':
+      return <FileText size={18} />;
     case '/sessions/new':
       return <Plus size={18} />;
     default:
@@ -43,12 +46,18 @@ export const useSideNav = ({
   onClose,
 }: UseSideNavOptions = {}): UseSideNavReturn => {
   const pathname = usePathname();
+  const user = useAuthStore((state) => state.user);
   const [userProjects, setUserProjects] = useState<Project[]>([]);
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({
     'projects-group': true,
   });
 
   useEffect(() => {
+    if (!user) {
+      setUserProjects([]);
+      return;
+    }
+
     let isMounted = true;
     fetchUserProjects()
       .then((data) => {
@@ -61,13 +70,16 @@ export const useSideNav = ({
         }
       })
       .catch((err) => {
-        console.error('Failed to load recent projects for SideNav:', err);
+        const status = err?.status ?? err?.response?.status;
+        if (status !== 401 && err?.name !== 'AbortError') {
+          console.error('Failed to load recent projects for SideNav:', err);
+        }
       });
 
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [user]);
 
   const defaultNavItems: SideNavItem[] = useMemo(() => {
     return APP_ROUTES

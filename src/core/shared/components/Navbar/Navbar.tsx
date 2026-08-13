@@ -9,7 +9,6 @@ import Image from 'next/image';
 import learnyLabsLogo from '@/assets/logo/learny_labs_icon.png';
 import { DropdownMenu, DropdownItem } from '../DropdownMenu/DropdownMenu';
 import { UserProfileMenu } from '@/features/user_profile/components/UserProfileMenu/UserProfileMenu';
-import { ProjectsDropdown } from '../ProjectsDropdown/ProjectsDropdown';
 import styles from './Navbar.module.css';
 
 interface NavbarProps {
@@ -56,26 +55,26 @@ export const Navbar: React.FC<NavbarProps> = ({
             {isMenuOpen || (onMenuToggle && isMenuOpen) ? <X size={22} /> : <Menu size={22} />}
           </button>
 
-          <Link href="/" className={styles.logoContainer}>
-            <Image src={learnyLabsLogo} alt="Learny Labs Logo" width={32} height={32} priority />
-            <span className={styles.logoText}>Learny Labs</span>
-          </Link>
-
-          {/* Desktop Title & Projects Navigation Dropdown */}
-          <div className={styles.desktopTitleGroup}>
-            <div className={styles.divider} />
-            <div className={styles.titleContainer}>
-              {typeof title === 'string' && title.toLowerCase() === 'projects' ? (
-                <ProjectsDropdown />
-              ) : typeof title === 'string' ? (
-                <h1 className={styles.title}>{title}</h1>
-              ) : title ? (
-                title
-              ) : (
-                <ProjectsDropdown />
-              )}
+          {/* Logo / Title Area */}
+          {!title ? (
+            <Link href="/" className={styles.logoContainer}>
+              <Image src={learnyLabsLogo} alt="Learny Labs Logo" width={32} height={32} priority />
+              <span className={styles.logoText}>Learny Labs</span>
+            </Link>
+          ) : (
+            <div className={styles.titleGroup}>
+              <Link href="/" className={styles.logoContainerSmall}>
+                <Image src={learnyLabsLogo} alt="Learny Labs Logo" width={28} height={28} priority />
+              </Link>
+              <div className={styles.titleContainer}>
+                {typeof title === 'string' ? (
+                  <h1 className={styles.title}>{title}</h1>
+                ) : (
+                  title
+                )}
+              </div>
             </div>
-          </div>
+          )}
         </div>
 
         <div className={styles.rightSection}>

@@ -12,7 +12,6 @@ import {
 } from 'lucide-react';
 import { useSessionsDashboard } from '../../hooks/useSessionsDashboard';
 import { useConfirmDialogStore } from '@/core/store/confirmDialogStore';
-import { Navbar } from '@/core/shared/components/Navbar/Navbar';
 import { SessionCard } from '../../components/SessionCard/SessionCard';
 import { AddProjectCard } from '../../components/AddProjectCard/AddProjectCard';
 import { SessionListItem } from '../../components/SessionListItem/SessionListItem';
@@ -33,9 +32,12 @@ export const SessionsDashboardScreen: React.FC = () => {
     viewMode,
     stats,
     dynamicSubjectTabs,
+    tabCounts,
+    isScrolled,
   } = state;
 
   const {
+    handleScroll,
     setActiveTab,
     setSearchQuery,
     setViewMode,
@@ -57,85 +59,94 @@ export const SessionsDashboardScreen: React.FC = () => {
 
   return (
     <div className={styles.container}>
-      <Navbar title="Projects" />
-
-      <div className={styles.scrollArea}>
+      <div className={styles.scrollArea} onScroll={handleScroll}>
         <div className={styles.contentWrapper}>
-          {/* 1. Clean Minimalist Header */}
-          <div className={styles.headerRow}>
-            <div className={styles.titleGroup}>
-              <h1 className={styles.pageTitle}>Projects</h1>
-              <span className={styles.statsText}>
-                {stats.totalProjects} {stats.totalProjects === 1 ? 'project' : 'projects'} • {stats.totalSessions} {stats.totalSessions === 1 ? 'session' : 'sessions'}
-              </span>
-            </div>
-
-            <button
-              className={styles.newProjectBtn}
-              onClick={handleCreateNew}
-              disabled={isLocked}
-              title={isLocked ? 'Daily token credit limit reached.' : 'New Project'}
-            >
-              {isLocked ? <Lock size={15} /> : <Plus size={15} />}
-              <span>New Project</span>
-            </button>
-          </div>
-
-          {/* 2. Dynamic Navigation Toolbar */}
-          <div className={styles.toolbarRow}>
-            <div className={styles.segmentedTabs}>
-              {tabs.map((tab) => (
-                <button
-                  key={tab.key}
-                  className={`${styles.tabBtn} ${
-                    activeTab === tab.key ? styles.activeTabBtn : ''
-                  }`}
-                  onClick={() => setActiveTab(tab.key)}
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </div>
-
-            <div className={styles.rightTools}>
-              <div className={styles.searchWrapper}>
-                <Search size={15} className={styles.searchIcon} />
-                <input
-                  type="text"
-                  placeholder="Filter projects..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className={styles.searchInput}
-                />
-                {searchQuery && (
-                  <button
-                    className={styles.clearSearchBtn}
-                    onClick={() => setSearchQuery('')}
-                  >
-                    <X size={13} />
-                  </button>
-                )}
+          {/* Sticky Header Section with smooth glassmorphism */}
+          <div className={`${styles.stickyHeaderSection} ${isScrolled ? styles.stickyHeaderScrolled : ''}`}>
+            {/* 1. Clean Minimalist Header */}
+            <div className={styles.headerRow}>
+              <div className={styles.titleGroup}>
+                <h1 className={styles.pageTitle}>Projects</h1>
+                <span className={styles.statsText}>
+                  {stats.totalProjects} {stats.totalProjects === 1 ? 'project' : 'projects'} • {stats.totalSessions} {stats.totalSessions === 1 ? 'session' : 'sessions'}
+                </span>
               </div>
 
-              <div className={styles.viewToggleGroup}>
-                <button
-                  className={`${styles.toggleBtn} ${
-                    viewMode === 'grid' ? styles.activeToggleBtn : ''
-                  }`}
-                  onClick={() => setViewMode('grid')}
-                  title="Grid View"
-                >
-                  <LayoutGrid size={15} />
-                </button>
-                <button
-                  className={`${styles.toggleBtn} ${
-                    viewMode === 'list' ? styles.activeToggleBtn : ''
-                  }`}
-                  onClick={() => setViewMode('list')}
-                  title="List View"
-                >
-                  <List size={15} />
-                </button>
+              <button
+                className={styles.newProjectBtn}
+                onClick={handleCreateNew}
+                disabled={isLocked}
+                title={isLocked ? 'Daily token credit limit reached.' : 'New Project'}
+              >
+                {isLocked ? <Lock size={15} /> : <Plus size={15} />}
+                <span>New Project</span>
+              </button>
+            </div>
+
+            {/* 2. Dynamic Navigation Toolbar */}
+            <div className={styles.toolbarRow}>
+              <div className={styles.segmentedTabs}>
+                {tabs.map((tab) => {
+                  const count = tabCounts[tab.key];
+                  const isActive = activeTab === tab.key;
+                  return (
+                    <button
+                      key={tab.key}
+                      className={`${styles.tabBtn} ${isActive ? styles.activeTabBtn : ''}`}
+                      onClick={() => setActiveTab(tab.key)}
+                    >
+                      <span>{tab.label}</span>
+                      {count !== undefined && (
+                        <span className={`${styles.tabBadge} ${isActive ? styles.activeTabBadge : ''}`}>
+                          {count}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className={styles.rightTools}>
+                <div className={styles.searchWrapper}>
+                  <Search size={15} className={styles.searchIcon} />
+                  <input
+                    type="text"
+                    placeholder="Filter projects..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className={styles.searchInput}
+                  />
+                  {searchQuery && (
+                    <button
+                      className={styles.clearSearchBtn}
+                      onClick={() => setSearchQuery('')}
+                      aria-label="Clear search"
+                    >
+                      <X size={13} />
+                    </button>
+                  )}
+                </div>
+
+                <div className={styles.viewToggleGroup}>
+                  <button
+                    className={`${styles.toggleBtn} ${
+                      viewMode === 'grid' ? styles.activeToggleBtn : ''
+                    }`}
+                    onClick={() => setViewMode('grid')}
+                    title="Grid View"
+                  >
+                    <LayoutGrid size={15} />
+                  </button>
+                  <button
+                    className={`${styles.toggleBtn} ${
+                      viewMode === 'list' ? styles.activeToggleBtn : ''
+                    }`}
+                    onClick={() => setViewMode('list')}
+                    title="List View"
+                  >
+                    <List size={15} />
+                  </button>
+                </div>
               </div>
             </div>
           </div>

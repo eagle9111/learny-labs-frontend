@@ -4,4 +4,6 @@ export interface AppRoute {
   isProtected: boolean;
   includeSidebar: boolean;
   showInNav?: boolean;
+  includeTopBar?: boolean;
+  backUrl?: string;
 }

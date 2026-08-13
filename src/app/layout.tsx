@@ -5,8 +5,6 @@ import 'katex/dist/katex.min.css';
 import { AuthInitializer } from '@/core/auth/AuthInitializer';
 import { AuthGuard } from '@/core/guards/AuthGuard/AuthGuard';
 import { AppLayout } from '@/core/shared/components/AppLayout/AppLayout';
-import { GoogleProvider } from '@/core/auth/GoogleProvider';
-
 import { AlertContainer } from '@/core/shared/components/Alert/AlertContainer';
 import { ConfirmDialog } from '@/core/shared/components/ConfirmDialog/ConfirmDialog';
 
@@ -57,13 +55,11 @@ export default function RootLayout({
         <AlertContainer />
         <ConfirmDialog />
         <AuthInitializer>
-          <GoogleProvider>
-            <AuthGuard>
-              <AppLayout>
-                {children}
-              </AppLayout>
-            </AuthGuard>
-          </GoogleProvider>
+          <AuthGuard>
+            <AppLayout>
+              {children}
+            </AppLayout>
+          </AuthGuard>
         </AuthInitializer>
       </body>
     </html>
