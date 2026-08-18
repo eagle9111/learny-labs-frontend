@@ -75,5 +75,7 @@ export const createSessionSlice: StateCreator<
     const { project } = get();
     if (!project) return;
     await deleteProjectAPI(project.id);
+    const { useProjectStore } = await import('@/core/store/projectStore');
+    await useProjectStore.getState().fetchProjects();
   }
 });

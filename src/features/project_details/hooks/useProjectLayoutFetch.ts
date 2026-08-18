@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { projectDetailsApiService } from '../services/project_details_api.service';
 import { useProjectDetailsStore } from '../store/projectDetailsStore';
+import { useProjectStore } from '@/core/store/projectStore';
 import { fetchUserProjects } from '@/core/services/project.service';
 import { resolveProjectFromSlug } from '@/core/utils/slug';
 import { useAuthStore } from '@/core/store/authStore';
@@ -15,17 +16,29 @@ export const useProjectLayoutFetch = () => {
   const project = useProjectDetailsStore((state) => state.project);
   const setProject = useProjectDetailsStore((state) => state.setProject);
   const fetchOptions = useProjectDetailsStore((state) => state.fetchOptions);
+  const storeProjects = useProjectStore((state) => state.projects);
   const [loading, setLoading] = useState(true);
+
+  // Find target project name if already in store
+  const targetProjectName = useMemo(() => {
+    if (!idOrSlug || storeProjects.length === 0) return undefined;
+    const match = resolveProjectFromSlug(idOrSlug, storeProjects);
+    return match?.name;
+  }, [idOrSlug, storeProjects]);
 
   useEffect(() => {
     if (!idOrSlug || authLoading || !user) return;
     setLoading(true);
     fetchOptions();
 
-    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(idOrSlug);
+    const isUuid =
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+        idOrSlug
+      );
 
     if (isUuid) {
-      projectDetailsApiService.fetchProject(idOrSlug)
+      projectDetailsApiService
+        .fetchProject(idOrSlug)
         .then((projectData) => {
           setProject(projectData);
           setLoading(false);
@@ -70,6 +83,7 @@ export const useProjectLayoutFetch = () => {
     project,
     setProject,
     loading,
+    targetProjectName,
     id: idOrSlug,
   };
 };

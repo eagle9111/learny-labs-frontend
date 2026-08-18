@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { X, ChevronDown } from 'lucide-react';
+import { X, Plus } from 'lucide-react';
 import learnyLabsLogo from '@/assets/logo/learny_labs_icon.png';
 import { useSideNav } from './hooks/useSideNav';
 import styles from './SideNav.module.css';
@@ -27,81 +27,37 @@ export interface SideNavProps {
 export const SideNav: React.FC<SideNavProps> = ({
   topItems,
   bottomItems,
-  exactMatch = true,
   isOpen = false,
   onClose,
 }) => {
   const {
     itemsToRender,
-    expandedGroups,
-    toggleGroup,
     isItemActive,
-    isGroupActive,
     handleLinkClick,
-  } = useSideNav({ topItems, exactMatch, onClose });
+    openCreateProjectModal,
+  } = useSideNav({ topItems, onClose });
 
   const renderItem = (item: SideNavItem) => {
-    if (item.children && item.children.length > 0) {
-      const groupActive = isGroupActive(item);
-      const itemActive = isItemActive(item.path);
-      const isExpanded = expandedGroups[item.id] ?? groupActive;
-
+    // If it's a create-project prompt item
+    if (item.id === 'create-project-prompt' || item.path === '#') {
       return (
-        <div key={item.id} className={styles.sideNavGroup}>
-          <div className={styles.sideNavGroupHeader}>
-            <Link
-              href={item.path}
-              className={`${styles.sideNavItem} ${styles.sideNavGroupLink} ${
-                itemActive ? styles.sideNavItemActive : ''
-              }`}
-              onClick={handleLinkClick}
-            >
-              {item.icon}
-              <span className={styles.sideNavText}>{item.label}</span>
-            </Link>
-            <button
-              className={styles.sideNavChevronBtn}
-              onClick={() => toggleGroup(item.id)}
-              type="button"
-              aria-label={`Toggle ${item.label} dropdown`}
-            >
-              <ChevronDown
-                size={16}
-                className={`${styles.sideNavChevron} ${
-                  isExpanded ? styles.sideNavChevronOpen : ''
-                }`}
-              />
-            </button>
-          </div>
-          <div
-            className={`${styles.sideNavChildren} ${
-              isExpanded ? styles.sideNavChildrenOpen : ''
-            }`}
-          >
-            <div className={styles.sideNavChildrenInner}>
-              {item.children.map((child: SideNavItem) => {
-                const isActive = isItemActive(child.path);
-                return (
-                  <Link
-                    key={child.id}
-                    href={child.path}
-                    className={`${styles.sideNavItem} ${styles.sideNavChildItem} ${
-                      isActive ? styles.sideNavItemActive : ''
-                    }`}
-                    onClick={handleLinkClick}
-                  >
-                    {child.icon}
-                    <span className={styles.sideNavText}>{child.label}</span>
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
-        </div>
+        <button
+          key={item.id}
+          type="button"
+          className={styles.sideNavItem}
+          onClick={() => {
+            handleLinkClick();
+            openCreateProjectModal();
+          }}
+        >
+          {item.icon}
+          <span className={styles.sideNavText}>{item.label}</span>
+        </button>
       );
     }
 
     const isActive = isItemActive(item.path);
+
     return (
       <Link
         key={item.id}
@@ -117,7 +73,7 @@ export const SideNav: React.FC<SideNavProps> = ({
 
   return (
     <>
-      {/* Mobile & Desktop Backdrop Overlay */}
+      {/* Mobile Backdrop Overlay */}
       {isOpen && onClose && (
         <div className={styles.sideNavOverlay} onClick={onClose} />
       )}
@@ -131,20 +87,37 @@ export const SideNav: React.FC<SideNavProps> = ({
           </Link>
           {onClose && (
             <button className={styles.mobileCloseBtn} onClick={onClose} aria-label="Close sidebar">
-              <X size={18} />
+              <X size={20} />
             </button>
           )}
         </div>
 
+        {/* Project Navigation Links */}
         <div className={styles.sideNavTop}>
           {itemsToRender.map((item: SideNavItem) => renderItem(item))}
         </div>
 
-        {bottomItems && bottomItems.length > 0 && (
-          <div className={styles.sideNavBottom}>
-            {bottomItems.map((item: SideNavItem) => renderItem(item))}
-          </div>
-        )}
+        {/* Bottom Actions */}
+        <div className={styles.sideNavBottom}>
+          {bottomItems && bottomItems.length > 0 && (
+            <div className={styles.sideNavBottomItems}>
+              {bottomItems.map((item: SideNavItem) => renderItem(item))}
+            </div>
+          )}
+
+          {/* Quick Create Project Button */}
+          <button
+            type="button"
+            className={styles.newProjectSideNavBtn}
+            onClick={() => {
+              handleLinkClick();
+              openCreateProjectModal();
+            }}
+          >
+            <Plus size={16} />
+            <span>Create New Project</span>
+          </button>
+        </div>
       </aside>
     </>
   );

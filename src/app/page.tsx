@@ -1,5 +1,5 @@
-import { SessionsDashboardScreen } from '@/features/sessions_dashboard/views/SessionsDashboardScreen/SessionsDashboardScreen';
+import { RootLandingScreen } from '@/features/sessions_dashboard/views/RootLandingScreen/RootLandingScreen';
 
 export default function Home() {
-  return <SessionsDashboardScreen />;
+  return <RootLandingScreen />;
 }

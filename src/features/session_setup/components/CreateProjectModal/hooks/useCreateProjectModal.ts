@@ -1,0 +1,195 @@
+import { useState, useEffect, useCallback } from 'react';
+import { useRouter } from 'next/navigation';
+import {
+  PriorKnowledgeLevel,
+  TutorLanguage,
+  TutorPersona,
+} from '@/core/interfaces/session.interface';
+import { SessionOptions } from '@/core/interfaces/session-ui.interface';
+import { sessionSetupApiService } from '@/features/session_setup/services/session_setup_api.service';
+import { createProject } from '@/core/services/project.service';
+import { useProjectStore } from '@/core/store/projectStore';
+import { getProjectSlug } from '@/core/utils/slug';
+import { showAlert } from '@/core/shared/alert';
+import { useTokenBudget } from '@/core/hooks/useTokenBudget';
+import { validateSafeText } from '@/core/utils/sanitizer';
+
+export const useCreateProjectModal = (onClose?: () => void) => {
+  const router = useRouter();
+  const { isLocked } = useTokenBudget();
+  const fetchProjects = useProjectStore((state) => state.fetchProjects);
+  const setActiveProject = useProjectStore((state) => state.setActiveProject);
+  const closeGlobalModal = useProjectStore(
+    (state) => state.closeCreateProjectModal
+  );
+
+  // Step Wizard State
+  const [step, setStep] = useState(1);
+
+  const [name, setName] = useState('');
+  const [subject, setSubject] = useState('');
+  const [priorKnowledge, setPriorKnowledge] = useState<PriorKnowledgeLevel>(
+    PriorKnowledgeLevel.BEGINNER
+  );
+  const [language, setLanguage] = useState<TutorLanguage>(TutorLanguage.ENGLISH);
+  const [persona, setPersona] = useState<TutorPersona>(TutorPersona.ENCOURAGING);
+  const [gradeLevel, setGradeLevel] = useState<string>('');
+  const [curriculum, setCurriculum] = useState<string>('');
+
+  const [isLoading, setIsLoading] = useState(false);
+  const [options, setOptions] = useState<SessionOptions | undefined>();
+
+  useEffect(() => {
+    sessionSetupApiService
+      .fetchSessionOptions()
+      .then((data) => {
+        setOptions(data);
+        if (data.grade_levels && data.grade_levels.length > 0) {
+          const item = data.grade_levels[0];
+          setGradeLevel(typeof item === 'string' ? item : item.value);
+        }
+        if (data.curriculums && data.curriculums.length > 0) {
+          const item = data.curriculums[0];
+          setCurriculum(typeof item === 'string' ? item : item.value);
+        }
+      })
+      .catch((err) => console.error('Failed to load session options:', err));
+  }, []);
+
+  const resetForm = useCallback(() => {
+    setStep(1);
+    setName('');
+    setSubject('');
+    setPriorKnowledge(PriorKnowledgeLevel.BEGINNER);
+    setLanguage(TutorLanguage.ENGLISH);
+    setPersona(TutorPersona.ENCOURAGING);
+    setIsLoading(false);
+  }, []);
+
+  const handleClose = useCallback(() => {
+    resetForm();
+    if (onClose) {
+      onClose();
+    } else {
+      closeGlobalModal();
+    }
+  }, [resetForm, onClose, closeGlobalModal]);
+
+  const nextStep = useCallback(() => {
+    if (step === 1) {
+      const nameValidation = validateSafeText(name, 'Project name', 100);
+      if (!nameValidation.isValid) {
+        showAlert.error(nameValidation.error || 'Project name is required.');
+        return;
+      }
+      const subjectValidation = validateSafeText(subject, 'Subject', 100);
+      if (!subjectValidation.isValid) {
+        showAlert.error(subjectValidation.error || 'Subject is required.');
+        return;
+      }
+    }
+    setStep((prev) => prev + 1);
+  }, [step, name, subject]);
+
+  const prevStep = useCallback(() => {
+    setStep((prev) => Math.max(1, prev - 1));
+  }, []);
+
+  const handleSubmit = useCallback(
+    async (e: React.FormEvent) => {
+      e.preventDefault();
+
+      const nameValidation = validateSafeText(name, 'Project name', 100);
+      if (!nameValidation.isValid) {
+        showAlert.error(nameValidation.error || 'Project name is required.');
+        return;
+      }
+
+      const subjectValidation = validateSafeText(subject, 'Subject', 100);
+      if (!subjectValidation.isValid) {
+        showAlert.error(subjectValidation.error || 'Subject is required.');
+        return;
+      }
+
+      if (isLocked) {
+        showAlert.error('Daily token credit limit reached.');
+        return;
+      }
+
+      setIsLoading(true);
+
+      try {
+        const payload = {
+          name: nameValidation.cleanedText,
+          prior_knowledge: priorKnowledge,
+          language,
+          tutor_persona: persona,
+          subject: subjectValidation.cleanedText,
+          grade_level: gradeLevel,
+          curriculum,
+        };
+
+        const project = await createProject(payload);
+        showAlert.success('Project created successfully!');
+
+        // Refresh global store & select newly created project
+        await fetchProjects();
+        setActiveProject(project);
+
+        handleClose();
+
+        // Navigate directly to the new project dashboard
+        const slug = getProjectSlug(project);
+        router.push(`/sessions/${slug}`);
+      } catch (err: unknown) {
+        console.error('Failed to create project:', err);
+        showAlert.error('Failed to create project. Please try again.');
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [
+      name,
+      priorKnowledge,
+      language,
+      persona,
+      subject,
+      gradeLevel,
+      curriculum,
+      isLocked,
+      fetchProjects,
+      setActiveProject,
+      handleClose,
+      router,
+    ]
+  );
+
+  return {
+    state: {
+      step,
+      name,
+      subject,
+      priorKnowledge,
+      language,
+      persona,
+      gradeLevel,
+      curriculum,
+      isLoading,
+      isLocked,
+      options,
+    },
+    actions: {
+      setName,
+      setSubject,
+      setPriorKnowledge,
+      setLanguage,
+      setPersona,
+      setGradeLevel,
+      setCurriculum,
+      nextStep,
+      prevStep,
+      handleSubmit,
+      handleClose,
+    },
+  };
+};

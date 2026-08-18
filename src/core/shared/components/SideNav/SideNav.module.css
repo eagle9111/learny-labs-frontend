@@ -8,7 +8,7 @@
   border-right: 1px solid var(--color-border-strong, #e5e7eb);
   display: flex;
   flex-direction: column;
-  padding: 1.25rem 0.875rem;
+  padding: 0;
   flex-shrink: 0;
   overflow-y: auto;
   z-index: 40;
@@ -19,9 +19,12 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.25rem 0.75rem 1.25rem;
-  border-bottom: 1px solid var(--color-border-subtle, #f3f4f6);
-  margin-bottom: 1rem;
+  height: 60px;
+  padding: 0 1.25rem;
+  border-bottom: 1px solid var(--color-border-strong, #e5e7eb);
+  margin-bottom: 0;
+  box-sizing: border-box;
+  flex-shrink: 0;
 }
 
 .logoLink {
@@ -44,23 +47,64 @@
   border: none;
   color: var(--color-text-secondary, #6b7280);
   cursor: pointer;
-  padding: 4px;
-  border-radius: 6px;
+  padding: 6px;
+  border-radius: 8px;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.mobileCloseBtn:hover {
+  background: var(--color-brand-secondary, #f3f4f6);
+  color: var(--color-text-primary, #111827);
 }
 
 .sideNavTop {
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
+  padding: 1rem 0.875rem 0.5rem;
 }
 
 .sideNavBottom {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: 0.5rem;
   margin-top: auto;
-  padding-top: 1rem;
+  padding: 0.875rem 0.875rem 1.25rem;
   border-top: 1px solid var(--color-border-subtle, #f3f4f6);
+}
+
+.sideNavBottomItems {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.newProjectSideNavBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 38px;
+  padding: 0 14px;
+  background: var(--color-brand-primary, #111827);
+  border: none;
+  border-radius: 9999px;
+  color: var(--color-text-inverse, #ffffff);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  user-select: none;
+}
+
+.newProjectSideNavBtn:hover {
+  background: var(--color-brand-primary-hover, #1f2937);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(17, 24, 39, 0.15);
 }
 
 .sideNavItem {
@@ -102,94 +146,24 @@
   flex: 1;
 }
 
-/* Dropdown group styles */
-.sideNavGroup {
-  display: flex;
-  flex-direction: column;
-}
-
-.sideNavGroupHeader {
-  display: flex;
-  align-items: center;
-  position: relative;
-  width: 100%;
-}
-
-.sideNavGroupLink {
-  flex: 1;
-  padding-right: 2.25rem;
-}
-
-.sideNavChevronBtn {
-  position: absolute;
-  right: 0.25rem;
-  top: 50%;
-  transform: translateY(-50%);
-  background: transparent;
-  border: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 6px;
-  border-radius: 6px;
-  cursor: pointer;
-  color: var(--color-text-secondary, #6b7280);
-  transition: all 0.15s ease;
-  z-index: 2;
-}
-
-.sideNavChevronBtn:hover {
-  background: rgba(0, 0, 0, 0.05);
-  color: var(--color-text-primary, #111827);
-}
-
-.sideNavChevron {
-  flex-shrink: 0;
-  color: inherit;
-  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.sideNavChevronOpen {
-  transform: rotate(180deg);
-}
-
-.sideNavChildren {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.sideNavChildrenOpen {
-  grid-template-rows: 1fr;
-}
-
-.sideNavChildrenInner {
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  padding-top: 0.25rem;
-}
-
-.sideNavChildItem {
-  padding-left: 2.5rem;
-  font-size: 0.85rem;
-}
-
 /* Mobile Media Query (< 768px) */
 @media (max-width: 768px) {
   .sideNav {
-    display: none;
     position: fixed;
     top: 0;
     left: 0;
     bottom: 0;
-    z-index: 100;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+    width: 280px;
+    max-width: 85vw;
+    z-index: 1000;
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.15);
+    transform: translateX(-100%);
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    display: flex;
   }
 
   .sideNavOpen {
-    display: flex;
+    transform: translateX(0);
   }
 
   .mobileCloseBtn {
@@ -203,7 +177,17 @@
     right: 0;
     bottom: 0;
     background: rgba(0, 0, 0, 0.4);
-    z-index: 90;
-    backdrop-filter: blur(2px);
+    z-index: 990;
+    backdrop-filter: blur(4px);
+    animation: overlayFadeIn 0.2s ease-out;
+  }
+
+  @keyframes overlayFadeIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
   }
 }
