@@ -20,6 +20,10 @@ export interface UiSlice {
   setSelectedTranscriptSessionId: (id: string) => void;
   isDocsSidebarOpen: boolean;
   setIsDocsSidebarOpen: (isOpen: boolean) => void;
+  isQuizModalOpen: boolean;
+  setIsQuizModalOpen: (isOpen: boolean) => void;
+  quizRefreshTrigger: number;
+  triggerQuizRefresh: () => void;
 }
 
 export interface TitleSlice {

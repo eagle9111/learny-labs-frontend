@@ -19,6 +19,9 @@ import {
   Radio,
   Circle,
   MessageSquare,
+  Hash,
+  Minus,
+  Plus,
 } from 'lucide-react';
 import { Select } from '@/core/shared/components/Select/Select';
 import { useCreateQuizForm } from '../../hooks/useCreateQuizForm';
@@ -27,11 +30,13 @@ import styles from './CreateQuizModal.module.css';
 export interface CreateQuizModalProps {
   isOpen: boolean;
   onClose: () => void;
+  onSuccess?: () => void;
 }
 
 export const CreateQuizModal: React.FC<CreateQuizModalProps> = ({
   isOpen,
   onClose,
+  onSuccess,
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -41,6 +46,14 @@ export const CreateQuizModal: React.FC<CreateQuizModalProps> = ({
     prevStep,
     name,
     setName,
+    maxQuestions,
+    setMaxQuestions,
+    handleMaxQuestionsChange,
+    handleMaxQuestionsBlur,
+    incrementQuestions,
+    decrementQuestions,
+    minQuestions,
+    maxQuestionsLimit,
     prompt,
     setPrompt,
     maxPromptLength,
@@ -70,7 +83,12 @@ export const CreateQuizModal: React.FC<CreateQuizModalProps> = ({
     setIsDragOver,
     handleSubmit,
   } = useCreateQuizForm({
-    onSuccess: onClose,
+    onSuccess: () => {
+      onClose();
+      if (onSuccess) {
+        onSuccess();
+      }
+    },
   });
 
   if (!isOpen) return null;
@@ -211,6 +229,81 @@ export const CreateQuizModal: React.FC<CreateQuizModalProps> = ({
                   />
                   {formErrors.name && (
                     <span className={styles.errorText}>{formErrors.name}</span>
+                  )}
+                </div>
+
+                {/* Number of Questions (10 - 200) */}
+                <div className={styles.formGroup}>
+                  <div className={styles.labelWithCounter}>
+                    <label className={styles.fieldLabel}>
+                      Max Number of Questions <span className={styles.requiredStar}>*</span>
+                    </label>
+                    <span className={styles.inputHelperText}>
+                      ({minQuestions} – {maxQuestionsLimit} questions)
+                    </span>
+                  </div>
+                  <div className={styles.numberInputContainer}>
+                    <div className={styles.stepperControlRow}>
+                      <button
+                        type="button"
+                        className={styles.stepperBtn}
+                        onClick={() => decrementQuestions(5)}
+                        disabled={maxQuestions <= minQuestions}
+                        title="Decrease by 5 questions"
+                        aria-label="Decrease questions by 5"
+                      >
+                        <Minus size={15} />
+                      </button>
+
+                      <div className={styles.numberInputWrapper}>
+                        <Hash size={16} className={styles.numberInputIcon} />
+                        <input
+                          type="text"
+                          inputMode="numeric"
+                          pattern="[0-9]*"
+                          value={maxQuestions === 0 ? '' : maxQuestions}
+                          onChange={(e) => handleMaxQuestionsChange(e.target.value)}
+                          onBlur={handleMaxQuestionsBlur}
+                          placeholder="10"
+                          className={`${styles.textInput} ${styles.numberInput} ${
+                            formErrors.maxQuestions ? styles.inputError : ''
+                          }`}
+                          required
+                        />
+                      </div>
+
+                      <button
+                        type="button"
+                        className={styles.stepperBtn}
+                        onClick={() => incrementQuestions(5)}
+                        disabled={maxQuestions >= maxQuestionsLimit}
+                        title="Increase by 5 questions"
+                        aria-label="Increase questions by 5"
+                      >
+                        <Plus size={15} />
+                      </button>
+                    </div>
+
+                    <div className={styles.presetPillsRow}>
+                      <span className={styles.presetPillsLabel}>Presets:</span>
+                      {[10, 20, 50, 100, 150, 200].map((count) => (
+                        <button
+                          key={count}
+                          type="button"
+                          className={`${styles.presetPillBtn} ${
+                            maxQuestions === count ? styles.presetPillBtnActive : ''
+                          }`}
+                          onClick={() => {
+                            handleMaxQuestionsChange(count);
+                          }}
+                        >
+                          {count}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  {formErrors.maxQuestions && (
+                    <span className={styles.errorText}>{formErrors.maxQuestions}</span>
                   )}
                 </div>
 
@@ -449,6 +542,14 @@ export const CreateQuizModal: React.FC<CreateQuizModalProps> = ({
                 type="button"
                 className={`${styles.navBtn} ${styles.btnPrimary}`}
                 onClick={nextStep}
+                disabled={
+                  step === 1 &&
+                  (!name.trim() ||
+                    !prompt.trim() ||
+                    !maxQuestions ||
+                    maxQuestions < minQuestions ||
+                    maxQuestions > maxQuestionsLimit)
+                }
               >
                 <span>Next</span>
                 <ArrowRight size={15} />
@@ -458,7 +559,14 @@ export const CreateQuizModal: React.FC<CreateQuizModalProps> = ({
                 type="button"
                 onClick={() => handleSubmit()}
                 className={`${styles.navBtn} ${styles.btnPrimary}`}
-                disabled={isSubmitting || !name.trim() || !prompt.trim()}
+                disabled={
+                  isSubmitting ||
+                  !name.trim() ||
+                  !prompt.trim() ||
+                  !maxQuestions ||
+                  maxQuestions < minQuestions ||
+                  maxQuestions > maxQuestionsLimit
+                }
               >
                 {isSubmitting ? (
                   <>

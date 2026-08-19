@@ -1,3 +1,40 @@
+.quizzesContainer {
+  padding: 1.25rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.quizzesGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1.25rem;
+}
+
+.loadingContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 320px;
+  gap: 1rem;
+  color: var(--color-text-secondary, #6b7280);
+}
+
+.spinningLoader {
+  animation: spin 1.5s linear infinite;
+  color: var(--color-brand-primary, #111827);
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .emptyContainer {
   display: flex;
   flex-direction: column;
@@ -67,7 +104,7 @@
   background: var(--color-brand-primary, #111827);
   color: #ffffff;
   transition: all 0.15s ease;
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-sm, 0 1px 2px 0 rgba(0, 0, 0, 0.05));
 }
 
 .emptyActionBtnPrimary:hover {
@@ -75,28 +112,15 @@
   transform: translateY(-1px);
 }
 
-.emptyActionBtnSecondary {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.65rem 1.25rem;
-  border-radius: 10px;
-  font-weight: 600;
-  font-size: 0.88rem;
-  cursor: pointer;
-  background: var(--color-surface-elevated, #ffffff);
-  border: 1px solid var(--color-border-strong, #e5e7eb);
-  color: var(--color-text-primary, #111827);
-  transition: all 0.15s ease;
-}
-
-.emptyActionBtnSecondary:hover {
-  background: var(--color-brand-secondary, #f3f4f6);
-  border-color: var(--color-brand-primary, #111827);
-  transform: translateY(-1px);
-}
-
 @media (max-width: 768px) {
+  .quizzesContainer {
+    padding: 0.75rem;
+  }
+
+  .quizzesGrid {
+    grid-template-columns: 1fr;
+  }
+
   .emptyContainer {
     margin: 0.5rem;
     padding: 2rem 1rem;
@@ -124,8 +148,7 @@
     gap: 0.5rem;
   }
 
-  .emptyActionBtnPrimary,
-  .emptyActionBtnSecondary {
+  .emptyActionBtnPrimary {
     width: 100%;
     justify-content: center;
     padding: 0.75rem 1rem;

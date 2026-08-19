@@ -5,6 +5,13 @@ export enum QuizDifficulty {
   HARDCORE = 'hardcore',
 }
 
+export enum QuizStatus {
+  PENDING = 'pending',
+  GENERATING = 'generating',
+  READY = 'ready',
+  FAILED = 'failed',
+}
+
 export enum QuizDataSourceType {
   SESSIONS = 'sessions',
   DOCUMENTS = 'documents',
@@ -29,6 +36,7 @@ export interface QuizUploadedDoc {
 
 export interface CreateQuizFormData {
   name: string;
+  maxQuestions: number;
   prompt: string;
   filters: QuizFilterConfig;
   selectedSessionIds: string[];
@@ -36,13 +44,100 @@ export interface CreateQuizFormData {
 }
 
 export interface CreateQuizRequestPayload {
-  projectId: string;
   name: string;
   prompt: string;
-  difficulty: string;
-  curriculum: string;
-  language: string;
-  gradeLevel: string;
-  sessionIds: string[];
-  documentIds?: string[];
+  max_questions: number;
+  difficulty: QuizDifficulty | string;
+  curriculum?: string | null;
+  language?: string | null;
+  grade_level?: string | null;
+  session_id?: string | null;
+  document_ids?: string[] | null;
 }
+
+export interface QuizOption {
+  id: string;
+  text: string;
+}
+
+export interface QuizSummary {
+  id: string;
+  project_id: string;
+  title: string;
+  prompt: string;
+  difficulty: QuizDifficulty;
+  curriculum?: string | null;
+  language?: string | null;
+  grade_level?: string | null;
+  max_questions: number;
+  total_questions: number;
+  status: QuizStatus;
+  is_completed?: boolean;
+  score?: number | null;
+  percentage?: number | null;
+  context_session_id?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface QuizStudentQuestion {
+  id: string;
+  quiz_id: string;
+  question_order: number;
+  question_text: string;
+  options: QuizOption[];
+  difficulty?: string | null;
+  topic?: string | null;
+}
+
+export interface QuizTakeResponse {
+  id: string;
+  project_id: string;
+  title: string;
+  prompt: string;
+  difficulty: QuizDifficulty;
+  curriculum?: string | null;
+  language?: string | null;
+  grade_level?: string | null;
+  max_questions: number;
+  total_questions: number;
+  status: QuizStatus;
+  is_completed?: boolean;
+  score?: number | null;
+  percentage?: number | null;
+  saved_answers?: Record<string, string>;
+  seconds_elapsed?: number;
+  questions: QuizStudentQuestion[];
+  submission_result?: QuizSubmissionResult | null;
+}
+
+export interface SaveQuizProgressPayload {
+  answers: Record<string, string>;
+  seconds_elapsed?: number;
+  reset_completion?: boolean;
+}
+
+export interface QuizSubmitRequest {
+  answers: Record<string, string>;
+  seconds_elapsed?: number;
+}
+
+export interface QuestionGradingResult {
+  question_id: string;
+  question_order: number;
+  question_text: string;
+  options: QuizOption[];
+  selected_option_id: string | null;
+  correct_option_id: string;
+  is_correct: boolean;
+  explanation: string;
+}
+
+export interface QuizSubmissionResult {
+  quiz_id: string;
+  score: number;
+  total_questions: number;
+  percentage: number;
+  results: QuestionGradingResult[];
+}
+

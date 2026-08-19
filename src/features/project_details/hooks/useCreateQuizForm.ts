@@ -3,13 +3,17 @@
 import { useState, useCallback, useMemo, useEffect } from 'react';
 import { useProjectDetailsStore } from '../store/projectDetailsStore';
 import { ProjectDetailsFormatterService } from '../services/project_details_formatter.service';
+import { projectDetailsApiService } from '../services/project_details_api.service';
+import { uploadProjectDocument } from '@/core/services/project.service';
 import {
   QuizDifficulty,
   QuizUploadedDoc,
-  CreateQuizFormData,
 } from '@/core/interfaces/quiz.interface';
 
 const MAX_PROMPT_LENGTH = 200;
+const MIN_QUESTIONS = 10;
+const MAX_QUESTIONS = 200;
+const DEFAULT_QUESTIONS = 10;
 const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024; // 10MB
 const ALLOWED_EXTENSIONS = ['.pdf', '.doc', '.docx', '.md', '.txt'];
 
@@ -29,6 +33,7 @@ export function useCreateQuizForm({
 
   // Form State
   const [name, setName] = useState('');
+  const [maxQuestions, setMaxQuestions] = useState<number>(DEFAULT_QUESTIONS);
   const [prompt, setPrompt] = useState('');
   const [difficulty, setDifficulty] = useState<string>(QuizDifficulty.MEDIUM);
   const [curriculum, setCurriculum] = useState<string>('');
@@ -146,11 +151,108 @@ export function useCreateQuizForm({
     setUploadedDocs((prev) => prev.filter((doc) => doc.id !== id));
   }, []);
 
+  // Handle max questions text/numeric input change with real-time clamping up to 200
+  const handleMaxQuestionsChange = useCallback((val: string | number) => {
+    if (val === '' || val === null || val === undefined) {
+      setMaxQuestions(0);
+      setFormErrors((prev) => ({
+        ...prev,
+        maxQuestions: `Please enter a question count between ${MIN_QUESTIONS} and ${MAX_QUESTIONS}`,
+      }));
+      return;
+    }
+
+    const cleanStr = typeof val === 'string' ? val.replace(/\D/g, '') : String(val);
+    if (!cleanStr) {
+      setMaxQuestions(0);
+      setFormErrors((prev) => ({
+        ...prev,
+        maxQuestions: `Please enter a question count between ${MIN_QUESTIONS} and ${MAX_QUESTIONS}`,
+      }));
+      return;
+    }
+
+    const parsed = parseInt(cleanStr, 10);
+    if (isNaN(parsed)) {
+      setMaxQuestions(0);
+      return;
+    }
+
+    // Automatically clamp maximum to 200 so user can never type a number higher than 200
+    const clamped = Math.min(parsed, MAX_QUESTIONS);
+    setMaxQuestions(clamped);
+
+    // Provide immediate real-time feedback if below minimum
+    if (clamped < MIN_QUESTIONS) {
+      setFormErrors((prev) => ({
+        ...prev,
+        maxQuestions: `Minimum is ${MIN_QUESTIONS} questions (current: ${clamped})`,
+      }));
+    } else {
+      setFormErrors((prev) => {
+        const next = { ...prev };
+        delete next.maxQuestions;
+        return next;
+      });
+    }
+  }, []);
+
+  // On blur, ensure value is clamped to minimum 10 if empty or less than 10
+  const handleMaxQuestionsBlur = useCallback(() => {
+    setMaxQuestions((prev) => {
+      if (!prev || prev < MIN_QUESTIONS) {
+        return MIN_QUESTIONS;
+      }
+      if (prev > MAX_QUESTIONS) {
+        return MAX_QUESTIONS;
+      }
+      return prev;
+    });
+    setFormErrors((prev) => {
+      const next = { ...prev };
+      delete next.maxQuestions;
+      return next;
+    });
+  }, []);
+
+  // Stepper increment/decrement
+  const incrementQuestions = useCallback((delta: number = 5) => {
+    setMaxQuestions((prev) => {
+      const base = prev || MIN_QUESTIONS;
+      return Math.min(MAX_QUESTIONS, Math.max(MIN_QUESTIONS, base + delta));
+    });
+    setFormErrors((prev) => {
+      const next = { ...prev };
+      delete next.maxQuestions;
+      return next;
+    });
+  }, []);
+
+  const decrementQuestions = useCallback((delta: number = 5) => {
+    setMaxQuestions((prev) => {
+      const base = prev || MIN_QUESTIONS;
+      return Math.max(MIN_QUESTIONS, base - delta);
+    });
+    setFormErrors((prev) => {
+      const next = { ...prev };
+      delete next.maxQuestions;
+      return next;
+    });
+  }, []);
+
   // Validate Step 1
   const validateStep1 = useCallback((): boolean => {
     const errors: Record<string, string> = {};
     if (!name.trim()) {
       errors.name = 'Quiz title is required';
+    }
+    if (
+      typeof maxQuestions !== 'number' ||
+      isNaN(maxQuestions) ||
+      maxQuestions < MIN_QUESTIONS ||
+      maxQuestions > MAX_QUESTIONS
+    ) {
+      errors.maxQuestions = `Please enter a question count between ${MIN_QUESTIONS} and ${MAX_QUESTIONS}`;
     }
     if (!prompt.trim()) {
       errors.prompt = 'Quiz prompt/focus topic is required';
@@ -159,7 +261,7 @@ export function useCreateQuizForm({
     }
     setFormErrors(errors);
     return Object.keys(errors).length === 0;
-  }, [name, prompt]);
+  }, [name, maxQuestions, prompt]);
 
   // Validate Step 2
   const validateStep2 = useCallback((): boolean => {
@@ -194,7 +296,7 @@ export function useCreateQuizForm({
     setFormErrors({});
   }, []);
 
-  // Form Submit Handler (Ready for API invocation)
+  // Form Submit Handler (Connected to backend API)
   const handleSubmit = useCallback(
     async (e?: React.FormEvent) => {
       if (e) e.preventDefault();
@@ -204,48 +306,66 @@ export function useCreateQuizForm({
         return;
       }
       if (!validateStep1() || !validateStep2()) return;
+      if (!project?.id) return;
 
       setIsSubmitting(true);
       try {
-        const formData: CreateQuizFormData = {
+        // 1. Upload any attached documents first
+        const uploadedDocIds: string[] = [];
+        for (const doc of uploadedDocs) {
+          if (doc.file) {
+            try {
+              const uploaded = await uploadProjectDocument(doc.file, project.id);
+              if (uploaded && uploaded.id) {
+                uploadedDocIds.push(uploaded.id);
+              }
+            } catch (uploadErr) {
+              console.warn('[CreateQuiz] Failed to upload attached doc:', doc.name, uploadErr);
+            }
+          }
+        }
+
+        // 2. Create the MCQ Quiz record in backend (triggers background async generation)
+        await projectDetailsApiService.createProjectQuiz(project.id, {
           name: name.trim(),
           prompt: prompt.trim(),
-          filters: {
-            difficulty,
-            curriculum,
-            language,
-            gradeLevel,
-          },
-          selectedSessionIds: selectedSessionId ? [selectedSessionId] : [],
-          uploadedDocuments: uploadedDocs,
-        };
-
-        // Ready for backend API call (e.g. POST /api/v1/projects/{projectId}/quizzes)
-        console.log('[CreateQuiz] Form ready for API payload:', formData);
-
-        // Placeholder delay to demonstrate ready UI flow
-        await new Promise((resolve) => setTimeout(resolve, 600));
+          max_questions: maxQuestions,
+          difficulty,
+          curriculum: curriculum || null,
+          language: language || null,
+          grade_level: gradeLevel || null,
+          session_id: selectedSessionId || null,
+          document_ids: uploadedDocIds.length > 0 ? uploadedDocIds : null,
+        });
 
         if (onSuccess) {
           onSuccess();
         }
-      } catch (err) {
+      } catch (err: unknown) {
         console.error('[CreateQuiz] Error submitting quiz:', err);
+        setFormErrors((prev) => ({
+          ...prev,
+          submit: err instanceof Error ? err.message : 'Failed to generate quiz',
+        }));
       } finally {
         setIsSubmitting(false);
       }
     },
     [
+      step,
+      nextStep,
       validateStep1,
       validateStep2,
+      project?.id,
+      uploadedDocs,
       name,
       prompt,
+      maxQuestions,
       difficulty,
       curriculum,
       language,
       gradeLevel,
       selectedSessionId,
-      uploadedDocs,
       onSuccess,
     ]
   );
@@ -257,6 +377,14 @@ export function useCreateQuizForm({
     prevStep,
     name,
     setName,
+    maxQuestions,
+    setMaxQuestions,
+    handleMaxQuestionsChange,
+    handleMaxQuestionsBlur,
+    incrementQuestions,
+    decrementQuestions,
+    minQuestions: MIN_QUESTIONS,
+    maxQuestionsLimit: MAX_QUESTIONS,
     prompt,
     setPrompt,
     maxPromptLength: MAX_PROMPT_LENGTH,

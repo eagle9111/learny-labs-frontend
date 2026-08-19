@@ -11,4 +11,9 @@ export const createUiSlice: StateCreator<
   setSelectedTranscriptSessionId: (id) => set({ selectedTranscriptSessionId: id }),
   isDocsSidebarOpen: false,
   setIsDocsSidebarOpen: (isOpen) => set({ isDocsSidebarOpen: isOpen }),
+  isQuizModalOpen: false,
+  setIsQuizModalOpen: (isOpen) => set({ isQuizModalOpen: isOpen }),
+  quizRefreshTrigger: 0,
+  triggerQuizRefresh: () => set((state) => ({ quizRefreshTrigger: state.quizRefreshTrigger + 1 })),
 });
+

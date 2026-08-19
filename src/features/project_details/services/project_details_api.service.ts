@@ -13,6 +13,23 @@ import {
 import { Session, ProjectDocument, SessionTranscript, Project } from '@/core/interfaces/session.interface';
 import { SessionOptions } from '@/core/interfaces/session-ui.interface';
 
+import { 
+  fetchProjectQuizzes,
+  createProjectQuiz,
+  fetchQuizToTake,
+  saveQuizProgress,
+  submitQuizAnswers,
+  deleteProjectQuiz,
+} from '@/core/services/quiz.service';
+import {
+  QuizSummary,
+  CreateQuizRequestPayload,
+  QuizTakeResponse,
+  SaveQuizProgressPayload,
+  QuizSubmitRequest,
+  QuizSubmissionResult,
+} from '@/core/interfaces/quiz.interface';
+
 export interface AnalyzerOptionsResponse {
   subjects: { value: string; label: string }[];
   grade_levels: { value: string; label: string }[];
@@ -65,5 +82,28 @@ export const projectDetailsApiService = {
   },
   fetchProjectReports: async (projectId: string, timeFilter: string, sortOrder: string): Promise<any> => {
     return await fetchProjectReports(projectId, timeFilter, sortOrder);
-  }
+  },
+  fetchProjectQuizzes: async (projectId: string): Promise<QuizSummary[]> => {
+    return await fetchProjectQuizzes(projectId);
+  },
+  createProjectQuiz: async (projectId: string, payload: CreateQuizRequestPayload): Promise<QuizSummary> => {
+    return await createProjectQuiz(projectId, payload);
+  },
+  fetchQuizToTake: async (projectId: string, quizId: string): Promise<QuizTakeResponse> => {
+    return await fetchQuizToTake(projectId, quizId);
+  },
+  saveQuizProgress: async (
+    projectId: string,
+    quizId: string,
+    payload: SaveQuizProgressPayload
+  ): Promise<{ success: boolean; saved_answers: Record<string, string>; seconds_elapsed: number }> => {
+    return await saveQuizProgress(projectId, quizId, payload);
+  },
+  submitQuizAnswers: async (projectId: string, quizId: string, payload: QuizSubmitRequest): Promise<QuizSubmissionResult> => {
+    return await submitQuizAnswers(projectId, quizId, payload);
+  },
+  deleteProjectQuiz: async (projectId: string, quizId: string): Promise<{ success: boolean; message: string }> => {
+    return await deleteProjectQuiz(projectId, quizId);
+  },
 };
+

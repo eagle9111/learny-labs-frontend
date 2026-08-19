@@ -37,7 +37,9 @@ export const ProjectDetailsLayoutView: React.FC<ProjectDetailsLayoutProps> = ({ 
   const [newSessionName, setNewSessionName] = useState('');
   const [newSessionTime, setNewSessionTime] = useState(15);
 
-  const [isQuizModalOpen, setIsQuizModalOpen] = useState(false);
+  const isQuizModalOpen = useProjectDetailsStore((s) => s.isQuizModalOpen);
+  const setIsQuizModalOpen = useProjectDetailsStore((s) => s.setIsQuizModalOpen);
+  const triggerQuizRefresh = useProjectDetailsStore((s) => s.triggerQuizRefresh);
 
   const handleToggleDocs = () => {
     setIsDocsSidebarOpen(!isDocsSidebarOpen);
@@ -164,6 +166,10 @@ export const ProjectDetailsLayoutView: React.FC<ProjectDetailsLayoutProps> = ({ 
         <CreateQuizModal
           isOpen={isQuizModalOpen}
           onClose={() => setIsQuizModalOpen(false)}
+          onSuccess={() => {
+            setIsQuizModalOpen(false);
+            triggerQuizRefresh();
+          }}
         />
       )}
     </div>
