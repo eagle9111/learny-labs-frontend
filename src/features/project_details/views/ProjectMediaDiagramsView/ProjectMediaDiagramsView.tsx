@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { Workflow, Table2, BarChart3, PencilRuler, FileText, Square, CheckSquare, X, Check, Loader2 } from 'lucide-react';
+import { Workflow, Table2, BarChart3, PencilRuler, FileText, Square, CheckSquare, X, Check, Loader2, SlidersHorizontal } from 'lucide-react';
 import { useProjectDetailsStore } from '../../store/projectDetailsStore';
 import { Select } from '@/core/shared/components/Select/Select';
 import { useSessionMedia } from '../../hooks/useSessionMedia';
@@ -83,6 +83,7 @@ export const ProjectMediaDiagramsView = () => {
   const [selectedSessionId, setSelectedSessionId] = useState('');
   const [typeFilter, setTypeFilter] = useState('all');
   const [selectedDiagramIds, setSelectedDiagramIds] = useState<string[]>([]);
+  const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
   
   const {
     diagrams,
@@ -123,6 +124,10 @@ export const ProjectMediaDiagramsView = () => {
     }
   };
 
+  const selectedDiagrams = useMemo(() => {
+    return diagrams.filter((d) => selectedDiagramIds.includes(d.id));
+  }, [diagrams, selectedDiagramIds]);
+
   const isAllSelected = useMemo(() => {
     return diagrams.length > 0 && selectedDiagramIds.length === diagrams.length;
   }, [diagrams, selectedDiagramIds]);
@@ -140,10 +145,6 @@ export const ProjectMediaDiagramsView = () => {
       prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id]
     );
   };
-
-  const selectedDiagrams = useMemo(() => {
-    return diagrams.filter((d) => selectedDiagramIds.includes(d.id));
-  }, [diagrams, selectedDiagramIds]);
 
   const handleExportSinglePdf = (d: SessionDiagram) => {
     const el = document.getElementById(`diagram-card-${d.id}`);
@@ -213,7 +214,7 @@ export const ProjectMediaDiagramsView = () => {
             </div>
           </div>
 
-          <div className={styles.mediaHeaderControlsSection}>
+          <div className={`${styles.mediaHeaderControlsSection} ${selectedDiagramIds.length > 0 ? styles.mediaHeaderControlsWithSelection : ''}`}>
             {/* Session Selector */}
             <div className={styles.mediaSessionSelectWrapper}>
               <Select
@@ -228,9 +229,9 @@ export const ProjectMediaDiagramsView = () => {
               />
             </div>
 
-            {/* Type Filter Selector */}
+            {/* Desktop Type Filter Selector */}
             {selectedSessionId && (
-              <div className={styles.mediaSessionSelectWrapper}>
+              <div className={`${styles.mediaSessionSelectWrapper} ${styles.desktopDiagramFilter}`}>
                 <Select
                   options={filterOptions}
                   value={typeFilter}
@@ -239,6 +240,19 @@ export const ProjectMediaDiagramsView = () => {
                   variant="sm"
                 />
               </div>
+            )}
+
+            {/* Mobile Filter Button (Bottom Sheet Trigger) */}
+            {selectedSessionId && (
+              <button
+                type="button"
+                className={`${styles.mobileFilterBtn} ${typeFilter !== 'all' ? styles.mobileFilterBtnActive : ''} ${styles.mobileDiagramFilterBtn}`}
+                onClick={() => setIsMobileFilterOpen(true)}
+                title="Filter Diagrams"
+              >
+                <SlidersHorizontal size={15} />
+                <span>Filter</span>
+              </button>
             )}
 
             {/* Select All & Action Buttons */}
@@ -283,7 +297,7 @@ export const ProjectMediaDiagramsView = () => {
 
                     <button
                       type="button"
-                      className={styles.mediaActionPillBtn}
+                      className={`${styles.mediaActionPillBtn} ${styles.desktopExportBtn}`}
                       onClick={handleExportSelectedPdf}
                       title="Export All to PDF"
                     >
@@ -296,6 +310,44 @@ export const ProjectMediaDiagramsView = () => {
             )}
           </div>
         </div>
+
+        {/* Mobile Filter Bottom Sheet */}
+        {isMobileFilterOpen && (
+          <>
+            <div className={styles.filterModalOverlay} onClick={() => setIsMobileFilterOpen(false)} />
+            <div className={styles.filterModalContent}>
+              <div className={styles.filterModalHeader}>
+                <h4>Filter Diagrams</h4>
+                <button className={styles.closeModalBtn} onClick={() => setIsMobileFilterOpen(false)} aria-label="Close modal">
+                  <X size={20} />
+                </button>
+              </div>
+              <div className={styles.filterModalBody}>
+                <div className={styles.exportModalList}>
+                  {filterOptions.map((opt) => {
+                    const isActive = typeFilter === opt.value;
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        className={`${styles.exportModalItem} ${isActive ? styles.diagramFilterItemActive : ''}`}
+                        onClick={() => {
+                          setTypeFilter(opt.value);
+                          setIsMobileFilterOpen(false);
+                        }}
+                      >
+                        <div className={styles.exportModalItemContent}>
+                          <span className={styles.exportModalItemTitle}>{opt.label}</span>
+                        </div>
+                        {isActive && <Check size={18} color="var(--color-brand-primary)" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          </>
+        )}
 
         <div className={styles.transcriptsSidebarCardBody}>
           {/* Diagrams Content */}

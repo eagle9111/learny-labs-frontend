@@ -138,29 +138,10 @@ export const ProjectMediaSimulationsView = () => {
                   {simulations.map((d) => (
                     <div
                       key={d.id}
-                      className={styles.mediaDiagramCard}
+                      id={`sim-card-${d.id}`}
+                      className={styles.mediaSimulationItemWrapper}
                     >
-                      <div className={styles.mediaDiagramHeader}>
-                        <div className={styles.mediaDiagramHeaderLeftGroup}>
-                          <div className={styles.mediaDiagramBadge}>
-                            <Atom size={16} />
-                            <span>Simulation</span>
-                          </div>
-                        </div>
-
-                        <div className={styles.mediaDiagramCardHeaderRight}>
-                          <span className={styles.mediaDiagramDate}>
-                            {formatDate(d.created_at)}
-                          </span>
-                        </div>
-                      </div>
-
-                      <div
-                        id={`sim-card-${d.id}`}
-                        className={styles.mediaDiagramBody}
-                      >
-                        <SimulationRenderer content={d.content} mode="preview" />
-                      </div>
+                      <SimulationRenderer content={d.content} mode="preview" />
                     </div>
                   ))}
                 </div>

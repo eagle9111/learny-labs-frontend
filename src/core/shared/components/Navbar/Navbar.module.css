@@ -69,6 +69,7 @@
 }
 
 @media (min-width: 769px) {
+
   .menuToggleBtn,
   .logoContainer {
     display: none !important;

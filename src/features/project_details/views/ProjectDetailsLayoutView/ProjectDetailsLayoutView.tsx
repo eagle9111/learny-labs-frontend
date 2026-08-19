@@ -7,10 +7,12 @@ import {
   Files,
   X,
   Lock,
+  Flame,
 } from 'lucide-react';
 import { useProjectDetailsStore } from '@/features/project_details/store/projectDetailsStore';
 import { SessionFileDropzone } from '@/features/session_setup/components/SessionFileDropzone/SessionFileDropzone';
 import { CreateSessionModal } from '@/features/project_details/components/CreateSessionModal/CreateSessionModal';
+import { CreateQuizModal } from '@/features/project_details/components/CreateQuizModal/CreateQuizModal';
 import { Navbar } from '@/core/shared/components/Navbar/Navbar';
 import { useTokenBudget } from '@/core/hooks/useTokenBudget';
 import styles from '../ProjectViews.module.css';
@@ -35,12 +37,14 @@ export const ProjectDetailsLayoutView: React.FC<ProjectDetailsLayoutProps> = ({ 
   const [newSessionName, setNewSessionName] = useState('');
   const [newSessionTime, setNewSessionTime] = useState(15);
 
+  const [isQuizModalOpen, setIsQuizModalOpen] = useState(false);
+
   const handleToggleDocs = () => {
     setIsDocsSidebarOpen(!isDocsSidebarOpen);
   };
 
   if (!project) return null;
-  const isMediaPage = pathname.includes('/transcripts') || pathname.includes('/media/');
+  const isQuizzesPage = pathname.includes('/quizzes');
 
   return (
     <div className={styles.container}>
@@ -48,42 +52,66 @@ export const ProjectDetailsLayoutView: React.FC<ProjectDetailsLayoutProps> = ({ 
         hideMenuOnDesktop={true}
         actions={
           <div className={styles.topbarActionsContainer}>
-            <button
-              className={styles.toggleSidebarBtn}
-              onClick={handleToggleDocs}
-              title="Toggle Study Materials"
-            >
-              <Files size={15} />
-              <span className={styles.toggleSidebarText}>Files</span>
-            </button>
-            <button
-              className={styles.startLearningBtn}
-              onClick={() => {
-                if (isLocked || (project.sessions?.length || 0) >= 10) return;
-                setNewSessionName(`Session ${(project.sessions?.length || 0) + 1}`);
-                setNewSessionTime(15);
-                setIsNewSessionModalOpen(true);
-              }}
-              disabled={isLocked || (project.sessions?.length || 0) >= 10}
-              title={
-                isLocked
-                  ? 'Daily token limit reached'
-                  : (project.sessions?.length || 0) >= 10
-                  ? 'Project session limit reached (max 10 sessions)'
-                  : 'Start a new tutoring chat session'
-              }
-            >
-              {isLocked ? <Lock size={15} /> : <Plus size={15} />}
-              <span className={styles.startLearningText}>New Session</span>
-            </button>
+            {isQuizzesPage ? (
+              <>
+                <button
+                  type="button"
+                  className={styles.toggleSidebarBtn}
+                  title="Hard Core Quiz"
+                >
+                  <Flame size={15} />
+                  <span className={styles.toggleSidebarText}>Hard Core Quiz</span>
+                </button>
+                <button
+                  type="button"
+                  className={styles.startLearningBtn}
+                  onClick={() => setIsQuizModalOpen(true)}
+                  title="Create New MCQ Quiz"
+                >
+                  <Plus size={15} />
+                  <span className={styles.startLearningText}>New MCQ Quiz</span>
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  className={styles.toggleSidebarBtn}
+                  onClick={handleToggleDocs}
+                  title="Toggle Study Materials"
+                >
+                  <Files size={15} />
+                  <span className={styles.toggleSidebarText}>Files</span>
+                </button>
+                <button
+                  className={styles.startLearningBtn}
+                  onClick={() => {
+                    if (isLocked || (project.sessions?.length || 0) >= 10) return;
+                    setNewSessionName(`Session ${(project.sessions?.length || 0) + 1}`);
+                    setNewSessionTime(15);
+                    setIsNewSessionModalOpen(true);
+                  }}
+                  disabled={isLocked || (project.sessions?.length || 0) >= 10}
+                  title={
+                    isLocked
+                      ? 'Daily token limit reached'
+                      : (project.sessions?.length || 0) >= 10
+                      ? 'Project session limit reached (max 10 sessions)'
+                      : 'Start a new tutoring chat session'
+                  }
+                >
+                  {isLocked ? <Lock size={15} /> : <Plus size={15} />}
+                  <span className={styles.startLearningText}>New Session</span>
+                </button>
+              </>
+            )}
           </div>
         }
       />
 
       {/* Main Content Area */}
       <div className={styles.projectMainArea}>
-        <div className={isMediaPage ? styles.transcriptsScrollArea : styles.scrollArea}>
-          <div className={isMediaPage ? styles.transcriptsContentWrapper : styles.contentWrapper}>
+        <div className={styles.transcriptsScrollArea}>
+          <div className={styles.transcriptsContentWrapper}>
             {children}
           </div>
         </div>
@@ -128,6 +156,14 @@ export const ProjectDetailsLayoutView: React.FC<ProjectDetailsLayoutProps> = ({ 
           setSessionTime={setNewSessionTime}
           projectId={project.id}
           existingSessionsCount={project.sessions?.length || 0}
+        />
+      )}
+
+      {/* Create Quiz Modal */}
+      {isQuizModalOpen && (
+        <CreateQuizModal
+          isOpen={isQuizModalOpen}
+          onClose={() => setIsQuizModalOpen(false)}
         />
       )}
     </div>

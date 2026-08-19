@@ -11,6 +11,7 @@ import {
   PieChart,
   Settings2,
   Plus,
+  ListChecks,
 } from 'lucide-react';
 import { useActiveProject } from '@/core/hooks/useActiveProject';
 import { getProjectSlug } from '@/core/utils/slug';
@@ -87,6 +88,12 @@ export const useSideNav = ({
         path: `/sessions/${slug}/media/simulations`,
         label: 'Simulations',
         icon: <Atom size={18} />,
+      },
+      {
+        id: 'nav-quizzes',
+        path: `/sessions/${slug}/quizzes`,
+        label: 'MCQ Quizzes',
+        icon: <ListChecks size={18} />,
       },
       {
         id: 'nav-reports',

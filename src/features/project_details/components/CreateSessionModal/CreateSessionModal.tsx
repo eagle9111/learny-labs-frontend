@@ -62,6 +62,9 @@ export const CreateSessionModal: React.FC<CreateSessionModalProps> = ({
   return (
     <div className={styles.modalOverlay} onClick={handleClose}>
       <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
+        {/* Mobile Bottom Sheet Grab Handle */}
+        <div className={styles.sheetGrabHandle} />
+
         <div className={styles.modalHeader}>
           <h2 className={styles.modalTitle}>New Session</h2>
           <button

@@ -168,7 +168,7 @@ export const ProjectMediaImagesView = () => {
             </div>
           </div>
 
-          <div className={styles.mediaHeaderControlsSection}>
+          <div className={`${styles.mediaHeaderControlsSection} ${selectedImageIds.length > 0 ? styles.mediaHeaderControlsWithSelection : ''}`}>
             <div className={styles.mediaSessionSelectWrapper}>
               <Select
                 options={[

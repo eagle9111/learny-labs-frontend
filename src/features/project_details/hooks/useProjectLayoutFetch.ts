@@ -28,6 +28,18 @@ export const useProjectLayoutFetch = () => {
 
   useEffect(() => {
     if (!idOrSlug || authLoading || !user) return;
+
+    // Check if the current project in store already matches idOrSlug
+    const isCurrentProjectMatch = project && (
+      project.id.toLowerCase() === idOrSlug.toLowerCase() ||
+      resolveProjectFromSlug(idOrSlug, [project]) !== undefined
+    );
+
+    if (isCurrentProjectMatch) {
+      setLoading(false);
+      return;
+    }
+
     setLoading(true);
     fetchOptions();
 
@@ -75,9 +87,7 @@ export const useProjectLayoutFetch = () => {
           }
         });
     }
-
-    return () => setProject(null);
-  }, [idOrSlug, user, authLoading, router, setProject, fetchOptions]);
+  }, [idOrSlug, user, authLoading, router, setProject, fetchOptions, project]);
 
   return {
     project,

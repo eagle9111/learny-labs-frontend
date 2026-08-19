@@ -2,7 +2,25 @@ import { useState, useCallback, useEffect } from 'react';
 import { projectDetailsApiService } from '../services/project_details_api.service';
 import { Project } from '@/core/interfaces/session.interface';
 
-export interface SessionReport {
+export interface ProjectReportSummary {
+  total_sessions: number;
+  total_time_minutes: number;
+  total_quizzes: number;
+  total_correct: number;
+  avg_accuracy_percentage: number;
+  topics_mastered_count: number;
+}
+
+export interface LearningProfile {
+  learning_style: string;
+  preferred_pace: string;
+  interests: string;
+  strengths: string;
+  weaknesses: string;
+  goals: string;
+}
+
+export interface SessionReportSummary {
   session_id: string;
   session_name: string;
   created_at: string;
@@ -16,18 +34,20 @@ export interface SessionReport {
   quiz_total: number;
   quiz_correct: number;
   summary: string;
+  greeting_context: string;
 }
 
-export interface ReportData {
-  summary: any;
-  learning_profile: any;
+export interface ProjectReportData {
+  summary: ProjectReportSummary;
+  learning_profile: LearningProfile | null;
   misconceptions: string[];
-  session_reports: SessionReport[];
+  session_reports: SessionReportSummary[];
 }
 
 export const useProjectReports = (project: Project | null) => {
-  const [selectedSessionId, setSelectedSessionId] = useState<string>('');
-  const [data, setData] = useState<ReportData | null>(null);
+  const [timeFilter, setTimeFilter] = useState<string>('all_time');
+  const [sortOrder, setSortOrder] = useState<string>('newest');
+  const [data, setData] = useState<ProjectReportData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -36,29 +56,28 @@ export const useProjectReports = (project: Project | null) => {
     setIsLoading(true);
     setError(null);
     try {
-      const response = await projectDetailsApiService.fetchProjectReports(project.id, 'all_time', 'newest');
+      const response = await projectDetailsApiService.fetchProjectReports(project.id, timeFilter, sortOrder);
       setData(response);
-      
-      if (!selectedSessionId && response.session_reports && response.session_reports.length > 0) {
-        setSelectedSessionId(response.session_reports[0].session_id);
-      }
     } catch (err) {
       console.error(err);
       setError("Failed to load project reports.");
     } finally {
       setIsLoading(false);
     }
-  }, [project, selectedSessionId]);
+  }, [project, timeFilter, sortOrder]);
 
   useEffect(() => {
     fetchReports();
   }, [fetchReports]);
 
   return {
-    selectedSessionId,
-    setSelectedSessionId,
+    timeFilter,
+    setTimeFilter,
+    sortOrder,
+    setSortOrder,
     data,
     isLoading,
     error,
+    refresh: fetchReports,
   };
 };

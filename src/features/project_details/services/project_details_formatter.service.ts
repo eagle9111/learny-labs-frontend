@@ -13,6 +13,36 @@ export class ProjectDetailsFormatterService {
     return Math.min((consumedMinutes / maxMinutes) * 100, 100);
   }
 
+  public static formatLabel(val?: string): string {
+    if (!val) return '';
+    return val
+      .split(' ')
+      .map((w) => (w ? w.charAt(0).toUpperCase() + w.slice(1).toLowerCase() : ''))
+      .join(' ');
+  }
+
+  public static formatCurriculumLabel(val?: string, analyzerOptions?: AnalyzerOptionsResponse | null): string {
+    if (!val) return 'Standard';
+    if (analyzerOptions && analyzerOptions.curriculums) {
+      const match = analyzerOptions.curriculums.find(
+        (c) => (c.code || c.value || '').toLowerCase() === val.toLowerCase()
+      );
+      if (match) return match.label || match.name || match.code;
+    }
+    const map: Record<string, string> = {
+      lb: 'Lebanon',
+      us: 'United States',
+      uk: 'United Kingdom',
+      ib: 'International Baccalaureate',
+      fr: 'France',
+      ca: 'Canada',
+      de: 'Germany',
+      au: 'Australia',
+      standard: 'Standard',
+    };
+    return map[val.toLowerCase()] || ProjectDetailsFormatterService.formatLabel(val);
+  }
+
   public static getTutorPersonaOptions(backendOptions?: SessionOptions | null): SelectOption[] {
     if (backendOptions && backendOptions.personas && backendOptions.personas.length > 0) {
       return backendOptions.personas.map((item) => {
