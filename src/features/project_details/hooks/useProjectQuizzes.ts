@@ -1,28 +1,36 @@
-'use client';
-
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useProjectDetailsStore } from '../store/projectDetailsStore';
 import { projectDetailsApiService } from '../services/project_details_api.service';
+import { QuizPdfExportService } from '../services/quiz_pdf_export.service';
 import { useConfirmDialogStore } from '@/core/store/confirmDialogStore';
 import { QuizSummary, QuizStatus } from '@/core/interfaces/quiz.interface';
+import { Session } from '@/core/interfaces/session.interface';
 
 export function useProjectQuizzes() {
   const router = useRouter();
   const project = useProjectDetailsStore((s) => s.project);
   const projectId = project?.id;
   const quizRefreshTrigger = useProjectDetailsStore((s) => s.quizRefreshTrigger);
+  const isQuizModalOpen = useProjectDetailsStore((s) => s.isQuizModalOpen);
   const setIsQuizModalOpen = useProjectDetailsStore((s) => s.setIsQuizModalOpen);
+  const isHardcoreModalOpen = useProjectDetailsStore((s) => s.isHardcoreModalOpen);
+  const setIsHardcoreModalOpen = useProjectDetailsStore((s) => s.setIsHardcoreModalOpen);
 
   const confirm = useConfirmDialogStore((state) => state.confirm);
 
   const [quizzes, setQuizzes] = useState<QuizSummary[]>([]);
+  const [sessions, setSessions] = useState<Session[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+
+  const [selectedQuizForDetails, setSelectedQuizForDetails] = useState<QuizSummary | null>(null);
+  const [isDetailsModalOpen, setIsDetailsModalOpen] = useState<boolean>(false);
 
   const [selectedQuizIdForTaking, setSelectedQuizIdForTaking] = useState<string | null>(null);
   const [isTakeModalOpen, setIsTakeModalOpen] = useState<boolean>(false);
   const [isDeletingId, setIsDeletingId] = useState<string | null>(null);
+  const [isRetryingId, setIsRetryingId] = useState<string | null>(null);
 
   const pollTimerRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -54,8 +62,14 @@ export function useProjectQuizzes() {
   useEffect(() => {
     if (projectId) {
       fetchQuizzes(false);
+      // Fetch available sessions for the project
+      projectDetailsApiService
+        .fetchProjectSessions(projectId)
+        .then((data) => setSessions(data || []))
+        .catch((err) => console.warn('Could not load sessions:', err));
     } else {
       setQuizzes([]);
+      setSessions([]);
       setIsLoading(false);
     }
   }, [projectId, fetchQuizzes]);
@@ -130,6 +144,63 @@ export function useProjectQuizzes() {
     setIsQuizModalOpen(false);
   }, [setIsQuizModalOpen]);
 
+  const openDetailsModal = useCallback((quiz: QuizSummary) => {
+    setSelectedQuizForDetails(quiz);
+    setIsDetailsModalOpen(true);
+  }, []);
+
+  const closeDetailsModal = useCallback(() => {
+    setSelectedQuizForDetails(null);
+    setIsDetailsModalOpen(false);
+  }, []);
+
+  const openHardcoreModal = useCallback(() => {
+    setIsHardcoreModalOpen(true);
+  }, []);
+
+  const closeHardcoreModal = useCallback(() => {
+    setIsHardcoreModalOpen(false);
+  }, []);
+
+  const handleLaunchHardcore = useCallback(
+    (selectedQuizIds: string[]) => {
+      if (!projectId) return;
+      if (selectedQuizIds && selectedQuizIds.length > 0) {
+        router.push(`/sessions/${projectId}/quizzes/hardcore?quizzes=${encodeURIComponent(selectedQuizIds.join(','))}`);
+      } else {
+        router.push(`/sessions/${projectId}/quizzes/hardcore`);
+      }
+    },
+    [projectId, router]
+  );
+
+  const handleExportPdf = useCallback(
+    async (quiz: QuizSummary, withAnswers: boolean) => {
+      if (!projectId) return;
+
+      try {
+        if (withAnswers) {
+          const detailsData = await projectDetailsApiService.fetchQuizDetails(projectId, quiz.id);
+          QuizPdfExportService.exportQuizPdf({
+            quiz: detailsData,
+            withAnswers: true,
+            projectName: project?.name,
+          });
+        } else {
+          const takeData = await projectDetailsApiService.fetchQuizToTake(projectId, quiz.id);
+          QuizPdfExportService.exportQuizPdf({
+            quiz: takeData,
+            withAnswers: false,
+            projectName: project?.name,
+          });
+        }
+      } catch (err) {
+        console.error('Failed to export quiz PDF:', err);
+      }
+    },
+    [projectId, project?.name]
+  );
+
   const openTakeModal = useCallback(
     (quizId: string) => {
       if (projectId) {
@@ -152,19 +223,58 @@ export function useProjectQuizzes() {
     fetchQuizzes(true);
   }, [setIsQuizModalOpen, fetchQuizzes]);
 
+  const handleRetryQuiz = useCallback(
+    async (quizId: string) => {
+      if (!projectId) return;
+      setIsRetryingId(quizId);
+      try {
+        await projectDetailsApiService.retryProjectQuiz(projectId, quizId);
+        setQuizzes((prev) =>
+          prev.map((q) =>
+            q.id === quizId
+              ? { ...q, status: QuizStatus.GENERATING, error_message: null }
+              : q
+          )
+        );
+        setSelectedQuizForDetails((prev) =>
+          prev && prev.id === quizId
+            ? { ...prev, status: QuizStatus.GENERATING, error_message: null }
+            : prev
+        );
+      } catch (err: unknown) {
+        console.error('Error retrying quiz generation:', err);
+      } finally {
+        setIsRetryingId(null);
+      }
+    },
+    [projectId]
+  );
+
   return {
     project,
     quizzes,
+    sessions,
     isLoading,
     error,
+    selectedQuizForDetails,
+    isDetailsModalOpen,
+    isHardcoreModalOpen,
     selectedQuizIdForTaking,
     isTakeModalOpen,
     isDeletingId,
+    isRetryingId,
     openCreateModal,
     closeCreateModal,
+    openDetailsModal,
+    closeDetailsModal,
+    openHardcoreModal,
+    closeHardcoreModal,
+    handleLaunchHardcore,
+    handleExportPdf,
     openTakeModal,
     closeTakeModal,
     handleDeleteQuiz,
+    handleRetryQuiz,
     handleQuizCreated,
     refetchQuizzes: () => fetchQuizzes(false),
   };

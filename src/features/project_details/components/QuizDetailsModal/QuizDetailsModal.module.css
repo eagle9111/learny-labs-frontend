@@ -1,0 +1,315 @@
+.modalOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 16px;
+  animation: fadeIn 0.15s ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.modalContent {
+  background: var(--color-surface-elevated, #ffffff);
+  border: 1px solid var(--color-border-strong, #e5e7eb);
+  border-radius: 16px;
+  width: 100%;
+  max-width: 640px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+  animation: scaleUp 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  overflow: hidden;
+}
+
+@keyframes scaleUp {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* Header */
+.modalHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--color-border-subtle, #f3f4f6);
+  background: var(--color-surface-elevated, #ffffff);
+}
+
+.headerLeft {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.headerBadgeRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.difficultyBadge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--color-brand-secondary, #f3f4f6);
+  color: var(--color-brand-primary, #111827);
+  border: 1px solid var(--color-border-strong, #e5e7eb);
+}
+
+.completedBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #ecfdf5;
+  color: #065f46;
+  border: 1px solid #a7f3d0;
+}
+
+.modalTitle {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--color-text-primary, #111827);
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+
+.closeBtn {
+  background: transparent;
+  border: none;
+  color: var(--color-text-secondary, #6b7280);
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.closeBtn:hover {
+  background: var(--color-brand-secondary, #f3f4f6);
+  color: var(--color-text-primary, #111827);
+}
+
+/* Body */
+.modalBody {
+  padding: 20px 24px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: var(--color-surface-base, #fafafa);
+}
+
+.loadingContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 0;
+  gap: 12px;
+  color: var(--color-text-secondary, #6b7280);
+  font-size: 0.9rem;
+}
+
+.spinningLoader {
+  animation: spin 1s linear infinite;
+  color: var(--color-brand-primary, #111827);
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.detailsGrid {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sectionCard {
+  background: var(--color-surface-elevated, #ffffff);
+  border: 1px solid var(--color-border-strong, #e5e7eb);
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-text-primary, #111827);
+}
+
+.sectionIcon {
+  color: var(--color-brand-primary, #111827);
+}
+
+.sectionTitle {
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.promptContent {
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--color-text-secondary, #4b5563);
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.metaRowGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px 16px;
+}
+
+.metaCol {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.metaLabel {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-text-secondary, #6b7280);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.metaValue {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--color-text-primary, #111827);
+}
+
+.unlockedText {
+  color: #059669;
+}
+
+.lockedText {
+  color: var(--color-text-secondary, #6b7280);
+}
+
+/* Footer */
+.modalFooter {
+  padding: 16px 24px;
+  border-top: 1px solid var(--color-border-subtle, #f3f4f6);
+  background: var(--color-surface-elevated, #ffffff);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.footerExportGroup {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.exportBtnSecondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid var(--color-border-strong, #d1d5db);
+  background: var(--color-surface-elevated, #ffffff);
+  color: var(--color-text-primary, #111827);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.exportBtnSecondary:hover:not(:disabled) {
+  background: var(--color-brand-secondary, #f3f4f6);
+  border-color: var(--color-brand-primary, #111827);
+}
+
+.exportBtnLocked {
+  opacity: 0.55;
+  cursor: not-allowed;
+  background: #f9fafb;
+}
+
+.footerActionRight {
+  display: flex;
+  align-items: center;
+}
+
+.startQuizPrimaryBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 18px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: var(--color-brand-primary, #111827);
+  color: var(--color-text-inverse, #ffffff);
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  box-shadow: 0 2px 6px rgba(17, 24, 39, 0.15);
+}
+
+.startQuizPrimaryBtn:hover {
+  background: var(--color-brand-primary-hover, #1f2937);
+  transform: translateY(-1px);
+}
+
+@media (max-width: 600px) {
+  .modalFooter {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .footerExportGroup {
+    flex-direction: column;
+  }
+  .metaRowGrid {
+    grid-template-columns: 1fr;
+  }
+}

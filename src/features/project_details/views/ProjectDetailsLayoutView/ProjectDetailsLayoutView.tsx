@@ -39,6 +39,8 @@ export const ProjectDetailsLayoutView: React.FC<ProjectDetailsLayoutProps> = ({ 
 
   const isQuizModalOpen = useProjectDetailsStore((s) => s.isQuizModalOpen);
   const setIsQuizModalOpen = useProjectDetailsStore((s) => s.setIsQuizModalOpen);
+  const isHardcoreModalOpen = useProjectDetailsStore((s) => s.isHardcoreModalOpen);
+  const setIsHardcoreModalOpen = useProjectDetailsStore((s) => s.setIsHardcoreModalOpen);
   const triggerQuizRefresh = useProjectDetailsStore((s) => s.triggerQuizRefresh);
 
   const handleToggleDocs = () => {
@@ -59,6 +61,7 @@ export const ProjectDetailsLayoutView: React.FC<ProjectDetailsLayoutProps> = ({ 
                 <button
                   type="button"
                   className={styles.toggleSidebarBtn}
+                  onClick={() => setIsHardcoreModalOpen(true)}
                   title="Hard Core Quiz"
                 >
                   <Flame size={15} />

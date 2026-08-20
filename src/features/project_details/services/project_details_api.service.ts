@@ -16,19 +16,30 @@ import { SessionOptions } from '@/core/interfaces/session-ui.interface';
 import { 
   fetchProjectQuizzes,
   createProjectQuiz,
+  fetchQuizDetails,
   fetchQuizToTake,
   saveQuizProgress,
   submitQuizAnswers,
   deleteProjectQuiz,
+  retryProjectQuiz,
+  fetchHardcoreQuizPool,
+  submitHardcoreQuiz,
 } from '@/core/services/quiz.service';
 import {
   QuizSummary,
   CreateQuizRequestPayload,
   QuizTakeResponse,
+  QuizDetailsResponse,
   SaveQuizProgressPayload,
   QuizSubmitRequest,
   QuizSubmissionResult,
 } from '@/core/interfaces/quiz.interface';
+import {
+  HardcoreQuizLaunchPayload,
+  HardcoreQuizSessionResponse,
+  HardcoreQuizSubmitPayload,
+  HardcoreQuizResultResponse,
+} from '@/core/interfaces/hardcore_quiz.interface';
 
 export interface AnalyzerOptionsResponse {
   subjects: { value: string; label: string }[];
@@ -89,6 +100,9 @@ export const projectDetailsApiService = {
   createProjectQuiz: async (projectId: string, payload: CreateQuizRequestPayload): Promise<QuizSummary> => {
     return await createProjectQuiz(projectId, payload);
   },
+  fetchQuizDetails: async (projectId: string, quizId: string): Promise<QuizDetailsResponse> => {
+    return await fetchQuizDetails(projectId, quizId);
+  },
   fetchQuizToTake: async (projectId: string, quizId: string): Promise<QuizTakeResponse> => {
     return await fetchQuizToTake(projectId, quizId);
   },
@@ -104,6 +118,15 @@ export const projectDetailsApiService = {
   },
   deleteProjectQuiz: async (projectId: string, quizId: string): Promise<{ success: boolean; message: string }> => {
     return await deleteProjectQuiz(projectId, quizId);
+  },
+  retryProjectQuiz: async (projectId: string, quizId: string): Promise<QuizSummary> => {
+    return await retryProjectQuiz(projectId, quizId);
+  },
+  fetchHardcoreQuizPool: async (projectId: string, payload?: HardcoreQuizLaunchPayload): Promise<HardcoreQuizSessionResponse> => {
+    return await fetchHardcoreQuizPool(projectId, payload);
+  },
+  submitHardcoreQuiz: async (projectId: string, payload: HardcoreQuizSubmitPayload): Promise<HardcoreQuizResultResponse> => {
+    return await submitHardcoreQuiz(projectId, payload);
   },
 };
 

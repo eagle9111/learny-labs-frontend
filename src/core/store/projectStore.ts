@@ -6,6 +6,7 @@ interface ProjectState {
   projects: Project[];
   activeProject: Project | null;
   isLoading: boolean;
+  hasFetched: boolean;
   isCreateProjectModalOpen: boolean;
   isMobileNavOpen: boolean;
   
@@ -17,6 +18,7 @@ interface ProjectState {
   openMobileNav: () => void;
   closeMobileNav: () => void;
   toggleMobileNav: () => void;
+  resetProjectState: () => void;
   fetchProjects: () => Promise<Project[]>;
 }
 
@@ -24,6 +26,7 @@ export const useProjectStore = create<ProjectState>((set, get) => ({
   projects: [],
   activeProject: null,
   isLoading: false,
+  hasFetched: false,
   isCreateProjectModalOpen: false,
   isMobileNavOpen: false,
 
@@ -36,12 +39,22 @@ export const useProjectStore = create<ProjectState>((set, get) => ({
   closeMobileNav: () => set({ isMobileNavOpen: false }),
   toggleMobileNav: () => set((state) => ({ isMobileNavOpen: !state.isMobileNavOpen })),
 
+  resetProjectState: () =>
+    set({
+      projects: [],
+      activeProject: null,
+      isLoading: false,
+      hasFetched: false,
+      isCreateProjectModalOpen: false,
+      isMobileNavOpen: false,
+    }),
+
   fetchProjects: async (): Promise<Project[]> => {
     set({ isLoading: true });
     try {
       const data = await fetchUserProjects();
       const projectsList = Array.isArray(data) ? data : [];
-      set({ projects: projectsList, isLoading: false });
+      set({ projects: projectsList, isLoading: false, hasFetched: true });
 
       // If activeProject is null or not in list, auto-select first project
       const currentActive = get().activeProject;
@@ -55,7 +68,7 @@ export const useProjectStore = create<ProjectState>((set, get) => ({
 
       return projectsList;
     } catch (error) {
-      set({ isLoading: false });
+      set({ isLoading: false, hasFetched: true });
       throw error;
     }
   },

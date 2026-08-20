@@ -22,6 +22,8 @@ export interface UiSlice {
   setIsDocsSidebarOpen: (isOpen: boolean) => void;
   isQuizModalOpen: boolean;
   setIsQuizModalOpen: (isOpen: boolean) => void;
+  isHardcoreModalOpen: boolean;
+  setIsHardcoreModalOpen: (isOpen: boolean) => void;
   quizRefreshTrigger: number;
   triggerQuizRefresh: () => void;
 }

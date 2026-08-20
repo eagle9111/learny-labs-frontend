@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { User } from '@/features/auth/interfaces/auth.interface';
 import { authService } from '@/features/auth/services/auth.service';
+import { useProjectStore } from '@/core/store/projectStore';
 
 interface AuthState {
   user: User | null;
@@ -20,6 +21,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     // If the non-HttpOnly logged_in cookie isn't present, we know there are no valid tokens
     // so we skip the unnecessary API call completely.
     if (typeof document !== 'undefined' && !document.cookie.includes('logged_in=true')) {
+      useProjectStore.getState().resetProjectState();
       set({ loading: false, user: null });
       return;
     }
@@ -29,6 +31,7 @@ export const useAuthStore = create<AuthState>((set) => ({
       const data = await authService.getCurrentUser();
       set({ user: data, loading: false });
     } catch (error) {
+      useProjectStore.getState().resetProjectState();
       set({ user: null, loading: false });
     }
   },
@@ -43,6 +46,7 @@ export const useAuthStore = create<AuthState>((set) => ({
       if (typeof document !== 'undefined') {
         document.cookie = "logged_in=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax; Secure";
       }
+      useProjectStore.getState().resetProjectState();
       set({ user: null });
     }
   },

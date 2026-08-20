@@ -62,7 +62,7 @@ export interface QuizOption {
 
 export interface QuizSummary {
   id: string;
-  project_id: string;
+  project_id?: string | null;
   title: string;
   prompt: string;
   difficulty: QuizDifficulty;
@@ -71,8 +71,10 @@ export interface QuizSummary {
   grade_level?: string | null;
   max_questions: number;
   total_questions: number;
+  estimated_total_seconds?: number | null;
   status: QuizStatus;
   is_completed?: boolean;
+  has_completed_once?: boolean;
   score?: number | null;
   percentage?: number | null;
   context_session_id?: string | null;
@@ -88,11 +90,25 @@ export interface QuizStudentQuestion {
   options: QuizOption[];
   difficulty?: string | null;
   topic?: string | null;
+  estimated_seconds?: number;
 }
 
-export interface QuizTakeResponse {
+export interface QuizQuestionDetail {
   id: string;
-  project_id: string;
+  quiz_id: string;
+  question_order: number;
+  question_text: string;
+  options: QuizOption[];
+  correct_option_id: string;
+  explanation: string;
+  difficulty?: string | null;
+  topic?: string | null;
+  estimated_seconds?: number;
+}
+
+export interface QuizDetailsResponse {
+  id: string;
+  project_id?: string | null;
   title: string;
   prompt: string;
   difficulty: QuizDifficulty;
@@ -101,8 +117,34 @@ export interface QuizTakeResponse {
   grade_level?: string | null;
   max_questions: number;
   total_questions: number;
+  estimated_total_seconds?: number | null;
   status: QuizStatus;
   is_completed?: boolean;
+  has_completed_once?: boolean;
+  score?: number | null;
+  percentage?: number | null;
+  context_session_id?: string | null;
+  error_message?: string | null;
+  questions: QuizQuestionDetail[];
+  created_at: string;
+  updated_at: string;
+}
+
+export interface QuizTakeResponse {
+  id: string;
+  project_id?: string | null;
+  title: string;
+  prompt: string;
+  difficulty: QuizDifficulty;
+  curriculum?: string | null;
+  language?: string | null;
+  grade_level?: string | null;
+  max_questions: number;
+  total_questions: number;
+  estimated_total_seconds?: number | null;
+  status: QuizStatus;
+  is_completed?: boolean;
+  has_completed_once?: boolean;
   score?: number | null;
   percentage?: number | null;
   saved_answers?: Record<string, string>;
@@ -131,6 +173,8 @@ export interface QuestionGradingResult {
   correct_option_id: string;
   is_correct: boolean;
   explanation: string;
+  topic?: string | null;
+  estimated_seconds?: number;
 }
 
 export interface QuizSubmissionResult {
@@ -140,4 +184,5 @@ export interface QuizSubmissionResult {
   percentage: number;
   results: QuestionGradingResult[];
 }
+
 

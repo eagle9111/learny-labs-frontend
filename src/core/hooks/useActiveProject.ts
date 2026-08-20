@@ -15,6 +15,7 @@ export const useActiveProject = () => {
   const projects = useProjectStore((state) => state.projects);
   const activeProject = useProjectStore((state) => state.activeProject);
   const isLoading = useProjectStore((state) => state.isLoading);
+  const hasFetched = useProjectStore((state) => state.hasFetched);
   const isCreateProjectModalOpen = useProjectStore((state) => state.isCreateProjectModalOpen);
   
   const setActiveProject = useProjectStore((state) => state.setActiveProject);
@@ -22,12 +23,12 @@ export const useActiveProject = () => {
   const openCreateProjectModal = useProjectStore((state) => state.openCreateProjectModal);
   const closeCreateProjectModal = useProjectStore((state) => state.closeCreateProjectModal);
 
-  // Fetch projects on initial auth
+  // Fetch projects once on initial auth
   useEffect(() => {
-    if (user && projects.length === 0 && !isLoading) {
+    if (user && !hasFetched && !isLoading) {
       fetchProjects().catch(() => {});
     }
-  }, [user, projects.length, isLoading, fetchProjects]);
+  }, [user, hasFetched, isLoading, fetchProjects]);
 
   // Sync active project with current URL slug / id
   const routeIdOrSlug = params?.id as string | undefined;

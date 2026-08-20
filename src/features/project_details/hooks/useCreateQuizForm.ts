@@ -2,6 +2,7 @@
 
 import { useState, useCallback, useMemo, useEffect } from 'react';
 import { useProjectDetailsStore } from '../store/projectDetailsStore';
+import { useProjectStore } from '@/core/store/projectStore';
 import { ProjectDetailsFormatterService } from '../services/project_details_formatter.service';
 import { projectDetailsApiService } from '../services/project_details_api.service';
 import { uploadProjectDocument } from '@/core/services/project.service';
@@ -10,12 +11,20 @@ import {
   QuizUploadedDoc,
 } from '@/core/interfaces/quiz.interface';
 
-const MAX_PROMPT_LENGTH = 200;
+const MAX_PROMPT_LENGTH = 1000;
 const MIN_QUESTIONS = 10;
 const MAX_QUESTIONS = 200;
 const DEFAULT_QUESTIONS = 10;
 const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024; // 10MB
 const ALLOWED_EXTENSIONS = ['.pdf', '.doc', '.docx', '.md', '.txt'];
+
+export interface QuizSessionOption {
+  id: string;
+  name: string;
+  learning_goal?: string;
+  projectName: string;
+  displayName: string;
+}
 
 export interface UseCreateQuizFormProps {
   onSuccess?: () => void;
@@ -25,6 +34,7 @@ export function useCreateQuizForm({
   onSuccess,
 }: UseCreateQuizFormProps = {}) {
   const project = useProjectDetailsStore((s) => s.project);
+  const allProjects = useProjectStore((s) => s.projects);
   const sessionOptions = useProjectDetailsStore((s) => s.sessionOptions);
   const analyzerOptions = useProjectDetailsStore((s) => s.analyzerOptions);
 
@@ -40,8 +50,10 @@ export function useCreateQuizForm({
   const [language, setLanguage] = useState<string>('');
   const [gradeLevel, setGradeLevel] = useState<string>('');
 
-  // Single Session Selection
+  // Single Session Selection & Search State
   const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null);
+  const [sessionSearchQuery, setSessionSearchQuery] = useState<string>('');
+  const [isSessionDropdownOpen, setIsSessionDropdownOpen] = useState<boolean>(false);
   const [uploadedDocs, setUploadedDocs] = useState<QuizUploadedDoc[]>([]);
 
   const [fileError, setFileError] = useState<string | null>(null);
@@ -52,9 +64,6 @@ export function useCreateQuizForm({
   // Synchronize defaults with project and options
   useEffect(() => {
     if (project) {
-      if (!name) {
-        setName(`${project.name} Quiz 1`);
-      }
       if (!curriculum && project.curriculum) {
         setCurriculum(project.curriculum);
       }
@@ -65,7 +74,7 @@ export function useCreateQuizForm({
         setGradeLevel(project.grade_level);
       }
     }
-  }, [project, name, curriculum, language, gradeLevel]);
+  }, [project, curriculum, language, gradeLevel]);
 
   // Filter options derived from API options
   const difficultyOptions = useMemo(
@@ -96,12 +105,51 @@ export function useCreateQuizForm({
     [analyzerOptions]
   );
 
-  // Available sessions in current project
-  const availableSessions = useMemo(() => project?.sessions || [], [project?.sessions]);
+  // Available sessions across all user projects with "Project Name / Session Name"
+  const availableSessions = useMemo<QuizSessionOption[]>(() => {
+    const list: QuizSessionOption[] = [];
+    for (const p of allProjects) {
+      if (p.sessions && Array.isArray(p.sessions)) {
+        for (const s of p.sessions) {
+          list.push({
+            id: s.id,
+            name: s.name,
+            learning_goal: s.learning_goal,
+            projectName: p.name,
+            displayName: `${p.name} / ${s.name}`,
+          });
+        }
+      }
+    }
+    return list;
+  }, [allProjects]);
 
-  // Single session toggle
+  // Filtered sessions based on search query
+  const filteredSessions = useMemo<QuizSessionOption[]>(() => {
+    const q = sessionSearchQuery.trim().toLowerCase();
+    if (!q) return availableSessions;
+    return availableSessions.filter(
+      (s) =>
+        s.name.toLowerCase().includes(q) ||
+        s.projectName.toLowerCase().includes(q) ||
+        (s.learning_goal && s.learning_goal.toLowerCase().includes(q))
+    );
+  }, [availableSessions, sessionSearchQuery]);
+
+  // Currently selected session object
+  const selectedSession = useMemo<QuizSessionOption | undefined>(() => {
+    if (!selectedSessionId) return undefined;
+    return availableSessions.find((s) => s.id === selectedSessionId);
+  }, [availableSessions, selectedSessionId]);
+
+  // Single session toggle & selection
   const selectSession = useCallback((sessionId: string) => {
     setSelectedSessionId((prev) => (prev === sessionId ? null : sessionId));
+    setIsSessionDropdownOpen(false);
+  }, []);
+
+  const clearSelectedSession = useCallback(() => {
+    setSelectedSessionId(null);
   }, []);
 
   // Format bytes helper
@@ -111,40 +159,41 @@ export function useCreateQuizForm({
     return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
   };
 
-  // File validation & upload handler
+  // File validation & upload handler (Strictly 1 document maximum)
   const processFiles = useCallback((files: FileList | File[]) => {
     setFileError(null);
-    const newDocs: QuizUploadedDoc[] = [];
+    if (!files || files.length === 0) return;
 
-    for (let i = 0; i < files.length; i++) {
-      const file = files[i];
-      const ext = '.' + file.name.split('.').pop()?.toLowerCase();
-
-      // Check extension
-      if (!ALLOWED_EXTENSIONS.includes(ext)) {
-        setFileError(`Unsupported format: ${file.name}. Allowed: PDF, Word, Markdown, Text.`);
-        continue;
-      }
-
-      // Check size
-      if (file.size > MAX_FILE_SIZE_BYTES) {
-        setFileError(`File "${file.name}" exceeds the maximum limit of 10MB.`);
-        continue;
-      }
-
-      newDocs.push({
-        id: `doc-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`,
-        name: file.name,
-        size: file.size,
-        type: ext,
-        formattedSize: formatFileSize(file.size),
-        file,
-      });
+    if (files.length > 1) {
+      setFileError('Only 1 document can be attached for quiz grounding. Selected the first file.');
     }
 
-    if (newDocs.length > 0) {
-      setUploadedDocs((prev) => [...prev, ...newDocs]);
+    const file = files[0];
+    const ext = '.' + file.name.split('.').pop()?.toLowerCase();
+
+    // Check extension
+    if (!ALLOWED_EXTENSIONS.includes(ext)) {
+      setFileError(`Unsupported format: ${file.name}. Allowed: PDF, Word, Markdown, Text.`);
+      return;
     }
+
+    // Check size
+    if (file.size > MAX_FILE_SIZE_BYTES) {
+      setFileError(`File "${file.name}" exceeds the maximum limit of 10MB.`);
+      return;
+    }
+
+    const singleDoc: QuizUploadedDoc = {
+      id: `doc-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`,
+      name: file.name,
+      size: file.size,
+      type: ext,
+      formattedSize: formatFileSize(file.size),
+      file,
+    };
+
+    // Strictly replace with the single uploaded document
+    setUploadedDocs([singleDoc]);
   }, []);
 
   const removeDoc = useCallback((id: string) => {
@@ -402,8 +451,15 @@ export function useCreateQuizForm({
     languageOptions,
     gradeLevelOptions,
     availableSessions,
+    filteredSessions,
     selectedSessionId,
+    selectedSession,
+    sessionSearchQuery,
+    setSessionSearchQuery,
+    isSessionDropdownOpen,
+    setIsSessionDropdownOpen,
     selectSession,
+    clearSelectedSession,
     uploadedDocs,
     processFiles,
     removeDoc,

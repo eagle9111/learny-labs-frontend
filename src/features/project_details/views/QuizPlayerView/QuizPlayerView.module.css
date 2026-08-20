@@ -675,60 +675,22 @@
   }
 }
 
-.resultsHero {
-  display: flex;
-  align-items: center;
-  gap: 1.5rem;
-  padding: 1.75rem 2rem;
+/* ================= RESULTS / SUBMISSION STAGE ================= */
+.resultsHeroCard {
+  background: var(--color-surface-elevated, #ffffff);
+  border: 1px solid var(--color-border-strong, #e5e7eb);
   border-radius: 16px;
-  border: 1px solid var(--color-border-strong, #e2e8f0);
-  position: relative;
-  overflow: hidden;
-}
-
-.resultsHeroMastery {
-  background: linear-gradient(135deg, #ecfdf5 0%, #ffffff 60%, #f0fdf4 100%);
-  border-color: #a7f3d0;
-}
-
-.resultsHeroPassing {
-  background: linear-gradient(135deg, #eff6ff 0%, #ffffff 60%, #f8fafc 100%);
-  border-color: #bfdbfe;
-}
-
-.resultsHeroPractice {
-  background: linear-gradient(135deg, #fefce8 0%, #ffffff 60%, #fffbeb 100%);
-  border-color: #fef08a;
-}
-
-.trophyIconWrapper {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 72px;
-  height: 72px;
-  border-radius: 18px;
-  background: #ffffff;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
-  flex-shrink: 0;
-}
-
-.heroTrophyIcon {
-  color: #059669;
-}
-
-.heroSparklesIcon {
-  color: #2563eb;
-}
-
-.heroBookIcon {
-  color: #d97706;
-}
-
-.resultsHeroInfo {
+  padding: 1.75rem 2rem;
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
+  gap: 1.35rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+}
+
+.resultsHeroHeaderRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .heroBadgeRow {
@@ -740,132 +702,128 @@
 .heroStatusPill {
   display: inline-flex;
   align-items: center;
-  padding: 0.15rem 0.5rem;
-  border-radius: 9999px;
+  padding: 0.2rem 0.55rem;
+  border-radius: 6px;
   font-size: 0.7rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  background: #111827;
+  background: var(--color-brand-primary, #111827);
   color: #ffffff;
 }
 
 .heroDifficultyPill {
   display: inline-flex;
   align-items: center;
-  padding: 0.15rem 0.5rem;
-  border-radius: 9999px;
+  padding: 0.2rem 0.55rem;
+  border-radius: 6px;
   font-size: 0.7rem;
-  font-weight: 600;
-  text-transform: capitalize;
-  background: #f1f5f9;
-  color: #475569;
-}
-
-.resultsHeroTitle {
-  font-size: 1.35rem;
-  font-weight: 800;
-  color: var(--color-text-primary, #111827);
-  margin: 0;
-  letter-spacing: -0.02em;
-}
-
-.resultsHeroSubtitle {
-  font-size: 0.88rem;
-  color: var(--color-text-secondary, #4b5563);
-  margin: 0;
-  line-height: 1.5;
-}
-
-/* Stats 3-Grid */
-.statsCardsGrid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 1rem;
-}
-
-.statMetricCard {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  padding: 1.25rem 1.35rem;
-  background: var(--color-surface-elevated, #ffffff);
+  font-weight: 700;
+  text-transform: uppercase;
+  background: var(--color-brand-secondary, #f3f4f6);
   border: 1px solid var(--color-border-strong, #e5e7eb);
-  border-radius: 12px;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+  color: var(--color-text-secondary, #4b5563);
 }
 
-.statMetricHeader {
+.heroPctBadge {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--color-text-primary, #111827);
+  background: var(--color-brand-secondary, #f3f4f6);
+  border: 1px solid var(--color-border-strong, #e5e7eb);
+  padding: 0.2rem 0.65rem;
+  border-radius: 9999px;
+}
+
+.resultsScoreRow {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  gap: 1.25rem;
 }
 
-.statMetricLabel {
-  font-size: 0.76rem;
+.resultsIconCircle {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  background: var(--color-brand-primary, #111827);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.heroScoreGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.heroScoreValue {
+  font-size: 2.25rem;
+  font-weight: 800;
+  color: var(--color-text-primary, #111827);
+  letter-spacing: -0.03em;
+  margin: 0;
+  line-height: 1;
+}
+
+.heroScoreDenom {
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: var(--color-text-secondary, #9ca3af);
+}
+
+.heroScoreLabel {
+  font-size: 0.86rem;
   font-weight: 600;
   color: var(--color-text-secondary, #6b7280);
+}
+
+/* 3-Column Metrics Grid */
+.heroStatsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+}
+
+.heroStatBox {
+  background: var(--color-surface-base, #fafafa);
+  border: 1px solid var(--color-border-strong, #e5e7eb);
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.heroStatLabel {
+  font-size: 0.7rem;
+  font-weight: 700;
   text-transform: uppercase;
+  color: var(--color-text-secondary, #6b7280);
   letter-spacing: 0.03em;
 }
 
-.statMetricPill {
-  font-size: 0.68rem;
-  font-weight: 700;
-  padding: 0.1rem 0.4rem;
-  border-radius: 4px;
-  background: #ecfdf5;
-  color: #059669;
-}
-
-.statMetricValue {
-  font-size: 1.65rem;
+.heroStatValue {
+  font-size: 1.25rem;
   font-weight: 800;
   color: var(--color-text-primary, #111827);
-  line-height: 1.1;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
 }
 
-.statValueCorrect {
-  color: #059669;
+.statValueGreen {
+  color: #047857;
 }
 
-.statValueIncorrect {
-  color: #dc2626;
+.statValueRed {
+  color: #b91c1c;
 }
 
-.statIconCorrect {
-  color: #10b981;
-}
-
-.statIconIncorrect {
-  color: #ef4444;
-}
-
-.statMetricTotal {
-  font-size: 0.95rem;
-  font-weight: 500;
-  color: #94a3b8;
-}
-
-.statMetricBar {
-  width: 100%;
-  height: 4px;
-  background: #f1f5f9;
-  border-radius: 9999px;
-  overflow: hidden;
-  margin-top: 0.25rem;
-}
-
-.statMetricBarFill {
-  height: 100%;
-  background: #10b981;
-  border-radius: 9999px;
-}
-
-.statMetricDesc {
-  font-size: 0.72rem;
-  color: var(--color-text-secondary, #94a3b8);
+.statSubTotal {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-text-secondary, #9ca3af);
 }
 
 .reviewFilterRow {
@@ -884,7 +842,7 @@
 }
 
 .reviewHeading {
-  font-size: 1.1rem;
+  font-size: 1.05rem;
   font-weight: 700;
   color: var(--color-text-primary, #111827);
   margin: 0;
@@ -900,7 +858,8 @@
   display: flex;
   align-items: center;
   gap: 0.3rem;
-  background: #f1f5f9;
+  background: var(--color-surface-elevated, #ffffff);
+  border: 1px solid var(--color-border-strong, #e5e7eb);
   padding: 0.2rem;
   border-radius: 8px;
 }
@@ -914,6 +873,7 @@
   cursor: pointer;
   transition: all 0.15s ease;
   background: transparent;
+  border: none;
 }
 
 .filterBtn:hover {
@@ -921,9 +881,8 @@
 }
 
 .filterBtnActive {
-  background: var(--color-surface-elevated, #ffffff);
-  color: var(--color-text-primary, #111827);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  background: var(--color-brand-primary, #111827);
+  color: #ffffff;
 }
 
 .reviewList {
@@ -933,7 +892,7 @@
 }
 
 .reviewItem {
-  padding: 1.35rem;
+  padding: 1.35rem 1.5rem;
   background: var(--color-surface-elevated, #ffffff);
   border: 1px solid var(--color-border-strong, #e5e7eb);
   border-radius: 12px;
@@ -969,26 +928,37 @@
   text-transform: uppercase;
 }
 
+.reviewItemTopic {
+  font-size: 0.76rem;
+  color: var(--color-text-secondary, #6b7280);
+}
+
 .resultTag {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
   font-size: 0.72rem;
   font-weight: 700;
+  padding: 0.18rem 0.5rem;
+  border-radius: 5px;
 }
 
 .resultTagCorrect {
-  color: #059669;
+  color: #047857;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
 }
 
 .resultTagIncorrect {
-  color: #dc2626;
+  color: #b91c1c;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
 }
 
 .reviewItemQuestionText {
   font-size: 1.05rem;
   font-weight: 600;
-  line-height: 1.45;
+  line-height: 1.5;
   color: var(--color-text-primary, #111827);
   margin: 0;
 }
@@ -1010,15 +980,15 @@
 }
 
 .reviewOptionNormal {
-  background: #f8fafc;
-  border-color: #e2e8f0;
-  color: #475569;
+  background: var(--color-surface-base, #fafafa);
+  border-color: var(--color-border-strong, #e5e7eb);
+  color: var(--color-text-secondary, #4b5563);
 }
 
 .reviewOptionCorrect {
   background: #f0fdf4;
   border-color: #86efac;
-  color: #15803d;
+  color: #166534;
   font-weight: 600;
 }
 
@@ -1029,10 +999,18 @@
 }
 
 .reviewKeycap {
-  font-size: 0.78rem;
+  width: 22px;
+  height: 22px;
+  min-width: 22px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.05);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.74rem;
   font-weight: 700;
   font-family: var(--font-family-mono, monospace);
-  color: #64748b;
+  color: var(--color-text-secondary, #4b5563);
 }
 
 .reviewOptionText {
@@ -1045,22 +1023,22 @@
 }
 
 .correctBadge {
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   font-weight: 700;
-  color: #059669;
+  color: #15803d;
 }
 
 .userWrongBadge {
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   font-weight: 700;
   color: #dc2626;
 }
 
 .explanationBox {
   margin-top: 0.5rem;
-  padding: 0.9rem 1.1rem;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
+  padding: 0.85rem 1rem;
+  background: var(--color-surface-base, #fafafa);
+  border: 1px solid var(--color-border-strong, #e5e7eb);
   border-radius: 8px;
   display: flex;
   flex-direction: column;
@@ -1074,20 +1052,20 @@
 }
 
 .explanationIcon {
-  color: #6366f1;
+  color: var(--color-brand-primary, #111827);
 }
 
 .explanationLabel {
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   font-weight: 700;
-  color: #4338ca;
+  color: var(--color-text-primary, #111827);
   text-transform: uppercase;
   letter-spacing: 0.03em;
 }
 
 .explanationText {
-  font-size: 0.85rem;
-  color: var(--color-text-secondary, #475569);
+  font-size: 0.86rem;
+  color: var(--color-text-secondary, #4b5563);
   line-height: 1.5;
   margin: 0;
 }

@@ -13,6 +13,8 @@ export const createUiSlice: StateCreator<
   setIsDocsSidebarOpen: (isOpen) => set({ isDocsSidebarOpen: isOpen }),
   isQuizModalOpen: false,
   setIsQuizModalOpen: (isOpen) => set({ isQuizModalOpen: isOpen }),
+  isHardcoreModalOpen: false,
+  setIsHardcoreModalOpen: (isOpen) => set({ isHardcoreModalOpen: isOpen }),
   quizRefreshTrigger: 0,
   triggerQuizRefresh: () => set((state) => ({ quizRefreshTrigger: state.quizRefreshTrigger + 1 })),
 });

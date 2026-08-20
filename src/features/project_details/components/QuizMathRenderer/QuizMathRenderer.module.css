@@ -1,0 +1,52 @@
+.blockContainer {
+  display: block;
+  width: 100%;
+  color: inherit;
+  font-family: inherit;
+  line-height: inherit;
+}
+
+.inlineContainer {
+  display: inline;
+  color: inherit;
+  font-family: inherit;
+  line-height: inherit;
+}
+
+.blockContainer :global(.katex-display) {
+  margin: 0.5rem 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.15rem 0;
+}
+
+.blockContainer :global(.katex),
+.inlineContainer :global(.katex) {
+  font-size: 1.05em;
+  color: inherit;
+}
+
+.paragraph {
+  margin: 0;
+  line-height: inherit;
+}
+
+.paragraph + .paragraph {
+  margin-top: 0.5rem;
+}
+
+.strong {
+  font-weight: 700;
+}
+
+.emphasis {
+  font-style: italic;
+}
+
+.codeSnippet {
+  background: rgba(0, 0, 0, 0.05);
+  padding: 0.1em 0.3em;
+  border-radius: 4px;
+  font-family: monospace;
+  font-size: 0.9em;
+}

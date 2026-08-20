@@ -15,11 +15,13 @@ import {
   Check,
   ArrowRight,
   Trophy,
+  Award,
   Sparkles,
   BookOpen,
   RotateCw,
 } from 'lucide-react';
 import { useQuizPlayer } from '../../hooks/useQuizPlayer';
+import { QuizMathRenderer } from '../../components/QuizMathRenderer/QuizMathRenderer';
 import styles from './QuizPlayerView.module.css';
 
 export interface QuizPlayerViewProps {
@@ -222,9 +224,9 @@ export const QuizPlayerView: React.FC<QuizPlayerViewProps> = ({
 
               {/* Question Stem */}
               <div className={styles.questionCard}>
-                <h3 className={styles.questionText}>
-                  {currentQuestion.question_text}
-                </h3>
+                <div className={styles.questionText}>
+                  <QuizMathRenderer text={currentQuestion.question_text} />
+                </div>
               </div>
 
               {/* Options List */}
@@ -253,7 +255,9 @@ export const QuizPlayerView: React.FC<QuizPlayerViewProps> = ({
                         <span>{keyLabel}</span>
                       </div>
 
-                      <span className={styles.optionText}>{opt.text}</span>
+                      <div className={styles.optionText}>
+                        <QuizMathRenderer text={opt.text} inline />
+                      </div>
 
                       <div className={styles.radioIndicator}>
                         {isSelected && <Check size={13} className={styles.checkIcon} />}
@@ -268,27 +272,9 @@ export const QuizPlayerView: React.FC<QuizPlayerViewProps> = ({
           {/* ================= RESULTS / SUBMISSION VIEW ================= */}
           {!isLoading && !error && submissionResult && (
             <div className={styles.resultsCanvas}>
-              {/* Grand Hero Score Banner */}
-              <div
-                className={`${styles.resultsHero} ${
-                  scorePercentage >= 80
-                    ? styles.resultsHeroMastery
-                    : scorePercentage >= 60
-                    ? styles.resultsHeroPassing
-                    : styles.resultsHeroPractice
-                }`}
-              >
-                <div className={styles.trophyIconWrapper}>
-                  {scorePercentage >= 80 ? (
-                    <Trophy size={36} className={styles.heroTrophyIcon} />
-                  ) : scorePercentage >= 60 ? (
-                    <Sparkles size={36} className={styles.heroSparklesIcon} />
-                  ) : (
-                    <BookOpen size={36} className={styles.heroBookIcon} />
-                  )}
-                </div>
-
-                <div className={styles.resultsHeroInfo}>
+              {/* Executive Score Hero Card */}
+              <div className={styles.resultsHeroCard}>
+                <div className={styles.resultsHeroHeaderRow}>
                   <div className={styles.heroBadgeRow}>
                     <span className={styles.heroStatusPill}>Assessment Completed</span>
                     {quizData?.difficulty && (
@@ -297,61 +283,50 @@ export const QuizPlayerView: React.FC<QuizPlayerViewProps> = ({
                       </span>
                     )}
                   </div>
-
-                  <h3 className={styles.resultsHeroTitle}>
-                    {scorePercentage >= 80
-                      ? 'Mastery Achieved! 🎉'
-                      : scorePercentage >= 60
-                      ? 'Great Effort! 🎯'
-                      : 'Practice Complete 📚'}
-                  </h3>
-
-                  <p className={styles.resultsHeroSubtitle}>
-                    {scorePercentage >= 80
-                      ? `Outstanding work! You scored ${correctCount} out of ${totalCount} questions correctly.`
-                      : scorePercentage >= 60
-                      ? `Solid understanding! You scored ${correctCount} out of ${totalCount} questions correctly. Review missed areas below.`
-                      : `Keep practicing! You scored ${correctCount} out of ${totalCount} questions correctly. Study the detailed explanations below.`}
-                  </p>
+                  <span className={styles.heroPctBadge}>{scorePercentage}% Accuracy</span>
                 </div>
-              </div>
 
-              {/* Stats 3-Grid */}
-              <div className={styles.statsCardsGrid}>
-                <div className={styles.statMetricCard}>
-                  <div className={styles.statMetricHeader}>
-                    <span className={styles.statMetricLabel}>Overall Score</span>
-                    <span className={styles.statMetricPill}>{scorePercentage >= 60 ? 'Passed' : 'Needs Review'}</span>
+                <div className={styles.resultsScoreRow}>
+                  <div className={styles.resultsIconCircle}>
+                    {scorePercentage >= 80 ? (
+                      <Trophy size={26} />
+                    ) : (
+                      <Award size={26} />
+                    )}
                   </div>
-                  <div className={styles.statMetricValue}>{scorePercentage}%</div>
-                  <div className={styles.statMetricBar}>
-                    <div
-                      className={styles.statMetricBarFill}
-                      style={{ width: `${Math.min(100, Math.max(0, scorePercentage))}%` }}
-                    />
+                  <div className={styles.heroScoreGroup}>
+                    <h2 className={styles.heroScoreValue}>
+                      {correctCount}
+                      <span className={styles.heroScoreDenom}> / {totalCount}</span>
+                    </h2>
+                    <span className={styles.heroScoreLabel}>
+                      {scorePercentage >= 80
+                        ? 'Mastery Achieved — Excellent Performance'
+                        : scorePercentage >= 60
+                        ? 'Solid Understanding — Passed'
+                        : 'Practice Completed — Review Recommended'}
+                    </span>
                   </div>
                 </div>
 
-                <div className={styles.statMetricCard}>
-                  <div className={styles.statMetricHeader}>
-                    <span className={styles.statMetricLabel}>Correct Answers</span>
-                    <CheckCircle2 size={16} className={styles.statIconCorrect} />
+                {/* 3-Column Metrics Grid */}
+                <div className={styles.heroStatsGrid}>
+                  <div className={styles.heroStatBox}>
+                    <span className={styles.heroStatLabel}>Overall Score</span>
+                    <span className={styles.heroStatValue}>{scorePercentage}%</span>
                   </div>
-                  <div className={`${styles.statMetricValue} ${styles.statValueCorrect}`}>
-                    {correctCount} <span className={styles.statMetricTotal}>/ {totalCount}</span>
+                  <div className={styles.heroStatBox}>
+                    <span className={styles.heroStatLabel}>Correct Answers</span>
+                    <span className={`${styles.heroStatValue} ${styles.statValueGreen}`}>
+                      {correctCount} <span className={styles.statSubTotal}>/ {totalCount}</span>
+                    </span>
                   </div>
-                  <div className={styles.statMetricDesc}>Questions mastered</div>
-                </div>
-
-                <div className={styles.statMetricCard}>
-                  <div className={styles.statMetricHeader}>
-                    <span className={styles.statMetricLabel}>Incorrect Answers</span>
-                    <XCircle size={16} className={styles.statIconIncorrect} />
+                  <div className={styles.heroStatBox}>
+                    <span className={styles.heroStatLabel}>Incorrect Answers</span>
+                    <span className={`${styles.heroStatValue} ${styles.statValueRed}`}>
+                      {incorrectCount} <span className={styles.statSubTotal}>/ {totalCount}</span>
+                    </span>
                   </div>
-                  <div className={`${styles.statMetricValue} ${styles.statValueIncorrect}`}>
-                    {incorrectCount} <span className={styles.statMetricTotal}>/ {totalCount}</span>
-                  </div>
-                  <div className={styles.statMetricDesc}>Questions for review</div>
                 </div>
               </div>
 
@@ -399,16 +374,23 @@ export const QuizPlayerView: React.FC<QuizPlayerViewProps> = ({
               <div className={styles.reviewList}>
                 {filteredResults.map((res) => {
                   const isCorrect = res.is_correct;
-                  const reviewItemClass = [
-                    styles.reviewItem,
-                    isCorrect ? styles.reviewItemCorrect : styles.reviewItemIncorrect,
-                  ].join(' ');
 
                   return (
-                    <div key={res.question_id} className={reviewItemClass}>
+                    <div
+                      key={res.question_id}
+                      className={`${styles.reviewItem} ${
+                        isCorrect ? styles.reviewItemCorrect : styles.reviewItemIncorrect
+                      }`}
+                    >
                       <div className={styles.reviewItemHeader}>
                         <div className={styles.reviewItemMeta}>
                           <span className={styles.reviewItemIndex}>Question {res.question_order}</span>
+                          {res.topic && (
+                            <>
+                              <span className={styles.metaDot}>•</span>
+                              <span className={styles.reviewItemTopic}>{res.topic}</span>
+                            </>
+                          )}
                         </div>
 
                         <div
@@ -418,19 +400,21 @@ export const QuizPlayerView: React.FC<QuizPlayerViewProps> = ({
                         >
                           {isCorrect ? (
                             <>
-                              <CheckCircle2 size={14} />
+                              <CheckCircle2 size={13} />
                               <span>Correct</span>
                             </>
                           ) : (
                             <>
-                              <XCircle size={14} />
+                              <XCircle size={13} />
                               <span>Incorrect</span>
                             </>
                           )}
                         </div>
                       </div>
 
-                      <h4 className={styles.reviewItemQuestionText}>{res.question_text}</h4>
+                      <div className={styles.reviewItemQuestionText}>
+                        <QuizMathRenderer text={res.question_text} />
+                      </div>
 
                       {/* Options Breakdown */}
                       <div className={styles.reviewOptionsList}>
@@ -450,9 +434,11 @@ export const QuizPlayerView: React.FC<QuizPlayerViewProps> = ({
                           return (
                             <div key={opt.id} className={`${styles.reviewOptionCard} ${optionStyle}`}>
                               <span className={styles.reviewKeycap}>{opt.id}</span>
-                              <span className={styles.reviewOptionText}>{opt.text}</span>
+                              <div className={styles.reviewOptionText}>
+                                <QuizMathRenderer text={opt.text} inline />
+                              </div>
                               {isCorrectOption && (
-                                <span className={styles.correctBadge}>✓ Correct Answer</span>
+                                <span className={styles.correctBadge}>✓ Correct Solution</span>
                               )}
                               {isUserSelected && !isCorrectOption && (
                                 <span className={styles.userWrongBadge}>✕ Your Choice</span>
@@ -466,10 +452,12 @@ export const QuizPlayerView: React.FC<QuizPlayerViewProps> = ({
                       {res.explanation && (
                         <div className={styles.explanationBox}>
                           <div className={styles.explanationHeaderRow}>
-                            <Sparkles size={14} className={styles.explanationIcon} />
-                            <span className={styles.explanationLabel}>Concept & Solution Explanation</span>
+                            <Sparkles size={13} className={styles.explanationIcon} />
+                            <span className={styles.explanationLabel}>Solution & Concept Explanation</span>
                           </div>
-                          <p className={styles.explanationText}>{res.explanation}</p>
+                          <div className={styles.explanationText}>
+                            <QuizMathRenderer text={res.explanation} />
+                          </div>
                         </div>
                       )}
                     </div>
@@ -558,7 +546,7 @@ export const QuizPlayerView: React.FC<QuizPlayerViewProps> = ({
                 onClick={handleRetake}
               >
                 <RotateCcw size={15} />
-                <span>Retake Quiz (Remake)</span>
+                <span>Practice Again</span>
               </button>
 
               <button
@@ -566,7 +554,7 @@ export const QuizPlayerView: React.FC<QuizPlayerViewProps> = ({
                 className={styles.doneBtn}
                 onClick={confirmExit}
               >
-                <span>Return to Hub</span>
+                <span>Return to Quizzes</span>
                 <ArrowRight size={15} />
               </button>
             </div>

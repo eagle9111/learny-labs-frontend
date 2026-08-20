@@ -16,10 +16,9 @@ import {
   Globe,
   GraduationCap,
   SlidersHorizontal,
-  Radio,
-  Circle,
-  MessageSquare,
-  Hash,
+  Search,
+  ChevronDown,
+  ChevronUp,
   Minus,
   Plus,
 } from 'lucide-react';
@@ -71,8 +70,15 @@ export const CreateQuizModal: React.FC<CreateQuizModalProps> = ({
     languageOptions,
     gradeLevelOptions,
     availableSessions,
+    filteredSessions,
     selectedSessionId,
+    selectedSession,
+    sessionSearchQuery,
+    setSessionSearchQuery,
+    isSessionDropdownOpen,
+    setIsSessionDropdownOpen,
     selectSession,
+    clearSelectedSession,
     uploadedDocs,
     processFiles,
     removeDoc,
@@ -236,71 +242,48 @@ export const CreateQuizModal: React.FC<CreateQuizModalProps> = ({
                 <div className={styles.formGroup}>
                   <div className={styles.labelWithCounter}>
                     <label className={styles.fieldLabel}>
-                      Max Number of Questions <span className={styles.requiredStar}>*</span>
+                      Number of Questions <span className={styles.requiredStar}>*</span>
                     </label>
                     <span className={styles.inputHelperText}>
-                      ({minQuestions} – {maxQuestionsLimit} questions)
+                      ({minQuestions} – {maxQuestionsLimit})
                     </span>
                   </div>
-                  <div className={styles.numberInputContainer}>
-                    <div className={styles.stepperControlRow}>
-                      <button
-                        type="button"
-                        className={styles.stepperBtn}
-                        onClick={() => decrementQuestions(5)}
-                        disabled={maxQuestions <= minQuestions}
-                        title="Decrease by 5 questions"
-                        aria-label="Decrease questions by 5"
-                      >
-                        <Minus size={15} />
-                      </button>
+                  <div className={styles.stepperControlRow}>
+                    <button
+                      type="button"
+                      className={styles.stepperBtn}
+                      onClick={() => decrementQuestions(5)}
+                      disabled={maxQuestions <= minQuestions}
+                      title="Decrease by 5 questions"
+                      aria-label="Decrease questions by 5"
+                    >
+                      <Minus size={15} />
+                    </button>
 
-                      <div className={styles.numberInputWrapper}>
-                        <Hash size={16} className={styles.numberInputIcon} />
-                        <input
-                          type="text"
-                          inputMode="numeric"
-                          pattern="[0-9]*"
-                          value={maxQuestions === 0 ? '' : maxQuestions}
-                          onChange={(e) => handleMaxQuestionsChange(e.target.value)}
-                          onBlur={handleMaxQuestionsBlur}
-                          placeholder="10"
-                          className={`${styles.textInput} ${styles.numberInput} ${
-                            formErrors.maxQuestions ? styles.inputError : ''
-                          }`}
-                          required
-                        />
-                      </div>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      pattern="[0-9]*"
+                      value={maxQuestions === 0 ? '' : maxQuestions}
+                      onChange={(e) => handleMaxQuestionsChange(e.target.value)}
+                      onBlur={handleMaxQuestionsBlur}
+                      placeholder="10"
+                      className={`${styles.textInput} ${styles.numberInput} ${
+                        formErrors.maxQuestions ? styles.inputError : ''
+                      }`}
+                      required
+                    />
 
-                      <button
-                        type="button"
-                        className={styles.stepperBtn}
-                        onClick={() => incrementQuestions(5)}
-                        disabled={maxQuestions >= maxQuestionsLimit}
-                        title="Increase by 5 questions"
-                        aria-label="Increase questions by 5"
-                      >
-                        <Plus size={15} />
-                      </button>
-                    </div>
-
-                    <div className={styles.presetPillsRow}>
-                      <span className={styles.presetPillsLabel}>Presets:</span>
-                      {[10, 20, 50, 100, 150, 200].map((count) => (
-                        <button
-                          key={count}
-                          type="button"
-                          className={`${styles.presetPillBtn} ${
-                            maxQuestions === count ? styles.presetPillBtnActive : ''
-                          }`}
-                          onClick={() => {
-                            handleMaxQuestionsChange(count);
-                          }}
-                        >
-                          {count}
-                        </button>
-                      ))}
-                    </div>
+                    <button
+                      type="button"
+                      className={styles.stepperBtn}
+                      onClick={() => incrementQuestions(5)}
+                      disabled={maxQuestions >= maxQuestionsLimit}
+                      title="Increase by 5 questions"
+                      aria-label="Increase questions by 5"
+                    >
+                      <Plus size={15} />
+                    </button>
                   </div>
                   {formErrors.maxQuestions && (
                     <span className={styles.errorText}>{formErrors.maxQuestions}</span>
@@ -400,62 +383,120 @@ export const CreateQuizModal: React.FC<CreateQuizModalProps> = ({
             {/* STEP 3: Context & Data Sources */}
             {step === 3 && (
               <div className={styles.formSection}>
-                {/* 1 Session Selector */}
+                {/* 1 Searchable Session Selector (Single selection) */}
+                {/* Grounding Session Selector */}
                 {availableSessions.length > 0 && (
                   <div className={styles.dataSourceGroup}>
                     <div className={styles.dataSourceLabelRow}>
                       <span className={styles.dataSourceLabel}>
-                        Select 1 Session as Context (Optional)
+                        Grounding Session <span className={styles.optionalTag}>(Optional)</span>
                       </span>
-                      {selectedSessionId && (
-                        <button
-                          type="button"
-                          className={styles.clearSelectionBtn}
-                          onClick={() => selectSession(selectedSessionId)}
-                        >
-                          Clear Selection
-                        </button>
-                      )}
                     </div>
 
-                    <div className={styles.sessionsRadioList}>
-                      {availableSessions.map((s) => {
-                        const isSelected = selectedSessionId === s.id;
-                        return (
-                          <button
-                            key={s.id}
-                            type="button"
-                            className={`${styles.sessionRadioItem} ${
-                              isSelected ? styles.sessionRadioItemSelected : ''
-                            }`}
-                            onClick={() => selectSession(s.id)}
-                          >
-                            <div className={styles.radioIconWrap}>
-                              {isSelected ? (
-                                <Radio size={16} className={styles.radioIconActive} />
-                              ) : (
-                                <Circle size={16} className={styles.radioIconInactive} />
-                              )}
-                            </div>
-                            <div className={styles.sessionRadioInfo}>
-                              <span className={styles.sessionRadioTitle}>{s.name}</span>
-                              {s.learning_goal && (
-                                <span className={styles.sessionRadioGoal}>
-                                  {s.learning_goal}
-                                </span>
-                              )}
-                            </div>
-                            <MessageSquare size={14} className={styles.sessionMetaIcon} />
-                          </button>
-                        );
-                      })}
-                    </div>
+                    {/* Selected Session Sleek Card */}
+                    {selectedSession ? (
+                      <div className={styles.selectedSessionCard}>
+                        <div className={styles.selectedSessionContent}>
+                          <div className={styles.selectedSessionTitleRow}>
+                            <span className={styles.sessionProjectBadge}>{selectedSession.projectName}</span>
+                            <span className={styles.sessionSlashDivider}>/</span>
+                            <span className={styles.selectedSessionTitle}>{selectedSession.name}</span>
+                          </div>
+                          {selectedSession.learning_goal && (
+                            <p className={styles.selectedSessionGoal}>
+                              {selectedSession.learning_goal}
+                            </p>
+                          )}
+                        </div>
+
+                        <button
+                          type="button"
+                          className={styles.removeSessionBtn}
+                          onClick={clearSelectedSession}
+                          title="Remove session"
+                          aria-label="Remove session grounding"
+                        >
+                          <X size={15} />
+                        </button>
+                      </div>
+                    ) : (
+                      /* Search Input & Dropdown Picker */
+                      <div className={styles.searchableSelectWrapper}>
+                        <div className={styles.searchBarContainer}>
+                          <Search size={15} className={styles.searchBarIcon} />
+                          <input
+                            type="text"
+                            value={sessionSearchQuery}
+                            onChange={(e) => {
+                              setSessionSearchQuery(e.target.value);
+                              setIsSessionDropdownOpen(true);
+                            }}
+                            onFocus={() => setIsSessionDropdownOpen(true)}
+                            placeholder="Search sessions by name, project, or goal..."
+                            className={styles.sessionSearchInput}
+                          />
+                          {sessionSearchQuery ? (
+                            <button
+                              type="button"
+                              className={styles.clearSearchBtn}
+                              onClick={() => setSessionSearchQuery('')}
+                              title="Clear search"
+                            >
+                              <X size={13} />
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              className={styles.dropdownToggleBtn}
+                              onClick={() => setIsSessionDropdownOpen((prev) => !prev)}
+                              aria-label="Toggle sessions list"
+                            >
+                              {isSessionDropdownOpen ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                            </button>
+                          )}
+                        </div>
+
+                        {isSessionDropdownOpen && (
+                          <div className={styles.sessionsDropdownList}>
+                            {filteredSessions.length === 0 ? (
+                              <div className={styles.noSessionsFound}>
+                                No sessions matched &ldquo;{sessionSearchQuery}&rdquo;
+                              </div>
+                            ) : (
+                              filteredSessions.map((s) => (
+                                <button
+                                  key={s.id}
+                                  type="button"
+                                  className={styles.sessionDropdownItem}
+                                  onClick={() => selectSession(s.id)}
+                                >
+                                  <div className={styles.sessionItemInfo}>
+                                    <div className={styles.sessionItemTitleRow}>
+                                      <span className={styles.sessionProjectBadge}>{s.projectName}</span>
+                                      <span className={styles.sessionSlashDivider}>/</span>
+                                      <span className={styles.sessionItemTitle}>{s.name}</span>
+                                    </div>
+                                    {s.learning_goal && (
+                                      <span className={styles.sessionItemGoal}>
+                                        {s.learning_goal}
+                                      </span>
+                                    )}
+                                  </div>
+                                </button>
+                              ))
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    )}
                   </div>
                 )}
 
                 {/* Document Dropzone */}
                 <div className={styles.dataSourceGroup}>
-                  <span className={styles.dataSourceLabel}>Study Documents (Optional)</span>
+                  <span className={styles.dataSourceLabel}>
+                    Study Documents <span className={styles.optionalTag}>(Optional)</span>
+                  </span>
 
                   <div
                     className={`${styles.dropzone} ${
@@ -471,7 +512,7 @@ export const CreateQuizModal: React.FC<CreateQuizModalProps> = ({
                     <input
                       ref={fileInputRef}
                       type="file"
-                      multiple
+                      multiple={false}
                       accept=".pdf,.doc,.docx,.md,.txt"
                       onChange={handleFileInputChange}
                       className={styles.hiddenFileInput}
@@ -484,7 +525,7 @@ export const CreateQuizModal: React.FC<CreateQuizModalProps> = ({
                         Click to upload or drag and drop
                       </span>
                       <span className={styles.dropzoneSubText}>
-                        PDF, Word, Markdown, or Text (Max 10MB • Max 50 pages)
+                        PDF, Word, Markdown, or Text (Max 1 document • Up to 50 pages • 10MB)
                       </span>
                     </div>
                   </div>
