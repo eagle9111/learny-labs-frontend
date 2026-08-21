@@ -115,7 +115,8 @@ export class AudioPlayerService {
     };
 
     source.start(this.nextStartTime);
-    this.nextStartTime += buffer.duration;
+    // Add 120ms natural breathing cadence between sentences so words don't collide
+    this.nextStartTime += buffer.duration + 0.12;
   }
 
   public stopAndClear(): void {
@@ -153,6 +154,14 @@ export class AudioPlayerService {
   }
 
   public cleanup(): void {
+    this.stopAndClear();
+  }
+
+  /**
+   * Fully destroys the AudioContext. Only call this on complete session teardown
+   * (e.g., unmounting the classroom). Do NOT call during pause/resume transitions.
+   */
+  public destroy(): void {
     this.stopAndClear();
     if (this.audioContext && this.audioContext.state !== 'closed') {
       this.audioContext.close();

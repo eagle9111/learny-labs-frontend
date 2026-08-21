@@ -104,6 +104,7 @@ export const CreateSessionModal: React.FC<CreateSessionModalProps> = ({
                 step={1}
                 value={activeSessionTime}
                 className={styles.rangeInput}
+                style={{ '--fill-pct': `${Math.min(100, Math.max(0, ((activeSessionTime - 15) / (60 - 15)) * 100))}%` } as React.CSSProperties}
                 onChange={(e) => handleSessionTimeChange(Number(e.target.value))}
               />
             </div>

@@ -33,13 +33,17 @@ export const useTokenBudget = () => {
   const [secondsUntilReset, setSecondsUntilReset] = useState<number>(getSecondsUntilLocalMidnight());
 
   const fetchBudget = useCallback(async () => {
+    if (typeof document !== 'undefined' && !document.cookie.includes('logged_in=true')) {
+      setIsLoading(false);
+      return;
+    }
     try {
       const data = await getRequest<TokenBudgetInfo>('/auth/token-budget');
       if (data) {
         setBudgetInfo(data);
       }
-    } catch (err) {
-      console.warn('[useTokenBudget] Failed to load token budget:', err);
+    } catch {
+      // Ignored for unauthenticated or network failure
     } finally {
       setIsLoading(false);
     }
@@ -49,13 +53,17 @@ export const useTokenBudget = () => {
     let isMounted = true;
     
     const load = async () => {
+      if (typeof document !== 'undefined' && !document.cookie.includes('logged_in=true')) {
+        if (isMounted) setIsLoading(false);
+        return;
+      }
       try {
         const data = await getRequest<TokenBudgetInfo>('/auth/token-budget');
         if (isMounted && data) {
           setBudgetInfo(data);
         }
-      } catch (err) {
-        console.warn('[useTokenBudget] Failed to load token budget:', err);
+      } catch {
+        // Ignored for unauthenticated or network failure
       } finally {
         if (isMounted) setIsLoading(false);
       }

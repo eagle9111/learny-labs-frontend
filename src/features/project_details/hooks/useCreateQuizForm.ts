@@ -13,7 +13,7 @@ import {
 
 const MAX_PROMPT_LENGTH = 1000;
 const MIN_QUESTIONS = 10;
-const MAX_QUESTIONS = 200;
+const MAX_QUESTIONS = 150;
 const DEFAULT_QUESTIONS = 10;
 const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024; // 10MB
 const ALLOWED_EXTENSIONS = ['.pdf', '.doc', '.docx', '.md', '.txt'];

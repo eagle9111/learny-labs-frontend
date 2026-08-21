@@ -98,7 +98,12 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
         <form
           id="create-project-form"
           className={styles.modalForm}
-          onSubmit={actions.handleSubmit}
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (state.step < 3) {
+              actions.nextStep();
+            }
+          }}
         >
           {/* STEP 1: Basic Info */}
           {state.step === 1 && (
@@ -246,6 +251,7 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
         {/* Modal Footer Buttons */}
         <div className={styles.modalFooter}>
           <button
+            key="btn-back"
             type="button"
             className={`${styles.footerBtn} ${styles.btnSecondary} ${
               state.step === 1 ? styles.hiddenBtn : ''
@@ -259,6 +265,7 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
 
           {state.step < 3 ? (
             <button
+              key="btn-next"
               type="button"
               className={`${styles.footerBtn} ${styles.btnPrimary}`}
               onClick={actions.nextStep}
@@ -268,10 +275,16 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
             </button>
           ) : (
             <button
-              type="submit"
-              form="create-project-form"
+              key="btn-submit"
+              type="button"
+              onClick={() => actions.handleSubmit()}
               className={`${styles.footerBtn} ${styles.btnPrimary}`}
-              disabled={state.isLoading || state.isLocked}
+              disabled={
+                state.isLoading ||
+                state.isLocked ||
+                !state.name.trim() ||
+                !state.subject.trim()
+              }
               title={
                 state.isLocked
                   ? 'Daily token credit limit reached.'

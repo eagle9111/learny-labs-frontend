@@ -52,7 +52,6 @@ export const useClassroomLiveSession = ({
     if (isCompleted || isPaused) {
       audioRecorderService.stop();
       audioPlayerService.stopAndClear();
-      audioPlayerService.cleanup();
       classroomService.cleanup();
       setStatus(isCompleted ? 'completed' : 'disconnected');
       return;
@@ -342,7 +341,7 @@ export const useClassroomLiveSession = ({
       window.removeEventListener('beforeunload', handleBeforeUnload);
       clearTimeout(setupSafetyTimer);
       audioRecorderService.stop();
-      audioPlayerService.cleanup();
+      audioPlayerService.destroy();
       clearInterval(animInterval);
       unsubscribeStatus();
       unsubscribeState();

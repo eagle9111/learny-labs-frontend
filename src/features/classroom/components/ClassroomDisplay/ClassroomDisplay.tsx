@@ -5,6 +5,7 @@ import { JsonChartRenderer } from '../JsonChartRenderer/JsonChartRenderer';
 import { JsonQuizRenderer } from '../JsonQuizRenderer/JsonQuizRenderer';
 import { MermaidRenderer } from '../MermaidRenderer/MermaidRenderer';
 import { SimulationRenderer } from '../SimulationRenderer/SimulationRenderer';
+import { CodeNodeRenderer } from '../CodeNodeRenderer/CodeNodeRenderer';
 import { GridItemTypewriter } from './GridItemTypewriter';
 import { NodeModal } from './NodeModal';
 import { ClassroomDisplayProps } from './interfaces/classroom-display.interface';
@@ -93,10 +94,14 @@ export const ClassroomDisplay: React.FC<ClassroomDisplayProps> = ({
                       </div>
                     </div>
 
-                    {item.contentType === 'image' ? (
+                    {item.contentType === 'image' || /^https?:\/\/[^\s)]+(\.(png|jpg|jpeg|webp|gif|svg|avif)|\/(images|documents|uploads)\/)/i.test(item.content.trim()) ? (
                       <div className={styles.imageCardWrapper}>
                         <img
-                          src={item.content.match(/!\[.*?\]\((.*?)\)/) ? item.content.match(/!\[.*?\]\((.*?)\)/)![1] : item.content}
+                          src={
+                            item.content.match(/!\[.*?\]\((https?:\/\/[^\s)]+)\)/)?.[1] ||
+                            item.content.match(/(https?:\/\/[^\s'"><]+)/)?.[1] ||
+                            item.content
+                          }
                           alt={item.title || 'Educational Image'}
                           className={styles.boardImage}
                           loading="lazy"
@@ -123,6 +128,10 @@ export const ClassroomDisplay: React.FC<ClassroomDisplayProps> = ({
                     ) : item.contentType === 'simulation' ? (
                       <div className={styles.simulationCardWrapper}>
                         <SimulationRenderer content={item.content} mode="compact" />
+                      </div>
+                    ) : item.contentType === 'code_node' ? (
+                      <div className={styles.simulationCardWrapper}>
+                        <CodeNodeRenderer content={item.content} mode="compact" />
                       </div>
                     ) : (
                       <GridItemTypewriter text={item.content} />

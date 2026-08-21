@@ -74,6 +74,18 @@ export const ClassroomScreen: React.FC<ClassroomScreenProps> = ({ sessionId }) =
         />
       )}
 
+      {/* ── ElevenLabs-Style Clean Floating Thinking Status Pill ── */}
+      {state.aiState === AIState.THINKING && !state.isCompleted && !state.isPaused && (
+        <div className={styles.thinkingPill}>
+          <div className={styles.thinkingSoundWave}>
+            <span className={styles.thinkingWaveBar1} />
+            <span className={styles.thinkingWaveBar2} />
+            <span className={styles.thinkingWaveBar3} />
+          </div>
+          <span className={styles.thinkingPillText}>AI Tutor is thinking...</span>
+        </div>
+      )}
+
       {/* Main Clean Board Content Area */}
       <div className={styles.displayArea}>
         <ClassroomDisplay 

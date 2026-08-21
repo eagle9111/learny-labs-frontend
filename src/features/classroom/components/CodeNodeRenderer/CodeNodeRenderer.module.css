@@ -1,0 +1,290 @@
+/* Code Node Container — ElevenLabs / Linear Clean Style */
+.container {
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border-radius: 16px;
+  border: 1px solid #e2e8f0;
+  overflow: hidden;
+  box-shadow: 0 4px 20px -4px rgba(0, 0, 0, 0.05), 0 1px 3px rgba(0, 0, 0, 0.02);
+  width: 100%;
+  height: 100%;
+  min-height: 280px;
+  position: relative;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.container:hover {
+  border-color: #cbd5e1;
+  box-shadow: 0 8px 30px -6px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.02);
+}
+
+.containerCompact {
+  height: 380px;
+}
+
+.containerPreview {
+  height: 480px;
+}
+
+.containerFull {
+  width: 100%;
+  height: 100%;
+  min-height: 500px;
+  flex: 1 1 auto;
+}
+
+.containerFull .actions {
+  margin-right: 3rem;
+}
+
+/* Header Toolbar */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: #ffffff;
+  border-bottom: 1px solid #f1f5f9;
+  gap: 8px;
+  user-select: none;
+  min-height: 42px;
+  flex-shrink: 0;
+}
+
+.titleSection {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow: hidden;
+  flex: 1;
+  min-width: 0;
+}
+
+.titleIcon {
+  color: #64748b;
+  flex-shrink: 0;
+}
+
+.title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #0f172a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+.langPill {
+  font-size: 10px;
+  font-weight: 600;
+  color: #475569;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  padding: 1.5px 6px;
+  border-radius: 4px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  flex-shrink: 0;
+}
+
+/* Center View Switcher Tabs — Minimalist Segmented Pill Control */
+.viewSwitcher {
+  display: flex;
+  align-items: center;
+  background: #f1f5f9;
+  padding: 2px;
+  border-radius: 7px;
+  border: 1px solid #e2e8f0;
+  gap: 2px;
+}
+
+.viewTabBtn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  font-size: 11px;
+  font-weight: 500;
+  color: #64748b;
+  background: transparent;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.viewTabBtn:hover {
+  color: #0f172a;
+}
+
+.viewTabBtnActive {
+  color: #0f172a;
+  background: #ffffff;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+.viewTabBtnActive:hover {
+  background: #ffffff;
+  color: #0f172a;
+}
+
+/* Header Actions */
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.actionBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 7px;
+  border-radius: 6px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  color: #475569;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.actionBtn:hover {
+  background: #f8fafc;
+  color: #0f172a;
+  border-color: #cbd5e1;
+}
+
+.runBtn {
+  background: #0f172a;
+  border-color: #0f172a;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.runBtn:hover {
+  background: #1e293b;
+  border-color: #1e293b;
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.15);
+}
+
+.runningPulse {
+  animation: pulse 1s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+.successBtn {
+  color: #059669 !important;
+  background: #ecfdf5 !important;
+  border-color: #a7f3d0 !important;
+}
+
+/* Main Content Workspace */
+.workspace {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+  position: relative;
+  background: #ffffff;
+}
+
+/* Split Pane View */
+.splitLayout {
+  display: flex;
+  width: 100%;
+  height: 100%;
+}
+
+.splitPane {
+  flex: 1;
+  height: 100%;
+  overflow: hidden;
+  position: relative;
+}
+
+.splitPane:first-child {
+  border-right: 1px solid #e2e8f0;
+}
+
+/* Code Editor — Sleek Neutral Dark Pane */
+.editorPane {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  background: #18181b;
+  position: relative;
+  overflow: hidden;
+}
+
+.lineNumbersGutter {
+  width: 38px;
+  padding: 10px 6px;
+  text-align: right;
+  color: #52525b;
+  font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+  line-height: 20px;
+  user-select: none;
+  background: #111113;
+  border-right: 1px solid #27272a;
+  overflow-y: hidden;
+  flex-shrink: 0;
+}
+
+.lineNumberItem {
+  height: 20px;
+  line-height: 20px;
+}
+
+.codeTextarea {
+  flex: 1;
+  background: transparent;
+  color: #f4f4f5;
+  font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+  line-height: 20px;
+  padding: 10px 12px;
+  border: none;
+  outline: none;
+  resize: none;
+  white-space: pre;
+  tab-size: 2;
+  overflow: auto;
+  caret-color: #38bdf8;
+}
+
+.codeTextarea::placeholder {
+  color: #52525b;
+}
+
+/* Live Preview */
+.previewPane {
+  width: 100%;
+  height: 100%;
+  background: #ffffff;
+  position: relative;
+  display: flex;
+}
+
+.previewIframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  background: #ffffff;
+}

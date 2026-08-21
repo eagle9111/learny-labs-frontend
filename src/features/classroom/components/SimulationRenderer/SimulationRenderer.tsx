@@ -33,12 +33,12 @@ const SANDBOX_SRCDOC = `<!DOCTYPE html>
   <meta charset="utf-8">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { width: 100%; height: 100%; overflow: hidden; background: #0f172a; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #09090b; }
     canvas { width: 100%; height: 100%; display: block; }
     #err-box {
-      position: absolute; top: 12px; left: 12px; right: 12px;
-      color: #f87171; font-family: system-ui, -apple-system, sans-serif; font-size: 13px;
-      background: rgba(15, 23, 42, 0.95); padding: 10px 14px; border-radius: 8px;
+      position: absolute; top: 10px; left: 10px; right: 10px;
+      color: #f87171; font-family: system-ui, -apple-system, sans-serif; font-size: 12px;
+      background: rgba(9, 9, 11, 0.95); padding: 8px 12px; border-radius: 6px;
       border: 1px solid rgba(248, 113, 113, 0.3); display: none; white-space: pre-wrap;
       z-index: 10; box-shadow: 0 4px 12px rgba(0,0,0,0.5);
     }
@@ -69,8 +69,8 @@ const SANDBOX_SRCDOC = `<!DOCTYPE html>
 
       function resize() {
         const dpr = window.devicePixelRatio || 1;
-        const w = window.innerWidth;
-        const h = window.innerHeight;
+        const w = window.innerWidth || canvas.clientWidth || 400;
+        const h = window.innerHeight || canvas.clientHeight || 240;
         if (w > 0 && h > 0) {
           canvas.width = Math.floor(w * dpr);
           canvas.height = Math.floor(h * dpr);
@@ -80,8 +80,8 @@ const SANDBOX_SRCDOC = `<!DOCTYPE html>
       resize();
 
       function renderFrame() {
-        const w = window.innerWidth;
-        const h = window.innerHeight;
+        const w = window.innerWidth || 400;
+        const h = window.innerHeight || 240;
         const dpr = window.devicePixelRatio || 1;
 
         if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
@@ -92,11 +92,11 @@ const SANDBOX_SRCDOC = `<!DOCTYPE html>
         ctx.scale(dpr, dpr);
 
         // Canvas dark background
-        ctx.fillStyle = '#0f172a';
+        ctx.fillStyle = '#09090b';
         ctx.fillRect(0, 0, w, h);
 
-        // Background grid lines
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+        // Subtle background grid lines
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
         ctx.lineWidth = 1;
         const gridSize = Math.max(20, Math.floor(w / 20));
         for (let x = 0; x < w; x += gridSize) {
@@ -106,19 +106,21 @@ const SANDBOX_SRCDOC = `<!DOCTYPE html>
           ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
         }
 
+        // Set high-contrast default drawing styles
+        ctx.fillStyle = '#f8fafc';
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2;
+        ctx.font = '13px system-ui, sans-serif';
+
         if (isPlaying) { time += 0.03; }
 
         if (compiledFn) {
           try {
-            compiledFn(ctx, w, h, time, params);
+            compiledFn(ctx, w, h, time, params, canvas);
             setError(null);
           } catch (err) {
-            setError('Simulation Runtime Error: ' + (err?.message || String(err)));
+            setError('Simulation Error: ' + (err?.message || String(err)));
           }
-        } else {
-          ctx.fillStyle = '#94a3b8';
-          ctx.font = '14px sans-serif';
-          ctx.fillText('No custom canvas code provided.', 20, Math.floor(h / 2));
         }
 
         ctx.restore();
@@ -128,32 +130,46 @@ const SANDBOX_SRCDOC = `<!DOCTYPE html>
         }
       }
 
+      function compileUserCode(codeStr) {
+        if (!codeStr || !codeStr.trim()) {
+          compiledFn = null;
+          return;
+        }
+
+        let cleanCode = codeStr.trim();
+        var bt3 = String.fromCharCode(96, 96, 96);
+        if (cleanCode.indexOf(bt3) === 0) {
+          cleanCode = cleanCode.replace(new RegExp('^' + bt3 + '[a-zA-Z0-9_-]*\\\\n?'), '').replace(new RegExp('\\\\n?' + bt3 + '$'), '').trim();
+        }
+
+        try {
+          const wrapped = 'return function(__ctx, __width, __height, __time, __params, __canvas) {' +
+            'var ctx = __ctx; var width = __width; var height = __height; var time = __time; var params = __params || {}; var canvas = __canvas;' +
+            'for (var _k in params) { if (Object.prototype.hasOwnProperty.call(params, _k)) { try { window[_k] = params[_k]; } catch(e){} } }' +
+            'with (params) {' +
+            cleanCode + '\\n' +
+            'if (typeof draw === "function") { try { draw(ctx, width, height, time, params); } catch(e){} }' +
+            'else if (typeof animate === "function") { try { animate(ctx, width, height, time, params); } catch(e){} }' +
+            'else if (typeof render === "function") { try { render(ctx, width, height, time, params); } catch(e){} }' +
+            '}' +
+            '};';
+
+          const factory = new Function(wrapped);
+          compiledFn = factory();
+          setError(null);
+        } catch (err) {
+          compiledFn = null;
+          setError('Code Syntax Error: ' + (err?.message || String(err)));
+        }
+      }
+
       window.addEventListener('message', function(ev) {
         const msg = ev.data;
         if (!msg || typeof msg !== 'object') return;
 
         if (msg.type === 'INIT') {
-          let codeStr = (msg.code || '').trim();
-          if (codeStr.startsWith('\x60\x60\x60')) {
-            codeStr = codeStr.replace(/^\\x60\\x60\\x60[a-z]*\\n?/, '').replace(/\\n?\\x60\\x60\\x60$/, '');
-          }
-          // Strip redundant canvas / ctx redeclarations generated by LLMs
-          codeStr = codeStr.replace(/(?:const|let|var)\s+ctx\s*=[^;]+;?/g, '');
-          codeStr = codeStr.replace(/(?:const|let|var)\s+canvas\s*=[^;]+;?/g, '');
-
-          if (codeStr) {
-            try {
-              compiledFn = new Function('ctx', 'width', 'height', 'time', 'params', codeStr);
-              setError(null);
-            } catch (err) {
-              compiledFn = null;
-              setError('Simulation Code Error: ' + (err?.message || String(err)));
-            }
-          } else {
-            compiledFn = null;
-          }
-
           params = msg.params || {};
+          compileUserCode(msg.code || '');
           isPlaying = msg.isPlaying !== false;
           time = 0;
           if (animId) cancelAnimationFrame(animId);
@@ -178,6 +194,13 @@ const SANDBOX_SRCDOC = `<!DOCTYPE html>
           renderFrame();
         }
       });
+
+      // Handshake: notify parent that sandbox is loaded and ready
+      try {
+        window.parent.postMessage({ type: 'SIM_IFRAME_READY' }, '*');
+      } catch(e){}
+
+      renderFrame();
     })();
   </script>
 </body>
@@ -324,6 +347,23 @@ export const SimulationRenderer: React.FC<SimulationRendererProps> = ({ content,
       iframeRef.current.contentWindow.postMessage(message, '*');
     }
   }, []);
+
+  // Listen for SIM_IFRAME_READY handshake from the sandboxed iframe
+  useEffect(() => {
+    const handleWindowMessage = (e: MessageEvent) => {
+      if (e.data && e.data.type === 'SIM_IFRAME_READY') {
+        setIsIframeLoaded(true);
+        postToIframe({
+          type: 'INIT',
+          code: payload.code || '',
+          params: paramValues,
+          isPlaying: isPlaying && isVisible,
+        });
+      }
+    };
+    window.addEventListener('message', handleWindowMessage);
+    return () => window.removeEventListener('message', handleWindowMessage);
+  }, [payload.code, paramValues, isPlaying, isVisible, postToIframe]);
 
   // Initialize iframe content when loaded or when code changes
   useEffect(() => {

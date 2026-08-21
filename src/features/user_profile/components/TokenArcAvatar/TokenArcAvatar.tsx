@@ -23,10 +23,19 @@ export const TokenArcAvatar: React.FC<TokenArcAvatarProps> = ({
 }) => {
   const [budgetInfo, setBudgetInfo] = useState<TokenBudgetInfo | null>(null);
   const [isHovered, setIsHovered] = useState(false);
+  const [imgError, setImgError] = useState(false);
+
+  // Reset img error if userPic prop changes
+  useEffect(() => {
+    setImgError(false);
+  }, [userPic]);
 
   useEffect(() => {
     let isMounted = true;
     const loadBudget = async () => {
+      if (typeof document !== 'undefined' && !document.cookie.includes('logged_in=true')) {
+        return;
+      }
       try {
         const data = await getRequest<TokenBudgetInfo>('/auth/token-budget');
         if (isMounted && data) {
@@ -103,8 +112,15 @@ export const TokenArcAvatar: React.FC<TokenArcAvatarProps> = ({
         <div className={styles.percentCenterCircle}>
           {percentage.toFixed(0)}%
         </div>
-      ) : userPic ? (
-        <img src={userPic} alt={userName} className={styles.profilePic} />
+      ) : userPic && !imgError ? (
+        <img 
+          src={userPic} 
+          alt={userName} 
+          className={styles.profilePic} 
+          referrerPolicy="no-referrer"
+          crossOrigin="anonymous"
+          onError={() => setImgError(true)}
+        />
       ) : (
         <div className={styles.profilePicFallback}>
           {userName.charAt(0).toUpperCase()}

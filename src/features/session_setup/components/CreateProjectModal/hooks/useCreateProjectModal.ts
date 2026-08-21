@@ -75,39 +75,46 @@ export const useCreateProjectModal = (onClose?: () => void) => {
     }
   }, [resetForm, onClose, closeGlobalModal]);
 
+  const validateStep1 = useCallback((): boolean => {
+    const nameValidation = validateSafeText(name, 'Project name', 100);
+    if (!nameValidation.isValid) {
+      showAlert.error(nameValidation.error || 'Project name is required.');
+      return false;
+    }
+    const subjectValidation = validateSafeText(subject, 'Subject', 100);
+    if (!subjectValidation.isValid) {
+      showAlert.error(subjectValidation.error || 'Subject is required.');
+      return false;
+    }
+    return true;
+  }, [name, subject]);
+
   const nextStep = useCallback(() => {
     if (step === 1) {
-      const nameValidation = validateSafeText(name, 'Project name', 100);
-      if (!nameValidation.isValid) {
-        showAlert.error(nameValidation.error || 'Project name is required.');
-        return;
-      }
-      const subjectValidation = validateSafeText(subject, 'Subject', 100);
-      if (!subjectValidation.isValid) {
-        showAlert.error(subjectValidation.error || 'Subject is required.');
-        return;
-      }
+      if (!validateStep1()) return;
+      setStep(2);
+    } else if (step === 2) {
+      setStep(3);
     }
-    setStep((prev) => prev + 1);
-  }, [step, name, subject]);
+  }, [step, validateStep1]);
 
   const prevStep = useCallback(() => {
     setStep((prev) => Math.max(1, prev - 1));
   }, []);
 
   const handleSubmit = useCallback(
-    async (e: React.FormEvent) => {
-      e.preventDefault();
+    async (e?: React.FormEvent) => {
+      if (e) {
+        e.preventDefault();
+      }
 
-      const nameValidation = validateSafeText(name, 'Project name', 100);
-      if (!nameValidation.isValid) {
-        showAlert.error(nameValidation.error || 'Project name is required.');
+      // Guard: strictly only proceed if on step 3
+      if (step !== 3) {
         return;
       }
 
-      const subjectValidation = validateSafeText(subject, 'Subject', 100);
-      if (!subjectValidation.isValid) {
-        showAlert.error(subjectValidation.error || 'Subject is required.');
+      if (!validateStep1()) {
+        setStep(1);
         return;
       }
 
@@ -119,6 +126,9 @@ export const useCreateProjectModal = (onClose?: () => void) => {
       setIsLoading(true);
 
       try {
+        const nameValidation = validateSafeText(name, 'Project name', 100);
+        const subjectValidation = validateSafeText(subject, 'Subject', 100);
+
         const payload = {
           name: nameValidation.cleanedText,
           prior_knowledge: priorKnowledge,
@@ -149,6 +159,8 @@ export const useCreateProjectModal = (onClose?: () => void) => {
       }
     },
     [
+      step,
+      validateStep1,
       name,
       priorKnowledge,
       language,

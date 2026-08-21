@@ -74,6 +74,8 @@ class ClassroomService {
     }
     this.abortController = new AbortController();
 
+    let receivedTurnComplete = false;
+
     try {
       const response = await postStreamRequest(
         `/classroom/${this.activeSessionId}/chat`,
@@ -104,6 +106,9 @@ class ClassroomService {
             const dataStr = cleanLine.substring(6);
             try {
               const data = JSON.parse(dataStr);
+              if (data.type === 'turn_complete') {
+                receivedTurnComplete = true;
+              }
               if (data.type === 'transcript' && data.sender === 'ai' && data.text) {
                 fullResponseText += data.text + ' ';
               } else if (data.type === 'audio' && data.audioContent) {
@@ -124,7 +129,6 @@ class ClassroomService {
       }
       if (err.status === 429) {
         console.warn('[ClassroomService] Daily token budget reached (HTTP 429).');
-        // Handle token limit notification if implemented
         return;
       }
       console.error('[ClassroomService] Stream chat error:', err);
@@ -138,6 +142,11 @@ class ClassroomService {
       this.notifyTranscriptListeners(errMsg);
     } finally {
       this.abortController = null;
+      // Safety: if no turn_complete was received (server crash, connection drop), reset AI state
+      if (!receivedTurnComplete) {
+        console.warn('[ClassroomService] Stream ended without turn_complete — resetting AI state to LISTENING.');
+        this.notifyStateListeners(AIState.LISTENING);
+      }
     }
   }
 
@@ -150,6 +159,8 @@ class ClassroomService {
       this.abortController.abort();
     }
     this.abortController = new AbortController();
+
+    let receivedTurnComplete = false;
 
     try {
       const response = await postStreamRequest(
@@ -182,6 +193,9 @@ class ClassroomService {
             const dataStr = cleanLine.substring(6);
             try {
               const data = JSON.parse(dataStr);
+              if (data.type === 'turn_complete') {
+                receivedTurnComplete = true;
+              }
               if (data.type === 'audio' && data.audioContent) {
                 audioPlayerService.playBase64Audio(data.audioContent);
               }
@@ -197,10 +211,13 @@ class ClassroomService {
         console.log('[ClassroomService] Idle ping request aborted.');
       } else {
         console.error('[ClassroomService] Stream chat error during ping:', err);
-        this.notifyStateListeners(AIState.LISTENING);
       }
     } finally {
       this.abortController = null;
+      // Safety: always reset to LISTENING after idle ping completes
+      if (!receivedTurnComplete) {
+        this.notifyStateListeners(AIState.LISTENING);
+      }
     }
   }
 

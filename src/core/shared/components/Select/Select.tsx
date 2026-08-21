@@ -118,6 +118,15 @@ export const Select: React.FC<SelectProps> = ({
                 placeholder="Search options..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (filteredOptions.length > 0) {
+                      selectOption(filteredOptions[0].value);
+                    }
+                  }
+                }}
                 className={styles.searchInput}
               />
             </div>
@@ -146,6 +155,12 @@ export const Select: React.FC<SelectProps> = ({
           placeholder="Specify custom value..."
           value={value === 'other' ? '' : value}
           onChange={(e) => onChange && onChange({ target: { value: e.target.value || 'other' } })}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              e.stopPropagation();
+            }
+          }}
           className={styles.customWriteInInput}
           autoFocus
         />

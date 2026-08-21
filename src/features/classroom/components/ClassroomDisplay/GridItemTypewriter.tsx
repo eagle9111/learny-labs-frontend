@@ -14,6 +14,12 @@ interface GridItemTypewriterProps {
 // Detect and convert AI's unwanted JSON output in text blocks to Markdown
 const preprocessText = (rawText: string): string => {
   const trimmed = rawText.trim();
+
+  // If text is purely an image URL, convert to markdown image
+  if (/^https?:\/\/[^\s)]+(\.(png|jpg|jpeg|webp|gif|svg|avif)|\/(images|documents|uploads)\/)/i.test(trimmed) && !trimmed.includes(' ')) {
+    return `![Study Material Image](${trimmed})`;
+  }
+
   if (trimmed.startsWith('{') && trimmed.endsWith('}')) {
     try {
       const parsed = JSON.parse(trimmed);

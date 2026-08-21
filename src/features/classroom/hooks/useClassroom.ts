@@ -74,7 +74,7 @@ export const useClassroom = (sessionId: string) => {
 
   const handleTimeLimitReached = useCallback(() => {
     audioRecorderService.stop();
-    audioPlayerService.cleanup();
+    audioPlayerService.destroy();
     classroomService.cleanup();
     setStatus('completed');
   }, []);
@@ -250,7 +250,7 @@ export const useClassroom = (sessionId: string) => {
 
   const handleExitTokenLimit = useCallback(() => {
     audioRecorderService.stop();
-    audioPlayerService.cleanup();
+    audioPlayerService.destroy();
     classroomService.cleanup();
     if (projectId) {
       router.push(`/sessions/${projectId}`);

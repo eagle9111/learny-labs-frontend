@@ -13,6 +13,7 @@ import { JsonChartRenderer } from '../JsonChartRenderer/JsonChartRenderer';
 import { JsonQuizRenderer } from '../JsonQuizRenderer/JsonQuizRenderer';
 import { MermaidRenderer } from '../MermaidRenderer/MermaidRenderer';
 import { SimulationRenderer } from '../SimulationRenderer/SimulationRenderer';
+import { CodeNodeRenderer } from '../CodeNodeRenderer/CodeNodeRenderer';
 import { TextFormattingService } from '@/core/services/text_formatting.service';
 import styles from './ClassroomDisplay.module.css';
 
@@ -44,6 +45,20 @@ export const NodeModal: React.FC<NodeModalProps> = ({ item, onClose }) => {
     );
   }
 
+  if (item.contentType === 'code_node') {
+    return createPortal(
+      <div className={styles.simulationModalOverlay} onClick={onClose}>
+        <div className={styles.simulationModalContainer} onClick={(e) => e.stopPropagation()}>
+          <button className={styles.simulationModalCloseBtn} onClick={onClose} title="Close full screen code node">
+            <X size={20} />
+          </button>
+          <CodeNodeRenderer content={item.content} mode="full" />
+        </div>
+      </div>,
+      document.body
+    );
+  }
+
   return createPortal(
     <div className={styles.nodeModalOverlay} onClick={onClose}>
       <div 
@@ -62,10 +77,14 @@ export const NodeModal: React.FC<NodeModalProps> = ({ item, onClose }) => {
         </div>
 
         <div className={styles.nodeModalBody}>
-          {item.contentType === 'image' ? (
+          {item.contentType === 'image' || /^https?:\/\/[^\s)]+(\.(png|jpg|jpeg|webp|gif|svg|avif)|\/(images|documents|uploads)\/)/i.test(item.content.trim()) ? (
             <div className={styles.imageCardWrapper}>
               <img
-                src={item.content.match(/!\[.*?\]\((.*?)\)/) ? item.content.match(/!\[.*?\]\((.*?)\)/)![1] : item.content}
+                src={
+                  item.content.match(/!\[.*?\]\((https?:\/\/[^\s)]+)\)/)?.[1] ||
+                  item.content.match(/(https?:\/\/[^\s'"><]+)/)?.[1] ||
+                  item.content
+                }
                 alt={item.title || 'Educational Image'}
                 className={styles.boardImageModal}
               />

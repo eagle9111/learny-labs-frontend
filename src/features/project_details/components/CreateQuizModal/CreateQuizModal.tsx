@@ -46,7 +46,6 @@ export const CreateQuizModal: React.FC<CreateQuizModalProps> = ({
     name,
     setName,
     maxQuestions,
-    setMaxQuestions,
     handleMaxQuestionsChange,
     handleMaxQuestionsBlur,
     incrementQuestions,
@@ -238,7 +237,7 @@ export const CreateQuizModal: React.FC<CreateQuizModalProps> = ({
                   )}
                 </div>
 
-                {/* Number of Questions (10 - 200) */}
+                {/* Number of Questions (10 - 150) */}
                 <div className={styles.formGroup}>
                   <div className={styles.labelWithCounter}>
                     <label className={styles.fieldLabel}>

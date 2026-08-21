@@ -12,7 +12,6 @@ export const useLogin = () => {
     try {
       const token = credentialResponse.credential;
       if (!token) throw new Error('No token provided');
-      console.log("Google Token:", token);
       
       const data = await authService.loginWithGoogle(token);
       

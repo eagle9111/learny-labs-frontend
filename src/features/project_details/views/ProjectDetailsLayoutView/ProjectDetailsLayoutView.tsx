@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import { usePathname } from 'next/navigation';
 import {
   Plus,
@@ -33,9 +33,12 @@ export const ProjectDetailsLayoutView: React.FC<ProjectDetailsLayoutProps> = ({ 
   const addDocument = useProjectDetailsStore((s) => s.addDocument);
   const removeDocument = useProjectDetailsStore((s) => s.removeDocument);
 
-  const [isNewSessionModalOpen, setIsNewSessionModalOpen] = useState(false);
-  const [newSessionName, setNewSessionName] = useState('');
-  const [newSessionTime, setNewSessionTime] = useState(15);
+  const isNewSessionModalOpen = useProjectDetailsStore((s) => s.isNewSessionModalOpen);
+  const setIsNewSessionModalOpen = useProjectDetailsStore((s) => s.setIsNewSessionModalOpen);
+  const newSessionName = useProjectDetailsStore((s) => s.newSessionName);
+  const setNewSessionName = useProjectDetailsStore((s) => s.setNewSessionName);
+  const newSessionTime = useProjectDetailsStore((s) => s.newSessionTime);
+  const setNewSessionTime = useProjectDetailsStore((s) => s.setNewSessionTime);
 
   const isQuizModalOpen = useProjectDetailsStore((s) => s.isQuizModalOpen);
   const setIsQuizModalOpen = useProjectDetailsStore((s) => s.setIsQuizModalOpen);

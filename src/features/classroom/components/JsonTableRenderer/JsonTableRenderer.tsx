@@ -10,32 +10,126 @@ interface TableData {
   rows: string[][];
 }
 
-export const JsonTableRenderer: React.FC<JsonTableRendererProps> = ({ content }) => {
-  const tableData = useMemo<TableData | null>(() => {
+function parseMarkdownTable(md: string): TableData | null {
+  const lines = md.trim().split('\n').map((l) => l.trim()).filter(Boolean);
+  const tableLines = lines.filter((l) => l.includes('|'));
+  if (tableLines.length < 2) return null;
+
+  const extractCells = (line: string): string[] => {
+    let cells = line.split('|');
+    if (cells.length > 0 && !cells[0].trim()) cells = cells.slice(1);
+    if (cells.length > 0 && !cells[cells.length - 1].trim()) cells = cells.slice(0, -1);
+    return cells.map((c) => c.trim());
+  };
+
+  const headers = extractCells(tableLines[0]);
+  if (!headers.length) return null;
+
+  let startRow = 1;
+  if (tableLines.length > 1) {
+    const isDivider = tableLines[1].replace(/[:|\-\s]/g, '').length === 0;
+    if (isDivider) startRow = 2;
+  }
+
+  const rows: string[][] = [];
+  for (let i = startRow; i < tableLines.length; i++) {
+    let cells = extractCells(tableLines[i]);
+    if (cells.length < headers.length) {
+      cells = cells.concat(new Array(headers.length - cells.length).fill(''));
+    } else if (cells.length > headers.length) {
+      cells = cells.slice(0, headers.length);
+    }
+    rows.push(cells);
+  }
+
+  return { columns: headers, rows };
+}
+
+function normalizeRawTableContent(raw: string): TableData | null {
+  if (!raw || typeof raw !== 'string') return null;
+
+  let clean = raw.trim();
+  clean = clean.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+
+  // 1. Try markdown table first if pipes exist without JSON structure
+  if (clean.includes('|') && !clean.startsWith('{') && !clean.startsWith('[')) {
+    const mdResult = parseMarkdownTable(clean);
+    if (mdResult) return mdResult;
+  }
+
+  // 2. Parse JSON with auto-repair
+  let parsed: unknown = null;
+  let curr = clean;
+  while (curr.length > 5) {
     try {
-      let cleanContent = content.trim();
-      let parsed = null;
-      
-      // AI sometimes generates trailing characters like '}}' or '```'. 
-      // We iteratively strip the last character until JSON.parse succeeds.
-      while (cleanContent.length > 10) {
-        try {
-          parsed = JSON.parse(cleanContent);
-          break; // Success!
-        } catch (e) {
-          // If it fails, remove the last character and try again
-          cleanContent = cleanContent.slice(0, -1);
+      parsed = JSON.parse(curr);
+      break;
+    } catch {
+      curr = curr.slice(0, -1);
+    }
+  }
+
+  if (parsed && typeof parsed === 'object') {
+    if (!Array.isArray(parsed)) {
+      const obj = parsed as Record<string, unknown>;
+      const rawCols = (obj.columns || obj.headers || obj.col_names || obj.colNames || obj.fields) as unknown;
+      const rawRows = (obj.rows || obj.data || obj.items) as unknown;
+
+      let columns: string[] = [];
+      if (Array.isArray(rawCols)) {
+        columns = rawCols.map((c) => String(c ?? ''));
+      }
+
+      const rows: string[][] = [];
+      if (Array.isArray(rawRows)) {
+        for (const r of rawRows) {
+          if (Array.isArray(r)) {
+            rows.push(r.map((cell) => String(cell ?? '')));
+          } else if (r && typeof r === 'object') {
+            const rObj = r as Record<string, unknown>;
+            if (!columns.length) {
+              columns = Object.keys(rObj);
+            }
+            rows.push(columns.map((c) => String(rObj[c] ?? '')));
+          } else {
+            rows.push([String(r ?? '')]);
+          }
         }
       }
 
-      if (parsed && Array.isArray(parsed.columns) && Array.isArray(parsed.rows)) {
-        return parsed as TableData;
+      if (columns.length || rows.length) {
+        if (!columns.length && rows.length) {
+          columns = rows[0].map((_, idx) => `Col ${idx + 1}`);
+        }
+        return { columns, rows };
       }
-      return null;
-    } catch (e) {
-      console.error('Failed to parse json_table content', e);
-      return null;
+    } else if (Array.isArray(parsed) && parsed.length > 0) {
+      if (typeof parsed[0] === 'object' && !Array.isArray(parsed[0])) {
+        const columns = Object.keys(parsed[0] as Record<string, unknown>);
+        const rows = (parsed as Record<string, unknown>[]).map((item) =>
+          columns.map((col) => String(item[col] ?? ''))
+        );
+        return { columns, rows };
+      } else if (Array.isArray(parsed[0])) {
+        const columns = (parsed[0] as unknown[]).map((c) => String(c ?? ''));
+        const rows = (parsed.slice(1) as unknown[][]).map((row) =>
+          (row || []).map((cell) => String(cell ?? ''))
+        );
+        return { columns, rows };
+      }
     }
+  }
+
+  // 3. Fallback markdown table parse
+  const mdResult = parseMarkdownTable(clean);
+  if (mdResult) return mdResult;
+
+  return null;
+}
+
+export const JsonTableRenderer: React.FC<JsonTableRendererProps> = ({ content }) => {
+  const tableData = useMemo<TableData | null>(() => {
+    return normalizeRawTableContent(content);
   }, [content]);
 
   if (!tableData) {
