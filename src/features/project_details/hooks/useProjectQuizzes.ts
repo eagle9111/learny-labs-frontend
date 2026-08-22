@@ -16,6 +16,7 @@ export function useProjectQuizzes() {
   const setIsQuizModalOpen = useProjectDetailsStore((s) => s.setIsQuizModalOpen);
   const isHardcoreModalOpen = useProjectDetailsStore((s) => s.isHardcoreModalOpen);
   const setIsHardcoreModalOpen = useProjectDetailsStore((s) => s.setIsHardcoreModalOpen);
+  const setIsAnyQuizGenerating = useProjectDetailsStore((s) => s.setIsAnyQuizGenerating);
 
   const confirm = useConfirmDialogStore((state) => state.confirm);
 
@@ -86,6 +87,8 @@ export function useProjectQuizzes() {
     const hasGeneratingQuizzes = quizzes.some(
       (q) => q.status === QuizStatus.GENERATING || q.status === QuizStatus.PENDING
     );
+
+    setIsAnyQuizGenerating(hasGeneratingQuizzes);
 
     if (hasGeneratingQuizzes && projectId) {
       if (!pollTimerRef.current) {

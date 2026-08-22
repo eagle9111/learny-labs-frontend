@@ -15,6 +15,7 @@ import {
   BarChart3,
   Sparkles,
 } from 'lucide-react';
+import { MultiSelect, MultiSelectOption } from '@/core/shared/components/MultiSelect/MultiSelect';
 import { QuizSummary } from '@/core/interfaces/quiz.interface';
 import { Session } from '@/core/interfaces/session.interface';
 import { useHardcoreQuizLauncher } from '../../hooks/useHardcoreQuizLauncher';
@@ -45,8 +46,7 @@ export const HardcoreQuizLauncherModal: React.FC<HardcoreQuizLauncherModalProps>
     estimatedPoolQuestions,
     cappedQuestionsCount,
     estimatedTimeMinutes,
-    isAllSelected,
-    toggleQuiz,
+    setSelectedQuizIds,
     toggleSelectAll,
     goToNextStep,
     goToPrevStep,
@@ -59,6 +59,12 @@ export const HardcoreQuizLauncherModal: React.FC<HardcoreQuizLauncherModalProps>
   });
 
   if (!isOpen) return null;
+
+  const quizOptions: MultiSelectOption[] = readyQuizzes.map(quiz => ({
+    value: quiz.id,
+    label: quiz.title,
+    meta: `${quiz.total_questions || quiz.max_questions || 10} Qs · ${(quiz.difficulty || 'medium').toUpperCase()}`
+  }));
 
   return (
     <div className={styles.modalOverlay} onClick={onClose} role="dialog" aria-modal="true">
@@ -87,9 +93,8 @@ export const HardcoreQuizLauncherModal: React.FC<HardcoreQuizLauncherModalProps>
         {/* Wizard Step Indicator */}
         <div className={styles.stepsContainer}>
           <div
-            className={`${styles.stepItem} ${
-              step === 1 ? styles.stepActive : ''
-            } ${step > 1 ? styles.stepCompleted : ''}`}
+            className={`${styles.stepItem} ${step === 1 ? styles.stepActive : ''
+              } ${step > 1 ? styles.stepCompleted : ''}`}
           >
             <div className={styles.stepNumber}>
               {step > 1 ? <Check size={12} /> : '1'}
@@ -98,15 +103,13 @@ export const HardcoreQuizLauncherModal: React.FC<HardcoreQuizLauncherModalProps>
           </div>
 
           <div
-            className={`${styles.stepSeparator} ${
-              step > 1 ? styles.stepCompletedSeparator : ''
-            }`}
+            className={`${styles.stepSeparator} ${step > 1 ? styles.stepCompletedSeparator : ''
+              }`}
           />
 
           <div
-            className={`${styles.stepItem} ${
-              step === 2 ? styles.stepActive : ''
-            }`}
+            className={`${styles.stepItem} ${step === 2 ? styles.stepActive : ''
+              }`}
           >
             <div className={styles.stepNumber}>2</div>
             <span>Selection</span>
@@ -168,66 +171,18 @@ export const HardcoreQuizLauncherModal: React.FC<HardcoreQuizLauncherModalProps>
             <div className={styles.formSection}>
               <div className={styles.selectionHeaderRow}>
                 <span className={styles.fieldLabel}>Select Quizzes</span>
-                <button
-                  type="button"
-                  className={styles.toggleAllBtn}
-                  onClick={toggleSelectAll}
-                >
-                  {isAllSelected ? 'Deselect All' : 'Select All'}
-                </button>
               </div>
 
-              {/* Quiz Rows */}
-              <div className={styles.quizzesScrollArea}>
-                {readyQuizzes.map((quiz) => {
-                  const isSelected = selectedQuizIds.includes(quiz.id);
-                  const qCount = quiz.total_questions || quiz.max_questions || 10;
-                  const diffClass =
-                    quiz.difficulty === 'easy'
-                      ? styles.diff_easy
-                      : quiz.difficulty === 'hard'
-                      ? styles.diff_hard
-                      : quiz.difficulty === 'hardcore'
-                      ? styles.diff_hardcore
-                      : styles.diff_medium;
-
-                  return (
-                    <button
-                      key={quiz.id}
-                      type="button"
-                      className={`${styles.quizRow} ${
-                        isSelected ? styles.quizRowSelected : ''
-                      }`}
-                      onClick={() => toggleQuiz(quiz.id)}
-                    >
-                      <div className={styles.quizCheckbox}>
-                        <div
-                          className={`${styles.checkbox} ${
-                            isSelected ? styles.checkboxActive : ''
-                          }`}
-                        >
-                          {isSelected && <Check size={11} strokeWidth={3} />}
-                        </div>
-                      </div>
-                      <div className={styles.quizInfo}>
-                        <span className={styles.quizTitle} title={quiz.title}>
-                          {quiz.title}
-                        </span>
-                        <div className={styles.quizMeta}>
-                          <span className={`${styles.diffBadge} ${diffClass}`}>
-                            {(quiz.difficulty || 'medium').toUpperCase()}
-                          </span>
-                          {quiz.percentage !== null && quiz.percentage !== undefined && (
-                            <span className={styles.scoreBadge}>
-                              {Math.round(quiz.percentage)}%
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                      <span className={styles.qCountBadge}>{qCount} Qs</span>
-                    </button>
-                  );
-                })}
+              {/* Custom Searchable Multi-Select */}
+              <div className={styles.searchableSelectContainer}>
+                <MultiSelect
+                  options={quizOptions}
+                  value={selectedQuizIds}
+                  onChange={(newSelectedIds) => {
+                    setSelectedQuizIds(newSelectedIds);
+                  }}
+                  placeholder="Choose quizzes..."
+                />
               </div>
 
               {/* Pool Summary */}

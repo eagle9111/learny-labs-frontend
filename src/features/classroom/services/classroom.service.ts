@@ -1,7 +1,7 @@
 import { ConnectionStatus, AIState, TranscriptMessage } from '../interfaces/classroom.interface';
 import { BoardContentType, BoardPriority } from '../interfaces/board-grid.interface';
 import { audioPlayerService } from './audio_player.service';
-import { postStreamRequest } from '@/core/apis/api_helpers';
+import { postStreamRequest, formatApiUrl } from '@/core/apis/api_helpers';
 import { showAlert } from '@/core/shared/alert';
 
 type StatusListener = (status: ConnectionStatus, pingMs: number) => void;
@@ -57,16 +57,48 @@ class ClassroomService {
   private currentPingMs: number = 0;
   private activeSessionId: string | null = null;
   private abortController: AbortController | null = null;
+  private pingInterval: NodeJS.Timeout | null = null;
 
   public initializeLiveSession(sessionId: string): void {
     this.cleanup();
     this.activeSessionId = sessionId;
-    this.updateStatus('connected', 0);
+    this.updateStatus('connected', this.currentPingMs || 0);
     this.notifyStateListeners(AIState.LISTENING);
+    this.startPingMeasurement();
+  }
+
+  private startPingMeasurement(): void {
+    if (this.pingInterval) {
+      clearInterval(this.pingInterval);
+    }
+    const checkPing = async () => {
+      if (!this.activeSessionId) return;
+      try {
+        const start = performance.now();
+        const healthUrl = formatApiUrl('/health');
+        const res = await fetch(healthUrl, { method: 'GET', cache: 'no-store' });
+        if (res.ok) {
+          const latency = Math.max(1, Math.round(performance.now() - start));
+          this.updateStatus('connected', latency);
+        }
+      } catch {
+        // Keep current status on background ping error
+      }
+    };
+    this.pingInterval = setInterval(checkPing, 5000);
+    setTimeout(checkPing, 500);
   }
 
   public async sendUserText(text: string): Promise<void> {
     if (!this.activeSessionId || !text.trim()) return;
+
+    // Immediately trigger thinking state and loader
+    this.notifyStateListeners(AIState.THINKING);
+    this.notifyPipelineLogListeners({
+      step: 'thinking',
+      label: 'AI Tutor is thinking...',
+      iconType: 'thinking'
+    });
 
     // Abort any ongoing stream request first
     if (this.abortController) {
@@ -426,6 +458,10 @@ class ClassroomService {
   }
 
   public cleanup(): void {
+    if (this.pingInterval) {
+      clearInterval(this.pingInterval);
+      this.pingInterval = null;
+    }
     if (this.abortController) {
       this.abortController.abort();
       this.abortController = null;

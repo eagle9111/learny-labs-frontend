@@ -30,7 +30,6 @@
   box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.15), 0 8px 16px -4px rgba(0, 0, 0, 0.08);
   display: flex;
   flex-direction: column;
-  overflow: hidden;
   animation: modalSlideUp 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -53,6 +52,8 @@
   padding: 18px 24px;
   border-bottom: 1px solid var(--color-border-subtle, #f3f4f6);
   background: var(--color-surface-elevated, #ffffff);
+  border-top-left-radius: 16px;
+  border-top-right-radius: 16px;
 }
 
 .modalTitle {
@@ -217,6 +218,8 @@
   padding: 16px 24px;
   border-top: 1px solid var(--color-border-subtle, #f3f4f6);
   background: var(--color-surface-base, #fcfcfc);
+  border-bottom-left-radius: 16px;
+  border-bottom-right-radius: 16px;
 }
 
 .footerBtn {

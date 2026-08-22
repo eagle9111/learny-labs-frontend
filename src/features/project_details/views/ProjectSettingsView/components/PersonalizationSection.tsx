@@ -1,7 +1,6 @@
 import React from 'react';
-import { Volume2, Globe, Brain } from 'lucide-react';
+import { Volume2, Globe } from 'lucide-react';
 import { useProjectDetailsStore } from '../../../store/projectDetailsStore';
-import { TokenManagementLevel } from '@/core/interfaces/session.interface';
 import { Select } from '@/core/shared/components/Select/Select';
 import { InfoTooltip } from '@/core/shared/components/InfoTooltip/InfoTooltip';
 import { Checkbox } from '@/core/shared/components/Checkbox/Checkbox';
@@ -24,9 +23,6 @@ export const PersonalizationSection: React.FC<PersonalizationSectionProps> = ({
 
   const editedTutorVoice = useProjectDetailsStore((s) => s.editedTutorVoice);
   const setEditedTutorVoice = useProjectDetailsStore((s) => s.setEditedTutorVoice);
-
-  const editedMaxTokens = useProjectDetailsStore((s) => s.editedMaxTokens);
-  const setEditedMaxTokens = useProjectDetailsStore((s) => s.setEditedMaxTokens);
 
   const editedPingTimeout = useProjectDetailsStore((s) => s.editedPingTimeout);
   const setEditedPingTimeout = useProjectDetailsStore((s) => s.setEditedPingTimeout);
@@ -57,12 +53,6 @@ export const PersonalizationSection: React.FC<PersonalizationSectionProps> = ({
   const selectedVoiceValue = voiceOptions.some((o) => o.value === editedTutorVoice)
     ? editedTutorVoice
     : voiceOptions[0]?.value || '';
-
-  const maxTokensOptions = [
-    { value: TokenManagementLevel.SHORT, label: 'Short' },
-    { value: TokenManagementLevel.MEDIUM, label: 'Medium' },
-    { value: TokenManagementLevel.LONG, label: 'Long' },
-  ];
 
   const PING_MIN = 30;
   const PING_MAX = 300;
@@ -122,29 +112,6 @@ export const PersonalizationSection: React.FC<PersonalizationSectionProps> = ({
                     value={selectedVoiceValue}
                     onChange={(e) => {
                       setEditedTutorVoice(e.target.value);
-                      setTimeout(() => handleSaveInternal(), 0);
-                    }}
-                    disabled={isSaving}
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Token Management (Response Length) */}
-          <div className={styles.metaListItem}>
-            <div className={styles.metaListLabel}>
-              <Brain size={16} /> <span>Response Length</span>
-              <InfoTooltip content="Controls maximum generated tokens per AI answer: Short (Up to 100 tokens max), Medium (Up to 300 tokens max), or Long (Up to 600 tokens max)." />
-            </div>
-            <div className={styles.metaListValueArea}>
-              <div className={styles.inlineEditRow}>
-                <div className={styles.inputWrapper}>
-                  <Select
-                    options={maxTokensOptions}
-                    value={editedMaxTokens}
-                    onChange={(e) => {
-                      setEditedMaxTokens(e.target.value as TokenManagementLevel);
                       setTimeout(() => handleSaveInternal(), 0);
                     }}
                     disabled={isSaving}

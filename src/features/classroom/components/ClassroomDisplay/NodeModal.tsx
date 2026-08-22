@@ -15,6 +15,7 @@ import { MermaidRenderer } from '../MermaidRenderer/MermaidRenderer';
 import { SimulationRenderer } from '../SimulationRenderer/SimulationRenderer';
 import { CodeNodeRenderer } from '../CodeNodeRenderer/CodeNodeRenderer';
 import { TextFormattingService } from '@/core/services/text_formatting.service';
+import { resolveBoardImageUrl } from '../../utils/boardImageUtils';
 import styles from './ClassroomDisplay.module.css';
 
 interface NodeModalProps {
@@ -77,14 +78,10 @@ export const NodeModal: React.FC<NodeModalProps> = ({ item, onClose }) => {
         </div>
 
         <div className={styles.nodeModalBody}>
-          {item.contentType === 'image' || /^https?:\/\/[^\s)]+(\.(png|jpg|jpeg|webp|gif|svg|avif)|\/(images|documents|uploads)\/)/i.test(item.content.trim()) ? (
+          {item.contentType === 'image' || /^\/(?:api\/v1\/|images\/)/i.test(item.content.trim()) || /^https?:\/\/[^\s)]+(\.(png|jpg|jpeg|webp|gif|svg|avif)|\/(images|uploads)\/)/i.test(item.content.trim()) ? (
             <div className={styles.imageCardWrapper}>
               <img
-                src={
-                  item.content.match(/!\[.*?\]\((https?:\/\/[^\s)]+)\)/)?.[1] ||
-                  item.content.match(/(https?:\/\/[^\s'"><]+)/)?.[1] ||
-                  item.content
-                }
+                src={resolveBoardImageUrl(item.content)}
                 alt={item.title || 'Educational Image'}
                 className={styles.boardImageModal}
               />

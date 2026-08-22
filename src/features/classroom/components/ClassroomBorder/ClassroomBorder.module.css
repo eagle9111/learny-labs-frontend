@@ -3,74 +3,132 @@
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  padding: 1rem 1.5rem;
+  padding: 0.75rem 1.25rem;
   background: transparent;
   color: #1a1a1a;
   z-index: 50;
   font-family: var(--font-family-sans);
   box-sizing: border-box;
+  gap: 0.75rem;
 }
 
 .headerLeft {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.6rem;
+  min-width: 0;
+  flex-shrink: 1;
 }
 
-.logoIcon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background-color: #6366f1;
-  color: white;
-  width: 32px;
-  height: 32px;
+.logoImage {
   border-radius: 8px;
+  flex-shrink: 0;
 }
 
 .brandName {
   font-weight: 700;
-  font-size: 1.1rem;
-  color: #1a1a1a;
-  letter-spacing: -0.01em;
+  font-size: 1.05rem;
+  color: #111827;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .divider {
   width: 1px;
   height: 16px;
-  background-color: #d1d5db;
-  margin: 0 0.5rem;
+  background-color: #e5e7eb;
+  margin: 0 0.35rem;
+  flex-shrink: 0;
 }
 
 .sessionInfo {
-  font-size: 0.95rem;
-  color: #4b5563;
+  font-size: 0.9rem;
+  color: #6b7280;
   font-weight: 500;
-}
-
-.statusDot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  margin-left: 0.5rem;
-}
-
-.dotGreen {
-  background-color: #22c55e;
-  box-shadow: 0 0 8px rgba(34, 197, 94, 0.4);
-}
-
-.dotYellow {
-  background-color: #eab308;
-  box-shadow: 0 0 8px rgba(234, 179, 8, 0.4);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .headerRight {
   display: flex;
   align-items: center;
-  font-size: 0.95rem;
+  gap: 0.45rem;
+  flex-shrink: 0;
+  font-size: 0.9rem;
   color: #4b5563;
   font-weight: 500;
+}
+
+.pingBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0.25rem 0.6rem;
+  border-radius: 14px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: help;
+  transition: all 0.2s ease;
+  user-select: none;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.pingDot {
+  width: 6.5px;
+  height: 6.5px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.pingGood {
+  background: rgba(34, 197, 94, 0.12);
+  color: #15803d;
+  border: 1px solid rgba(34, 197, 94, 0.3);
+}
+
+.pingGood .pingDot {
+  background-color: #22c55e;
+  box-shadow: 0 0 6px rgba(34, 197, 94, 0.6);
+}
+
+.pingFair {
+  background: rgba(234, 179, 8, 0.12);
+  color: #a16207;
+  border: 1px solid rgba(234, 179, 8, 0.3);
+}
+
+.pingFair .pingDot {
+  background-color: #eab308;
+  box-shadow: 0 0 6px rgba(234, 179, 8, 0.6);
+}
+
+.pingPoor {
+  background: rgba(239, 68, 68, 0.12);
+  color: #b91c1c;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.pingPoor .pingDot {
+  background-color: #ef4444;
+  box-shadow: 0 0 6px rgba(239, 68, 68, 0.6);
+}
+
+.pingNeutral {
+  background: rgba(107, 114, 128, 0.1);
+  color: #4b5563;
+  border: 1px solid rgba(107, 114, 128, 0.2);
+}
+
+.pingNeutral .pingDot {
+  background-color: #9ca3af;
+}
+
+.pingText {
+  letter-spacing: 0.02em;
 }
 
 .timeCounter {
@@ -80,43 +138,86 @@
   color: var(--color-brand-primary, #111827);
   font-variant-numeric: tabular-nums;
   background: rgba(17, 24, 39, 0.05);
-  padding: 0.35rem 0.85rem;
-  border-radius: 20px;
+  padding: 0.26rem 0.6rem;
+  border-radius: 16px;
   border: 1px solid rgba(17, 24, 39, 0.08);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.02);
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-size: 0.84rem;
 }
 
 .timeLabel {
   font-weight: 500;
   color: #6b7280;
-  margin-right: 0.4rem;
-  font-size: 0.8rem;
+  margin-right: 0.35rem;
+  font-size: 0.72rem;
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
 
-@media (max-width: 768px) {
-  .sessionInfo, .divider {
+.timeDigits {
+  letter-spacing: 0.02em;
+}
+
+.dateDisplay {
+  display: flex;
+  align-items: center;
+  font-size: 0.85rem;
+  color: #6b7280;
+  white-space: nowrap;
+}
+
+/* Tablet & Large Mobile */
+@media (max-width: 900px) {
+  .sessionInfo,
+  .dateDisplay {
     display: none;
   }
-  
+}
+
+/* Mobile Screens */
+@media (max-width: 640px) {
   .minimalHeader {
-    padding: 0.75rem 1rem;
+    padding: 0.5rem 0.85rem;
+    gap: 0.5rem;
   }
-  
+
   .brandName {
-    font-size: 1rem;
+    font-size: 0.95rem;
   }
-  
+
+  .headerLeft {
+    gap: 0.45rem;
+  }
+
   .headerRight {
-    font-size: 0.85rem;
+    gap: 0.35rem;
+  }
+
+  .pingBadge {
+    padding: 0.2rem 0.45rem;
+    font-size: 0.72rem;
+    gap: 4px;
   }
 
   .timeCounter {
-    margin-right: 1rem;
+    padding: 0.2rem 0.5rem;
+    font-size: 0.78rem;
   }
-  
+
   .timeLabel {
+    display: none;
+  }
+
+  .divider {
+    display: none;
+  }
+}
+
+/* Extra Narrow Phones (< 380px) */
+@media (max-width: 380px) {
+  .brandName {
     display: none;
   }
 }

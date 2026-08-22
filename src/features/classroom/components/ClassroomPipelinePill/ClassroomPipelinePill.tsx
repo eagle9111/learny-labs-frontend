@@ -49,10 +49,10 @@ export const ClassroomPipelinePill: React.FC = () => {
     };
   }, []);
 
-  if (!isVisible) return null;
+  const showLoader = isVisible || aiState === AIState.THINKING;
+  if (!showLoader) return null;
 
   const currentLabel = pipelineData?.label || 'Thinking...';
-  if (!currentLabel) return null;
 
   return (
     <div className={`${transcriptStyles.messageRow} ${transcriptStyles.aiRow} ${styles.loaderWrapper} ${styles.visible}`}>

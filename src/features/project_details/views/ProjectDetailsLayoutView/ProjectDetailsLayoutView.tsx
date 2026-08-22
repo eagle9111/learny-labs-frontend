@@ -44,6 +44,7 @@ export const ProjectDetailsLayoutView: React.FC<ProjectDetailsLayoutProps> = ({ 
   const setIsQuizModalOpen = useProjectDetailsStore((s) => s.setIsQuizModalOpen);
   const isHardcoreModalOpen = useProjectDetailsStore((s) => s.isHardcoreModalOpen);
   const setIsHardcoreModalOpen = useProjectDetailsStore((s) => s.setIsHardcoreModalOpen);
+  const isAnyQuizGenerating = useProjectDetailsStore((s) => s.isAnyQuizGenerating);
   const triggerQuizRefresh = useProjectDetailsStore((s) => s.triggerQuizRefresh);
 
   const handleToggleDocs = () => {
@@ -74,7 +75,8 @@ export const ProjectDetailsLayoutView: React.FC<ProjectDetailsLayoutProps> = ({ 
                   type="button"
                   className={styles.startLearningBtn}
                   onClick={() => setIsQuizModalOpen(true)}
-                  title="Create New MCQ Quiz"
+                  disabled={isAnyQuizGenerating}
+                  title={isAnyQuizGenerating ? "A quiz is currently generating" : "Create New MCQ Quiz"}
                 >
                   <Plus size={15} />
                   <span className={styles.startLearningText}>New MCQ Quiz</span>

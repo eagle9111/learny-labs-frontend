@@ -55,11 +55,13 @@ export function useHardcoreQuizPlayer({
   const timedOutQuestionIdsRef = useRef<string[]>([]);
   const questionsRef = useRef<QuizStudentQuestion[]>([]);
   const currentIndexRef = useRef<number>(0);
+  const totalSecondsElapsedRef = useRef<number>(0);
 
   selectedAnswersRef.current = selectedAnswers;
   timedOutQuestionIdsRef.current = timedOutQuestionIds;
   questionsRef.current = questions;
   currentIndexRef.current = currentIndex;
+  totalSecondsElapsedRef.current = totalSecondsElapsed;
 
   const currentQuestion = useMemo(() => {
     return questions[currentIndex];
@@ -175,7 +177,7 @@ export function useHardcoreQuizPlayer({
       try {
         const gradeResult = await projectDetailsApiService.submitHardcoreQuiz(projectId, {
           answers: finalAnswers,
-          seconds_elapsed: totalSecondsElapsed,
+          seconds_elapsed: totalSecondsElapsedRef.current,
           timed_out_question_ids: finalTimedOut,
         });
         setResult(gradeResult);
@@ -188,7 +190,7 @@ export function useHardcoreQuizPlayer({
         isSubmittingRef.current = false;
       }
     },
-    [projectId, totalSecondsElapsed, isCompleted]
+    [projectId, isCompleted]
   );
 
   // Transition to next question

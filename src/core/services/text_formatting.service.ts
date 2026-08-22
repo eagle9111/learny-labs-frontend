@@ -27,16 +27,14 @@ export class TextFormattingService {
     if (!text) return '';
     let s = text;
 
-    // Convert literal escaped newlines (e.g. from JSON payloads: "\\n")
-    s = s.replace(/\\n/g, '\n');
+    // Convert literal escaped newlines (e.g. "\\n") but NEVER match LaTeX commands starting with \n (\nu, \nabla, \neq, \notin, \natural)
+    s = s.replace(/\\n(?!(?:u|abla|eq|otin|atural|earrow|warrow|i)\b)/g, '\n');
 
     // Convert HTML break tags
     s = s.replace(/<br\s*\/?>/gi, '\n');
 
     // Convert stray "/n" or "/N" used accidentally by LLMs as line breaks
-    // Matches "/n" at start of line, after punctuation, before Markdown tokens (#, -, *, 1., $) or letters
-    s = s.replace(/(?:^|(?<=[.,;:!?\s]))\/[nN](?=(?:[\s\-*#1-9$a-zA-Z]|$))/g, '\n');
-    s = s.replace(/\/n/g, '\n');
+    s = s.replace(/(?:^|(?<=[.,;:!?\s\w]))\/[nN](?=(?:[\s\-*#1-9$a-zA-Z]|$))/g, '\n');
 
     return s;
   }
@@ -258,10 +256,10 @@ export class TextFormattingService {
    * Normalizes newlines, ensures LaTeX math notation is preserved and properly delimited with $ or $$,
    * and converts loose/unwrapped math expressions into human-readable notation.
    */
-  public static formatForBoard(text: string): string {
+  public static formatForBoard(text: string, isPartial: boolean = false): string {
     if (!text) return '';
 
-    // 1. Normalize all forms of newlines (/n, \\n, <br>)
+    // 1. Normalize all forms of newlines
     let s = this.normalizeNewlines(text);
 
     // 2. Remove board tags
@@ -270,6 +268,9 @@ export class TextFormattingService {
 
     // 3. Fix common typos in AI responses (e.g. "lamda" -> "\lambda")
     s = s.replace(/\blamda\b/gi, '\\lambda');
+
+    // 3.5 Normalize \frac and \dfrac blocks and scientific notations inside them
+    s = s.replace(/\\d?frac\{([^}]+)\}\{([^}]+)\}/g, (_, num, den) => `\\frac{${this.normalizeLatexForKatex(num.trim())}}{${this.normalizeLatexForKatex(den.trim())}}`);
 
     // 4. Ensure standalone multi-line equations written with \[ ... \] are converted to $$ ... $$
     s = s.replace(/\\\[([\s\S]*?)\\\]/g, (_, formula) => `$$\n${this.normalizeLatexForKatex(formula.trim())}\n$$`);
@@ -283,39 +284,19 @@ export class TextFormattingService {
     // 7. Normalize existing $ ... $ blocks
     s = s.replace(/\$([^\$\n]+)\$/g, (_, formula) => `$${this.normalizeLatexForKatex(formula)}$`);
 
-    // 8. Detect unwrapped equation blocks containing \frac, \sqrt, powers, or equals
-    // We split by existing $...$ and $$...$$ to only apply this to text OUTSIDE math blocks
-    const parts = s.split(/(\$\$[\s\S]*?\$\$|\$[^\$]+\$)/g);
-    for (let i = 0; i < parts.length; i++) {
-      // Even indices are outside math blocks
-      if (i % 2 === 0) {
-        let textPart = parts[i];
-        
-        // If line contains an equation with \frac or \sqrt
-        textPart = textPart.replace(/(?:^|\n)([a-zA-Z\\][a-zA-Z0-9_\^\s]*=\s*(?:\\frac|\\sqrt|[^$\n=]+)[^$\n]*)(?=\n|$)/g, (match, eq) => {
-          if (eq.includes('\\frac') || eq.includes('\\sqrt') || eq.includes('^') || eq.includes('×') || eq.includes('\\times') || eq.includes('\\lambda')) {
-            return `\n$$${this.normalizeLatexForKatex(eq.trim())}$$\n`;
-          }
-          return match;
-        });
-
-        // Convert standalone \frac{A}{B} to $\frac{A}{B}$
-        textPart = textPart.replace(/(\\frac\{[^}]+\}\{[^}]+\})/g, (_, frac) => `$${this.normalizeLatexForKatex(frac)}$`);
-
-        // Convert standalone \sqrt{A} to $\sqrt{A}$
-        textPart = textPart.replace(/(\\sqrt(?:\[[^\]]+\])?\{[^}]+\})/g, (_, sqrt) => `$${this.normalizeLatexForKatex(sqrt)}$`);
-
-        // Convert standalone Greek letters to $\lambda$, etc.
-        const greekPattern = /\\(lambda|Lambda|alpha|beta|gamma|Gamma|delta|Delta|epsilon|varepsilon|zeta|eta|theta|Theta|iota|kappa|mu|nu|xi|Xi|pi|Pi|rho|sigma|Sigma|tau|upsilon|Upsilon|phi|varphi|Phi|chi|psi|Psi|omega|Omega)\b/g;
-        textPart = textPart.replace(greekPattern, (match) => `$${match}$`);
-        
-        parts[i] = textPart;
+    // 8. If isPartial is true (typewriter typing in progress), ensure math delimiters are closed so KaTeX doesn't throw parse errors
+    if (isPartial) {
+      const doubleCount = (s.match(/\$\$/g) || []).length;
+      if (doubleCount % 2 !== 0) {
+        s += '$$';
+      } else {
+        const withoutDouble = s.replace(/\$\$[\s\S]*?\$\$/g, '');
+        const singleCount = (withoutDouble.match(/\$/g) || []).length;
+        if (singleCount % 2 !== 0) {
+          s += '$';
+        }
       }
     }
-    s = parts.join('');
-    
-    // Clean up double wrapped $$...$$ inside $...$
-    s = s.replace(/\$\$(\$[^\$]+\$)\$\$/g, '$1');
 
     return s;
   }

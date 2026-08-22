@@ -10,6 +10,7 @@ import { GridItemTypewriter } from './GridItemTypewriter';
 import { NodeModal } from './NodeModal';
 import { ClassroomDisplayProps } from './interfaces/classroom-display.interface';
 import { useClassroomDisplay } from '../../hooks/useClassroomDisplay';
+import { resolveBoardImageUrl } from '../../utils/boardImageUtils';
 import styles from './ClassroomDisplay.module.css';
 
 export const ClassroomDisplay: React.FC<ClassroomDisplayProps> = ({
@@ -51,9 +52,9 @@ export const ClassroomDisplay: React.FC<ClassroomDisplayProps> = ({
         <div className={styles.pauseOverlay}>
           <div className={styles.pauseContent}>
             <h2>Session Paused</h2>
-            <p>Your session was automatically paused due to inactivity.</p>
+            <p>Take a breath! You can resume whenever you're ready.</p>
             <button className={styles.resumeButton} onClick={onResume}>
-              Click to Resume
+              Resume Learning
             </button>
           </div>
         </div>
@@ -94,22 +95,15 @@ export const ClassroomDisplay: React.FC<ClassroomDisplayProps> = ({
                       </div>
                     </div>
 
-                    {item.contentType === 'image' || /^https?:\/\/[^\s)]+(\.(png|jpg|jpeg|webp|gif|svg|avif)|\/(images|documents|uploads)\/)/i.test(item.content.trim()) ? (
+                    {item.contentType === 'image' || /^\/(?:api\/v1\/|images\/)/i.test(item.content.trim()) || /^https?:\/\/[^\s)]+(\.(png|jpg|jpeg|webp|gif|svg|avif)|\/(images|uploads)\/)/i.test(item.content.trim()) ? (
                       <div className={styles.imageCardWrapper}>
                         <img
-                          src={
-                            item.content.match(/!\[.*?\]\((https?:\/\/[^\s)]+)\)/)?.[1] ||
-                            item.content.match(/(https?:\/\/[^\s'"><]+)/)?.[1] ||
-                            item.content
-                          }
+                          src={resolveBoardImageUrl(item.content)}
                           alt={item.title || 'Educational Image'}
                           className={styles.boardImage}
                           loading="lazy"
-                          style={{
-                            aspectRatio: (item.width && item.height) ? `${item.width} / ${item.height}` : 'auto'
-                          }}
                           onError={(e) => {
-                            (e.target as HTMLImageElement).style.display = 'none';
+                            (e.target as HTMLImageElement).classList.add(styles.imageHidden);
                           }}
                         />
                         {item.title && <div className={styles.imageTitle}>{item.title}</div>}

@@ -90,6 +90,7 @@ export function useHardcoreQuizLauncher({
     estimatedTimeMinutes,
     isAllSelected,
     toggleQuiz,
+    setSelectedQuizIds,
     toggleSelectAll,
     goToNextStep,
     goToPrevStep,

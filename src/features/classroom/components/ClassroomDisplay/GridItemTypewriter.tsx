@@ -5,6 +5,7 @@ import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import 'katex/dist/katex.min.css';
 import { useTypewriter } from '../../hooks/useTypewriter';
+import { formatApiUrl } from '@/core/apis/api_helpers';
 import styles from './ClassroomDisplay.module.css';
 
 interface GridItemTypewriterProps {
@@ -50,7 +51,7 @@ export const GridItemTypewriter: React.FC<GridItemTypewriterProps> = ({ text }) 
     <div className={styles.explanationText}>
       <ReactMarkdown
         remarkPlugins={[remarkGfm, remarkMath]}
-        rehypePlugins={[rehypeKatex]}
+        rehypePlugins={[[rehypeKatex, { throwOnError: false, strict: false, trust: true }]]}
         components={{
           table: ({ node, ...props }) => (
             <div className={styles.tableWrapper}>
@@ -64,7 +65,12 @@ export const GridItemTypewriter: React.FC<GridItemTypewriterProps> = ({ text }) 
           ul: ({ node, ...props }) => <ul className={styles.markdownUl} {...props} />,
           ol: ({ node, ...props }) => <ol className={styles.markdownOl} {...props} />,
           li: ({ node, ...props }) => <li className={styles.markdownLi} {...props} />,
-          strong: ({ node, ...props }) => <strong className={styles.markdownStrong} {...props} />
+          strong: ({ node, ...props }) => <strong className={styles.markdownStrong} {...props} />,
+          img: ({ node, src, alt, ...props }) => {
+            const srcStr = typeof src === 'string' ? src : '';
+            const finalSrc = srcStr.startsWith('/') ? formatApiUrl(srcStr) : srcStr;
+            return <img src={finalSrc} alt={alt || 'Visual Reference'} className={styles.boardImage} {...props} />;
+          }
         }}
       >
         {formattedContent + (isTyping ? ' |' : '')}

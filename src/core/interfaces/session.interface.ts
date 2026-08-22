@@ -19,12 +19,6 @@ export enum TutorPersona {
   SOCRATIC = 'socratic',
 }
 
-export enum TokenManagementLevel {
-  SHORT = 'short',
-  MEDIUM = 'medium',
-  LONG = 'long',
-}
-
 export interface ProjectDocument {
   id: string;
   project_id?: string;
@@ -45,7 +39,6 @@ export interface Project {
   grade_level?: string;
   curriculum?: string;
   tutor_voice?: string;
-  max_tokens_level: TokenManagementLevel;
 
   ping_timeout_seconds: number;
   session_timeout_seconds: number;

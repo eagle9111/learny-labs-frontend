@@ -21,8 +21,8 @@ export const useTypewriter = (text: string) => {
     return () => clearInterval(timer);
   }, [text, playChalkScratch]);
 
-  const formattedContent = TextFormattingService.formatForBoard(displayedText);
   const isTyping = displayedText.length < text.length;
+  const formattedContent = TextFormattingService.formatForBoard(displayedText, isTyping);
 
   return {
     displayedText,

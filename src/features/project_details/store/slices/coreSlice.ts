@@ -1,6 +1,6 @@
 import { StateCreator } from 'zustand';
 import { CoreSlice, ProjectDetailsState } from '../types';
-import { TutorPersona, TutorLanguage, PriorKnowledgeLevel, TokenManagementLevel } from '@/core/interfaces/session.interface';
+import { TutorPersona, TutorLanguage, PriorKnowledgeLevel } from '@/core/interfaces/session.interface';
 import { projectDetailsApiService } from '../../services/project_details_api.service';
 
 import { VoicesAPI } from '../../services/voices_api.service';
@@ -23,7 +23,6 @@ export const createCoreSlice: StateCreator<
       editedSubject: project?.subject || '',
       editedGradeLevel: project?.grade_level || '',
       editedCurriculum: project?.curriculum || '',
-      editedMaxTokens: project?.max_tokens_level || TokenManagementLevel.MEDIUM,
       editedPingTimeout: Math.max(30, project?.ping_timeout_seconds ?? 30),
       editedSessionTimeout: Math.max(100, project?.session_timeout_seconds ?? 100),
       selectedTranscriptSessionId: project?.sessions && project.sessions.length > 0 

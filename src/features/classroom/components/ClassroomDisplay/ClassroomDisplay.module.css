@@ -593,6 +593,10 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
 }
 
+.imageHidden {
+  display: none !important;
+}
+
 .imageTitle {
   font-weight: 700;
   font-size: 1.05rem;

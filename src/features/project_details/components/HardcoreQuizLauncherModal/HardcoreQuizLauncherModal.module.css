@@ -20,8 +20,13 @@
 }
 
 @keyframes fadeInOverlay {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }
 
 .modalContent {
@@ -44,6 +49,7 @@
     opacity: 0;
     transform: scale(0.96) translateY(8px);
   }
+
   to {
     opacity: 1;
     transform: scale(1) translateY(0);
@@ -209,6 +215,7 @@
     opacity: 0;
     transform: translateY(4px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -323,36 +330,46 @@
 }
 
 .quizzesScrollArea {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  max-height: 260px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.75rem;
+  max-height: 280px;
   overflow-y: auto;
-  padding-right: 0.15rem;
+  padding: 0.25rem 0.25rem 0.5rem 0.25rem;
 }
 
-.quizRow {
+.quizCard {
+  position: relative;
   display: flex;
-  align-items: center;
+  flex-direction: column;
   gap: 0.75rem;
-  padding: 0.7rem 0.85rem;
-  border-radius: 10px;
+  padding: 0.85rem;
+  border-radius: 12px;
   background: var(--color-surface-elevated, #ffffff);
   border: 1.5px solid var(--color-border-strong, #e5e7eb);
   cursor: pointer;
-  transition: all 0.12s ease;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   text-align: left;
   width: 100%;
 }
 
-.quizRow:hover {
+.quizCard:hover {
   border-color: #cbd5e1;
-  box-shadow: var(--shadow-sm, 0 1px 2px 0 rgba(0, 0, 0, 0.05));
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
 }
 
-.quizRowSelected {
+.quizCardSelected {
   border-color: var(--color-brand-primary, #111827);
-  box-shadow: 0 0 0 1px var(--color-brand-primary, #111827);
+  background: var(--color-brand-secondary, #f8fafc);
+  box-shadow: 0 0 0 1px var(--color-brand-primary, #111827), 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.quizCardTopRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  width: 100%;
 }
 
 .quizCheckbox {
@@ -380,24 +397,28 @@
 .quizInfo {
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
+  gap: 0.25rem;
   min-width: 0;
   flex: 1;
 }
 
 .quizTitle {
-  font-size: 0.84rem;
+  font-size: 0.88rem;
   font-weight: 600;
   color: var(--color-text-primary, #111827);
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  line-height: 1.3;
+  margin-bottom: 0.25rem;
 }
 
 .quizMeta {
   display: flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.5rem;
+  flex-wrap: wrap;
 }
 
 .diffBadge {
@@ -608,8 +629,13 @@
   }
 
   @keyframes slideUpBottomSheet {
-    from { transform: translateY(100%); }
-    to { transform: translateY(0); }
+    from {
+      transform: translateY(100%);
+    }
+
+    to {
+      transform: translateY(0);
+    }
   }
 
   .sheetGrabHandle {

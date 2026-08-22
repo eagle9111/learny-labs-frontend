@@ -1,4 +1,4 @@
-import { Project, TutorPersona, TutorLanguage, PriorKnowledgeLevel, TokenManagementLevel } from '@/core/interfaces/session.interface';
+import { Project, TutorPersona, TutorLanguage, PriorKnowledgeLevel } from '@/core/interfaces/session.interface';
 import { SessionOptions } from '@/core/interfaces/session-ui.interface';
 import { AnalyzerOptionsResponse } from '../services/project_details_api.service';
 import { VoiceOption } from '../services/voices_api.service';
@@ -24,6 +24,8 @@ export interface UiSlice {
   setIsQuizModalOpen: (isOpen: boolean) => void;
   isHardcoreModalOpen: boolean;
   setIsHardcoreModalOpen: (isOpen: boolean) => void;
+  isAnyQuizGenerating: boolean;
+  setIsAnyQuizGenerating: (isGenerating: boolean) => void;
   quizRefreshTrigger: number;
   triggerQuizRefresh: () => void;
 }
@@ -42,7 +44,6 @@ export interface OverviewSlice {
   editedLanguage: TutorLanguage;
   editedPriorKnowledge: PriorKnowledgeLevel;
   editedTutorVoice: string;
-  editedMaxTokens: TokenManagementLevel;
   editedPingTimeout: number | string;
   editedSessionTimeout: number | string;
   editedVadInterruption: boolean;
@@ -50,7 +51,6 @@ export interface OverviewSlice {
   setEditedLanguage: (lang: TutorLanguage) => void;
   setEditedPriorKnowledge: (pk: PriorKnowledgeLevel) => void;
   setEditedTutorVoice: (voice: string) => void;
-  setEditedMaxTokens: (tokens: TokenManagementLevel) => void;
   setEditedPingTimeout: (timeout: number | string) => void;
   setEditedSessionTimeout: (timeout: number | string) => void;
   setEditedVadInterruption: (enabled: boolean) => void;

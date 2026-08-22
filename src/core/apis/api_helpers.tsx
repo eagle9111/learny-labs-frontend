@@ -19,10 +19,16 @@ if (rawApiUrl) {
 const API_URL = rawApiUrl.replace(/\/+$/, '');
 
 export const formatApiUrl = (url: string): string => {
+  if (!url) return '';
   if (url.startsWith('http://') || url.startsWith('https://')) {
     return url;
   }
-  const cleanUrl = url.startsWith('/') ? url : `/${url}`;
+  let cleanUrl = url.startsWith('/') ? url : `/${url}`;
+  if (API_URL.endsWith('/api/v1') && cleanUrl.startsWith('/api/v1/')) {
+    cleanUrl = cleanUrl.substring(7);
+  } else if (API_URL.endsWith('/api/v1') && cleanUrl === '/api/v1') {
+    cleanUrl = '';
+  }
   return `${API_URL}${cleanUrl}`;
 };
 

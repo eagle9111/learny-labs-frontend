@@ -25,16 +25,15 @@ export class AudioPlayerService {
   constructor() {
     if (typeof window !== 'undefined') {
       const unlockAudio = () => {
-        if (this.audioContext) {
-          if (this.audioContext.state === 'suspended') {
-            this.audioContext.resume().catch(() => {});
-          }
-          if (this.audioContext.state === 'running') {
-            window.removeEventListener('pointerdown', unlockAudio);
-            window.removeEventListener('keydown', unlockAudio);
-            window.removeEventListener('click', unlockAudio);
-            window.removeEventListener('touchstart', unlockAudio);
-          }
+        const ctx = this.getAudioContext();
+        if (ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+        if (ctx.state === 'running') {
+          window.removeEventListener('pointerdown', unlockAudio);
+          window.removeEventListener('keydown', unlockAudio);
+          window.removeEventListener('click', unlockAudio);
+          window.removeEventListener('touchstart', unlockAudio);
         }
       };
       window.addEventListener('pointerdown', unlockAudio, { passive: true });
@@ -57,7 +56,18 @@ export class AudioPlayerService {
     try {
       const ctx = this.getAudioContext();
       if (ctx.state === 'suspended') {
-        await ctx.resume();
+        try {
+          await ctx.resume();
+        } catch (e) {
+          console.warn('[AudioPlayerService] AudioContext resume blocked:', e);
+        }
+      }
+
+      // If the browser permanently blocked autoplay due to missing user gesture,
+      // abort playback so we don't permanently freeze the AI/STT state machine.
+      if (ctx.state === 'suspended') {
+        console.warn('[AudioPlayerService] Aborting audio playback because AudioContext is suspended (requires user click).');
+        return;
       }
 
       const binaryString = window.atob(base64Data);
@@ -99,18 +109,18 @@ export class AudioPlayerService {
     source.onended = () => {
       this.activeSources.delete(source);
       
-      const currentNow = ctx.currentTime;
-      // If all active scheduled sources have finished playing and no future audio is scheduled
-      if (this.activeSources.size === 0 && currentNow >= this.nextStartTime - 0.1) {
+      // If all active scheduled sources have finished playing
+      if (this.activeSources.size === 0) {
         if (this.playingTimeout) {
           clearTimeout(this.playingTimeout);
         }
         this.playingTimeout = setTimeout(() => {
           this.playingTimeout = null;
-          if (this.activeSources.size === 0 && ctx.currentTime >= this.nextStartTime - 0.1) {
+          if (this.activeSources.size === 0) {
+            this.nextStartTime = 0;
             this.notifyPlaying(false);
           }
-        }, 500); // 500ms jitter buffer prevents stutter/flashing between chunks
+        }, 150); // 150ms buffer prevents stutter between streaming chunks
       }
     };
 

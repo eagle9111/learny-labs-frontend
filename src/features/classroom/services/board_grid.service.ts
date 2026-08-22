@@ -9,9 +9,7 @@ export class BoardGridService {
    * - Mobile (< 640px): 4 grid units
    */
   public getMaxGridCapacity(screenWidth: number): number {
-    if (screenWidth >= 1600) {
-      return 16;
-    } else if (screenWidth >= 1024) {
+    if (screenWidth >= 1024) {
       return 12;
     } else if (screenWidth >= 640) {
       return 8;
