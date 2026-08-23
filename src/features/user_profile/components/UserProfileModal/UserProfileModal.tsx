@@ -1,9 +1,11 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { X, Loader2, BookOpen, UserCircle } from 'lucide-react';
+import { X, Loader2, BookOpen, UserCircle, AlertTriangle, Trash2 } from 'lucide-react';
 import { useLearningProfile } from '../../hooks/useLearningProfile';
 import { usePersonaProfile } from '../../hooks/usePersonaProfile';
+import { useDeleteAccount } from '../../hooks/useDeleteAccount';
+import { DeleteAccountModal } from '../DeleteAccountModal/DeleteAccountModal';
 import styles from './UserProfileModal.module.css';
 
 interface UserProfileModalProps {
@@ -11,8 +13,10 @@ interface UserProfileModalProps {
   onClose: () => void;
 }
 
+type TabType = 'learning' | 'persona' | 'danger';
+
 export const UserProfileModal: React.FC<UserProfileModalProps> = ({ isOpen, onClose }) => {
-  const [activeTab, setActiveTab] = useState<'learning' | 'persona'>('learning');
+  const [activeTab, setActiveTab] = useState<TabType>('learning');
   
   const { 
     profile: learningProfile, 
@@ -26,22 +30,34 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({ isOpen, onCl
     error: personaError 
   } = usePersonaProfile();
 
+  const {
+    isOpen: isDeleteModalOpen,
+    openModal: openDeleteModal,
+    closeModal: closeDeleteModal,
+    inputValue: deleteInputValue,
+    setInputValue: setDeleteInputValue,
+    loading: isDeleting,
+    error: deleteError,
+    isOrg,
+    userEmail,
+    handleDelete: handleConfirmDelete,
+  } = useDeleteAccount();
+
   // Close on escape key
   useEffect(() => {
     const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) {
+      if (e.key === 'Escape' && isOpen && !isDeleteModalOpen) {
         onClose();
       }
     };
     window.addEventListener('keydown', handleEscape);
     return () => window.removeEventListener('keydown', handleEscape);
-  }, [isOpen, onClose]);
+  }, [isOpen, isDeleteModalOpen, onClose]);
 
   // Freeze background scrolling
   useEffect(() => {
     if (!isOpen) return;
     
-    // Save original overflow
     const originalBodyOverflow = document.body.style.overflow;
     const originalHtmlOverflow = document.documentElement.style.overflow;
     
@@ -64,7 +80,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({ isOpen, onCl
     if (isLearningLoading) {
       return (
         <div className={styles.loading}>
-          <Loader2 className="animate-spin" size={32} style={{ margin: '0 auto', marginBottom: '1rem' }} />
+          <Loader2 className={`animate-spin ${styles.spinner}`} size={32} />
           <p>Loading Learning Profile...</p>
         </div>
       );
@@ -114,7 +130,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({ isOpen, onCl
     if (isPersonaLoading) {
       return (
         <div className={styles.loading}>
-          <Loader2 className="animate-spin" size={32} style={{ margin: '0 auto', marginBottom: '1rem' }} />
+          <Loader2 className={`animate-spin ${styles.spinner}`} size={32} />
           <p>Loading Persona Profile...</p>
         </div>
       );
@@ -178,47 +194,104 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({ isOpen, onCl
     );
   };
 
-  return (
-    <div className={styles.overlay} onClick={onClose}>
-      <div 
-        className={styles.modal} 
-        onClick={(e) => e.stopPropagation()}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="profile-modal-title"
-      >
-        <div className={styles.header}>
-          <h3 id="profile-modal-title" className={styles.headerTitle}>User Profile</h3>
-          <button className={styles.closeButton} onClick={onClose} aria-label="Close modal">
-            <X size={20} />
-          </button>
-        </div>
-
-        <div className={styles.tabs}>
-          <button 
-            className={`${styles.tab} ${activeTab === 'learning' ? styles.tabActive : ''}`}
-            onClick={() => setActiveTab('learning')}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <BookOpen size={16} />
-              <span>Learning Profile</span>
+  const renderDangerZone = () => {
+    return (
+      <div className={styles.dangerZoneContainer}>
+        <div className={styles.dangerCard}>
+          <div className={styles.dangerCardHeader}>
+            <div className={styles.dangerTitleGroup}>
+              <div className={styles.dangerIconBox}>
+                <Trash2 size={16} />
+              </div>
+              <div className={styles.dangerTextCol}>
+                <h4 className={styles.dangerCardTitle}>Delete Personal Account</h4>
+                <p className={styles.dangerCardDescription}>
+                  Permanently delete your personal profile, learning style diagnostics, and all saved session data. This action is immediate and cannot be undone.
+                </p>
+              </div>
             </div>
-          </button>
-          <button 
-            className={`${styles.tab} ${activeTab === 'persona' ? styles.tabActive : ''}`}
-            onClick={() => setActiveTab('persona')}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <UserCircle size={16} />
-              <span>Persona Profile</span>
-            </div>
-          </button>
-        </div>
-
-        <div className={styles.content}>
-          {activeTab === 'learning' ? renderLearningProfile() : renderPersonaProfile()}
+            <button
+              type="button"
+              className={styles.dangerDeleteBtn}
+              onClick={openDeleteModal}
+            >
+              Delete Account
+            </button>
+          </div>
         </div>
       </div>
-    </div>
+    );
+  };
+
+  return (
+    <>
+      <div className={styles.overlay} onClick={onClose}>
+        <div 
+          className={styles.modal} 
+          onClick={(e) => e.stopPropagation()}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="profile-modal-title"
+        >
+          <div className={styles.header}>
+            <h3 id="profile-modal-title" className={styles.headerTitle}>User Profile & Settings</h3>
+            <button className={styles.closeButton} onClick={onClose} aria-label="Close modal">
+              <X size={20} />
+            </button>
+          </div>
+
+          <div className={styles.tabs}>
+            <button 
+              className={`${styles.tab} ${activeTab === 'learning' ? styles.tabActive : ''}`}
+              onClick={() => setActiveTab('learning')}
+            >
+              <div className={styles.tabLabel}>
+                <BookOpen size={16} />
+                <span>Learning Profile</span>
+              </div>
+            </button>
+            <button 
+              className={`${styles.tab} ${activeTab === 'persona' ? styles.tabActive : ''}`}
+              onClick={() => setActiveTab('persona')}
+            >
+              <div className={styles.tabLabel}>
+                <UserCircle size={16} />
+                <span>Persona Profile</span>
+              </div>
+            </button>
+            <button 
+              className={`${styles.tab} ${activeTab === 'danger' ? styles.tabDangerActive : ''}`}
+              onClick={() => setActiveTab('danger')}
+            >
+              <div className={styles.tabLabel}>
+                <AlertTriangle size={15} />
+                <span>Danger Zone</span>
+              </div>
+            </button>
+          </div>
+
+          <div className={styles.content}>
+            {activeTab === 'learning'
+              ? renderLearningProfile()
+              : activeTab === 'persona'
+              ? renderPersonaProfile()
+              : renderDangerZone()}
+          </div>
+        </div>
+      </div>
+
+      {/* Delete Account Confirmation Dialog */}
+      <DeleteAccountModal
+        isOpen={isDeleteModalOpen}
+        onClose={closeDeleteModal}
+        isOrg={isOrg}
+        userEmail={userEmail}
+        inputValue={deleteInputValue}
+        onInputChange={setDeleteInputValue}
+        loading={isDeleting}
+        error={deleteError}
+        onConfirmDelete={handleConfirmDelete}
+      />
+    </>
   );
 };

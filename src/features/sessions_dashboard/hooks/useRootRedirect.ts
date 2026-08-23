@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useProjectStore } from '@/core/store/projectStore';
 import { getProjectSlug } from '@/core/utils/slug';
@@ -16,8 +16,6 @@ export const useRootRedirect = () => {
   const fetchProjects = useProjectStore((state) => state.fetchProjects);
   const openCreateProjectModal = useProjectStore((state) => state.openCreateProjectModal);
 
-  const [isRedirecting, setIsRedirecting] = useState(false);
-
   // Proactively trigger project fetch if not already done
   useEffect(() => {
     if (user && !hasFetched && !isLoading) {
@@ -30,18 +28,17 @@ export const useRootRedirect = () => {
     if (authLoading || !user || !hasFetched || isLoading) return;
 
     if (projects.length > 0) {
-      setIsRedirecting(true);
       const target = activeProject || projects[0];
       const slug = getProjectSlug(target);
       router.replace(`/sessions/${slug}`);
     }
   }, [user, authLoading, hasFetched, isLoading, projects, activeProject, router]);
 
-  const isResolving = authLoading || !hasFetched || isLoading || isRedirecting;
+  const isResolving = authLoading || !hasFetched || isLoading;
 
   return {
     isLoading: isResolving,
-    hasProjects: projects.length > 0 || isRedirecting,
+    hasProjects: projects.length > 0,
     openCreateProjectModal,
   };
 };

@@ -1,9 +1,48 @@
-import { postRequest, getRequest } from '@/core/apis/api_helpers';
-import { LoginResponse, User } from '../interfaces/auth.interface';
+import { postRequest, getRequest, putRequest, deleteRequest } from '@/core/apis/api_helpers';
+import {
+  LoginResponse,
+  User,
+  JWTLoginRequest,
+  OrgRegistrationRequest,
+  SendVerificationCodeResponse,
+  ForgotPasswordRequest,
+  ChangePasswordRequest
+} from '../interfaces/auth.interface';
 
 export const authService = {
   loginWithGoogle: async (token: string) => {
     return await postRequest<LoginResponse>('/auth/google/login', { token });
+  },
+  loginWithJWT: async (data: JWTLoginRequest) => {
+    return await postRequest<LoginResponse>('/auth/jwt/login', data);
+  },
+  forgotPassword: async (data: ForgotPasswordRequest) => {
+    return await postRequest<{ message: string }>('/auth/forgot-password', data);
+  },
+  changePassword: async (data: ChangePasswordRequest) => {
+    return await postRequest<{ message: string }>('/auth/change-password', data);
+  },
+  sendVerificationCode: async (email: string) => {
+    return await postRequest<SendVerificationCodeResponse>('/auth/send-verification-code', { email });
+  },
+  registerOrganization: async (data: OrgRegistrationRequest) => {
+    return await postRequest<LoginResponse>('/auth/jwt/register/organization', data);
+  },
+  updateOrganization: async (data: {
+    org_name?: string;
+    personal_name?: string;
+    logo_url?: string;
+    website_url?: string;
+  }) => {
+    return await putRequest<User>('/auth/organization', data);
+  },
+  deleteAccount: async (data: { password?: string; confirm_text?: string }) => {
+    return await deleteRequest<{ message: string }>('/auth/account', data);
+  },
+  uploadLogo: async (file: File) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    return await postRequest<{ url: string }>('/auth/jwt/upload-logo', formData);
   },
   getCurrentUser: async () => {
     return await getRequest<User>('/auth/me');
@@ -12,4 +51,3 @@ export const authService = {
     return await postRequest('/auth/logout', {});
   }
 };
-

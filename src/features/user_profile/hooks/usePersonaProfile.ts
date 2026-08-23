@@ -9,20 +9,39 @@ export const usePersonaProfile = () => {
 
   const fetchProfile = useCallback(async () => {
     try {
-      setIsLoading(true);
       setError(null);
       const data = await userProfileService.getPersonaProfile();
       setProfile(data);
-    } catch (err: any) {
-      setError(err.message || 'Failed to fetch persona profile');
+    } catch (err: unknown) {
+      if (err instanceof Error) {
+        setError(err.message);
+      } else {
+        setError('Failed to fetch persona profile');
+      }
     } finally {
       setIsLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    fetchProfile();
-  }, [fetchProfile]);
+    let isMounted = true;
+    const runFetch = async () => {
+      try {
+        setError(null);
+        const data = await userProfileService.getPersonaProfile();
+        if (isMounted) setProfile(data);
+      } catch (err: unknown) {
+        if (isMounted) {
+          if (err instanceof Error) setError(err.message);
+          else setError('Failed to fetch persona profile');
+        }
+      } finally {
+        if (isMounted) setIsLoading(false);
+      }
+    };
+    runFetch();
+    return () => { isMounted = false; };
+  }, []);
 
   const updateProfile = async (updates: Partial<UserPersonaProfile>) => {
     try {
@@ -30,8 +49,12 @@ export const usePersonaProfile = () => {
       const updatedData = await userProfileService.updatePersonaProfile(updates);
       setProfile(updatedData);
       return updatedData;
-    } catch (err: any) {
-      setError(err.message || 'Failed to update persona profile');
+    } catch (err: unknown) {
+      if (err instanceof Error) {
+        setError(err.message);
+      } else {
+        setError('Failed to update persona profile');
+      }
       throw err;
     }
   };

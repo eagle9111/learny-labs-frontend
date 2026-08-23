@@ -1,8 +1,21 @@
+import type { CredentialResponse } from '@react-oauth/google';
+
+export interface Organization {
+  id: string;
+  org_name: string;
+  org_email_slug: string;
+  verification_email: string;
+  logo_url: string | null;
+  website_url: string | null;
+  is_verified: boolean;
+}
+
 export interface User {
   id: string;
   email: string;
   full_name: string | null;
   pic: string | null;
+  organization?: Organization | null;
 }
 
 export interface LoginResponse {
@@ -10,8 +23,39 @@ export interface LoginResponse {
   user: User;
 }
 
+export interface JWTLoginRequest {
+  email: string;
+  password: string;
+}
+
+export interface OrgRegistrationRequest {
+  org_name: string;
+  personal_name: string;
+  org_email_slug: string;
+  verification_email: string;
+  verification_code: string;
+  password: string;
+  logo_url: string;
+  website_url?: string;
+}
+
+export interface SendVerificationCodeResponse {
+  message: string;
+  cooldown_seconds: number;
+  expires_in_days: number;
+}
+
+export interface ForgotPasswordRequest {
+  email: string;
+}
+
+export interface ChangePasswordRequest {
+  old_password: string;
+  new_password: string;
+}
+
 export interface LoginDebugData {
-  googleCredential?: any; // Using any here temporarily unless we import CredentialResponse, but better to just use a broad record for debugging
+  googleCredential?: CredentialResponse;
   backendResponse?: LoginResponse;
   error?: string;
 }

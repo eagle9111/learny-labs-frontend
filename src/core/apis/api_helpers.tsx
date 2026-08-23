@@ -378,8 +378,8 @@ export const patchRequest = async <T, D = unknown>(url: string, data?: D, config
   return request<T>('PATCH', url, data, config);
 };
 
-export const deleteRequest = async <T,>(url: string, config?: AxiosRequestConfig): Promise<T> => {
-  return request<T>('DELETE', url, undefined, config);
+export const deleteRequest = async <T, D = unknown>(url: string, data?: D, config?: AxiosRequestConfig): Promise<T> => {
+  return request<T>('DELETE', url, data, config);
 };
 
 export const postStreamRequest = async (url: string, data?: unknown, signal?: AbortSignal, isRetry = false): Promise<Response> => {

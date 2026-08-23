@@ -52,19 +52,134 @@
   height: 38px;
   border-radius: 50%;
   object-fit: cover;
-  border: 1px solid var(--color-brand-primary, #111827);
+  background-color: #ffffff;
+  border: 1.5px solid #e2e8f0;
 }
 
 .profilePicFallback {
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  background: var(--color-brand-primary, #111827);
+  background: linear-gradient(135deg, #4f46e5 0%, #3b82f6 100%);
   color: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: 700;
   font-size: 0.95rem;
-  border: 1px solid var(--color-brand-primary, #111827);
+  border: 1.5px solid #e2e8f0;
 }
+
+/* Header Card in Dropdown for User / Organization */
+.dropdownHeaderContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.userSummaryCard {
+  background: var(--color-surface-elevated, #ffffff);
+  border: 1px solid var(--color-border-subtle, #e5e7eb);
+  border-radius: 12px;
+  padding: 0.875rem;
+  margin: 0.5rem 0.5rem 0 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.orgLogoWrapper {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--color-border-subtle, #e5e7eb);
+  background: var(--color-surface-subtle, #f9fafb);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.orgLogoImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.orgLogoFallback {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.userAvatarWrapper {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 1px solid var(--color-border-subtle, #e5e7eb);
+  background: var(--color-surface-subtle, #f9fafb);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.userAvatarImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.userAvatarFallback {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, #4f46e5 0%, #3b82f6 100%);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.userInfoCol {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex-grow: 1;
+  gap: 0.15rem;
+}
+
+.userNameRow {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.userName {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--color-text-primary, #111827);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.userEmail {
+  font-size: 0.75rem;
+  color: var(--color-text-secondary, #6b7280);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+

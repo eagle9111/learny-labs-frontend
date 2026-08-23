@@ -10,7 +10,7 @@ export const AuthGuard = ({ children }: { children: ReactNode }) => {
   const router = useRouter();
   const pathname = usePathname();
 
-  const PUBLIC_ROUTES = ['/login'];
+  const PUBLIC_ROUTES = ['/login', '/privacy', '/terms'];
   const isPublicRoute = PUBLIC_ROUTES.includes(pathname);
 
   useEffect(() => {

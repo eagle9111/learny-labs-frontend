@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Outfit, Plus_Jakarta_Sans, Inter, JetBrains_Mono } from 'next/font/google';
+import { Plus_Jakarta_Sans, Inter, Lexend, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import 'katex/dist/katex.min.css';
 import { AuthInitializer } from '@/core/auth/AuthInitializer';
@@ -8,11 +8,10 @@ import { AppLayout } from '@/core/shared/components/AppLayout/AppLayout';
 import { AlertContainer } from '@/core/shared/components/Alert/AlertContainer';
 import { ConfirmDialog } from '@/core/shared/components/ConfirmDialog/ConfirmDialog';
 
-const outfit = Outfit({
+const inter = Inter({
   subsets: ['latin'],
-  variable: '--font-outfit',
+  variable: '--font-inter',
   display: 'swap',
-  weight: ['400', '500', '600', '700', '800'],
 });
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -22,10 +21,11 @@ const plusJakarta = Plus_Jakarta_Sans({
   weight: ['400', '500', '600', '700', '800'],
 });
 
-const inter = Inter({
+const lexend = Lexend({
   subsets: ['latin'],
-  variable: '--font-inter',
+  variable: '--font-lexend',
   display: 'swap',
+  weight: ['300', '400', '500', '600', '700'],
 });
 
 const jetbrainsMono = JetBrains_Mono({
@@ -50,8 +50,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${outfit.variable} ${plusJakarta.variable} ${inter.variable} ${jetbrainsMono.variable}`}>
-      <body className={outfit.className}>
+    <html lang="en" className={`${inter.variable} ${plusJakarta.variable} ${lexend.variable} ${jetbrainsMono.variable}`}>
+      <body className={inter.className}>
         <AlertContainer />
         <ConfirmDialog />
         <AuthInitializer>

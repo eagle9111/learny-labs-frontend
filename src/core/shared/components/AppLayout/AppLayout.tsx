@@ -20,10 +20,11 @@ export const AppLayout = ({ children }: { children: ReactNode }) => {
   const isMobileNavOpen = useProjectStore((state) => state.isMobileNavOpen);
   const closeMobileNav = useProjectStore((state) => state.closeMobileNav);
 
-  // Hide sidebar on auth/login pages, when unauthenticated, or on full-screen classroom pages
+  // Hide sidebar on auth/login pages, legal pages, when unauthenticated, or on full-screen classroom pages
   const isLoginPage = pathname === '/login';
+  const isLegalPage = pathname === '/privacy' || pathname === '/terms';
   const isClassroomPage = pathname?.startsWith('/classroom');
-  const showSidebar = Boolean(user) && !isLoginPage && !isClassroomPage;
+  const showSidebar = Boolean(user) && !isLoginPage && !isLegalPage && !isClassroomPage;
 
   if (!showSidebar) {
     return (

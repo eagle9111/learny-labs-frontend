@@ -1,10 +1,192 @@
-.layout {
+.pageLayout {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #ffffff;
+  font-family: var(--font-inter), system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  position: relative;
+  box-sizing: border-box;
+  padding: 3.5rem 1.5rem 2.5rem 1.5rem;
+}
+
+/* Main Content Stage */
+.mainStage {
+  flex: 1;
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 100vh;
+  box-sizing: border-box;
+  transition: max-width var(--transition-normal, 250ms) ease;
+}
+
+.mainStageWide {
+  max-width: 490px;
+}
+
+/* Centered Top Brand Logo (Unboxed, High-Res, Bold) */
+.logoContainer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
   width: 100%;
-  background-color: var(--color-surface-base);
-  padding: 1rem;
+  margin-bottom: 2.5rem;
+}
+
+/* Header Section */
+.headingSection {
+  width: 100%;
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.mainTitle {
+  font-family: var(--font-plus-jakarta), var(--font-inter), system-ui, -apple-system, sans-serif;
+  font-size: 1.875rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: #0f172a;
+  line-height: 1.25;
+  margin: 0 0 0.45rem 0;
+  text-align: center;
+}
+
+.subTitle {
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 0.9375rem;
+  color: #64748b;
+  margin: 0;
+  line-height: 1.45;
+}
+
+/* Form Container */
+.formWrapper {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Minimalist Clean Divider */
+.divider {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  text-align: center;
+  margin: 1.75rem 0 1.5rem 0;
+}
+
+.divider::before,
+.divider::after {
+  content: '';
+  flex: 1;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.dividerText {
+  padding: 0 1rem;
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: #94a3b8;
+}
+
+/* Switch & Navigation Links */
+.switchSection {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.55rem;
+  width: 100%;
+  margin-top: 0.35rem;
+}
+
+.switchNote {
+  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+  font-size: 0.875rem;
+  color: #64748b;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  line-height: 1.4;
+  margin: 0;
+}
+
+.actionLink {
+  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+  color: #0f172a;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0;
+  transition: color var(--transition-fast, 150ms);
+}
+
+.actionLink:hover {
+  color: #4f46e5;
+}
+
+/* Bottom Legal Footer */
+.bottomFooter {
+  width: 100%;
+  max-width: 520px;
+  margin: 3rem auto 0 auto;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.legalNotice {
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 0.8125rem;
+  color: #64748b;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.legalLink {
+  color: #334155;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  font-weight: 500;
+  transition: color var(--transition-fast, 150ms);
+}
+
+.legalLink:hover {
+  color: #0f172a;
+}
+
+/* Responsive Scaling */
+@media (max-width: 540px) {
+  .pageLayout {
+    padding: 2.25rem 1.25rem 1.5rem 1.25rem;
+  }
+
+  .logoContainer {
+    margin-bottom: 2rem;
+  }
+
+  .mainTitle {
+    font-size: 1.5rem;
+  }
+
+  .mainStage,
+  .mainStageWide {
+    max-width: 100%;
+  }
+
+  .bottomFooter {
+    margin-top: 2rem;
+  }
 }

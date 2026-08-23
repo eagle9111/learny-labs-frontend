@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
-
 :root {
   /* Core Brand Colors */
   --color-brand-primary: #111827;       /* Gray 900 - Primary actions (black) */
@@ -8,7 +6,7 @@
   --color-brand-secondary-hover: #e5e7eb; /* Gray 200 */
 
   /* Surface Colors (Backgrounds) */
-  --color-surface-base: #fcfcfc;        /* Very light off-white (ElevenLabs style) */
+  --color-surface-base: #fcfcfc;        /* Very light off-white */
   --color-surface-elevated: #ffffff;    /* Pure white for cards */
   --color-surface-elevated-hover: #fafafa; /* Slight gray on hover */
   --color-surface-overlay: rgba(255, 255, 255, 0.8); /* Modal backdrop */
@@ -31,9 +29,11 @@
   --color-error-bg: rgba(220, 38, 38, 0.1);
   --color-info: #2563eb;                /* Blue 600 */
 
-  /* Typography - AI Enterprise Stack (Outfit & Plus Jakarta Sans) */
-  --font-family-sans: 'Outfit', var(--font-outfit), 'Plus Jakarta Sans', var(--font-plus-jakarta), var(--font-inter), system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-family-mono: 'JetBrains Mono', var(--font-mono), monospace;
+  /* Typography - Pro Enterprise & EdTech Stack */
+  --font-family-display: var(--font-plus-jakarta), 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-family-sans: var(--font-inter), 'Inter', system-ui, -apple-system, sans-serif;
+  --font-family-edu: var(--font-lexend), 'Lexend', system-ui, -apple-system, sans-serif;
+  --font-family-mono: var(--font-mono), 'JetBrains Mono', monospace;
   
   /* Shadows & Effects */
   --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
@@ -60,11 +60,41 @@ body {
   background-color: var(--color-surface-base);
   color: var(--color-text-primary);
   font-family: var(--font-family-sans);
-  letter-spacing: -0.015em;
+  letter-spacing: -0.011em;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
-  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11", "ss01";
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-family-display);
+  letter-spacing: -0.025em;
+  font-weight: 700;
+}
+
+/* Typography Utility Classes */
+.font-display {
+  font-family: var(--font-family-display);
+  letter-spacing: -0.025em;
+}
+
+.font-sans {
+  font-family: var(--font-family-sans);
+}
+
+.font-edu {
+  font-family: var(--font-family-edu);
+  letter-spacing: -0.005em;
+}
+
+.font-mono {
+  font-family: var(--font-family-mono);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
 }
 
 a {

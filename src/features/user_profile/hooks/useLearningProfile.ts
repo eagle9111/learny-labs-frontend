@@ -9,20 +9,39 @@ export const useLearningProfile = () => {
 
   const fetchProfile = useCallback(async () => {
     try {
-      setIsLoading(true);
       setError(null);
       const data = await userProfileService.getLearningProfile();
       setProfile(data);
-    } catch (err: any) {
-      setError(err.message || 'Failed to fetch learning profile');
+    } catch (err: unknown) {
+      if (err instanceof Error) {
+        setError(err.message);
+      } else {
+        setError('Failed to fetch learning profile');
+      }
     } finally {
       setIsLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    fetchProfile();
-  }, [fetchProfile]);
+    let isMounted = true;
+    const runFetch = async () => {
+      try {
+        setError(null);
+        const data = await userProfileService.getLearningProfile();
+        if (isMounted) setProfile(data);
+      } catch (err: unknown) {
+        if (isMounted) {
+          if (err instanceof Error) setError(err.message);
+          else setError('Failed to fetch learning profile');
+        }
+      } finally {
+        if (isMounted) setIsLoading(false);
+      }
+    };
+    runFetch();
+    return () => { isMounted = false; };
+  }, []);
 
   const updateProfile = async (updates: Partial<UserLearningProfile>) => {
     try {
@@ -30,8 +49,12 @@ export const useLearningProfile = () => {
       const updatedData = await userProfileService.updateLearningProfile(updates);
       setProfile(updatedData);
       return updatedData;
-    } catch (err: any) {
-      setError(err.message || 'Failed to update learning profile');
+    } catch (err: unknown) {
+      if (err instanceof Error) {
+        setError(err.message);
+      } else {
+        setError('Failed to update learning profile');
+      }
       throw err;
     }
   };

@@ -1,0 +1,30 @@
+.linkWrapper {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.innerLogoBox {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  padding: 0;
+  user-select: none;
+  transition: transform var(--transition-fast, 150ms), opacity var(--transition-fast, 150ms);
+}
+
+.innerLogoBox:hover {
+  opacity: 0.9;
+  transform: scale(1.02);
+}
+
+.logoImg {
+  width: auto;
+  height: 56px;
+  max-width: 280px;
+  object-fit: contain;
+  display: block;
+}
