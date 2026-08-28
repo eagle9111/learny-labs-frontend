@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { authService } from '../services/auth.service';
-import axios from 'axios';
+import { extractErrorMessage } from '@/core/utils/errorUtils';
 
 export const useForgotPassword = () => {
   const [email, setEmail] = useState('');
@@ -33,13 +33,7 @@ export const useForgotPassword = () => {
         res.message || 'A new temporary password has been sent to your verified recovery email.'
       );
     } catch (err: unknown) {
-      if (axios.isAxiosError(err)) {
-        setError(err.response?.data?.detail || 'Failed to reset password');
-      } else if (err instanceof Error) {
-        setError(err.message);
-      } else {
-        setError('Failed to reset password. Please try again.');
-      }
+      setError(extractErrorMessage(err, 'Failed to reset password. Please try again.'));
     } finally {
       setLoading(false);
     }

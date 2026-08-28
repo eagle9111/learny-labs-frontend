@@ -6,17 +6,17 @@
   justify-content: space-between;
   align-items: center;
   background-color: #ffffff;
-  font-family: var(--font-inter), system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font-inter), sans-serif;
   position: relative;
   box-sizing: border-box;
-  padding: 3.5rem 1.5rem 2.5rem 1.5rem;
+  padding: 3rem 1.5rem 2rem 1.5rem;
 }
 
-/* Main Content Stage */
+/* Main Content Stage (Linear / Stripe style compact) */
 .mainStage {
   flex: 1;
   width: 100%;
-  max-width: 440px;
+  max-width: 380px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -27,42 +27,41 @@
 }
 
 .mainStageWide {
-  max-width: 490px;
+  max-width: 460px;
 }
 
-/* Centered Top Brand Logo (Unboxed, High-Res, Bold) */
+/* Brand Logo */
 .logoContainer {
   display: flex;
   justify-content: center;
   align-items: center;
   width: 100%;
-  margin-bottom: 2.5rem;
+  margin-bottom: 1.75rem;
 }
 
 /* Header Section */
 .headingSection {
   width: 100%;
   text-align: center;
-  margin-bottom: 2rem;
+  margin-bottom: 1.5rem;
 }
 
 .mainTitle {
-  font-family: var(--font-plus-jakarta), var(--font-inter), system-ui, -apple-system, sans-serif;
-  font-size: 1.875rem;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  color: #0f172a;
+  font-family: var(--font-plus-jakarta), sans-serif;
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #09090b;
   line-height: 1.25;
-  margin: 0 0 0.45rem 0;
+  margin: 0 0 0.35rem 0;
   text-align: center;
 }
 
 .subTitle {
-  font-family: var(--font-inter), system-ui, sans-serif;
-  font-size: 0.9375rem;
-  color: #64748b;
+  font-size: 0.84rem;
+  color: #71717a;
   margin: 0;
-  line-height: 1.45;
+  line-height: 1.4;
 }
 
 /* Form Container */
@@ -79,22 +78,23 @@
   display: flex;
   align-items: center;
   text-align: center;
-  margin: 1.75rem 0 1.5rem 0;
+  margin: 1.25rem 0;
 }
 
 .divider::before,
 .divider::after {
   content: '';
   flex: 1;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid #e4e4e7;
 }
 
 .dividerText {
-  padding: 0 1rem;
-  font-family: var(--font-inter), system-ui, sans-serif;
-  font-size: 0.8125rem;
+  padding: 0 0.75rem;
+  font-size: 0.75rem;
   font-weight: 500;
-  color: #94a3b8;
+  color: #a1a1aa;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
 /* Switch & Navigation Links */
@@ -103,18 +103,17 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 0.55rem;
+  gap: 0.45rem;
   width: 100%;
-  margin-top: 0.35rem;
+  margin-top: 1.25rem;
 }
 
 .switchNote {
-  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
-  font-size: 0.875rem;
-  color: #64748b;
+  font-size: 0.8125rem;
+  color: #71717a;
   display: flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.35rem;
   flex-wrap: wrap;
   justify-content: center;
   line-height: 1.4;
@@ -122,63 +121,63 @@
 }
 
 .actionLink {
-  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
-  color: #0f172a;
-  font-weight: 600;
+  color: #09090b;
+  font-weight: 500;
+  font-size: 0.8125rem;
   text-decoration: underline;
-  text-underline-offset: 3px;
+  text-underline-offset: 2px;
   cursor: pointer;
   background: none;
   border: none;
   padding: 0;
-  transition: color var(--transition-fast, 150ms);
+  transition: color 0.15s ease;
+  font-family: inherit;
 }
 
 .actionLink:hover {
-  color: #4f46e5;
+  color: #71717a;
 }
 
 /* Bottom Legal Footer */
 .bottomFooter {
   width: 100%;
-  max-width: 520px;
-  margin: 3rem auto 0 auto;
+  max-width: 480px;
+  margin: 2.5rem auto 0 auto;
   text-align: center;
   box-sizing: border-box;
 }
 
 .legalNotice {
-  font-family: var(--font-inter), system-ui, sans-serif;
-  font-size: 0.8125rem;
-  color: #64748b;
+  font-size: 0.75rem;
+  color: #a1a1aa;
   line-height: 1.5;
   margin: 0;
 }
 
 .legalLink {
-  color: #334155;
+  color: #71717a;
   text-decoration: underline;
   text-underline-offset: 2px;
   font-weight: 500;
-  transition: color var(--transition-fast, 150ms);
+  transition: color 0.15s ease;
 }
 
 .legalLink:hover {
-  color: #0f172a;
+  color: #09090b;
 }
 
 /* Responsive Scaling */
 @media (max-width: 540px) {
   .pageLayout {
-    padding: 2.25rem 1.25rem 1.5rem 1.25rem;
+    padding: 2rem 1.25rem 1.5rem 1.25rem;
   }
 
   .logoContainer {
-    margin-bottom: 2rem;
+    margin-bottom: 1.5rem;
   }
 
   .mainTitle {
-    font-size: 1.5rem;
+    font-size: 1.35rem;
   }
 
   .mainStage,
@@ -187,6 +186,6 @@
   }
 
   .bottomFooter {
-    margin-top: 2rem;
+    margin-top: 1.5rem;
   }
 }

@@ -1,0 +1,332 @@
+.overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(17, 24, 39, 0.45);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  padding: 1.5rem;
+  animation: fadeIn 0.25s ease-out;
+}
+
+.modalCard {
+  background: var(--color-surface-elevated, #ffffff);
+  border: 1px solid var(--color-border-strong, #e5e7eb);
+  border-radius: 24px;
+  padding: 2.5rem 2rem 2rem 2rem;
+  max-width: 440px;
+  width: 100%;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
+  animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.closeBtn {
+  position: absolute;
+  top: 1.25rem;
+  right: 1.25rem;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--color-brand-secondary, #f3f4f6);
+  border: none;
+  color: var(--color-text-secondary, #6b7280);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  z-index: 10;
+}
+
+.closeBtn:hover {
+  background: var(--color-brand-secondary-hover, #e5e7eb);
+  color: var(--color-text-primary, #111827);
+  transform: scale(1.05);
+}
+
+.iconWrapper {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: var(--color-brand-secondary, #f3f4f6);
+  color: var(--color-brand-primary, #111827);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1.25rem;
+}
+
+.iconWrapperReady {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: rgba(16, 185, 129, 0.12);
+  color: #059669;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1.25rem;
+}
+
+.title {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--color-text-primary, #111827);
+  margin: 0 0 0.5rem 0;
+  letter-spacing: -0.02em;
+}
+
+.description {
+  font-size: 0.925rem;
+  color: var(--color-text-secondary, #6b7280);
+  line-height: 1.55;
+  margin: 0 0 1.25rem 0;
+}
+
+.infoRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.infoBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: var(--color-brand-secondary, #f3f4f6);
+  border: 1px solid var(--color-border-strong, #e5e7eb);
+  color: var(--color-text-primary, #111827);
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.3rem 0.75rem;
+  border-radius: 9999px;
+}
+
+/* Progress Container */
+.progressSection {
+  width: 100%;
+  margin-bottom: 1.5rem;
+}
+
+.progressHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+  font-size: 0.825rem;
+  font-weight: 600;
+}
+
+.progressLabel {
+  color: var(--color-text-secondary, #6b7280);
+  text-align: left;
+}
+
+.progressPercent {
+  color: var(--color-text-primary, #111827);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.progressBarTrack {
+  width: 100%;
+  height: 8px;
+  background: var(--color-brand-secondary, #f3f4f6);
+  border-radius: 9999px;
+  overflow: hidden;
+  position: relative;
+}
+
+.progressBarFill {
+  height: 100%;
+  background: var(--color-brand-primary, #111827);
+  border-radius: 9999px;
+  transition: width 0.25s ease-out;
+}
+
+.errorNotice {
+  color: var(--color-error, #dc2626);
+  font-size: 0.85rem;
+  margin-bottom: 1.25rem;
+  background: var(--color-error-bg, rgba(220, 38, 38, 0.08));
+  border: 1px solid rgba(220, 38, 38, 0.2);
+  padding: 0.6rem 1rem;
+  border-radius: 12px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  text-align: left;
+}
+
+/* Action Buttons */
+.actionBtn {
+  width: 100%;
+  padding: 0.875rem 1.5rem;
+  border-radius: 12px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  border: none;
+  background: var(--color-brand-primary, #111827);
+  color: var(--color-text-inverse, #ffffff);
+}
+
+.actionBtn:hover:not(:disabled) {
+  background: var(--color-brand-primary-hover, #1f2937);
+  transform: translateY(-1px);
+}
+
+.actionBtn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.actionBtn:disabled {
+  opacity: 0.85;
+  cursor: default;
+  transform: none;
+  background: var(--color-brand-primary, #111827);
+  color: var(--color-text-inverse, #ffffff);
+}
+
+.enterBtn {
+  width: 100%;
+  padding: 0.875rem 1.5rem;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  border: none;
+  background: var(--color-brand-primary, #111827);
+  color: var(--color-text-inverse, #ffffff);
+}
+
+.enterBtn:hover {
+  background: var(--color-brand-primary-hover, #374151);
+  transform: translateY(-1px);
+}
+
+.enterBtn:active {
+  transform: translateY(0);
+}
+
+.spinner {
+  animation: spin 1s linear infinite;
+}
+
+.fallbackLink {
+  margin-top: 0.85rem;
+  background: transparent;
+  border: none;
+  color: var(--color-text-secondary, #6b7280);
+  font-size: 0.82rem;
+  text-decoration: underline;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.fallbackLink:hover {
+  color: var(--color-text-primary, #111827);
+}
+
+/* Cancel Confirmation Styles */
+.confirmContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
+.iconWrapperWarning {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: rgba(245, 158, 11, 0.12);
+  color: #d97706;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1.25rem;
+}
+
+.confirmBtnRow {
+  display: flex;
+  gap: 0.75rem;
+  width: 100%;
+  margin-top: 0.5rem;
+}
+
+.secondaryBtn {
+  flex: 1;
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid var(--color-border-strong, #e5e7eb);
+  background: var(--color-brand-secondary, #f3f4f6);
+  color: var(--color-text-primary, #111827);
+  transition: all 0.2s ease;
+}
+
+.secondaryBtn:hover {
+  background: var(--color-brand-secondary-hover, #e5e7eb);
+  transform: translateY(-1px);
+}
+
+.dangerBtn {
+  flex: 1;
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  background: var(--color-error, #dc2626);
+  color: #ffffff;
+  transition: all 0.2s ease;
+}
+
+.dangerBtn:hover {
+  background: #b91c1c;
+  transform: translateY(-1px);
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}

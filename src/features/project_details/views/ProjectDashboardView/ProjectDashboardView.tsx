@@ -23,6 +23,9 @@ import { Session } from '@/core/interfaces/session.interface';
 import { InfoTooltip } from '@/core/shared/components/InfoTooltip/InfoTooltip';
 import { useTokenBudget } from '@/core/hooks/useTokenBudget';
 import { ProjectDetailsFormatterService } from '../../services/project_details_formatter.service';
+import { WhisperSetupModal } from '@/features/classroom/components/WhisperSetupModal/WhisperSetupModal';
+import { useWhisperSTT } from '@/features/classroom/hooks/useWhisperSTT';
+import { whisperSTTService } from '@/features/classroom/services/stt/whisper_stt.service';
 import styles from '../ProjectViews.module.css';
 
 export const ProjectDashboardView = () => {
@@ -40,6 +43,28 @@ export const ProjectDashboardView = () => {
   const [menuOpenId, setMenuOpenId] = React.useState<string | null>(null);
   const [renameSessionId, setRenameSessionId] = React.useState<string | null>(null);
   const [renameSessionName, setRenameSessionName] = React.useState('');
+  const [pendingSessionId, setPendingSessionId] = React.useState<string | null>(null);
+  const [isWhisperModalOpen, setIsWhisperModalOpen] = React.useState(false);
+
+  const whisperSTT = useWhisperSTT();
+
+  const handleSessionClick = async (sessionId: string) => {
+    if (isLocked) return;
+    const isCached = await whisperSTTService.checkIsModelCached();
+    if (isCached && whisperSTT.isReady) {
+      router.push(`/classroom/${sessionId}`);
+    } else {
+      setPendingSessionId(sessionId);
+      setIsWhisperModalOpen(true);
+    }
+  };
+
+  const handleEnterPendingClassroom = () => {
+    if (pendingSessionId) {
+      setIsWhisperModalOpen(false);
+      router.push(`/classroom/${pendingSessionId}`);
+    }
+  };
 
   const menuRef = React.useRef<HTMLDivElement>(null);
 
@@ -246,14 +271,12 @@ export const ProjectDashboardView = () => {
                         <div
                           key={s.id}
                           className={`${styles.sessionListItem} ${menuOpenId === s.id ? styles.sessionListItemMenuOpen : ''}`}
-                          onClick={() => {
-                            if (!isLocked) router.push(`/classroom/${s.id}`);
-                          }}
+                          onClick={() => handleSessionClick(s.id)}
                           role="button"
                           tabIndex={0}
                           onKeyDown={(e) => {
                             if (e.key === 'Enter' || e.key === ' ') {
-                              if (!isLocked) router.push(`/classroom/${s.id}`);
+                              handleSessionClick(s.id);
                             }
                           }}
                         >
@@ -302,7 +325,7 @@ export const ProjectDashboardView = () => {
                               className={isDone ? styles.actionBtnReview : styles.actionBtnEnter}
                               onClick={(e) => {
                                 e.stopPropagation();
-                                if (!isLocked) router.push(`/classroom/${s.id}`);
+                                handleSessionClick(s.id);
                               }}
                               disabled={isLocked}
                               title={isLocked ? 'Daily limit reached.' : isDone ? 'Review session transcripts' : 'Enter tutoring session'}
@@ -414,6 +437,18 @@ export const ProjectDashboardView = () => {
           </div>
         </div>
       )}
+
+      {/* In-Browser Whisper Voice Engine Setup Modal */}
+      <WhisperSetupModal
+        isOpen={isWhisperModalOpen}
+        status={whisperSTT.status}
+        progress={whisperSTT.progress}
+        errorMessage={whisperSTT.errorMessage}
+        onStartDownload={whisperSTT.startDownload}
+        onEnterClassroom={handleEnterPendingClassroom}
+        onClose={() => setIsWhisperModalOpen(false)}
+        onSkipToWebSpeech={handleEnterPendingClassroom}
+      />
     </div>
   );
 };

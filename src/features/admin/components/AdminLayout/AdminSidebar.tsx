@@ -1,0 +1,93 @@
+import React from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { LayoutDashboard, Building2, Layers, LogOut, X, Bell } from 'lucide-react';
+import { useAdminAuthStore } from '../../store/adminAuthStore';
+import styles from './AdminLayout.module.css';
+
+interface AdminSidebarProps {
+  isOpen: boolean;
+  onClose: () => void;
+}
+
+export const AdminSidebar: React.FC<AdminSidebarProps> = ({ isOpen, onClose }) => {
+  const pathname = usePathname();
+  const logoutAdmin = useAdminAuthStore((state) => state.logoutAdmin);
+
+  const isOverview = pathname === '/admin/overview' || pathname === '/admin';
+  const isOrganizations = pathname.startsWith('/admin/organizations');
+  const isNotifications = pathname.startsWith('/admin/notifications');
+  const isSessions = pathname.startsWith('/admin/sessions');
+
+  return (
+    <>
+      {isOpen && <div className={styles.backdrop} onClick={onClose} aria-hidden="true" />}
+      <aside className={`${styles.sidebar} ${isOpen ? styles.sidebarOpen : ''}`}>
+        <div className={styles.brand}>
+          <div className={styles.brandInfo}>
+            <span className={styles.brandName}>Learny Labs</span>
+            <span className={styles.brandBadge}>Admin</span>
+          </div>
+          <button
+            type="button"
+            className={styles.mobileCloseBtn}
+            onClick={onClose}
+            aria-label="Close sidebar"
+          >
+            <X size={18} />
+          </button>
+        </div>
+
+        <nav className={styles.nav}>
+          <Link
+            href="/admin/overview"
+            className={`${styles.navItem} ${isOverview ? styles.navItemActive : ''}`}
+            onClick={onClose}
+          >
+            <LayoutDashboard size={16} />
+            <span>Overview & Users</span>
+          </Link>
+
+          <Link
+            href="/admin/organizations"
+            className={`${styles.navItem} ${isOrganizations ? styles.navItemActive : ''}`}
+            onClick={onClose}
+          >
+            <Building2 size={16} />
+            <span>Organizations</span>
+          </Link>
+
+          <Link
+            href="/admin/notifications"
+            className={`${styles.navItem} ${isNotifications ? styles.navItemActive : ''}`}
+            onClick={onClose}
+          >
+            <Bell size={16} />
+            <span>Notifications & Requests</span>
+          </Link>
+
+          <Link
+            href="/admin/sessions"
+            className={`${styles.navItem} ${isSessions ? styles.navItemActive : ''}`}
+            onClick={onClose}
+          >
+            <Layers size={16} />
+            <span>Session Management</span>
+          </Link>
+        </nav>
+
+        <div className={styles.sidebarFooter}>
+          <button
+            type="button"
+            onClick={logoutAdmin}
+            className={styles.logoutBtn}
+            title="Sign out of Admin Portal"
+          >
+            <LogOut size={15} />
+            <span>Sign Out</span>
+          </button>
+        </div>
+      </aside>
+    </>
+  );
+};

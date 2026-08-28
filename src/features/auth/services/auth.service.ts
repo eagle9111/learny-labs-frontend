@@ -1,6 +1,7 @@
 import { postRequest, getRequest, putRequest, deleteRequest } from '@/core/apis/api_helpers';
 import {
   LoginResponse,
+  OrgRegistrationResponse,
   User,
   JWTLoginRequest,
   OrgRegistrationRequest,
@@ -26,7 +27,7 @@ export const authService = {
     return await postRequest<SendVerificationCodeResponse>('/auth/send-verification-code', { email });
   },
   registerOrganization: async (data: OrgRegistrationRequest) => {
-    return await postRequest<LoginResponse>('/auth/jwt/register/organization', data);
+    return await postRequest<OrgRegistrationResponse>('/auth/jwt/register/organization', data);
   },
   updateOrganization: async (data: {
     org_name?: string;
@@ -46,6 +47,9 @@ export const authService = {
   },
   getCurrentUser: async () => {
     return await getRequest<User>('/auth/me');
+  },
+  contactSupport: async (data: { email: string; subject: string; message: string }) => {
+    return await postRequest<{ message: string }>('/auth/contact-support', data);
   },
   logout: async () => {
     return await postRequest('/auth/logout', {});

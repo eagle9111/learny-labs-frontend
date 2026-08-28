@@ -1,0 +1,60 @@
+import { useState } from 'react';
+import { authService } from '../services/auth.service';
+import axios from 'axios';
+import { extractErrorMessage } from '@/core/utils/errorUtils';
+
+export const useStudentLogin = (onSuccess: () => void) => {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [isBlocked, setIsBlocked] = useState(false);
+
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email || !password) {
+      setError('Please fill in all fields');
+      setIsBlocked(false);
+      return;
+    }
+
+    setError(null);
+    setIsBlocked(false);
+    setLoading(true);
+
+    try {
+      await authService.loginWithJWT({ email: email.trim().toLowerCase(), password });
+      onSuccess();
+    } catch (err: unknown) {
+      const detailMsg = extractErrorMessage(err, 'Invalid student email or password');
+      let status = 0;
+
+      if (axios.isAxiosError(err)) {
+        status = err.response?.status || 0;
+      }
+
+      setError(detailMsg);
+      if (
+        status === 403 ||
+        detailMsg.toLowerCase().includes('disabled') ||
+        detailMsg.toLowerCase().includes('deactivated') ||
+        detailMsg.toLowerCase().includes('blocked')
+      ) {
+        setIsBlocked(true);
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return {
+    email,
+    setEmail,
+    password,
+    setPassword,
+    loading,
+    error,
+    isBlocked,
+    handleLogin,
+  };
+};

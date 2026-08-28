@@ -8,12 +8,16 @@ export const useUserProfileMenu = () => {
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [isOrgModalOpen, setIsOrgModalOpen] = useState(false);
   const [failedPic, setFailedPic] = useState<string | null>(null);
+  const [copiedId, setCopiedId] = useState(false);
 
-  const isOrg = !!user?.organization;
-  const avatarPic = user?.organization?.logo_url || user?.pic;
-  const displayName = user?.organization?.org_name || user?.full_name || 'User';
+  const isOrg = user?.role === 'org_owner';
+  const isStudent = user?.role === 'student';
+  const avatarPic = isOrg ? (user?.organization?.logo_url || user?.pic) : user?.pic;
+  const displayName = isOrg
+    ? (user?.organization?.org_name || user?.full_name || 'Organization')
+    : (user?.full_name || (isStudent ? 'Student' : 'User'));
   const email = user?.email || '';
-  const isVerified = user?.organization?.is_verified ?? false;
+  const isVerified = isOrg ? (user?.organization?.is_verified ?? false) : false;
 
   const headerImgError = !!avatarPic && failedPic === avatarPic;
 
@@ -26,9 +30,19 @@ export const useUserProfileMenu = () => {
     setFailedPic(avatarPic || null);
   };
 
+  const handleCopyUserId = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (user?.id) {
+      navigator.clipboard.writeText(user.id);
+      setCopiedId(true);
+      setTimeout(() => setCopiedId(false), 2000);
+    }
+  };
+
   return {
     user,
     isOrg,
+    isStudent,
     avatarPic,
     displayName,
     email,
@@ -41,6 +55,8 @@ export const useUserProfileMenu = () => {
     isOrgModalOpen,
     openOrgModal,
     closeOrgModal,
+    copiedId,
+    handleCopyUserId,
     logoutUser,
   };
 };

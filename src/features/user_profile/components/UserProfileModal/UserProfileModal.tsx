@@ -39,6 +39,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({ isOpen, onCl
     loading: isDeleting,
     error: deleteError,
     isOrg,
+    isStudent,
     userEmail,
     handleDelete: handleConfirmDelete,
   } = useDeleteAccount();
@@ -259,15 +260,17 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({ isOpen, onCl
                 <span>Persona Profile</span>
               </div>
             </button>
-            <button 
-              className={`${styles.tab} ${activeTab === 'danger' ? styles.tabDangerActive : ''}`}
-              onClick={() => setActiveTab('danger')}
-            >
-              <div className={styles.tabLabel}>
-                <AlertTriangle size={15} />
-                <span>Danger Zone</span>
-              </div>
-            </button>
+            {!isStudent && (
+              <button 
+                className={`${styles.tab} ${activeTab === 'danger' ? styles.tabDangerActive : ''}`}
+                onClick={() => setActiveTab('danger')}
+              >
+                <div className={styles.tabLabel}>
+                  <AlertTriangle size={15} />
+                  <span>Danger Zone</span>
+                </div>
+              </button>
+            )}
           </div>
 
           <div className={styles.content}>
@@ -275,7 +278,9 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({ isOpen, onCl
               ? renderLearningProfile()
               : activeTab === 'persona'
               ? renderPersonaProfile()
-              : renderDangerZone()}
+              : !isStudent
+              ? renderDangerZone()
+              : renderLearningProfile()}
           </div>
         </div>
       </div>

@@ -8,6 +8,7 @@ export interface Organization {
   logo_url: string | null;
   website_url: string | null;
   is_verified: boolean;
+  max_students?: number;
 }
 
 export interface User {
@@ -15,12 +16,20 @@ export interface User {
   email: string;
   full_name: string | null;
   pic: string | null;
+  role?: string;
+  organization_id?: string | null;
   organization?: Organization | null;
 }
 
 export interface LoginResponse {
   message: string;
   user: User;
+}
+
+export interface OrgRegistrationResponse {
+  message: string;
+  org_name: string;
+  verification_email: string;
 }
 
 export interface JWTLoginRequest {
@@ -54,8 +63,12 @@ export interface ChangePasswordRequest {
   new_password: string;
 }
 
-export interface LoginDebugData {
-  googleCredential?: CredentialResponse;
-  backendResponse?: LoginResponse;
-  error?: string;
+export interface ContactSupportRequest {
+  email: string;
+  subject: string;
+  message: string;
+}
+
+export interface ContactSupportResponse {
+  message: string;
 }

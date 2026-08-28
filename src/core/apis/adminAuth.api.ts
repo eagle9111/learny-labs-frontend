@@ -1,0 +1,55 @@
+import { postRequest, getRequest } from '@/core/apis/api_helpers';
+import {
+  AdminLoginRequest,
+  AdminLoginResponse,
+  AdminUser,
+} from '@/features/admin/interfaces/admin.interface';
+
+const ADMIN_TOKEN_KEY = 'learny_admin_token';
+
+export const adminTokenStorage = {
+  get: (): string | null => {
+    if (typeof window === 'undefined') return null;
+    return localStorage.getItem(ADMIN_TOKEN_KEY);
+  },
+  set: (token: string): void => {
+    if (typeof window !== 'undefined') {
+      localStorage.setItem(ADMIN_TOKEN_KEY, token);
+    }
+  },
+  remove: (): void => {
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem(ADMIN_TOKEN_KEY);
+    }
+  },
+};
+
+export const adminAuthApi = {
+  login: async (credentials: AdminLoginRequest): Promise<AdminLoginResponse> => {
+    const res = await postRequest<AdminLoginResponse>('/admin/auth/login', credentials);
+    if (res.access_token) {
+      adminTokenStorage.set(res.access_token);
+    }
+    return res;
+  },
+
+  getCurrentAdmin: async (): Promise<AdminUser> => {
+    const token = adminTokenStorage.get();
+    const config = token
+      ? { headers: { Authorization: `Bearer ${token}` } }
+      : undefined;
+    return await getRequest<AdminUser>('/admin/auth/me', config);
+  },
+
+  logout: async (): Promise<{ message: string }> => {
+    const token = adminTokenStorage.get();
+    const config = token
+      ? { headers: { Authorization: `Bearer ${token}` } }
+      : undefined;
+    try {
+      return await postRequest<{ message: string }>('/admin/auth/logout', {}, config);
+    } finally {
+      adminTokenStorage.remove();
+    }
+  },
+};

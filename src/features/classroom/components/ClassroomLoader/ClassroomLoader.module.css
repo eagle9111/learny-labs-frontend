@@ -1,15 +1,14 @@
-/* Apple Siri-Style Fullscreen Classroom Loader */
 .loaderOverlay {
   position: fixed;
   inset: 0;
   z-index: 9999;
-  background-color: #030307;
+  background-color: var(--color-surface-base, #030307);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font-family-display, -apple-system, sans-serif);
   user-select: none;
   animation: fadeInOverlay 0.4s ease-out forwards;
 }
@@ -146,18 +145,16 @@
 
 .mainTitle {
   font-size: 1.15rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  background: linear-gradient(135deg, #ffffff 30%, #a5b4fc 70%, #f472b6 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--color-text-primary, #ffffff);
   text-transform: uppercase;
 }
 
 .subTitle {
   font-size: 0.88rem;
-  font-weight: 400;
-  color: rgba(255, 255, 255, 0.55);
+  font-weight: 500;
+  color: var(--color-text-secondary, rgba(255, 255, 255, 0.55));
   letter-spacing: 0.02em;
   animation: pulseSubtext 2s ease-in-out infinite alternate;
 }

@@ -1,5 +1,6 @@
 import React from 'react';
-import { LogOut, ChevronDown, User as UserIcon, Building2 } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { LogOut, ChevronDown, User as UserIcon, Building2, Users, BarChart2, ShieldCheck, FileText, Copy, Check, Bell } from 'lucide-react';
 import Image from 'next/image';
 import learnyLabsLogo from '@/assets/logo/learny_labs_icon.png';
 import { DropdownMenu } from '@/core/shared/components/DropdownMenu/DropdownMenu';
@@ -10,9 +11,11 @@ import { useUserProfileMenu } from '../../hooks/useUserProfileMenu';
 import styles from './UserProfileMenu.module.css';
 
 export const UserProfileMenu: React.FC = () => {
+  const router = useRouter();
   const {
     user,
     isOrg,
+    isStudent,
     avatarPic,
     displayName,
     email,
@@ -24,6 +27,8 @@ export const UserProfileMenu: React.FC = () => {
     isOrgModalOpen,
     openOrgModal,
     closeOrgModal,
+    copiedId,
+    handleCopyUserId,
     logoutUser,
   } = useUserProfileMenu();
 
@@ -82,6 +87,43 @@ export const UserProfileMenu: React.FC = () => {
           <span className={styles.userEmail} title={email}>
             {email}
           </span>
+          {!isOrg && user.id && (
+            <div className={styles.userIdRow}>
+              <button
+                type="button"
+                className={`${styles.idCopyPill} ${copiedId ? styles.idCopyPillSuccess : ''}`}
+                onClick={handleCopyUserId}
+                title={`User ID: ${user.id} (Click to copy)`}
+              >
+                <span className={styles.idLabel}>ID</span>
+                <span className={styles.idCode}>
+                  {user.id.length > 14
+                    ? `${user.id.slice(0, 8)}…${user.id.slice(-4)}`
+                    : user.id}
+                </span>
+                {copiedId ? (
+                  <Check size={11} className={styles.idCopyCheck} />
+                ) : (
+                  <Copy size={11} className={styles.idCopyIcon} />
+                )}
+              </button>
+            </div>
+          )}
+          {isStudent && user.organization && (
+            <div className={styles.studentOrgTag}>
+              {user.organization.logo_url && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={user.organization.logo_url}
+                  alt=""
+                  className={styles.tagOrgLogo}
+                />
+              )}
+              <span className={styles.tagOrgName}>{user.organization.org_name}</span>
+              <span className={styles.tagDot}>•</span>
+              <span className={styles.tagRole}>Student</span>
+            </div>
+          )}
         </div>
       </div>
 
@@ -112,8 +154,23 @@ export const UserProfileMenu: React.FC = () => {
               icon: <UserIcon size={16} />,
               onClick: openProfileModal,
             },
+            {
+              label: 'Notifications',
+              icon: <Bell size={16} />,
+              onClick: () => router.push('/notifications'),
+            },
             ...(isOrg
               ? [
+                  {
+                    label: 'Manage Users',
+                    icon: <Users size={16} />,
+                    onClick: () => router.push('/manage-users'),
+                  },
+                  {
+                    label: 'Student Analytics',
+                    icon: <BarChart2 size={16} />,
+                    onClick: () => router.push('/analytics'),
+                  },
                   {
                     label: 'Organization Settings',
                     icon: <Building2 size={16} />,
@@ -121,6 +178,19 @@ export const UserProfileMenu: React.FC = () => {
                   },
                 ]
               : []),
+            {
+              separator: true,
+            },
+            {
+              label: 'Privacy Policy',
+              icon: <ShieldCheck size={16} />,
+              onClick: () => window.open('/privacy', '_blank'),
+            },
+            {
+              label: 'Terms of Service',
+              icon: <FileText size={16} />,
+              onClick: () => window.open('/terms', '_blank'),
+            },
             {
               separator: true,
             },

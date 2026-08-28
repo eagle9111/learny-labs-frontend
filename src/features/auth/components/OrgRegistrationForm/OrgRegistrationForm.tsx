@@ -10,8 +10,10 @@ import {
   EyeOff,
   AlertCircle,
   CheckCircle2,
+  Clock,
 } from 'lucide-react';
 import styles from '../AuthForms.module.css';
+import { ImageUploader } from '../ImageUploader/ImageUploader';
 import { useOrgRegistration, type RegistrationStep } from '../../hooks/useOrgRegistration';
 
 interface OrgRegistrationFormProps {
@@ -32,12 +34,16 @@ export const OrgRegistrationForm: React.FC<OrgRegistrationFormProps> = ({
     goToStep,
     formData,
     handleChange,
+    logoPreviewUrl,
+    setLogoFile,
     loading,
     error,
     isSendingCode,
     codeSent,
     resendCooldown,
     codeSuccessMessage,
+    isSubmitted,
+    submittedData,
     handleSendVerificationCode,
     handleRegister,
   } = useOrgRegistration(onSuccess, logoFile, onLogoSelected);
@@ -56,6 +62,35 @@ export const OrgRegistrationForm: React.FC<OrgRegistrationFormProps> = ({
     { step: 2, title: 'Domain & Code', icon: <Mail size={14} /> },
     { step: 3, title: 'Security', icon: <Lock size={14} /> },
   ];
+
+  if (isSubmitted) {
+    return (
+      <div className={styles.submittedContainer}>
+        <div className={styles.submittedIconBox}>
+          <Clock size={36} />
+        </div>
+        <h2 className={styles.submittedTitle}>Application Under Review</h2>
+        <p className={styles.submittedDescription}>
+          Thank you for registering <strong>{submittedData?.org_name || formData.org_name}</strong>.
+          Your application has been received and is currently under administrative review.
+        </p>
+        <div className={styles.submittedNotice}>
+          <Mail size={16} className={styles.submittedNoticeIcon} />
+          <span>
+            Once approved by our administrators, you will receive a confirmation email at{' '}
+            <strong>{submittedData?.verification_email || formData.verification_email}</strong>.
+          </span>
+        </div>
+        <button
+          type="button"
+          className={styles.backToLoginBtn}
+          onClick={onSuccess}
+        >
+          Return to Sign In
+        </button>
+      </div>
+    );
+  }
 
   return (
     <form className={styles.formContainer} onSubmit={handleRegister}>
@@ -104,6 +139,18 @@ export const OrgRegistrationForm: React.FC<OrgRegistrationFormProps> = ({
       {currentStep === 1 && (
         <div className={styles.stepPanel}>
           <div className={styles.inputGroup}>
+            <label>
+              Organization Logo
+              <span className={styles.labelHint}>Required</span>
+            </label>
+            <ImageUploader
+              onImageSelected={setLogoFile}
+              currentImage={logoPreviewUrl || undefined}
+              selectedFileName={logoFile?.name}
+            />
+          </div>
+
+          <div className={styles.inputGroup}>
             <label>Organization / School Name</label>
             <input
               type="text"
@@ -127,6 +174,18 @@ export const OrgRegistrationForm: React.FC<OrgRegistrationFormProps> = ({
               className={styles.input}
               placeholder="e.g. Dr. Jane Smith"
               required
+            />
+          </div>
+
+          <div className={styles.inputGroup}>
+            <label>Website URL (Optional)</label>
+            <input
+              type="url"
+              name="website_url"
+              value={formData.website_url}
+              onChange={handleChange}
+              className={styles.input}
+              placeholder="https://acme.edu"
             />
           </div>
 
@@ -199,36 +258,22 @@ export const OrgRegistrationForm: React.FC<OrgRegistrationFormProps> = ({
             </div>
           )}
 
-          <div className={styles.twoColRow}>
-            <div className={styles.inputGroup}>
-              <label>6-Digit Verification Code</label>
-              <input
-                type="text"
-                name="verification_code"
-                value={formData.verification_code}
-                onChange={handleChange}
-                className={`${styles.input} ${styles.codeInput}`}
-                placeholder="123456"
-                maxLength={6}
-                autoComplete="one-time-code"
-                required
-              />
-              <span className={styles.hintText}>
-                Code valid for 5 days. Resend available every 3 min.
-              </span>
-            </div>
-
-            <div className={styles.inputGroup}>
-              <label>Website URL (Optional)</label>
-              <input
-                type="url"
-                name="website_url"
-                value={formData.website_url}
-                onChange={handleChange}
-                className={styles.input}
-                placeholder="https://acme.edu"
-              />
-            </div>
+          <div className={styles.inputGroup}>
+            <label>6-Digit Verification Code</label>
+            <input
+              type="text"
+              name="verification_code"
+              value={formData.verification_code}
+              onChange={handleChange}
+              className={`${styles.input} ${styles.codeInput}`}
+              placeholder="123456"
+              maxLength={6}
+              autoComplete="one-time-code"
+              required
+            />
+            <span className={styles.hintText}>
+              Code valid for 5 days. Resend available every 3 min.
+            </span>
           </div>
 
           <div className={styles.navRow}>

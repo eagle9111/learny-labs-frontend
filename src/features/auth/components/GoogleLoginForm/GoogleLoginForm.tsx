@@ -1,17 +1,22 @@
 'use client';
 
 import React from 'react';
-import Link from 'next/link';
 import { GoogleLogin } from '@react-oauth/google';
 import { useLogin } from '../../hooks/useLogin';
+import { AuthBlockedNotice } from '../AuthBlockedNotice/AuthBlockedNotice';
 import styles from './GoogleLoginForm.module.css';
 
 export const GoogleLoginForm: React.FC = () => {
-  const { processSuccessfulLogin, reportLoginError, debugData } = useLogin();
+  const { processSuccessfulLogin, reportLoginError, blockedState } = useLogin();
 
   return (
     <div className={styles.container}>
-      {/* Google Login Button */}
+      {blockedState?.isBlocked && (
+        <AuthBlockedNotice
+          message={blockedState.message}
+          isStudent={blockedState.isStudent}
+        />
+      )}
       <div className={styles.googleBtnContainer}>
         <div className={styles.googleBtnWrapper}>
           <GoogleLogin
@@ -21,17 +26,10 @@ export const GoogleLoginForm: React.FC = () => {
             theme="outline"
             text="continue_with"
             size="large"
-            width="360"
+            width="380"
           />
         </div>
       </div>
-
-      {debugData && (
-        <div className={styles.debugContainer}>
-          <h3 className={styles.debugTitle}>Authentication Telemetry (Debug):</h3>
-          <pre className={styles.debugPre}>{JSON.stringify(debugData, null, 2)}</pre>
-        </div>
-      )}
     </div>
   );
 };

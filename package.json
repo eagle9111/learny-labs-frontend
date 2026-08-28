@@ -10,6 +10,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@huggingface/transformers": "^4.2.0",
     "@react-oauth/google": "^0.13.5",
     "axios": "^1.18.1",
     "katex": "^0.18.1",

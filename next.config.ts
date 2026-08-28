@@ -1,8 +1,13 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // Your existing configuration
-  allowedDevOrigins: ['10.148.109.96','kristan-prickliest-ezekiel.ngrok-free.dev','learnylabs.vercel.app'],
+  allowedDevOrigins: [
+    '10.148.109.96',
+    'kristan-prickliest-ezekiel.ngrok-free.dev',
+    'learnylabs.vercel.app',
+    'admin.localhost:3000',
+    'admin.localhost',
+  ],
 
   // Add the headers function to allow Google's popup to communicate with your app
   async headers() {

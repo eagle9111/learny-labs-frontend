@@ -133,14 +133,21 @@ const uploadRequestWithXHR = async <T,>(
         return;
       }
 
-      // Handle failure similar to fetch logic
       let errorMessage = `HTTP Request failed with status ${responseStatus}`;
       if (parsedData?.error) {
-        errorMessage = typeof parsedData.error === 'object' ? JSON.stringify(parsedData.error) : parsedData.error;
+        errorMessage = typeof parsedData.error === 'object' ? JSON.stringify(parsedData.error) : String(parsedData.error);
       } else if (parsedData?.detail) {
-        errorMessage = Array.isArray(parsedData.detail)
-          ? parsedData.detail.map((m: any) => m.msg || JSON.stringify(m)).join(', ')
-          : parsedData.detail;
+        if (typeof parsedData.detail === 'string') {
+          errorMessage = parsedData.detail;
+        } else if (Array.isArray(parsedData.detail)) {
+          errorMessage = parsedData.detail
+            .map((m: any) => (typeof m === 'object' && m !== null ? m.msg || JSON.stringify(m) : String(m)))
+            .join(', ');
+        } else if (typeof parsedData.detail === 'object' && parsedData.detail !== null) {
+          errorMessage = (parsedData.detail as any).msg || JSON.stringify(parsedData.detail);
+        } else {
+          errorMessage = String(parsedData.detail);
+        }
       } else if (responseText) {
         errorMessage = responseText;
       }
@@ -248,6 +255,14 @@ const request = async <T,>(
     headers.set('ngrok-skip-browser-warning', 'true');
   }
 
+  // Attach admin bearer token for admin routes if present in localStorage
+  if (typeof window !== 'undefined' && !headers.has('Authorization')) {
+    const adminToken = localStorage.getItem('learny_admin_token');
+    if (adminToken && (url.startsWith('/admin') || url.includes('/admin/'))) {
+      headers.set('Authorization', `Bearer ${adminToken}`);
+    }
+  }
+
   // CSRF protection header
   headers.set('X-Requested-With', 'XMLHttpRequest');
 
@@ -281,11 +296,19 @@ const request = async <T,>(
       try {
         responseData = JSON.parse(text);
         if (responseData?.error) {
-          errorMessage = typeof responseData.error === 'object' ? JSON.stringify(responseData.error) : responseData.error;
+          errorMessage = typeof responseData.error === 'object' ? JSON.stringify(responseData.error) : String(responseData.error);
         } else if (responseData?.detail) {
-          errorMessage = Array.isArray(responseData.detail)
-            ? responseData.detail.map((m: any) => m.msg || JSON.stringify(m)).join(', ')
-            : responseData.detail;
+          if (typeof responseData.detail === 'string') {
+            errorMessage = responseData.detail;
+          } else if (Array.isArray(responseData.detail)) {
+            errorMessage = responseData.detail
+              .map((m: any) => (typeof m === 'object' && m !== null ? m.msg || JSON.stringify(m) : String(m)))
+              .join(', ');
+          } else if (typeof responseData.detail === 'object' && responseData.detail !== null) {
+            errorMessage = (responseData.detail as any).msg || JSON.stringify(responseData.detail);
+          } else {
+            errorMessage = String(responseData.detail);
+          }
         }
       } catch {
         responseData = text;
@@ -344,8 +367,21 @@ const request = async <T,>(
       }
     }
 
-    // Global alert error for all other requests
-    showAlert.error(errorMessage);
+    // Suppress global toast alerts for silent background auth endpoints on 401
+    const isSilentAuthCheck =
+      response.status === 401 &&
+      (url === '/auth/refresh' ||
+        url.endsWith('/auth/refresh') ||
+        url === '/auth/me' ||
+        url.endsWith('/auth/me') ||
+        url === '/admin/auth/me' ||
+        url.endsWith('/admin/auth/me') ||
+        url === '/auth/token-budget' ||
+        url.endsWith('/auth/token-budget'));
+
+    if (!isSilentAuthCheck) {
+      showAlert.error(errorMessage);
+    }
     throw apiError;
 
   } catch (error: any) {

@@ -53,7 +53,12 @@ export const useTokenBudget = () => {
     let isMounted = true;
     
     const load = async () => {
-      if (typeof document !== 'undefined' && !document.cookie.includes('logged_in=true')) {
+      if (
+        typeof window !== 'undefined' &&
+        (window.location.pathname === '/login' ||
+          window.location.pathname.startsWith('/admin') ||
+          !document.cookie.includes('logged_in=true'))
+      ) {
         if (isMounted) setIsLoading(false);
         return;
       }

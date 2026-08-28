@@ -11,6 +11,20 @@ export interface UseTranscriptFiltersProps {
   sessions: Session[];
 }
 
+const isSystemPrompt = (text: string): boolean => {
+  const t = (text || '').trim();
+  return (
+    t.startsWith('[SESSION_') ||
+    t.startsWith('[SYSTEM_') ||
+    t.startsWith('[SYSTEM:') ||
+    t.startsWith('[System:') ||
+    t.startsWith('*[System:') ||
+    t.startsWith('[IDLE_PING') ||
+    t.startsWith('[USER_INTERRUPT') ||
+    (t.startsWith('[') && t.endsWith(']'))
+  );
+};
+
 export const useTranscriptFilters = ({
   sessionId,
   sessions,
@@ -51,7 +65,8 @@ export const useTranscriptFilters = ({
       .then((res) => {
         if (!isMounted) return;
         const data = res as PaginatedTranscriptsResponse;
-        setTranscripts(data.items || []);
+        const cleanItems = (data.items || []).filter((t) => !isSystemPrompt(t.text));
+        setTranscripts(cleanItems);
         setTotalCount(data.total || 0);
       })
       .catch((err) => {

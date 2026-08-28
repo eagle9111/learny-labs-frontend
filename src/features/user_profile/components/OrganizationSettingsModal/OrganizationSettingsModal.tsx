@@ -1,11 +1,12 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { X, Building2, Shield, Lock, CheckCircle2, AlertCircle, AlertTriangle, Trash2 } from 'lucide-react';
+import { X, Building2, Shield, Lock, CheckCircle2, AlertCircle, AlertTriangle, Trash2, TrendingUp } from 'lucide-react';
 import { useOrgSettings } from '../../hooks/useOrgSettings';
 import { useChangePassword } from '../../hooks/useChangePassword';
 import { useDeleteAccount } from '../../hooks/useDeleteAccount';
 import { DeleteAccountModal } from '../DeleteAccountModal/DeleteAccountModal';
+import { OrgLimitRequestModal } from '@/features/organization/components/OrgLimitRequestModal/OrgLimitRequestModal';
 import { ImageUploader } from '@/features/auth/components/ImageUploader/ImageUploader';
 import styles from './OrganizationSettingsModal.module.css';
 
@@ -21,6 +22,7 @@ export const OrganizationSettingsModal: React.FC<OrganizationSettingsModalProps>
   onClose,
 }) => {
   const [activeTab, setActiveTab] = useState<OrgTabType>('general');
+  const [isLimitModalOpen, setIsLimitModalOpen] = useState<boolean>(false);
 
   const {
     orgName,
@@ -33,6 +35,7 @@ export const OrganizationSettingsModal: React.FC<OrganizationSettingsModalProps>
     loginEmail,
     verificationEmail,
     isVerified,
+    maxStudents,
     handleLogoSelected,
     isSaving: isSavingOrg,
     error: orgError,
@@ -105,7 +108,6 @@ export const OrganizationSettingsModal: React.FC<OrganizationSettingsModalProps>
             <ImageUploader
               onImageSelected={handleLogoSelected}
               currentImage={logoUrl || undefined}
-              variant="hero"
             />
           </div>
         </div>
@@ -174,6 +176,30 @@ export const OrganizationSettingsModal: React.FC<OrganizationSettingsModalProps>
               </span>
             </div>
             <div className={styles.readOnlyBadge}>{verificationEmail || '—'}</div>
+          </div>
+
+          <div className={styles.readOnlyRow}>
+            <div className={styles.readOnlyMeta}>
+              <div className={styles.readOnlyTitleGroup}>
+                <TrendingUp size={13} className={styles.lockIcon} />
+                <span className={styles.readOnlyTitle}>Active Student Capacity</span>
+              </div>
+              <span className={styles.readOnlyHint}>
+                Current maximum student accounts allowed for your organization
+              </span>
+            </div>
+            <div className={styles.capacityActionRow}>
+              <div className={styles.readOnlyBadge}>{maxStudents} Seats</div>
+              <button
+                type="button"
+                className={styles.orgRequestLimitBtn}
+                onClick={() => setIsLimitModalOpen(true)}
+                title="Request capacity increase"
+              >
+                <TrendingUp size={12} />
+                <span>Request Increase</span>
+              </button>
+            </div>
           </div>
         </div>
 
@@ -373,6 +399,13 @@ export const OrganizationSettingsModal: React.FC<OrganizationSettingsModalProps>
         loading={isDeleting}
         error={deleteError}
         onConfirmDelete={handleConfirmDelete}
+      />
+
+      {/* Limit Increase Request Modal */}
+      <OrgLimitRequestModal
+        isOpen={isLimitModalOpen}
+        onClose={() => setIsLimitModalOpen(false)}
+        currentLimit={maxStudents}
       />
     </>
   );

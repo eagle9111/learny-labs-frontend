@@ -72,56 +72,60 @@ export const useClassroomLiveSession = ({
           return prev;
         });
 
-        audioRecorderService.stop();
-        audioRecorderService.clearRecordedAudio();
-        
-        audioRecorderService.start(
-          () => {},
-          (interimText) => {
-            const text = interimText.trim();
-            if (!text || isCurrentlyPlaying || aiStateRef.current === AIState.SPEAKING) {
-              setTranscripts((prev) => prev.filter((msg) => msg.id !== 'user-interim'));
-              return;
-            }
-            setTranscripts((prev) => {
-              const index = prev.findIndex((msg) => msg.id === 'user-interim');
-              const userMsg: TranscriptMessage = {
-                id: 'user-interim',
-                sender: 'user',
-                text: text,
-                timestamp: 'Live...',
-                messageType: 'conversation',
-                isInterim: true
-              };
+        // Only start recording if not already active to avoid killing in-progress speech turns on pings
+        if (!audioRecorderService.getIsRecording()) {
+          audioRecorderService.clearRecordedAudio();
+          
+          audioRecorderService.start(
+            () => {},
+            (interimText) => {
+              const text = interimText.trim();
+              if (!text || isCurrentlyPlaying || aiStateRef.current === AIState.SPEAKING) {
+                setTranscripts((prev) => prev.filter((msg) => msg.id !== 'user-interim'));
+                return;
+              }
+              setTranscripts((prev) => {
+                const index = prev.findIndex((msg) => msg.id === 'user-interim');
+                const userMsg: TranscriptMessage = {
+                  id: 'user-interim',
+                  sender: 'user',
+                  text: text,
+                  timestamp: 'Live...',
+                  messageType: 'conversation',
+                  isInterim: true
+                };
 
-              if (index !== -1) {
-                const updated = [...prev];
-                updated[index] = userMsg;
-                return updated;
+                if (index !== -1) {
+                  const updated = [...prev];
+                  updated[index] = userMsg;
+                  return updated;
+                } else {
+                  return [...prev, userMsg];
+                }
+              });
+            },
+            (finalSpeechText) => {
+              audioRecorderService.clearRecordedAudio();
+              const textToSend = finalSpeechText ? finalSpeechText.trim() : '';
+              if (textToSend) {
+                if (aiStateRef.current === AIState.SPEAKING || audioPlayerService.getIsPlaying()) {
+                  audioPlayerService.stopAndClear();
+                  classroomService.interruptCurrentResponse();
+                }
+                setTranscripts((prev) => prev.filter((msg) => msg.id !== 'user-interim'));
+                onFinalSpeechTextRef.current(textToSend);
               } else {
-                return [...prev, userMsg];
+                setTranscripts((prev) => prev.filter((msg) => msg.id !== 'user-interim'));
+                setAiState(AIState.LISTENING);
               }
-            });
-          },
-          (finalSpeechText) => {
-            audioRecorderService.clearRecordedAudio();
-            const textToSend = finalSpeechText ? finalSpeechText.trim() : '';
-            if (textToSend) {
-              if (aiStateRef.current === AIState.SPEAKING || audioPlayerService.getIsPlaying()) {
-                audioPlayerService.stopAndClear();
-                classroomService.interruptCurrentResponse();
-              }
-              setTranscripts((prev) => prev.filter((msg) => msg.id !== 'user-interim'));
-              onFinalSpeechTextRef.current(textToSend);
-            } else {
-              setTranscripts((prev) => prev.filter((msg) => msg.id !== 'user-interim'));
-              setAiState(AIState.LISTENING);
-            }
-          },
-          sessionLanguageCode || 'en-US'
-        ).catch((recorderErr) => {
-          console.warn('[Classroom] Failed to start recorder:', recorderErr);
-        });
+            },
+            sessionLanguageCode || 'en-US'
+          ).catch((recorderErr) => {
+            console.warn('[Classroom] Failed to start recorder:', recorderErr);
+          });
+        }
+      } else if (newStatus === 'disconnected') {
+        audioRecorderService.stop();
       }
     });
 

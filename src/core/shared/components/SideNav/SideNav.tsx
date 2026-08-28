@@ -13,6 +13,7 @@ export interface SideNavItem {
   path: string;
   label: string;
   icon: React.ReactNode;
+  sectionTitle?: string;
   children?: SideNavItem[];
 }
 
@@ -35,39 +36,48 @@ export const SideNav: React.FC<SideNavProps> = ({
     isItemActive,
     handleLinkClick,
     openCreateProjectModal,
+    user,
   } = useSideNav({ topItems, onClose });
 
   const renderItem = (item: SideNavItem) => {
     // If it's a create-project prompt item
     if (item.id === 'create-project-prompt' || item.path === '#') {
       return (
-        <button
-          key={item.id}
-          type="button"
-          className={styles.sideNavItem}
-          onClick={() => {
-            handleLinkClick();
-            openCreateProjectModal();
-          }}
-        >
-          {item.icon}
-          <span className={styles.sideNavText}>{item.label}</span>
-        </button>
+        <React.Fragment key={item.id}>
+          {item.sectionTitle && (
+            <div className={styles.sectionHeader}>{item.sectionTitle}</div>
+          )}
+          <button
+            type="button"
+            className={styles.sideNavItem}
+            onClick={() => {
+              handleLinkClick();
+              openCreateProjectModal();
+            }}
+          >
+            {item.icon}
+            <span className={styles.sideNavText}>{item.label}</span>
+          </button>
+        </React.Fragment>
       );
     }
 
     const isActive = isItemActive(item.path);
 
     return (
-      <Link
-        key={item.id}
-        href={item.path}
-        className={`${styles.sideNavItem} ${isActive ? styles.sideNavItemActive : ''}`}
-        onClick={handleLinkClick}
-      >
-        {item.icon}
-        <span className={styles.sideNavText}>{item.label}</span>
-      </Link>
+      <React.Fragment key={item.id}>
+        {item.sectionTitle && (
+          <div className={styles.sectionHeader}>{item.sectionTitle}</div>
+        )}
+        <Link
+          href={item.path}
+          className={`${styles.sideNavItem} ${isActive ? styles.sideNavItemActive : ''}`}
+          onClick={handleLinkClick}
+        >
+          {item.icon}
+          <span className={styles.sideNavText}>{item.label}</span>
+        </Link>
+      </React.Fragment>
     );
   };
 

@@ -15,9 +15,33 @@ export const AlertContainer: React.FC = () => {
 
   useEffect(() => {
     const processNewAlert = (e: Event) => {
-      const customEvent = e as CustomEvent;
+      const customEvent = e as CustomEvent<{ message?: unknown; type?: AlertType }>;
       const id = Math.random().toString(36).substring(7);
-      const newAlert = { ...customEvent.detail, id };
+      const rawMsg = customEvent.detail?.message;
+      const formattedMessage =
+        typeof rawMsg === 'string'
+          ? rawMsg
+          : Array.isArray(rawMsg)
+          ? rawMsg
+              .map((m) => {
+                if (typeof m === 'object' && m !== null) {
+                  const item = m as Record<string, unknown>;
+                  return (item.msg as string) || (item.detail as string) || JSON.stringify(m);
+                }
+                return String(m);
+              })
+              .join(', ')
+          : typeof rawMsg === 'object' && rawMsg !== null
+          ? ((rawMsg as Record<string, unknown>).msg as string) ||
+            ((rawMsg as Record<string, unknown>).detail as string) ||
+            JSON.stringify(rawMsg)
+          : String(rawMsg || '');
+
+      const newAlert: AlertData = {
+        id,
+        message: formattedMessage,
+        type: customEvent.detail?.type || 'info',
+      };
       
       setAlerts(prev => [...prev, newAlert]);
       

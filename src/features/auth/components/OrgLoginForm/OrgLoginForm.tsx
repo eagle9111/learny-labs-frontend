@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
+import { Eye, EyeOff, AlertCircle, Loader2 } from 'lucide-react';
 import styles from '../AuthForms.module.css';
 import { useOrgLogin } from '../../hooks/useOrgLogin';
+import { AuthBlockedNotice } from '../AuthBlockedNotice/AuthBlockedNotice';
 
 interface OrgLoginFormProps {
   onSuccess: () => void;
@@ -15,6 +17,7 @@ export const OrgLoginForm: React.FC<OrgLoginFormProps> = ({ onSuccess, onForgotP
     setPassword,
     loading,
     error,
+    isBlocked,
     handleLogin,
   } = useOrgLogin(onSuccess);
 
@@ -22,8 +25,20 @@ export const OrgLoginForm: React.FC<OrgLoginFormProps> = ({ onSuccess, onForgotP
 
   return (
     <form className={styles.formContainer} onSubmit={handleLogin}>
+      {error &&
+        (isBlocked ? (
+          <AuthBlockedNotice message={error} isStudent={false} userEmail={email} />
+        ) : (
+          <div className={styles.errorBanner}>
+            <AlertCircle className={styles.errorIcon} />
+            <span>{error}</span>
+          </div>
+        ))}
+
       <div className={styles.inputGroup}>
-        <label>Organization Email</label>
+        <label>
+          <span>Organization Email</span>
+        </label>
         <input
           type="email"
           value={email}
@@ -31,6 +46,7 @@ export const OrgLoginForm: React.FC<OrgLoginFormProps> = ({ onSuccess, onForgotP
           className={styles.input}
           placeholder="org@learny-labs.com"
           required
+          autoFocus
         />
       </div>
 
@@ -60,61 +76,22 @@ export const OrgLoginForm: React.FC<OrgLoginFormProps> = ({ onSuccess, onForgotP
             type="button"
             className={styles.passwordToggleBtn}
             onClick={() => setShowPassword(!showPassword)}
-            title={showPassword ? 'Hide password' : 'Show password'}
             aria-label={showPassword ? 'Hide password' : 'Show password'}
           >
-            {showPassword ? (
-              <svg
-                className={styles.toggleIcon}
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
-                <line x1="1" y1="1" x2="23" y2="23" />
-              </svg>
-            ) : (
-              <svg
-                className={styles.toggleIcon}
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-                <circle cx="12" cy="12" r="3" />
-              </svg>
-            )}
+            {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
           </button>
         </div>
       </div>
 
-      {error && (
-        <div className={styles.errorBanner}>
-          <svg
-            className={styles.errorIcon}
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <circle cx="12" cy="12" r="10" />
-            <line x1="12" y1="8" x2="12" y2="12" />
-            <line x1="12" y1="16" x2="12.01" y2="16" />
-          </svg>
-          <span>{error}</span>
-        </div>
-      )}
-
       <button type="submit" className={styles.submitButton} disabled={loading}>
-        {loading ? 'Logging in...' : 'Login'}
+        {loading ? (
+          <>
+            <Loader2 size={15} className={styles.spinner} />
+            <span>Signing in...</span>
+          </>
+        ) : (
+          <span>Sign In</span>
+        )}
       </button>
     </form>
   );

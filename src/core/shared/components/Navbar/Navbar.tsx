@@ -3,10 +3,7 @@
 import React from 'react';
 import { useAuthStore } from '@/core/store/authStore';
 import { useProjectStore } from '@/core/store/projectStore';
-import Link from 'next/link';
 import { ArrowLeft, Menu } from 'lucide-react';
-import Image from 'next/image';
-import learnyLabsLogo from '@/assets/logo/learny_labs_icon.png';
 import { UserProfileMenu } from '@/features/user_profile/components/UserProfileMenu/UserProfileMenu';
 import { ProjectSelector } from '@/core/shared/components/ProjectSelector/ProjectSelector';
 import styles from './Navbar.module.css';
@@ -65,18 +62,6 @@ export const Navbar: React.FC<NavbarProps> = ({
         >
           <Menu size={22} />
         </button>
-
-        {/* Logo / Brand (Visible on mobile, hidden on desktop since SideNav has it) */}
-        <Link href="/" className={styles.logoContainer}>
-          <Image
-            src={learnyLabsLogo}
-            alt="Learny Labs Logo"
-            width={26}
-            height={26}
-            priority
-          />
-          <span className={styles.logoText}>Learny Labs</span>
-        </Link>
 
         {/* Google Console-Style Project Selector */}
         {showProjectSelector && <ProjectSelector />}

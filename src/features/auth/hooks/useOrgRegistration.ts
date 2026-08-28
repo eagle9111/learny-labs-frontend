@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { authService } from '../services/auth.service';
-import axios from 'axios';
+import { extractErrorMessage } from '@/core/utils/errorUtils';
 
 export type RegistrationStep = 1 | 2 | 3;
 
@@ -21,6 +21,7 @@ export const useOrgRegistration = (
     confirmPassword: '',
   });
   const [internalLogoFile, setInternalLogoFile] = useState<File | null>(null);
+  const [logoPreviewUrl, setLogoPreviewUrl] = useState<string | null>(null);
   const [uploadedLogoUrl, setUploadedLogoUrl] = useState<string | null>(null);
   const [lastUploadedFile, setLastUploadedFile] = useState<File | null>(null);
   const [loading, setLoading] = useState(false);
@@ -29,8 +30,23 @@ export const useOrgRegistration = (
   const [codeSent, setCodeSent] = useState(false);
   const [resendCooldown, setResendCooldown] = useState(0);
   const [codeSuccessMessage, setCodeSuccessMessage] = useState<string | null>(null);
+  const [isSubmitted, setIsSubmitted] = useState(false);
+  const [submittedData, setSubmittedData] = useState<{ org_name: string; verification_email: string } | null>(null);
 
   const logoFile = externalLogoFile !== undefined ? externalLogoFile : internalLogoFile;
+
+  // Manage logo preview object URL with automatic cleanup
+  useEffect(() => {
+    if (!logoFile) {
+      setLogoPreviewUrl(null);
+      return;
+    }
+    const objectUrl = URL.createObjectURL(logoFile);
+    setLogoPreviewUrl(objectUrl);
+    return () => {
+      URL.revokeObjectURL(objectUrl);
+    };
+  }, [logoFile]);
 
   // Countdown timer for resend cooldown (3 minutes = 180 seconds)
   useEffect(() => {
@@ -85,13 +101,7 @@ export const useOrgRegistration = (
       setResendCooldown(res.cooldown_seconds || 180);
       setCodeSuccessMessage(`6-digit code sent to ${formData.verification_email.trim()}`);
     } catch (err: unknown) {
-      if (axios.isAxiosError(err)) {
-        setError(err.response?.data?.detail || 'Failed to send verification code');
-      } else if (err instanceof Error) {
-        setError(err.message);
-      } else {
-        setError('Failed to send verification code. Please try again.');
-      }
+      setError(extractErrorMessage(err, 'Failed to send verification code. Please try again.'));
     } finally {
       setIsSendingCode(false);
     }
@@ -99,7 +109,7 @@ export const useOrgRegistration = (
 
   const validateStep1 = () => {
     if (!logoFile && !uploadedLogoUrl) {
-      return 'Please upload your organization logo in the left panel (Required)';
+      return 'Please upload your organization logo (Required)';
     }
     if (!formData.org_name.trim()) {
       return 'Please enter your organization name';
@@ -218,7 +228,7 @@ export const useOrgRegistration = (
     try {
       if (!logoFile && !uploadedLogoUrl) {
         setCurrentStep(1);
-        setError('Please upload your organization logo in the left panel (Required)');
+        setError('Please upload your organization logo (Required)');
         setLoading(false);
         return;
       }
@@ -233,7 +243,7 @@ export const useOrgRegistration = (
         setLastUploadedFile(logoFile);
       }
 
-      await authService.registerOrganization({
+      const res = await authService.registerOrganization({
         org_name: formData.org_name.trim(),
         personal_name: formData.personal_name.trim(),
         org_email_slug: formData.org_email_slug.trim(),
@@ -243,15 +253,13 @@ export const useOrgRegistration = (
         password: formData.password,
         logo_url: finalLogoUrl,
       });
-      onSuccess();
+      setIsSubmitted(true);
+      setSubmittedData({
+        org_name: res.org_name || formData.org_name.trim(),
+        verification_email: res.verification_email || formData.verification_email.trim(),
+      });
     } catch (err: unknown) {
-      if (axios.isAxiosError(err)) {
-        setError(err.response?.data?.detail || 'Registration failed');
-      } else if (err instanceof Error) {
-        setError(err.message);
-      } else {
-        setError('Registration failed. Please try again.');
-      }
+      setError(extractErrorMessage(err, 'Registration failed. Please try again.'));
     } finally {
       setLoading(false);
     }
@@ -265,6 +273,7 @@ export const useOrgRegistration = (
     formData,
     handleChange,
     logoFile,
+    logoPreviewUrl,
     setLogoFile: handleSetLogoFile,
     loading,
     error,
@@ -272,6 +281,8 @@ export const useOrgRegistration = (
     codeSent,
     resendCooldown,
     codeSuccessMessage,
+    isSubmitted,
+    submittedData,
     handleSendVerificationCode,
     handleRegister,
   };

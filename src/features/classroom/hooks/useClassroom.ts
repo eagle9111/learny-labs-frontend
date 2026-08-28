@@ -9,6 +9,8 @@ import { useClassroomTranscripts } from './useClassroomTranscripts';
 import { useBoardGrid } from './useBoardGrid';
 import { useAutoPause } from './useAutoPause';
 import { useClassroomLiveSession } from './useClassroomLiveSession';
+import { useWhisperSTT } from './useWhisperSTT';
+import { WhisperModelStatus } from '../services/stt/whisper_stt.service';
 import { classroomApiService } from '../services/classroom_api.service';
 import { ClassroomTranscriptProcessorService } from '../services/classroom_transcript_processor.service';
 import { micMuteToolService } from '../services/tools/mic_mute_tool.service';
@@ -19,6 +21,7 @@ import { useTokenBudget } from '@/core/hooks/useTokenBudget';
 
 export const useClassroom = (sessionId: string) => {
   const router = useRouter();
+  const whisperSTT = useWhisperSTT();
   const [aiState, setAiStateState] = useState<AIState>(AIState.SETUP);
   const aiStateRef = useRef<AIState>(AIState.SETUP);
   const setAiState = useCallback((state: AIState | ((prev: AIState) => AIState)) => {
@@ -282,9 +285,13 @@ export const useClassroom = (sessionId: string) => {
       maxTimeMinutes,
       timeConsumedSeconds,
       idleWarningTime,
-
       isSpeechSupported: audioRecorderService.isSpeechSupported(),
-      isUserSpeaking
+      isUserSpeaking,
+      isWhisperModalOpen: whisperSTT.isModalOpen,
+      whisperStatus: whisperSTT.status,
+      whisperProgress: whisperSTT.progress,
+      whisperCurrentFile: whisperSTT.currentFile,
+      whisperError: whisperSTT.errorMessage,
     },
     actions: {
       toggleMute,
@@ -301,7 +308,10 @@ export const useClassroom = (sessionId: string) => {
       interruptAi,
       setAiState,
       resumeSession,
-      onStayActive
+      onStayActive,
+      startWhisperDownload: whisperSTT.startDownload,
+      openWhisperModal: whisperSTT.openModal,
+      closeWhisperModal: whisperSTT.closeModal,
     }
   };
 };

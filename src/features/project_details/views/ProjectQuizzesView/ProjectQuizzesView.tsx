@@ -73,9 +73,7 @@ export const ProjectQuizzesView: React.FC = () => {
             </div>
           ) : quizzes.length === 0 ? (
             <div className={styles.emptyContainer}>
-              <div className={styles.emptyIconCircle}>
-                <Sparkles size={28} />
-              </div>
+            
               <h3 className={styles.emptyTitle}>No MCQ Quizzes Created Yet</h3>
               <p className={styles.emptyDescription}>
                 Generate interactive multiple-choice practice assessments grounded in your tutoring sessions and study materials.

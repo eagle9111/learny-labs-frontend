@@ -63,6 +63,8 @@ export class AudioPlayerService {
         }
       }
 
+      console.log('[AudioPlayerService] 🔊 Playing backend audio stream (Piper/Neural TTS)');
+
       // If the browser permanently blocked autoplay due to missing user gesture,
       // abort playback so we don't permanently freeze the AI/STT state machine.
       if (ctx.state === 'suspended') {

@@ -2,6 +2,7 @@
 
 import React, { useMemo, useCallback } from 'react';
 import { usePathname } from 'next/navigation';
+import { useAuthStore } from '@/core/store/authStore';
 import {
   LayoutDashboard,
   MessageSquare,
@@ -12,6 +13,9 @@ import {
   Settings2,
   Plus,
   ListChecks,
+  Users,
+  BarChart2,
+  Bell,
 } from 'lucide-react';
 import { useActiveProject } from '@/core/hooks/useActiveProject';
 import { getProjectSlug } from '@/core/utils/slug';
@@ -29,6 +33,7 @@ export interface UseSideNavReturn {
   handleLinkClick: () => void;
   openCreateProjectModal: () => void;
   hasActiveProject: boolean;
+  user: ReturnType<typeof useAuthStore.getState>['user'];
 }
 
 export const useSideNav = ({
@@ -36,6 +41,7 @@ export const useSideNav = ({
   onClose,
 }: UseSideNavOptions = {}): UseSideNavReturn => {
   const pathname = usePathname();
+  const user = useAuthStore((state) => state.user);
   const { activeProject, openCreateProjectModal } = useActiveProject();
 
   const handleLinkClick = useCallback(() => {
@@ -45,25 +51,63 @@ export const useSideNav = ({
   }, [onClose]);
 
   const defaultNavItems: SideNavItem[] = useMemo(() => {
+    const isOrgOwner = user?.role === 'org_owner';
+
     if (!activeProject) {
-      return [
+      const items: SideNavItem[] = [
         {
-          id: 'create-project-prompt',
-          path: '#',
-          label: 'Create Project',
-          icon: <Plus size={18} />,
+          id: 'nav-home',
+          path: '/',
+          label: 'Workspace',
+          icon: <LayoutDashboard size={18} />,
+          sectionTitle: 'Main',
         },
       ];
+
+      if (isOrgOwner) {
+        items.push(
+          {
+            id: 'nav-manage-users',
+            path: '/manage-users',
+            label: 'Manage Users',
+            icon: <Users size={18} />,
+            sectionTitle: 'Organization',
+          },
+          {
+            id: 'nav-analytics',
+            path: '/analytics',
+            label: 'Analytics',
+            icon: <BarChart2 size={18} />,
+          }
+        );
+      }
+
+      items.push({
+        id: 'nav-notifications',
+        path: '/notifications',
+        label: 'Notifications',
+        icon: <Bell size={18} />,
+      });
+
+      items.push({
+        id: 'create-project-prompt',
+        path: '#',
+        label: 'Create Project',
+        icon: <Plus size={18} />,
+      });
+
+      return items;
     }
 
     const slug = getProjectSlug(activeProject);
 
-    return [
+    const projectItems: SideNavItem[] = [
       {
         id: 'nav-overview',
         path: `/sessions/${slug}`,
         label: 'Overview',
         icon: <LayoutDashboard size={18} />,
+        sectionTitle: 'Project',
       },
       {
         id: 'nav-transcripts',
@@ -108,13 +152,45 @@ export const useSideNav = ({
         icon: <Settings2 size={18} />,
       },
     ];
-  }, [activeProject]);
+
+    if (isOrgOwner) {
+      projectItems.push(
+        {
+          id: 'nav-manage-users',
+          path: '/manage-users',
+          label: 'Manage Users',
+          icon: <Users size={18} />,
+          sectionTitle: 'Organization',
+        },
+        {
+          id: 'nav-analytics',
+          path: '/analytics',
+          label: 'Analytics',
+          icon: <BarChart2 size={18} />,
+        }
+      );
+    }
+
+    projectItems.push({
+      id: 'nav-notifications',
+      path: '/notifications',
+      label: 'Notifications',
+      icon: <Bell size={18} />,
+    });
+
+    return projectItems;
+  }, [activeProject, user]);
 
   const itemsToRender = topItems || defaultNavItems;
 
   const isItemActive = useCallback(
     (path: string): boolean => {
-      if (!activeProject || path === '#') return false;
+      if (path === '#') return false;
+      if (path === '/' && pathname === '/') return true;
+      if (path === '/manage-users') return pathname === '/manage-users';
+      if (path === '/analytics') return pathname === '/analytics' || pathname.startsWith('/analytics');
+      if (path === '/notifications') return pathname === '/notifications' || pathname.startsWith('/notifications');
+      if (!activeProject) return false;
       const slug = getProjectSlug(activeProject);
       const overviewPath = `/sessions/${slug}`;
 
@@ -132,5 +208,6 @@ export const useSideNav = ({
     handleLinkClick,
     openCreateProjectModal,
     hasActiveProject: Boolean(activeProject),
+    user,
   };
 };

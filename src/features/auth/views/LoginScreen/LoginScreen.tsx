@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { GoogleOAuthWrapper } from '../../components/GoogleOAuthWrapper/GoogleOAuthWrapper';
 import { GoogleLoginForm } from '../../components/GoogleLoginForm/GoogleLoginForm';
-import { OrgLoginForm } from '../../components/OrgLoginForm/OrgLoginForm';
+import { LoginForm } from '../../components/LoginForm/LoginForm';
 import { OrgRegistrationForm } from '../../components/OrgRegistrationForm/OrgRegistrationForm';
 import { ForgotPasswordForm } from '../../components/ForgotPasswordForm/ForgotPasswordForm';
 import { BrandFullLogo } from '../../components/BrandFullLogo/BrandFullLogo';
@@ -13,48 +13,79 @@ import styles from './LoginScreen.module.css';
 
 export const LoginScreen: React.FC = () => {
   const {
-    activeTab,
-    setActiveTab,
-    orgMode,
-    setOrgMode,
+    authMode,
+    setAuthMode,
     handleSuccess,
   } = useLoginScreen();
 
   const [orgLogoFile, setOrgLogoFile] = useState<File | null>(null);
 
-  const isWide = activeTab === 'organization' && orgMode === 'register';
+  const isWide = authMode === 'org_register';
 
   return (
     <GoogleOAuthWrapper>
       <div className={styles.pageLayout}>
-        {/* Main Centered Stage (ElevenLabs Minimalist Style) */}
         <main className={`${styles.mainStage} ${isWide ? styles.mainStageWide : ''}`}>
-          {/* Top Brand Logo */}
+          {/* Brand Logo */}
           <div className={styles.logoContainer}>
             <BrandFullLogo />
           </div>
 
-          {/* Heading Section */}
+          {/* Heading */}
           <div className={styles.headingSection}>
             <h1 className={styles.mainTitle}>
-              {activeTab === 'personal'
-                ? 'Sign in to your account'
-                : orgMode === 'login'
-                ? 'Organization Login'
-                : orgMode === 'register'
-                ? 'Create an organization account'
-                : 'Reset your password'}
+              {authMode === 'login'
+                ? 'Sign In'
+                : authMode === 'org_register'
+                ? 'Register Organization'
+                : 'Reset Password'}
             </h1>
-            {activeTab === 'personal' && (
-              <p className={styles.subTitle}>Continue with your Google account</p>
+            {authMode !== 'login' && (
+              <p className={styles.subTitle}>
+                {authMode === 'org_register'
+                  ? 'Register your institution, school, or enterprise'
+                  : 'Enter your email to receive a password recovery code'}
+              </p>
             )}
           </div>
 
-          {/* Form & Auth Actions */}
+          {/* Form Content */}
           <div className={styles.formWrapper}>
-            {activeTab === 'personal' ? (
+            {authMode === 'login' && (
               <>
                 <GoogleLoginForm />
+
+                <div className={styles.divider}>
+                  <span className={styles.dividerText}>or continue with email</span>
+                </div>
+
+                <LoginForm
+                  onSuccess={handleSuccess}
+                  onForgotPassword={() => setAuthMode('forgot')}
+                />
+
+                <div className={styles.switchSection}>
+                  <p className={styles.switchNote}>
+                    Need an institutional account?
+                    <button
+                      type="button"
+                      className={styles.actionLink}
+                      onClick={() => setAuthMode('org_register')}
+                    >
+                      Register organization
+                    </button>
+                  </p>
+                </div>
+              </>
+            )}
+
+            {authMode === 'org_register' && (
+              <>
+                <OrgRegistrationForm
+                  onSuccess={() => setAuthMode('login')}
+                  logoFile={orgLogoFile}
+                  onLogoSelected={setOrgLogoFile}
+                />
 
                 <div className={styles.divider}>
                   <span className={styles.dividerText}>or</span>
@@ -62,138 +93,45 @@ export const LoginScreen: React.FC = () => {
 
                 <div className={styles.switchSection}>
                   <p className={styles.switchNote}>
-                    Are you an organization or school?
+                    Already registered?
                     <button
                       type="button"
                       className={styles.actionLink}
-                      onClick={() => {
-                        setActiveTab('organization');
-                        setOrgMode('login');
-                      }}
+                      onClick={() => setAuthMode('login')}
                     >
-                      Institution Portal
+                      Sign in
                     </button>
                   </p>
                 </div>
               </>
-            ) : (
+            )}
+
+            {authMode === 'forgot' && (
               <>
-                {orgMode === 'login' ? (
-                  <>
-                    <OrgLoginForm
-                      onSuccess={handleSuccess}
-                      onForgotPassword={() => setOrgMode('forgot_password')}
-                    />
+                <ForgotPasswordForm onBackToLogin={() => setAuthMode('login')} />
 
-                    <div className={styles.divider}>
-                      <span className={styles.dividerText}>or</span>
-                    </div>
+                <div className={styles.divider}>
+                  <span className={styles.dividerText}>or</span>
+                </div>
 
-                    <div className={styles.switchSection}>
-                      <p className={styles.switchNote}>
-                        Need an institutional account?
-                        <button
-                          type="button"
-                          className={styles.actionLink}
-                          onClick={() => setOrgMode('register')}
-                        >
-                          Register organization
-                        </button>
-                      </p>
-                      <p className={styles.switchNote}>
-                        Are you a student?
-                        <button
-                          type="button"
-                          className={styles.actionLink}
-                          onClick={() => {
-                            setActiveTab('personal');
-                            setOrgMode('login');
-                          }}
-                        >
-                          Personal Login
-                        </button>
-                      </p>
-                    </div>
-                  </>
-                ) : orgMode === 'register' ? (
-                  <>
-                    <OrgRegistrationForm
-                      onSuccess={handleSuccess}
-                      logoFile={orgLogoFile}
-                      onLogoSelected={setOrgLogoFile}
-                    />
-
-                    <div className={styles.divider}>
-                      <span className={styles.dividerText}>or</span>
-                    </div>
-
-                    <div className={styles.switchSection}>
-                      <p className={styles.switchNote}>
-                        Already registered?
-                        <button
-                          type="button"
-                          className={styles.actionLink}
-                          onClick={() => setOrgMode('login')}
-                        >
-                          Sign in
-                        </button>
-                      </p>
-                      <p className={styles.switchNote}>
-                        Are you a student?
-                        <button
-                          type="button"
-                          className={styles.actionLink}
-                          onClick={() => {
-                            setActiveTab('personal');
-                            setOrgMode('login');
-                          }}
-                        >
-                          Personal Login
-                        </button>
-                      </p>
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <ForgotPasswordForm onBackToLogin={() => setOrgMode('login')} />
-
-                    <div className={styles.divider}>
-                      <span className={styles.dividerText}>or</span>
-                    </div>
-
-                    <div className={styles.switchSection}>
-                      <p className={styles.switchNote}>
-                        Remember your password?
-                        <button
-                          type="button"
-                          className={styles.actionLink}
-                          onClick={() => setOrgMode('login')}
-                        >
-                          Sign in
-                        </button>
-                      </p>
-                      <p className={styles.switchNote}>
-                        Are you a student?
-                        <button
-                          type="button"
-                          className={styles.actionLink}
-                          onClick={() => {
-                            setActiveTab('personal');
-                            setOrgMode('login');
-                          }}
-                        >
-                          Personal Login
-                        </button>
-                      </p>
-                    </div>
-                  </>
-                )}
+                <div className={styles.switchSection}>
+                  <p className={styles.switchNote}>
+                    Remember your password?
+                    <button
+                      type="button"
+                      className={styles.actionLink}
+                      onClick={() => setAuthMode('login')}
+                    >
+                      Sign in
+                    </button>
+                  </p>
+                </div>
               </>
             )}
           </div>
         </main>
 
-        {/* Clean Minimalist Legal Footer (Matches ElevenLabs bottom text) */}
+        {/* Minimalist Legal Footer */}
         <footer className={styles.bottomFooter}>
           <p className={styles.legalNotice}>
             By continuing, you agree to our{' '}

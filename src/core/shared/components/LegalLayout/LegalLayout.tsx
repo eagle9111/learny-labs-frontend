@@ -55,10 +55,6 @@ export const LegalLayout: React.FC<LegalLayoutProps> = ({
               Terms of Service
             </Link>
           </nav>
-
-          <Link href="/login" className={styles.backBtn}>
-            &larr; Back to Login
-          </Link>
         </div>
       </header>
 

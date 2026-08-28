@@ -182,4 +182,119 @@
   text-overflow: ellipsis;
 }
 
+.studentOrgTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.25rem;
+  padding: 0.15rem 0.45rem;
+  background-color: #f4f4f5;
+  border: 1px solid #e4e4e7;
+  border-radius: 4px;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.tagOrgLogo {
+  width: 13px;
+  height: 13px;
+  border-radius: 2px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.tagOrgName {
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #09090b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 120px;
+}
+
+.tagDot {
+  font-size: 0.65rem;
+  color: #a1a1aa;
+}
+
+.tagRole {
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: #71717a;
+}
+
+/* User ID Developer Chip in Header */
+.userIdRow {
+  display: flex;
+  align-items: center;
+  margin-top: 0.35rem;
+}
+
+.idCopyPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.5rem;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  user-select: none;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.idCopyPill:hover {
+  background-color: #f1f5f9;
+  border-color: #cbd5e1;
+}
+
+.idCopyPill:active {
+  transform: scale(0.98);
+}
+
+.idLabel {
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: #64748b;
+  letter-spacing: 0.03em;
+  background-color: #e2e8f0;
+  padding: 0.05rem 0.3rem;
+  border-radius: 3px;
+  line-height: 1.2;
+}
+
+.idCode {
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace);
+  font-size: 0.725rem;
+  font-weight: 600;
+  color: #1e293b;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.idCopyIcon {
+  color: #94a3b8;
+  flex-shrink: 0;
+  transition: color 0.15s ease;
+}
+
+.idCopyPill:hover .idCopyIcon {
+  color: #475569;
+}
+
+.idCopyPillSuccess {
+  background-color: #f0fdf4;
+  border-color: #bbf7d0;
+}
+
+.idCopyCheck {
+  color: #16a34a;
+  flex-shrink: 0;
+}
+
+
+
 

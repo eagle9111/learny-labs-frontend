@@ -1,4 +1,5 @@
 import { audioPlayerService } from './audio_player.service';
+import { whisperSTTService } from './stt/whisper_stt.service';
 
 export type AudioDataCallback = (pcmData: ArrayBuffer) => void;
 export type SpeechStateCallback = (isSpeaking: boolean) => void;
@@ -35,14 +36,16 @@ interface SpeechRecognitionInstance {
   abort: () => void;
 }
 
-// Silence timeout (ms) after last recognized speech to finalize user turn (ultra-responsive voice turn-taking)
-const TURN_SILENCE_MS = 900;
+// Silence timeout (ms) after last recognized speech to finalize user turn.
+// Very generous — allows natural breathing pauses and thinking mid-sentence.
+const TURN_SILENCE_MS = 3500;
 // Minimum character length to accept a final turn
 const MIN_TURN_LENGTH = 2;
-// VAD amplitude threshold for detecting speech
-const VAD_THRESHOLD = 0.045;
-// Number of silent chunks before declaring silence
-const VAD_HANGOVER_CHUNKS = 8;
+// VAD amplitude threshold for detecting speech (lowered to catch quiet talkers)
+const VAD_THRESHOLD = 0.015;
+// Number of silent chunks before declaring silence.
+// At ~4096 samples / 44100 Hz ≈ 93ms per chunk, 30 chunks ≈ 2.8s hangover.
+const VAD_HANGOVER_CHUNKS = 30;
 
 export class AudioRecorderService {
   private mediaStream: MediaStream | null = null;
@@ -61,6 +64,7 @@ export class AudioRecorderService {
   private currentlySpeaking: boolean = false;
   private recordedChunks: ArrayBuffer[] = [];
   private lastLanguageCode: string = 'en-US';
+  private whisperTurnFloat32Chunks: Float32Array[] = [];
 
   // VAD counters
   private silenceChunksCount: number = 0;
@@ -69,6 +73,8 @@ export class AudioRecorderService {
   // Deduplication guard to prevent duplicate speech sends
   private lastSentText: string = '';
   private lastSentTime: number = 0;
+  // Guard against double-fire of triggerTurnComplete
+  private isTurnFinalizing: boolean = false;
 
   // STT Buffer Management & Echo Cancellation
   private accumulatedFinalText: string = '';
@@ -79,6 +85,10 @@ export class AudioRecorderService {
   private isAiSpeaking: boolean = false;
   private recentAiSpokenTexts: string[] = [];
   private aiSpeakingCooldownTimer: NodeJS.Timeout | null = null;
+  // Carryover buffer: preserves accumulated speech text when the browser auto-restarts recognition
+  private webSpeechCarryoverText: string = '';
+  // Flag to prevent finalizing turn while Whisper is actively processing
+  private isWhisperProcessing: boolean = false;
 
   public setAiSpeaking(isSpeaking: boolean): void {
     if (this.aiSpeakingCooldownTimer) {
@@ -156,6 +166,7 @@ export class AudioRecorderService {
 
   public isSpeechSupported(): boolean {
     if (typeof window === 'undefined') return false;
+    if (whisperSTTService.isReady()) return true;
     const win = window as unknown as {
       SpeechRecognition?: unknown;
       webkitSpeechRecognition?: unknown;
@@ -178,13 +189,78 @@ export class AudioRecorderService {
     this.accumulatedFinalText = '';
     this.lastSpokenText = '';
     this.lastFinalizedResultIndex = -1;
+    this.whisperTurnFloat32Chunks = [];
+    this.isTurnFinalizing = false;
+    this.webSpeechCarryoverText = '';
     if (this.speechSilenceTimer) {
       clearTimeout(this.speechSilenceTimer);
       this.speechSilenceTimer = null;
     }
   }
 
+  private async processWhisperSpeechTurn(): Promise<void> {
+    if (!whisperSTTService.isReady() || this.whisperTurnFloat32Chunks.length === 0 || this.isAiSpeaking) {
+      this.whisperTurnFloat32Chunks = [];
+      return;
+    }
+
+    const chunks = this.whisperTurnFloat32Chunks;
+    this.whisperTurnFloat32Chunks = [];
+
+    let totalLength = 0;
+    for (const c of chunks) totalLength += c.length;
+    // Ignore micro-bursts under ~0.3s (4800 samples at 16kHz)
+    if (totalLength < 4800) return;
+
+    const merged = new Float32Array(totalLength);
+    let offset = 0;
+    for (const c of chunks) {
+      merged.set(c, offset);
+      offset += c.length;
+    }
+
+    this.isWhisperProcessing = true;
+    try {
+      const text = await whisperSTTService.transcribe(merged, this.lastLanguageCode);
+      const cleaned = text.trim();
+      if (cleaned.length >= MIN_TURN_LENGTH && !this.isAiSpeaking) {
+        // Only use Whisper result if it's LONGER than what Web Speech API already captured.
+        // Whisper enhances; it never replaces a more complete transcript.
+        if (cleaned.length > this.lastSpokenText.length) {
+          this.lastSpokenText = cleaned;
+          if (this.onInterimTranscript) {
+            this.onInterimTranscript(cleaned);
+          }
+        }
+        // Do NOT call triggerTurnComplete() here.
+        // Let the silence timer (TURN_SILENCE_MS) handle finalization so the user
+        // has time to resume speaking without their sentence being split.
+      }
+    } catch (err) {
+      console.warn('[AudioRecorder] Whisper transcription warning:', err);
+    } finally {
+      this.isWhisperProcessing = false;
+    }
+  }
+
   private triggerTurnComplete(): void {
+    // Guard against premature cutoff!
+    // If Web Speech API goes deaf (due to a restart during a breath), its timer will
+    // expire while the user is STILL speaking. VAD is our source of truth.
+    if (this.currentlySpeaking || this.isWhisperProcessing) {
+      // User is still speaking (or in VAD hangover), or Whisper is transcribing.
+      // Defer finalization!
+      if (this.speechSilenceTimer) clearTimeout(this.speechSilenceTimer);
+      this.speechSilenceTimer = setTimeout(() => {
+        this.triggerTurnComplete();
+      }, 1000); // Check again in 1 second
+      return;
+    }
+
+    // Guard against re-entrant or double-fire calls
+    if (this.isTurnFinalizing) return;
+    this.isTurnFinalizing = true;
+
     if (this.speechSilenceTimer) {
       clearTimeout(this.speechSilenceTimer);
       this.speechSilenceTimer = null;
@@ -192,15 +268,18 @@ export class AudioRecorderService {
     const finalText = this.lastSpokenText.trim();
     this.lastSpokenText = '';
     this.accumulatedFinalText = '';
+    this.webSpeechCarryoverText = '';
 
     if (this.isAiSpeaking) {
+      this.isTurnFinalizing = false;
       return;
     }
 
     const now = Date.now();
-    const isDuplicate = finalText === this.lastSentText && (now - this.lastSentTime < 800);
+    const isDuplicate = finalText === this.lastSentText && (now - this.lastSentTime < 1200);
 
     if (finalText && finalText.length >= MIN_TURN_LENGTH && !isDuplicate && this.onTurnComplete) {
+      console.log(`%c[STT-DEBUG] >>> SENDING FINAL TEXT: "${finalText}" (${finalText.length} chars)`, 'color: green; font-weight: bold; font-size: 14px');
       this.lastSentText = finalText;
       this.lastSentTime = now;
 
@@ -213,7 +292,11 @@ export class AudioRecorderService {
       this.initSpeechRecognition(this.lastLanguageCode);
 
       this.onTurnComplete(finalText);
+    } else {
+      console.log(`%c[STT-DEBUG] triggerTurnComplete SKIPPED (text="${finalText}", len=${finalText.length}, isDuplicate=${isDuplicate}, hasCallback=${!!this.onTurnComplete})`, 'color: gray');
     }
+
+    this.isTurnFinalizing = false;
   }
 
   // --- Speech Recognition Lifecycle ---
@@ -263,40 +346,30 @@ export class AudioRecorderService {
           return;
         }
 
+        let finalTranscript = '';
         let interimTranscript = '';
 
-        for (let i = event.resultIndex; i < event.results.length; i++) {
+        for (let i = 0; i < event.results.length; i++) {
           const res = event.results[i];
           const transcript = res[0]?.transcript || '';
           if (!transcript.trim()) continue;
 
           if (res.isFinal) {
-            if (i > this.lastFinalizedResultIndex) {
-              this.accumulatedFinalText = `${this.accumulatedFinalText} ${transcript.trim()}`.trim();
-              this.lastFinalizedResultIndex = i;
-            }
+            finalTranscript = `${finalTranscript} ${transcript.trim()}`.trim();
           } else {
             interimTranscript = `${interimTranscript} ${transcript.trim()}`.trim();
           }
         }
 
-        const combinedLiveText = `${this.accumulatedFinalText} ${interimTranscript}`.trim();
+        const currentSessionText = `${finalTranscript} ${interimTranscript}`.trim();
 
-        if (combinedLiveText.length > 0) {
-          // Detect Web Speech API buffer drop bug (common on Android/Chrome)
-          // If the new text suddenly shrinks significantly without a turn complete, 
-          // the engine dropped the previous interim buffer without finalizing it.
-          if (
-            this.lastSpokenText.length > 0 &&
-            combinedLiveText.length < this.lastSpokenText.length * 0.6 &&
-            this.lastSpokenText.length - combinedLiveText.length > 15
-          ) {
-            // Commit the last known good text into the finalized buffer to save it
-            this.accumulatedFinalText = this.lastSpokenText;
-            this.lastSpokenText = `${this.accumulatedFinalText} ${interimTranscript}`.trim();
-          } else {
-            this.lastSpokenText = combinedLiveText;
-          }
+        // Prepend any text carried over from previous recognition sessions.
+        const fullText = this.webSpeechCarryoverText
+          ? `${this.webSpeechCarryoverText} ${currentSessionText}`.trim()
+          : currentSessionText;
+
+        if (fullText.length > 0) {
+          this.lastSpokenText = fullText;
 
           if (this.onInterimTranscript) {
             this.onInterimTranscript(this.lastSpokenText);
@@ -315,7 +388,12 @@ export class AudioRecorderService {
       };
 
       recognition.onend = () => {
-        // Automatically restart speech recognition when browser silences it, as long as session is active
+        // Preserve accumulated text so it survives across browser-initiated restarts.
+        if (this.lastSpokenText.trim()) {
+          this.webSpeechCarryoverText = this.lastSpokenText.trim();
+        }
+
+        // Automatically restart speech recognition as long as session is active
         if (this.isRecording && !this.isMuted && !this.isSystemPaused) {
           if (this.restartTimeout) clearTimeout(this.restartTimeout);
           this.restartTimeout = setTimeout(() => {
@@ -472,6 +550,9 @@ registerProcessor('recorder-worklet', RecorderWorklet);
                 if (hasSpokenInTurn) {
                   hasSpokenInTurn = false;
                   this.silenceChunksCount = 0;
+                  if (whisperSTTService.isReady()) {
+                    this.processWhisperSpeechTurn();
+                  }
                 }
               }
             }
@@ -479,6 +560,9 @@ registerProcessor('recorder-worklet', RecorderWorklet);
             // Forward PCM to the network / recording when not gated
             if (!isGated && this.silenceChunksCount < VAD_HANGOVER_CHUNKS) {
               const downsampled = this.downsampleBuffer(inputBuffer, this.audioContext?.sampleRate || 44100, 16000);
+              if (whisperSTTService.isReady() && (hasSpokenInTurn || this.currentlySpeaking)) {
+                this.whisperTurnFloat32Chunks.push(downsampled);
+              }
               const pcm16Buffer = this.floatTo16BitPCM(downsampled);
               this.recordedChunks.push(pcm16Buffer);
               this.onAudioData(pcm16Buffer);

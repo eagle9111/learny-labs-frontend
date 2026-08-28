@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { headers } from 'next/headers';
 import { Plus_Jakarta_Sans, Inter, Lexend, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import 'katex/dist/katex.min.css';
@@ -18,14 +19,12 @@ const plusJakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
   variable: '--font-plus-jakarta',
   display: 'swap',
-  weight: ['400', '500', '600', '700', '800'],
 });
 
 const lexend = Lexend({
   subsets: ['latin'],
   variable: '--font-lexend',
   display: 'swap',
-  weight: ['300', '400', '500', '600', '700'],
 });
 
 const jetbrainsMono = JetBrains_Mono({
@@ -44,23 +43,31 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const headersList = await headers();
+  const host = headersList.get('host') || '';
+  const isAdminSubdomain = host.startsWith('admin.') || host.startsWith('admin:');
+
   return (
     <html lang="en" className={`${inter.variable} ${plusJakarta.variable} ${lexend.variable} ${jetbrainsMono.variable}`}>
       <body className={inter.className}>
         <AlertContainer />
         <ConfirmDialog />
-        <AuthInitializer>
-          <AuthGuard>
-            <AppLayout>
-              {children}
-            </AppLayout>
-          </AuthGuard>
-        </AuthInitializer>
+        {isAdminSubdomain ? (
+          children
+        ) : (
+          <AuthInitializer>
+            <AuthGuard>
+              <AppLayout>
+                {children}
+              </AppLayout>
+            </AuthGuard>
+          </AuthInitializer>
+        )}
       </body>
     </html>
   );

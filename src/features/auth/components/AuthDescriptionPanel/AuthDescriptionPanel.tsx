@@ -10,7 +10,7 @@ export type AuthModeType = 'personal' | 'org_login' | 'org_register' | 'org_forg
 interface AuthDescriptionPanelProps {
   mode: AuthModeType;
   logoFile?: File | null;
-  onLogoSelected?: (file: File) => void;
+  onLogoSelected?: (file: File | null) => void;
 }
 
 const DESCRIPTIONS: Record<AuthModeType, string> = {
@@ -39,7 +39,6 @@ export const AuthDescriptionPanel: React.FC<AuthDescriptionPanelProps> = ({
           <ImageUploader
             onImageSelected={onLogoSelected}
             currentImage={logoFile ? URL.createObjectURL(logoFile) : undefined}
-            variant="hero"
           />
         ) : (
           <BrandFullLogo />

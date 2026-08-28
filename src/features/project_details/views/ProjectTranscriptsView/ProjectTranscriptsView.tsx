@@ -9,7 +9,24 @@ import { ExportButton } from '@/core/shared/components/ExportButton/ExportButton
 import { Pagination } from '@/core/shared/components/Pagination/Pagination';
 import { useTranscriptFilters } from '../../hooks/useTranscriptFilters';
 import { TranscriptSenderFilter, TranscriptTimeFilter, TranscriptTimeSort } from '@/core/interfaces/session.interface';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
+import { parseBoardAndCleanText } from '@/features/classroom/utils/board_parser';
 import styles from '../ProjectViews.module.css';
+
+const isSystemPrompt = (text: string): boolean => {
+  const t = (text || '').trim();
+  return (
+    t.startsWith('[SESSION_') ||
+    t.startsWith('[SYSTEM_') ||
+    t.startsWith('[SYSTEM:') ||
+    t.startsWith('[System:') ||
+    t.startsWith('*[System:') ||
+    t.startsWith('[IDLE_PING') ||
+    t.startsWith('[USER_INTERRUPT') ||
+    (t.startsWith('[') && t.endsWith(']'))
+  );
+};
 
 export const ProjectTranscriptsView = () => {
   const project = useProjectDetailsStore(s => s.project);
@@ -187,25 +204,34 @@ export const ProjectTranscriptsView = () => {
               </div>
             ) : (
               <div className={styles.transcriptMessagesList}>
-                {transcripts.map((t) => (
-                  <div key={t.id} className={`${styles.transcriptBubble} ${t.sender === 'user' ? styles.bubbleUser : styles.bubbleAi}`}>
-                    <div className={`${styles.bubbleHeader} ${t.sender === 'user' ? styles.bubbleHeaderUser : styles.bubbleHeaderAi}`}>
-                      {t.sender === 'user' ? (
-                        <>
-                          <User size={12} />
-                          <span>You</span>
-                        </>
-                      ) : (
-                        <>
-                          <Sparkles size={12} />
-                          <span>Tutor</span>
-                        </>
-                      )}
-                      <span className={styles.bubbleTime}>{formatTime(t.created_at)}</span>
-                    </div>
-                    <div className={styles.bubbleText}>{t.text}</div>
-                  </div>
-                ))}
+                {transcripts
+                  .filter((t) => !isSystemPrompt(t.text))
+                  .map((t) => {
+                    const cleanText = parseBoardAndCleanText(t.text).cleanText || t.text;
+                    return (
+                      <div key={t.id} className={`${styles.transcriptBubble} ${t.sender === 'user' ? styles.bubbleUser : styles.bubbleAi}`}>
+                        <div className={`${styles.bubbleHeader} ${t.sender === 'user' ? styles.bubbleHeaderUser : styles.bubbleHeaderAi}`}>
+                          {t.sender === 'user' ? (
+                            <>
+                              <User size={12} />
+                              <span>You</span>
+                            </>
+                          ) : (
+                            <>
+                              <Sparkles size={12} />
+                              <span>Tutor</span>
+                            </>
+                          )}
+                          <span className={styles.bubbleTime}>{formatTime(t.created_at)}</span>
+                        </div>
+                        <div className={styles.bubbleText}>
+                          <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                            {cleanText}
+                          </ReactMarkdown>
+                        </div>
+                      </div>
+                    );
+                  })}
               </div>
             )}
           </div>

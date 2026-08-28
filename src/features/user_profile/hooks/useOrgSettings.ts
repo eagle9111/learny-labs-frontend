@@ -17,8 +17,11 @@ export const useOrgSettings = () => {
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
-  const handleLogoSelected = (file: File) => {
+  const handleLogoSelected = (file: File | null) => {
     setLogoFile(file);
+    if (!file) {
+      setLogoUrl('');
+    }
     if (error) setError(null);
   };
 
@@ -82,6 +85,7 @@ export const useOrgSettings = () => {
     loginEmail: user?.email || '',
     verificationEmail: user?.organization?.verification_email || '',
     isVerified: user?.organization?.is_verified ?? false,
+    maxStudents: user?.organization?.max_students || 50,
     handleLogoSelected,
     isSaving,
     error,

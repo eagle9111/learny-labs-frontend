@@ -15,7 +15,8 @@ export const useDeleteAccount = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const isOrg = !!user?.organization;
+  const isOrg = user?.role === 'org_owner';
+  const isStudent = user?.role === 'student' && Boolean(user?.organization);
   const userEmail = user?.email || '';
 
   const openModal = () => {
@@ -76,6 +77,7 @@ export const useDeleteAccount = () => {
     loading,
     error,
     isOrg,
+    isStudent,
     userEmail,
     handleDelete,
   };

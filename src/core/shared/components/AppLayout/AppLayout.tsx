@@ -20,20 +20,28 @@ export const AppLayout = ({ children }: { children: ReactNode }) => {
   const isMobileNavOpen = useProjectStore((state) => state.isMobileNavOpen);
   const closeMobileNav = useProjectStore((state) => state.closeMobileNav);
 
-  // Hide sidebar on auth/login pages, legal pages, when unauthenticated, or on full-screen classroom pages
+  // Hide student sidebar on auth/login pages, legal pages, admin portal, or on full-screen classroom pages
   const isLoginPage = pathname === '/login';
   const isLegalPage = pathname === '/privacy' || pathname === '/terms';
   const isClassroomPage = pathname?.startsWith('/classroom');
+  const isAdminPage = pathname?.startsWith('/admin');
+
+  if (isAdminPage) {
+    return <>{children}</>;
+  }
+
   const showSidebar = Boolean(user) && !isLoginPage && !isLegalPage && !isClassroomPage;
 
   if (!showSidebar) {
     return (
       <>
         {children}
-        <CreateProjectModal
-          isOpen={isCreateProjectModalOpen}
-          onClose={closeCreateProjectModal}
-        />
+        {Boolean(user) && (
+          <CreateProjectModal
+            isOpen={isCreateProjectModalOpen}
+            onClose={closeCreateProjectModal}
+          />
+        )}
       </>
     );
   }
@@ -49,10 +57,12 @@ export const AppLayout = ({ children }: { children: ReactNode }) => {
       </main>
 
       {/* Global Create Project Modal */}
-      <CreateProjectModal
-        isOpen={isCreateProjectModalOpen}
-        onClose={closeCreateProjectModal}
-      />
+      {Boolean(user) && (
+        <CreateProjectModal
+          isOpen={isCreateProjectModalOpen}
+          onClose={closeCreateProjectModal}
+        />
+      )}
     </div>
   );
 };

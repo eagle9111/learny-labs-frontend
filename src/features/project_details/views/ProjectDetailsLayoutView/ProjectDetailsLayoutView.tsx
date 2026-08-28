@@ -53,6 +53,7 @@ export const ProjectDetailsLayoutView: React.FC<ProjectDetailsLayoutProps> = ({ 
 
   if (!project) return null;
   const isQuizzesPage = pathname.includes('/quizzes');
+  const hasSessions = (project.sessions?.length || 0) > 0;
 
   return (
     <div className={styles.container}>
@@ -85,9 +86,11 @@ export const ProjectDetailsLayoutView: React.FC<ProjectDetailsLayoutProps> = ({ 
             ) : (
               <>
                 <button
+                  type="button"
                   className={styles.toggleSidebarBtn}
-                  onClick={handleToggleDocs}
-                  title="Toggle Study Materials"
+                  onClick={hasSessions ? handleToggleDocs : undefined}
+                  disabled={!hasSessions}
+                  title={hasSessions ? "Toggle Study Materials" : "No sessions created yet"}
                 >
                   <Files size={15} />
                   <span className={styles.toggleSidebarText}>Files</span>
