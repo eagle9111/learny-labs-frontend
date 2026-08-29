@@ -4,336 +4,166 @@ import React from 'react';
 import { LegalLayout } from '@/core/shared/components/LegalLayout/LegalLayout';
 import styles from '@/core/shared/components/LegalLayout/LegalLayout.module.css';
 
-const TOC = [
-  { id: 'summary', title: 'Executive Summary', badge: 'Overview' },
-  { id: 'student-privacy', title: '1. Student & Minor Privacy (COPPA & FERPA)', badge: 'Crucial' },
-  { id: 'data-collected', title: '2. Information We Collect' },
-  { id: 'ai-processing', title: '3. AI Models & Voice Processing', badge: 'AI Ethics' },
-  { id: 'how-we-use-data', title: '4. How We Use Information' },
-  { id: 'data-storage', title: '5. Storage, R2 Assets & Retention' },
-  { id: 'third-parties', title: '6. Subprocessors & Third Parties' },
-  { id: 'user-rights', title: '7. Global Privacy Rights (GDPR & CCPA)' },
-  { id: 'security-standards', title: '8. Security & Cryptography' },
-  { id: 'cookies-sessions', title: '9. Cookies & Session Management' },
-  { id: 'contact', title: '10. Contact & Data Protection Officer' },
-];
-
 export default function PrivacyPolicyPage() {
   return (
     <LegalLayout
       title="Privacy Policy"
-      description="Learn how Learny Labs collects, processes, protects, and governs personal, educational, blackboard, audio, and AI interaction data across our entire ecosystem."
-      lastUpdated="August 23, 2026"
-      version="3.2.0"
+      description="How Learny Labs collects, protects, processes, and respects your personal, educational, blackboard, and diagnostic data."
+      lastUpdated="August 29, 2026"
       activeTab="privacy"
-      tableOfContents={TOC}
     >
-      {/* Executive Callout */}
-      <section id="summary" className={styles.calloutBox}>
-        <div className={styles.calloutTitle}>
-          🛡️ Privacy Promise & AI Training Guarantee
-        </div>
-        <p className={styles.calloutText}>
-          Learny Labs is engineered with a strict <strong>Zero-AI-Training Guarantee</strong>. 
-          Your whiteboard drawings, audio voice streams, tutor prompts, student solutions, 
-          and uploaded instructional documents are never sold, rented, or utilized to train public artificial 
-          intelligence foundation models. We adhere to the highest international student data safety standards.
-        </p>
-      </section>
-
-      {/* Section 1 */}
-      <section id="student-privacy" className={styles.sectionBlock}>
-        <div className={styles.sectionHeader}>
-          <div className={styles.sectionNumber}>1</div>
-          <h2 className={styles.sectionHeading}>Student & Minor Privacy (COPPA & FERPA Compliance)</h2>
-        </div>
+      {/* 1. Introduction */}
+      <section className={styles.legalSection}>
+        <h2 className={styles.sectionHeading}>1. Introduction &amp; Operator Status</h2>
         <p className={styles.paragraph}>
-          Because Learny Labs is widely deployed in primary, secondary, higher education, and tutoring contexts, 
-          we maintain strict compliance with global educational privacy regulations, including the 
-          <strong> United States Family Educational Rights and Privacy Act (FERPA)</strong> and the 
-          <strong> Children&apos;s Online Privacy Protection Act (COPPA)</strong>.
+          Learny Labs (&quot;we,&quot; &quot;us,&quot; or &quot;the Operator&quot;) is an independent educational platform developed and operated by an individual software creator based in Lebanon. We take user privacy, personal data security, and student trust with the utmost seriousness.
         </p>
-
-        <h3 className={styles.subHeading}>A. Compliance with FERPA</h3>
-        <p className={styles.paragraph}>
-          When an educational institution, school district, university, or educational organization licenses 
-          Learny Labs, we operate as a &quot;School Official&quot; under 34 CFR § 99.31(a)(1)(i) with legitimate educational 
-          interests. Learny Labs remains under the direct control of the institutional administrator regarding 
-          the maintenance and handling of education records.
-        </p>
-
-        <h3 className={styles.subHeading}>B. Compliance with COPPA & Minor Learners (Under 13 / 16)</h3>
-        <p className={styles.paragraph}>
-          We do not knowingly collect personal information directly from children under the age of 13 without 
-          verifiable parental consent or institutional authorization provided by the participating school. 
-          Student accounts configured under institutional agreements contain restricted telemetry and are 
-          exempt from behavioral analytics or marketing trackers.
-        </p>
-
-        <div className={styles.cardGrid}>
-          <div className={styles.infoCard}>
-            <div className={styles.infoCardTitle}>No Student Profiling</div>
-            <div className={styles.infoCardText}>
-              Student interactions are never synthesized to create commercial behavioral profiles or targeted advertising segments.
-            </div>
-          </div>
-          <div className={styles.infoCard}>
-            <div className={styles.infoCardTitle}>Institutional Control</div>
-            <div className={styles.infoCardText}>
-              School administrators can request full export or immediate cryptographic purging of student records at any time.
-            </div>
-          </div>
+        <div className={styles.legalNotice}>
+          <strong>Zero Foundation-Model Training Guarantee:</strong> We do not sell or monetize your study data. Furthermore, our third-party AI inference providers (Google Cloud / DeepSeek / Anthropic) do not train public artificial intelligence models on your submitted questions, whiteboard calculations, or uploaded syllabus PDFs.
         </div>
       </section>
 
-      {/* Section 2 */}
-      <section id="data-collected" className={styles.sectionBlock}>
-        <div className={styles.sectionHeader}>
-          <div className={styles.sectionNumber}>2</div>
-          <h2 className={styles.sectionHeading}>Information We Collect Across the Ecosystem</h2>
-        </div>
+      {/* 2. Information We Collect */}
+      <section className={styles.legalSection}>
+        <h2 className={styles.sectionHeading}>2. Information We Collect</h2>
         <p className={styles.paragraph}>
-          To power our real-time smart blackboard, AI tutor, voice feedback, and institutional management system, 
-          we collect specific categories of data depending on how you interact with the platform:
+          We collect only the minimum necessary data to deliver real-time Socratic voice tutoring, blackboard problem derivations, and diagnostic learning tools:
         </p>
 
+        <h3 className={styles.subHeading}>A. Account &amp; Profile Data</h3>
         <ul className={styles.bulletList}>
-          <li className={styles.bulletItem}>
-            <strong>Account & Authentication Information:</strong> Full name, email address, profile avatar, 
-            and unique identifier provided via Google OAuth 2.0 or Organization SSO.
+          <li className={styles.listItem}>
+            <strong>Registration Information:</strong> Your name, email address, hashed password, account role (Student, Organization Admin, Super Admin), and optional grade level or subject preference.
           </li>
-          <li className={styles.bulletItem}>
-            <strong>Smart Blackboard & Canvas Vectors:</strong> Vector coordinates, pen strokes, geometric annotations, 
-            mathematical expressions (LaTeX/KaTeX), formula inputs, and classroom whiteboard snapshots.
+          <li className={styles.listItem}>
+            <strong>Google OAuth 2.0:</strong> If you sign in via Google, we receive only your verified email, name, and profile picture directly from Google.
           </li>
-          <li className={styles.bulletItem}>
-            <strong>Audio & Voice Streams:</strong> Real-time audio chunks sent during interactive tutoring sessions 
-            for live speech-to-text (STT) transcription and automated tutor conversational reasoning.
+        </ul>
+
+        <h3 className={styles.subHeading}>B. Live Voice Audio (Client-Side Only)</h3>
+        <ul className={styles.bulletList}>
+          <li className={styles.listItem}>
+            <strong>Local Browser Speech Recognition:</strong> Microphone capture is processed locally in your web browser using WebSpeech API or local Whisper models.
           </li>
-          <li className={styles.bulletItem}>
-            <strong>Uploaded Educational Assets:</strong> PDFs, textbook snapshots, diagrams, problem sets, and 
-            organization logos uploaded to our Cloudflare R2 secure object storage.
+          <li className={styles.listItem}>
+            <strong>Zero Audio File Storage:</strong> No raw acoustic voice recordings or microphone audio files are ever saved, stored, or archived on our backend servers.
           </li>
-          <li className={styles.bulletItem}>
-            <strong>Organization & Institutional Metadata:</strong> Organization slug, domain name, billing contact, 
-            seat allocations, teacher-student groupings, and administrative audit logs.
+        </ul>
+
+        <h3 className={styles.subHeading}>C. Smart Blackboard Notes &amp; Derivations</h3>
+        <ul className={styles.bulletList}>
+          <li className={styles.listItem}>
+            <strong>Board Card State:</strong> Structured mathematical equations (LaTeX/KaTeX), step-by-step reasoning notes, and diagrams created during study sessions are saved to your project history.
           </li>
-          <li className={styles.bulletItem}>
-            <strong>Security & Telemetry Audit Logs:</strong> IP address, browser user-agent, operating system, 
-            cryptographic token hashes, session timestamps, and authentication audit logs for unauthorized intrusion defense.
+        </ul>
+
+        <h3 className={styles.subHeading}>D. Uploaded Educational Documents</h3>
+        <ul className={styles.bulletList}>
+          <li className={styles.listItem}>
+            <strong>PDFs &amp; Syllabi:</strong> Documents you upload to your projects are stored in Cloudflare R2 distributed object storage with AES-256 server-side encryption.
+          </li>
+          <li className={styles.listItem}>
+            <strong>Text OCR:</strong> Parsed mathematical text extracts are used exclusively to ground the AI tutor in your specific lecture notes.
+          </li>
+        </ul>
+
+        <h3 className={styles.subHeading}>E. Diagnostic Learning Analytics</h3>
+        <ul className={styles.bulletList}>
+          <li className={styles.listItem}>
+            <strong>Learning Curves &amp; Concept Mastery:</strong> Hesitation times before answering, topic accuracy percentages, and detected concept weaknesses to provide personalized pedagogical assistance.
+          </li>
+        </ul>
+
+        <h3 className={styles.subHeading}>F. Daily Token Budget &amp; Security Telemetry</h3>
+        <ul className={styles.bulletList}>
+          <li className={styles.listItem}>
+            <strong>1.5M Daily Token Accounting:</strong> To enforce the 1,500,000 token daily fair-use ceiling, we log daily input/output token counts per user account.
+          </li>
+          <li className={styles.listItem}>
+            <strong>Security Logs:</strong> IP address, browser user-agent, session timestamps, and cryptographic token blocklist hashes used to prevent token replay and unauthorized access.
           </li>
         </ul>
       </section>
 
-      {/* Section 3 */}
-      <section id="ai-processing" className={styles.sectionBlock}>
-        <div className={styles.sectionHeader}>
-          <div className={styles.sectionNumber}>3</div>
-          <h2 className={styles.sectionHeading}>AI Models & Real-Time Voice Processing Governance</h2>
-        </div>
-        <p className={styles.paragraph}>
-          Learny Labs utilizes state-of-the-art multimodal artificial intelligence models (such as Google Gemini, 
-          OpenAI, Anthropic Claude, Whisper, and ElevenLabs speech synthesis engines) to provide instantaneous pedagogical 
-          explanations, step-by-step math breakdowns, and verbal dialogue.
-        </p>
-
-        <div className={styles.tableContainer}>
-          <table className={styles.legalTable}>
-            <thead>
-              <tr>
-                <th>Data Pipeline</th>
-                <th>AI Functionality</th>
-                <th>Retention & Privacy Guarantee</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>Voice Streams</strong></td>
-                <td>Speech-to-Text & Conversational Voice Output</td>
-                <td>Processed ephemerally in volatile memory. Audio buffers are discarded post-synthesis.</td>
-              </tr>
-              <tr>
-                <td><strong>Board Coordinates</strong></td>
-                <td>Diagram Understanding & Formula Evaluation</td>
-                <td>Parsed strictly for immediate pedagogical guidance. Never retained in public model training sets.</td>
-              </tr>
-              <tr>
-                <td><strong>Uploaded Documents</strong></td>
-                <td>Document Question-Answering & OCR</td>
-                <td>Encrypted via AES-256 in isolated tenant buckets on Cloudflare R2 storage.</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <p className={styles.paragraph}>
-          All third-party AI inference endpoints are governed by enterprise zero-data-retention (ZDR) and 
-          non-training Data Processing Addenda (DPAs). Your intellectual property and private study materials 
-          remain yours alone.
-        </p>
+      {/* 3. How We Use Information */}
+      <section className={styles.legalSection}>
+        <h2 className={styles.sectionHeading}>3. How We Use Your Information</h2>
+        <ul className={styles.bulletList}>
+          <li className={styles.listItem}>Operating the real-time AI tutor, streaming voice synthesis, and rendering step-by-step blackboard notes.</li>
+          <li className={styles.listItem}>Adapting explanation difficulty to match your diagnosed mastery level.</li>
+          <li className={styles.listItem}>Enabling organization administrators to manage student rosters and allocate team credits.</li>
+          <li className={styles.listItem}>Managing credit balances and enforcing the 1.5M daily fair-use token quota.</li>
+          <li className={styles.listItem}>Protecting platform infrastructure against malicious bots, automated scraping, and DDoS attacks.</li>
+        </ul>
       </section>
 
-      {/* Section 4 */}
-      <section id="how-we-use-data" className={styles.sectionBlock}>
-        <div className={styles.sectionHeader}>
-          <div className={styles.sectionNumber}>4</div>
-          <h2 className={styles.sectionHeading}>How We Use Your Information</h2>
-        </div>
+      {/* 4. Third-Party Subprocessors */}
+      <section className={styles.legalSection}>
+        <h2 className={styles.sectionHeading}>4. Third-Party Subprocessors</h2>
         <p className={styles.paragraph}>
-          We process personal data strictly under lawful bases, including contractual necessity, compliance with 
-          legal duties, and legitimate educational interests:
+          We utilize trusted, enterprise cloud infrastructure:
         </p>
-
         <ul className={styles.bulletList}>
-          <li className={styles.bulletItem}>
-            <strong>Service Delivery:</strong> Facilitating live interactive whiteboard sessions, AI tutoring queries, 
-            audio synthesis, and automatic step correction.
+          <li className={styles.listItem}>
+            <strong>Google Cloud / Gemini &amp; DeepSeek:</strong> Multimodal AI inference and large language model reasoning with zero data retention for training.
           </li>
-          <li className={styles.bulletItem}>
-            <strong>Project & Workspace Persistence:</strong> Storing your projects, canvas snapshots, session notes, 
-            and study decks for future review.
+          <li className={styles.listItem}>
+            <strong>Edge TTS &amp; Neural Piper:</strong> High-performance speech synthesis engines for voice responses.
           </li>
-          <li className={styles.bulletItem}>
-            <strong>Platform Integrity & Defense:</strong> Analyzing security audit logs, monitoring API rate limits, 
-            detecting token replay attacks, and preventing unauthorized account takeover.
-          </li>
-          <li className={styles.bulletItem}>
-            <strong>Institutional Governance:</strong> Providing authorized organization administrators with 
-            aggregate usage insights, seat provisioning, and compliance oversight.
+          <li className={styles.listItem}>
+            <strong>Cloudflare:</strong> Edge CDN caching, DDoS protection, Web Application Firewall, and Cloudflare R2 encrypted document storage.
           </li>
         </ul>
       </section>
 
-      {/* Section 5 */}
-      <section id="data-storage" className={styles.sectionBlock}>
-        <div className={styles.sectionHeader}>
-          <div className={styles.sectionNumber}>5</div>
-          <h2 className={styles.sectionHeading}>Data Storage, Cloudflare R2 Assets & Retention Policies</h2>
-        </div>
-        <p className={styles.paragraph}>
-          Learny Labs leverages enterprise-grade cloud infrastructure. All uploaded binary media, avatars, blackboard 
-          snapshots, and institutional assets are stored in high-performance, geographically distributed 
-          <strong> Cloudflare R2 object storage</strong> with AES-256 encryption at rest.
-        </p>
-        <p className={styles.paragraph}>
-          <strong>Retention Timelines:</strong>
-        </p>
+      {/* 5. Data Security & Cryptographic Protection */}
+      <section className={styles.legalSection}>
+        <h2 className={styles.sectionHeading}>5. Cryptographic Security &amp; Data Protection</h2>
         <ul className={styles.bulletList}>
-          <li className={styles.bulletItem}>
-            <strong>Active Account Data:</strong> Retained for the lifetime of your active account or until deletion is requested.
+          <li className={styles.listItem}>
+            <strong>Encryption in Transit:</strong> All web traffic and real-time Server-Sent Events (SSE) use TLS 1.3 encryption.
           </li>
-          <li className={styles.bulletItem}>
-            <strong>Security Audit Logs:</strong> Maintained for a rolling period of 90 days for forensic integrity and threat mitigation, then automatically overwritten.
+          <li className={styles.listItem}>
+            <strong>Encryption at Rest:</strong> Database records and uploaded PDF documents are encrypted using AES-256.
           </li>
-          <li className={styles.bulletItem}>
-            <strong>Revoked Authentication Tokens:</strong> Stored as cryptographic SHA-256 hashes in our token blocklist until token expiration, after which they are permanently expunged.
+          <li className={styles.listItem}>
+            <strong>Token Rotation &amp; Blocklist:</strong> On logout or refresh, authentication tokens are hashed with SHA-256 and stored in an immutable blocklist table with a 30-second concurrency grace window to prevent session hijacking.
           </li>
         </ul>
       </section>
 
-      {/* Section 6 */}
-      <section id="third-parties" className={styles.sectionBlock}>
-        <div className={styles.sectionHeader}>
-          <div className={styles.sectionNumber}>6</div>
-          <h2 className={styles.sectionHeading}>Subprocessors & Third-Party Service Providers</h2>
-        </div>
-        <p className={styles.paragraph}>
-          We contract only with vetted subprocessors who demonstrate adherence to SOC 2 Type II, ISO 27001, and 
-          comprehensive GDPR compliance standards:
-        </p>
+      {/* 6. Your Rights */}
+      <section className={styles.legalSection}>
+        <h2 className={styles.sectionHeading}>6. Your Privacy Rights</h2>
         <ul className={styles.bulletList}>
-          <li className={styles.bulletItem}><strong>Google Cloud Platform & Google OAuth:</strong> Identity authentication and primary secure computing infrastructure.</li>
-          <li className={styles.bulletItem}><strong>Cloudflare:</strong> DDoS protection, edge caching, web application firewall (WAF), and R2 distributed object storage.</li>
-          <li className={styles.bulletItem}><strong>AI Model Providers (e.g., Google Vertex AI, Anthropic, OpenAI):</strong> Real-time inference APIs with explicit zero-retention agreements.</li>
-        </ul>
-      </section>
-
-      {/* Section 7 */}
-      <section id="user-rights" className={styles.sectionBlock}>
-        <div className={styles.sectionHeader}>
-          <div className={styles.sectionNumber}>7</div>
-          <h2 className={styles.sectionHeading}>Global Privacy Rights (GDPR, UK GDPR, CCPA/CPRA)</h2>
-        </div>
-        <p className={styles.paragraph}>
-          Regardless of your geographic location, Learny Labs extends comprehensive data sovereignty controls to all users:
-        </p>
-
-        <div className={styles.cardGrid}>
-          <div className={styles.infoCard}>
-            <div className={styles.infoCardTitle}>Right to Access & Portability</div>
-            <div className={styles.infoCardText}>Request an export of all your canvas history, profile data, and project files in structured JSON/PDF format.</div>
-          </div>
-          <div className={styles.infoCard}>
-            <div className={styles.infoCardTitle}>Right to Erasure (&quot;Be Forgotten&quot;)</div>
-            <div className={styles.infoCardText}>Instruct us to permanently delete your account, personal data, and R2 uploaded assets from all databases.</div>
-          </div>
-          <div className={styles.infoCard}>
-            <div className={styles.infoCardTitle}>Right to Rectification</div>
-            <div className={styles.infoCardText}>Correct inaccurate profile information, organization associations, or email records directly in your settings.</div>
-          </div>
-          <div className={styles.infoCard}>
-            <div className={styles.infoCardTitle}>CCPA / CPRA Notice</div>
-            <div className={styles.infoCardText}>We do not sell personal data, nor do we share it for cross-context behavioral advertising.</div>
-          </div>
-        </div>
-      </section>
-
-      {/* Section 8 */}
-      <section id="security-standards" className={styles.sectionBlock}>
-        <div className={styles.sectionHeader}>
-          <div className={styles.sectionNumber}>8</div>
-          <h2 className={styles.sectionHeading}>Security Architecture & Cryptographic Standards</h2>
-        </div>
-        <p className={styles.paragraph}>
-          Security is an integral part of the Learny Labs codebase. We enforce end-to-end defense-in-depth measures:
-        </p>
-        <ul className={styles.bulletList}>
-          <li className={styles.bulletItem}><strong>Transport Layer Security:</strong> All API and WebSocket communications are encrypted using TLS 1.3.</li>
-          <li className={styles.bulletItem}><strong>Data Isolation:</strong> Organization tenants are logically segregated with row-level security and strict foreign key isolation.</li>
-          <li className={styles.bulletItem}><strong>Token Blocklisting:</strong> When you log out, refresh tokens are cryptographically hashed using SHA-256 and stored in an immutable blocklist to prevent replay attacks.</li>
-          <li className={styles.bulletItem}><strong>Rate Limiting & Threat Shielding:</strong> Strict per-endpoint rate limits mitigate brute-force attempts and denial-of-service vectors.</li>
-        </ul>
-      </section>
-
-      {/* Section 9 */}
-      <section id="cookies-sessions" className={styles.sectionBlock}>
-        <div className={styles.sectionHeader}>
-          <div className={styles.sectionNumber}>9</div>
-          <h2 className={styles.sectionHeading}>Cookies & Session Management</h2>
-        </div>
-        <p className={styles.paragraph}>
-          Learny Labs uses strictly necessary authentication cookies. We do not use third-party tracking, advertising, 
-          or behavioral cookies.
-        </p>
-        <ul className={styles.bulletList}>
-          <li className={styles.bulletItem}>
-            <strong>access_token & refresh_token:</strong> Stored securely with <code>HttpOnly</code>, <code>SameSite=Strict</code>, 
-            and <code>Secure</code> flags to maintain your logged-in state without exposure to client-side scripts.
+          <li className={styles.listItem}>
+            <strong>Access &amp; Export:</strong> You can view and export your session transcripts, quiz questions, and study notes at any time.
           </li>
-          <li className={styles.bulletItem}>
-            <strong>User Preferences:</strong> Stored locally in your browser storage to remember your blackboard pen thickness, color palette, and audio device preferences.
+          <li className={styles.listItem}>
+            <strong>Correction &amp; Erasure:</strong> You can update your profile information or request the complete permanent deletion of your account and uploaded documents by contacting <a href="mailto:help@learny-labs.com" className={styles.link}>help@learny-labs.com</a>.
           </li>
         </ul>
       </section>
 
-      {/* Section 10 */}
-      <section id="contact" className={styles.sectionBlock}>
-        <div className={styles.sectionHeader}>
-          <div className={styles.sectionNumber}>10</div>
-          <h2 className={styles.sectionHeading}>Contact Information & Data Protection Officer</h2>
-        </div>
+      {/* 7. Cookies */}
+      <section className={styles.legalSection}>
+        <h2 className={styles.sectionHeading}>7. Cookies &amp; Storage</h2>
         <p className={styles.paragraph}>
-          If you have questions, inquiries regarding FERPA/COPPA compliance, or wish to exercise any of your data rights, 
-          please contact our dedicated Data Protection team:
+          We use strictly necessary <code>HttpOnly</code>, <code>SameSite=Strict</code> authentication cookies and local browser storage to save your classroom whiteboard preferences (pen stroke width, drawing colors, and sound settings). We do not use third-party tracking cookies or behavioral advertising pixels.
         </p>
-        <div className={styles.infoCard}>
-          <div className={styles.infoCardTitle}>Learny Labs Legal & Privacy Operations</div>
-          <div className={styles.infoCardText}>
-            Email: <a href="mailto:privacy@learnylabs.com" className={styles.contactLink}>privacy@learnylabs.com</a><br />
-            Institutional Support: <a href="mailto:legal@learnylabs.com" className={styles.contactLink}>legal@learnylabs.com</a><br />
-            Data Protection Inquiries: Learny Labs Inc., Attention: Privacy Officer
-          </div>
-        </div>
+      </section>
+
+      {/* 8. Contact */}
+      <section className={styles.legalSection}>
+        <h2 className={styles.sectionHeading}>8. Contact Us</h2>
+        <p className={styles.paragraph}>
+          For privacy inquiries, data deletion requests, or questions:
+        </p>
+        <p className={styles.paragraph}>
+          <strong>Learny Labs Privacy</strong><br />
+          Email: <a href="mailto:help@learny-labs.com" className={styles.link}>help@learny-labs.com</a><br />
+          Location: Lebanon
+        </p>
       </section>
     </LegalLayout>
   );

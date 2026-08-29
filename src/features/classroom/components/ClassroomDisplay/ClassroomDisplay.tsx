@@ -1,4 +1,5 @@
 import { Maximize2 } from 'lucide-react';
+import appIcon from '@/assets/logo/learny_labs_icon.png';
 import { DrawingRenderer } from './DrawingRenderer';
 import { JsonTableRenderer } from '../JsonTableRenderer/JsonTableRenderer';
 import { JsonChartRenderer } from '../JsonChartRenderer/JsonChartRenderer';
@@ -19,7 +20,10 @@ export const ClassroomDisplay: React.FC<ClassroomDisplayProps> = ({
   idleWarningTime,
   onResume,
   onStayActive,
-  gridItems = []
+  gridItems = [],
+  activeQuestion,
+  aiState,
+  isAiSpeaking
 }) => {
   const {
     activeModalItem,
@@ -33,6 +37,8 @@ export const ClassroomDisplay: React.FC<ClassroomDisplayProps> = ({
     handlePointerUp,
     getItemStyle
   } = useClassroomDisplay(gridItems);
+
+  const hasContent = orderedItems.length > 0 || Boolean(activeQuestion && activeQuestion.trim().length > 0);
 
   return (
     <div
@@ -68,72 +74,93 @@ export const ClassroomDisplay: React.FC<ClassroomDisplayProps> = ({
             </button>
           </div>
         </div>
-      ) : orderedItems.length > 0 ? (
+      ) : hasContent ? (
         /* Multi-card Dynamic Grid View */
         <div className={styles.boardCard}>
           <div className={styles.boardBody}>
-            <div className={`${styles.boardGridContainer} ${isSingleItem ? styles.singleItemGrid : ''} ${isCompact ? styles.compactGrid : ''}`}>
-              {orderedItems.map((item, idx) => {
-                const itemStyle = getItemStyle(item.id);
-                const isFocused = idx === orderedItems.length - 1; // Most recent active item being discussed
+            {orderedItems.length > 0 ? (
+              <div className={`${styles.boardGridContainer} ${isSingleItem ? styles.singleItemGrid : ''} ${isCompact ? styles.compactGrid : ''}`}>
+                {orderedItems.map((item, idx) => {
+                  const itemStyle = getItemStyle(item.id);
+                  const isFocused = idx === orderedItems.length - 1; // Most recent active item being discussed
+                  const isMulti = orderedItems.length > 1;
 
-                return (
-                  <div
-                    key={item.id}
-                    className={`${styles.gridItemCard} ${styles.draggableCard} ${getSpanClass(item.gridSpan, styles)}`}
-                    style={itemStyle}
-                  >
-                    <div className={styles.cardActionHeader}>
-                      <div className={styles.cardHeaderActions}>
-                        <button
-                          className={styles.cardHeaderBtn}
-                          onClick={() => setActiveModalItem(item)}
-                          title="Inspect in full modal"
-                        >
-                          <Maximize2 size={13} />
-                        </button>
+                  return (
+                    <div
+                      key={item.id}
+                      className={`${styles.gridItemCard} ${styles.draggableCard} ${getSpanClass(item.gridSpan, styles)} ${
+                        isMulti && isFocused ? styles.focusedCard : isMulti ? styles.referenceCard : ''
+                      }`}
+                      style={itemStyle}
+                    >
+                      <div className={styles.cardActionHeader}>
+                        <div className={styles.cardHeaderLeft}>
+                          {isMulti && isFocused ? (
+                            <span className={styles.activeCardBadge}>
+                              {item.contentType === 'json_quiz' ? 'Interactive Quiz' : 'Active Focus'}
+                            </span>
+                          ) : isMulti ? (
+                            <span className={styles.referenceCardBadge}>Reference Note</span>
+                          ) : null}
+                        </div>
+                        <div className={styles.cardHeaderActions}>
+                          <button
+                            className={styles.cardHeaderBtn}
+                            onClick={() => setActiveModalItem(item)}
+                            title="Inspect in full modal"
+                          >
+                            <Maximize2 size={13} />
+                          </button>
+                        </div>
                       </div>
+
+                      {item.contentType === 'image' || /^\/(?:api\/v1\/|images\/)/i.test(item.content.trim()) || /^https?:\/\/[^\s)]+(\.(png|jpg|jpeg|webp|gif|svg|avif)|\/(images|uploads)\/)/i.test(item.content.trim()) ? (
+                        <div className={styles.imageCardWrapper}>
+                          <img
+                            src={resolveBoardImageUrl(item.content)}
+                            alt={item.title || 'Educational Image'}
+                            className={styles.boardImage}
+                            loading="lazy"
+                            onError={(e) => {
+                              (e.target as HTMLImageElement).classList.add(styles.imageHidden);
+                            }}
+                          />
+                          {item.title && <div className={styles.imageTitle}>{item.title}</div>}
+                          {item.description && <div className={styles.imageDescription}>{item.description}</div>}
+                        </div>
+                      ) : item.contentType === 'drawing' || item.contentType === 'graph' ? (
+                        <DrawingRenderer content={item.content} />
+                      ) : item.contentType === 'json_table' ? (
+                        <JsonTableRenderer content={item.content} />
+                      ) : item.contentType === 'json_chart' ? (
+                        <JsonChartRenderer content={item.content} />
+                      ) : item.contentType === 'json_quiz' ? (
+                        <JsonQuizRenderer jsonString={item.content} />
+                      ) : item.contentType === 'mermaid_diagram' ? (
+                        <MermaidRenderer content={item.content} />
+                      ) : item.contentType === 'simulation' ? (
+                        <div className={styles.simulationCardWrapper}>
+                          <SimulationRenderer content={item.content} mode="compact" />
+                        </div>
+                      ) : item.contentType === 'code_node' ? (
+                        <div className={styles.simulationCardWrapper}>
+                          <CodeNodeRenderer content={item.content} mode="compact" />
+                        </div>
+                      ) : (
+                        <GridItemTypewriter text={item.content} />
+                      )}
                     </div>
-
-                    {item.contentType === 'image' || /^\/(?:api\/v1\/|images\/)/i.test(item.content.trim()) || /^https?:\/\/[^\s)]+(\.(png|jpg|jpeg|webp|gif|svg|avif)|\/(images|uploads)\/)/i.test(item.content.trim()) ? (
-                      <div className={styles.imageCardWrapper}>
-                        <img
-                          src={resolveBoardImageUrl(item.content)}
-                          alt={item.title || 'Educational Image'}
-                          className={styles.boardImage}
-                          loading="lazy"
-                          onError={(e) => {
-                            (e.target as HTMLImageElement).classList.add(styles.imageHidden);
-                          }}
-                        />
-                        {item.title && <div className={styles.imageTitle}>{item.title}</div>}
-                        {item.description && <div className={styles.imageDescription}>{item.description}</div>}
-                      </div>
-                    ) : item.contentType === 'drawing' || item.contentType === 'graph' ? (
-                      <DrawingRenderer content={item.content} />
-                    ) : item.contentType === 'json_table' ? (
-                      <JsonTableRenderer content={item.content} />
-                    ) : item.contentType === 'json_chart' ? (
-                      <JsonChartRenderer content={item.content} />
-                    ) : item.contentType === 'json_quiz' ? (
-                      <JsonQuizRenderer jsonString={item.content} />
-                    ) : item.contentType === 'mermaid_diagram' ? (
-                      <MermaidRenderer content={item.content} />
-                    ) : item.contentType === 'simulation' ? (
-                      <div className={styles.simulationCardWrapper}>
-                        <SimulationRenderer content={item.content} mode="compact" />
-                      </div>
-                    ) : item.contentType === 'code_node' ? (
-                      <div className={styles.simulationCardWrapper}>
-                        <CodeNodeRenderer content={item.content} mode="compact" />
-                      </div>
-                    ) : (
-                      <GridItemTypewriter text={item.content} />
-                    )}
-                  </div>
-                );
-              })}
-            </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className={styles.emptyBoardState}>
+                <div className={styles.emptyBoardIcon}>
+                  <img src={appIcon.src} alt="Learny Labs" className={styles.emptyBoardLogo} />
+                </div>
+                <p className={styles.emptyBoardText}>Learny Labs Tutor is setting up lesson materials on the board...</p>
+              </div>
+            )}
           </div>
         </div>
       ) : null}

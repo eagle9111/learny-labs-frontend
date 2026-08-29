@@ -1,6 +1,6 @@
 .tableWrapper {
   width: 100%;
-  overflow-x: auto;
+  overflow: hidden;
   margin: 0;
   flex: 1;
 }
@@ -8,13 +8,15 @@
 .jsonTable {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.95rem;
+  font-size: 0.92rem;
   text-align: left;
+  table-layout: fixed;
+  word-break: break-word;
 }
 
 .jsonTable th,
 .jsonTable td {
-  padding: 12px 16px;
+  padding: 10px 12px;
   border: 1px solid #e5e7eb;
 }
 
@@ -30,6 +32,17 @@
 
 .jsonTable tbody tr:hover {
   background-color: #f3f4f6;
+}
+
+@media (max-width: 768px) {
+  .jsonTable {
+    font-size: 0.68rem;
+  }
+
+  .jsonTable th,
+  .jsonTable td {
+    padding: 5px 6px;
+  }
 }
 
 .errorMessage {

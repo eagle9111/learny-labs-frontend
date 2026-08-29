@@ -12,10 +12,10 @@ export const AuthGuard = ({ children }: { children: ReactNode }) => {
   const pathname = usePathname();
 
   // Public accessible routes for both guests and authenticated users
-  const PUBLIC_ACCESSIBLE_ROUTES = ['/privacy', '/terms'];
+  const PUBLIC_ACCESSIBLE_ROUTES = ['/', '/privacy', '/terms'];
   const isPublicAccessibleRoute = PUBLIC_ACCESSIBLE_ROUTES.includes(pathname);
 
-  // Guest-only routes that redirect authenticated users to dashboard
+  // Guest-only routes — always render immediately (login form handles post-auth redirect)
   const GUEST_ONLY_ROUTES = ['/login'];
   const isGuestOnlyRoute = GUEST_ONLY_ROUTES.includes(pathname);
 
@@ -23,11 +23,20 @@ export const AuthGuard = ({ children }: { children: ReactNode }) => {
   const isAdminRoute = pathname?.startsWith('/admin');
 
   useEffect(() => {
-    if (loading || isAdminRoute) return;
+    if (loading || isAdminRoute || isGuestOnlyRoute) return;
 
-    if (isGuestOnlyRoute && user) {
-      router.push('/');
-    } else if (!isGuestOnlyRoute && !isPublicAccessibleRoute && !user) {
+    // Redirect unauthenticated users from protected routes to /login on apex domain
+    if (!isPublicAccessibleRoute && !user) {
+      if (typeof window !== 'undefined') {
+        const hostname = window.location.hostname;
+        const port = window.location.port ? `:${window.location.port}` : '';
+        if (hostname.startsWith('workspace.')) {
+          const mainHost = hostname.replace(/^workspace\./, '');
+          const target = `${window.location.protocol}//${mainHost}${port}/login`;
+          window.location.href = target;
+          return;
+        }
+      }
       router.push('/login');
     }
   }, [user, loading, pathname, isGuestOnlyRoute, isPublicAccessibleRoute, isAdminRoute, router]);
@@ -36,16 +45,8 @@ export const AuthGuard = ({ children }: { children: ReactNode }) => {
     return <>{children}</>;
   }
 
-  // On guest-only routes like /login, render immediately without spinner unless redirecting an authenticated user
+  // On guest-only routes like /login, always render immediately
   if (isGuestOnlyRoute) {
-    if (user) {
-      return (
-        <div className={styles.container}>
-          <div className={styles.spinner}></div>
-          <div className={styles.text}>Redirecting to dashboard...</div>
-        </div>
-      );
-    }
     return <>{children}</>;
   }
 
@@ -61,3 +62,4 @@ export const AuthGuard = ({ children }: { children: ReactNode }) => {
 
   return <>{children}</>;
 };
+

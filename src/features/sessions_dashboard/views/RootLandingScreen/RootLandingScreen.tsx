@@ -1,7 +1,13 @@
 'use client';
 
 import React from 'react';
-import { Plus, BrainCircuit, ListChecks, ArrowRight, Presentation } from 'lucide-react';
+import {
+  BrainCircuit,
+  ListChecks,
+  Plus,
+  ArrowRight,
+  Presentation,
+} from 'lucide-react';
 import { useRootRedirect } from '../../hooks/useRootRedirect';
 import { ProjectTransitionLoader } from '@/core/shared/components/ProjectTransitionLoader/ProjectTransitionLoader';
 import { Navbar } from '@/core/shared/components/Navbar/Navbar';
@@ -30,7 +36,7 @@ export const RootLandingScreen: React.FC = () => {
             Learny Labs Workspace
           </h1>
           <p className={styles.mainSubtitle}>
-            Multimodal voice-guided tutoring, interactive blackboard notes, and curriculum-grounded assessment quizzes.
+            Your intelligent 1-on-1 study companion. Create a project to start interactive tutoring sessions, live blackboard proofs, and diagnostic quizzes.
           </p>
 
           {/* Primary CTA */}

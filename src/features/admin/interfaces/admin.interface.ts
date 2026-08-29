@@ -35,6 +35,7 @@ export interface AdminLoginResponse {
   message: string;
   user: AdminUser;
   access_token?: string;
+  refresh_token?: string | null;
   token_type?: string;
 }
 

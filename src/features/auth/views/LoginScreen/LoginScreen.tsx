@@ -2,13 +2,14 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { ArrowLeft } from 'lucide-react';
 import { GoogleOAuthWrapper } from '../../components/GoogleOAuthWrapper/GoogleOAuthWrapper';
 import { GoogleLoginForm } from '../../components/GoogleLoginForm/GoogleLoginForm';
 import { LoginForm } from '../../components/LoginForm/LoginForm';
 import { OrgRegistrationForm } from '../../components/OrgRegistrationForm/OrgRegistrationForm';
 import { ForgotPasswordForm } from '../../components/ForgotPasswordForm/ForgotPasswordForm';
-import { BrandFullLogo } from '../../components/BrandFullLogo/BrandFullLogo';
 import { useLoginScreen } from '../../hooks/useLoginScreen';
+import { useLandingNavigation } from '@/core/hooks/useLandingNavigation';
 import styles from './LoginScreen.module.css';
 
 export const LoginScreen: React.FC = () => {
@@ -18,6 +19,8 @@ export const LoginScreen: React.FC = () => {
     handleSuccess,
   } = useLoginScreen();
 
+  const { navigateToHome } = useLandingNavigation();
+
   const [orgLogoFile, setOrgLogoFile] = useState<File | null>(null);
 
   const isWide = authMode === 'org_register';
@@ -25,10 +28,23 @@ export const LoginScreen: React.FC = () => {
   return (
     <GoogleOAuthWrapper>
       <div className={styles.pageLayout}>
+        {/* Sleek Apple-Style Back Button */}
+        <a
+          href="/"
+          onClick={navigateToHome}
+          className={styles.backBtn}
+          aria-label="Back to home"
+          title="Back to home"
+        >
+          <ArrowLeft size={18} strokeWidth={2} />
+        </a>
+
         <main className={`${styles.mainStage} ${isWide ? styles.mainStageWide : ''}`}>
-          {/* Brand Logo */}
+          {/* Brand Wordmark Text */}
           <div className={styles.logoContainer}>
-            <BrandFullLogo />
+            <Link href="/" className={styles.brandWordmark}>
+              Learny Labs
+            </Link>
           </div>
 
           {/* Heading */}
@@ -53,7 +69,7 @@ export const LoginScreen: React.FC = () => {
           <div className={styles.formWrapper}>
             {authMode === 'login' && (
               <>
-                <GoogleLoginForm />
+                <GoogleLoginForm onSuccess={handleSuccess} />
 
                 <div className={styles.divider}>
                   <span className={styles.dividerText}>or continue with email</span>

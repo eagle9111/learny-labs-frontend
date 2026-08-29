@@ -127,8 +127,8 @@ export class AudioPlayerService {
     };
 
     source.start(this.nextStartTime);
-    // Add 120ms natural breathing cadence between sentences so words don't collide
-    this.nextStartTime += buffer.duration + 0.12;
+    // Add 200ms natural breathing cadence between sentences so words don't rush together
+    this.nextStartTime += buffer.duration + 0.20;
   }
 
   public stopAndClear(): void {

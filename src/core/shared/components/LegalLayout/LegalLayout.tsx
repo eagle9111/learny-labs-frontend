@@ -2,21 +2,14 @@
 
 import React, { ReactNode } from 'react';
 import Link from 'next/link';
+import { ArrowLeft } from 'lucide-react';
 import styles from './LegalLayout.module.css';
-
-interface TableOfContentItem {
-  id: string;
-  title: string;
-  badge?: string;
-}
 
 interface LegalLayoutProps {
   title: string;
   description: string;
   lastUpdated: string;
-  version: string;
   activeTab: 'privacy' | 'terms';
-  tableOfContents: TableOfContentItem[];
   children: ReactNode;
 }
 
@@ -24,113 +17,76 @@ export const LegalLayout: React.FC<LegalLayoutProps> = ({
   title,
   description,
   lastUpdated,
-  version,
   activeTab,
-  tableOfContents,
   children,
 }) => {
   return (
     <div className={styles.pageWrapper}>
-      {/* Navigation Header */}
-      <header className={styles.header}>
-        <div className={styles.headerInner}>
-          <div className={styles.brandGroup}>
-            <Link href="/" className={styles.brandLogo}>
-              Learny Labs
-            </Link>
-            <span className={styles.brandBadge}>Legal Center</span>
-          </div>
+      {/* 1. Apple-Style Minimal Sticky Navbar */}
+      <header className={styles.navHeader}>
+        <div className={styles.navInner}>
+          <Link href="/" className={styles.backHomeBtn}>
+            <ArrowLeft size={16} />
+            <span>Learny Labs</span>
+          </Link>
 
-          <nav className={styles.navTabs} aria-label="Legal Documents">
+          <nav className={styles.tabToggle} aria-label="Legal document switcher">
             <Link
               href="/privacy"
-              className={`${styles.navTab} ${activeTab === 'privacy' ? styles.navTabActive : ''}`}
+              className={`${styles.tabBtn} ${
+                activeTab === 'privacy' ? styles.tabBtnActive : ''
+              }`}
             >
               Privacy Policy
             </Link>
             <Link
               href="/terms"
-              className={`${styles.navTab} ${activeTab === 'terms' ? styles.navTabActive : ''}`}
+              className={`${styles.tabBtn} ${
+                activeTab === 'terms' ? styles.tabBtnActive : ''
+              }`}
             >
-              Terms of Service
+              Terms of Use
             </Link>
           </nav>
         </div>
       </header>
 
-      {/* Hero Banner */}
-      <section className={styles.heroBanner}>
-        <div className={styles.heroContent}>
-          <div className={styles.metaBadge}>
-            <span className={styles.metaDot}></span>
-            Official Compliance & Legal Standards
-          </div>
-          <h1 className={styles.heroTitle}>{title}</h1>
-          <p className={styles.heroSubtitle}>{description}</p>
-
-          <div className={styles.heroMetaBar}>
-            <div className={styles.metaItem}>
-              <span>Last Revised:</span>
-              <strong>{lastUpdated}</strong>
-            </div>
-            <div className={styles.metaItem}>
-              <span>Document Version:</span>
-              <strong>{version}</strong>
-            </div>
-            <div className={styles.metaItem}>
-              <span>Jurisdiction:</span>
-              <strong>Global / United States</strong>
-            </div>
+      {/* 2. Apple-Style Single Scrolling Document Container */}
+      <main className={styles.documentContainer}>
+        {/* Document Header */}
+        <div className={styles.documentHeader}>
+          <span className={styles.documentKicker}>Legal Document</span>
+          <h1 className={styles.documentTitle}>{title}</h1>
+          <p className={styles.documentDescription}>{description}</p>
+          <div className={styles.metaRow}>
+            <span>Last Updated: {lastUpdated}</span>
+            <span>•</span>
+            <span>Global Terms &amp; Compliance</span>
           </div>
         </div>
-      </section>
 
-      {/* Main Content Area with Sticky Sidebar */}
-      <div className={styles.mainContainer}>
-        {/* Table of Contents Sidebar */}
-        <aside className={styles.sidebar}>
-          <div className={styles.sidebarSticky}>
-            <h3 className={styles.tocTitle}>Table of Contents</h3>
-            <ul className={styles.tocList}>
-              {tableOfContents.map((item) => (
-                <li key={item.id}>
-                  <a href={`#${item.id}`} className={styles.tocLink}>
-                    <span>{item.title}</span>
-                    {item.badge && (
-                      <span className={styles.tocBadge}>{item.badge}</span>
-                    )}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </aside>
+        <hr className={styles.headerDivider} />
 
-        {/* Rendered Document Body */}
-        <main className={styles.documentBody}>
+        {/* Document Content */}
+        <article className={styles.documentContent}>
           {children}
-        </main>
-      </div>
+        </article>
+      </main>
 
-      {/* Footer */}
+      {/* 3. Apple-Style Minimal Footer */}
       <footer className={styles.footer}>
         <div className={styles.footerInner}>
           <div className={styles.footerLinks}>
-            <Link href="/privacy" className={styles.footerLink}>
-              Privacy Policy
-            </Link>
-            <Link href="/terms" className={styles.footerLink}>
-              Terms of Service
-            </Link>
-            <Link href="/login" className={styles.footerLink}>
-              Account Portal
-            </Link>
-            <a href="mailto:privacy@learnylabs.com" className={styles.footerLink}>
-              Contact Legal
-            </a>
+            <Link href="/" className={styles.footerLink}>Home</Link>
+            <span className={styles.footerDot}>/</span>
+            <Link href="/privacy" className={styles.footerLink}>Privacy Policy</Link>
+            <span className={styles.footerDot}>/</span>
+            <Link href="/terms" className={styles.footerLink}>Terms of Use</Link>
+            <span className={styles.footerDot}>/</span>
+            <Link href="/login" className={styles.footerLink}>Sign In</Link>
           </div>
-          <p className={styles.footerCopyright}>
-            &copy; {new Date().getFullYear()} Learny Labs Inc. All rights reserved. Built for secure, AI-powered education.
+          <p className={styles.copyrightText}>
+            Copyright &copy; {new Date().getFullYear()} Learny Labs Inc. All rights reserved.
           </p>
         </div>
       </footer>

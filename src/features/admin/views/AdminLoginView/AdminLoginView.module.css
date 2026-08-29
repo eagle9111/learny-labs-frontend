@@ -29,6 +29,14 @@
   margin-bottom: 1.5rem;
 }
 
+.brandText {
+  font-family: var(--font-family-display, var(--font-plus-jakarta), sans-serif);
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: #09090b;
+}
+
 .headingSection {
   width: 100%;
   text-align: center;

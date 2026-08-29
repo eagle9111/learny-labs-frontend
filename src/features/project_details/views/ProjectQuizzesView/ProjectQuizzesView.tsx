@@ -46,22 +46,34 @@ export const ProjectQuizzesView: React.FC = () => {
               <ListChecks size={18} />
             </div>
             <div className={globalStyles.mediaHeaderMeta}>
-              <h3 className={globalStyles.mediaHeaderHeading}>MCQ Quizzes</h3>
+              <h3 className={globalStyles.mediaHeaderHeading}>MCQ Practice Quizzes</h3>
               <span className={globalStyles.mediaHeaderSubtext}>
-                Formative practice assessments and AI-grounded quizzes across your learning workspace
+                Formative assessments and AI-grounded quizzes for {project.name}
               </span>
             </div>
           </div>
 
-          <button
-            type="button"
-            className={styles.profilerHeaderBtn}
-            onClick={() => setIsProfilerModalOpen(true)}
-            title="View student performance analytics and score breakdown"
-          >
-            <BarChart3 size={15} />
-            <span>Performance Profiler</span>
-          </button>
+          <div className={styles.headerControls}>
+            <button
+              type="button"
+              className={styles.profilerHeaderBtn}
+              onClick={() => setIsProfilerModalOpen(true)}
+              aria-label="View performance analytics"
+            >
+              <BarChart3 size={15} />
+              <span>Performance Profiler</span>
+            </button>
+            {quizzes.length > 0 && (
+              <button
+                type="button"
+                className={styles.createHeaderBtn}
+                onClick={openCreateModal}
+              >
+                <Plus size={15} />
+                <span>New Quiz</span>
+              </button>
+            )}
+          </div>
         </div>
 
         {/* Content Body Area */}
@@ -73,11 +85,24 @@ export const ProjectQuizzesView: React.FC = () => {
             </div>
           ) : quizzes.length === 0 ? (
             <div className={styles.emptyContainer}>
-            
+              <div className={styles.emptyIconBadge}>
+                <ListChecks size={30} />
+              </div>
               <h3 className={styles.emptyTitle}>No MCQ Quizzes Created Yet</h3>
               <p className={styles.emptyDescription}>
                 Generate interactive multiple-choice practice assessments grounded in your tutoring sessions and study materials.
               </p>
+
+              <div className={styles.featurePillsRow}>
+                <span className={styles.featurePill}>
+                  <Sparkles size={12} />
+                  <span>AI-Grounded Questions</span>
+                </span>
+                <span className={styles.featurePill}>
+                  <BarChart3 size={12} />
+                  <span>Instant Analytics</span>
+                </span>
+              </div>
 
               <div className={styles.emptyActionsRow}>
                 <button
@@ -85,7 +110,7 @@ export const ProjectQuizzesView: React.FC = () => {
                   className={styles.emptyActionBtnPrimary}
                   onClick={openCreateModal}
                 >
-                  <Plus size={15} />
+                  <Plus size={16} />
                   <span>Create First MCQ Quiz</span>
                 </button>
               </div>

@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { CredentialResponse } from '@react-oauth/google';
 import { authService } from '../services/auth.service';
-import { useAuthStore } from '@/core/store/authStore';
 import { showAlert } from '@/core/shared/alert';
 import { extractErrorMessage } from '@/core/utils/errorUtils';
 
@@ -11,8 +10,11 @@ export interface BlockedState {
   isStudent?: boolean;
 }
 
-export const useLogin = () => {
-  const refreshUser = useAuthStore((state) => state.fetchUser);
+interface UseLoginOptions {
+  onSuccess: (data?: import('../interfaces/auth.interface').LoginResponse) => void;
+}
+
+export const useLogin = ({ onSuccess }: UseLoginOptions) => {
   const [blockedState, setBlockedState] = useState<BlockedState | null>(null);
 
   const processSuccessfulLogin = async (credentialResponse: CredentialResponse) => {
@@ -21,14 +23,8 @@ export const useLogin = () => {
       const token = credentialResponse.credential;
       if (!token) throw new Error('No Google credential received.');
       
-      await authService.loginWithGoogle(token);
-      
-      // Set the client-side logged_in cookie so the AuthProvider knows to fetch the user
-      if (typeof document !== 'undefined') {
-        document.cookie = "logged_in=true; path=/; max-age=" + (30 * 24 * 60 * 60) + "; SameSite=Lax; Secure";
-      }
-      
-      await refreshUser();
+      const res = await authService.loginWithGoogle(token);
+      onSuccess(res);
     } catch (error: unknown) {
       const errorObj = error as { response?: { status?: number } };
       const status = errorObj?.response?.status;
@@ -55,3 +51,4 @@ export const useLogin = () => {
     blockedState,
   };
 };
+

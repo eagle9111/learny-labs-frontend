@@ -2,11 +2,15 @@ import { create } from 'zustand';
 import { User } from '@/features/auth/interfaces/auth.interface';
 import { authService } from '@/features/auth/services/auth.service';
 import { useProjectStore } from '@/core/store/projectStore';
+import { clearCookie } from '@/core/utils/cookieUtils';
+
+import { userTokenStorage } from '@/core/utils/tokenStorage';
 
 interface AuthState {
   user: User | null;
   loading: boolean;
   fetchUser: () => Promise<void>;
+  syncSession: (refreshToken: string) => Promise<void>;
   logoutUser: () => Promise<void>;
   setUser: (user: User | null) => void;
 }
@@ -17,20 +21,31 @@ export const useAuthStore = create<AuthState>((set) => ({
 
   setUser: (user) => set({ user }),
 
-  fetchUser: async () => {
-    // If the non-HttpOnly logged_in cookie isn't present, we know there are no valid tokens
-    // so we skip the unnecessary API call completely.
-    if (typeof document !== 'undefined' && !document.cookie.includes('logged_in=true')) {
+  syncSession: async (refreshToken: string) => {
+    try {
+      set({ loading: true });
+      const data = await authService.syncSession(refreshToken);
+      if (data.access_token) {
+        userTokenStorage.set(data.access_token, data.refresh_token || refreshToken);
+      }
+      set({ user: data.user, loading: false });
+    } catch (error) {
+      userTokenStorage.remove();
+      clearCookie('logged_in');
       useProjectStore.getState().resetProjectState();
-      set({ loading: false, user: null });
-      return;
+      set({ user: null, loading: false });
     }
+  },
 
+  fetchUser: async () => {
     try {
       set({ loading: true });
       const data = await authService.getCurrentUser();
       set({ user: data, loading: false });
     } catch (error) {
+      console.warn(`[AUTH STORE DEBUG] fetchUser failed:`, error);
+      // Clear the logged_in cookie so AuthInitializer won't retry on next render
+      clearCookie('logged_in');
       useProjectStore.getState().resetProjectState();
       set({ user: null, loading: false });
     }
@@ -42,10 +57,9 @@ export const useAuthStore = create<AuthState>((set) => ({
     } catch (error) {
       console.error('Logout failed', error);
     } finally {
-      // Clear client-side cookie
-      if (typeof document !== 'undefined') {
-        document.cookie = "logged_in=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax; Secure";
-      }
+      // Clear client-side cookie and local token storage
+      userTokenStorage.remove();
+      clearCookie('logged_in');
       useProjectStore.getState().resetProjectState();
       set({ user: null });
     }

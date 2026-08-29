@@ -12,6 +12,36 @@
   padding: 3rem 1.5rem 2rem 1.5rem;
 }
 
+.backBtn {
+  position: absolute;
+  top: 1.5rem;
+  left: 1.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: #1d1d1f;
+  background-color: #f5f5f7;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  text-decoration: none;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: 10;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+}
+
+.backBtn:hover {
+  background-color: #e5e5e7;
+  color: #1d1d1f;
+  transform: scale(1.06);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.backBtn:active {
+  transform: scale(0.95);
+}
+
 /* Main Content Stage (Linear / Stripe style compact) */
 .mainStage {
   flex: 1;
@@ -30,13 +60,27 @@
   max-width: 460px;
 }
 
-/* Brand Logo */
+/* Brand Wordmark */
 .logoContainer {
   display: flex;
   justify-content: center;
   align-items: center;
   width: 100%;
-  margin-bottom: 1.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.brandWordmark {
+  font-family: var(--font-fraunces), var(--font-family-serif), Georgia, serif;
+  font-size: 1.85rem;
+  font-weight: 700;
+  color: #1d1d1f;
+  letter-spacing: -0.035em;
+  text-decoration: none;
+  transition: opacity 0.2s ease;
+}
+
+.brandWordmark:hover {
+  opacity: 0.75;
 }
 
 /* Header Section */

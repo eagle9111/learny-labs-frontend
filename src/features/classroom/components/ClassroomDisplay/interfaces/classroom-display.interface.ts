@@ -8,6 +8,8 @@ export interface ClassroomDisplayProps {
   isPaused?: boolean;
   isCompleted?: boolean;
   gridItems?: BoardGridItem[];
+  activeQuestion?: string | null;
+  isAiSpeaking?: boolean;
   idleWarningTime?: number | null;
   onResume?: () => void;
   onStayActive?: () => void;

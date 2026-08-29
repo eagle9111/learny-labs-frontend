@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { AdminUser } from '@/features/admin/interfaces/admin.interface';
 import { adminAuthService } from '@/features/admin/services/adminAuth.service';
 import { adminTokenStorage } from '@/core/apis/adminAuth.api';
+import { clearCookie } from '@/core/utils/cookieUtils';
 
 interface AdminAuthState {
   adminUser: AdminUser | null;
@@ -45,12 +46,8 @@ export const useAdminAuthStore = create<AdminAuthState>((set) => ({
       console.error('Admin logout failed', err);
     } finally {
       adminTokenStorage.remove();
-      if (typeof document !== 'undefined') {
-        document.cookie =
-          'admin_logged_in=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax; Secure';
-        document.cookie =
-          'logged_in=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax; Secure';
-      }
+      clearCookie('admin_logged_in');
+      clearCookie('logged_in');
       set({ adminUser: null, loading: false });
 
       const isSubdomain =

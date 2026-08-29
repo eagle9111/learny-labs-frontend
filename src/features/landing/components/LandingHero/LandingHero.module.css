@@ -1,0 +1,728 @@
+.heroSection {
+  position: relative;
+  width: 100%;
+  padding: 7.75rem 0 0 0;
+  display: flex;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.heroContainer {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+/* Hero Top Content Header Container */
+.heroHeader {
+  position: relative;
+  width: 100%;
+  max-width: 1480px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-sizing: border-box;
+  padding: 0 1.5rem;
+}
+
+.heroCenterContent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 900px;
+  width: 100%;
+  position: relative;
+  z-index: 2;
+}
+
+/* Floating Tilted 1:1 Side Image Cards */
+.heroSideCard {
+  position: absolute;
+  z-index: 3;
+  width: clamp(190px, 14.5vw, 240px);
+  aspect-ratio: 1 / 1;
+  background: #ffffff;
+  padding: 8px;
+  border-radius: 24px;
+  border: 1px solid rgba(226, 232, 240, 0.85);
+  box-shadow: 
+    0 28px 50px -12px rgba(15, 23, 42, 0.2),
+    0 12px 28px -8px rgba(15, 23, 42, 0.1);
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease;
+  user-select: none;
+  pointer-events: auto;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+}
+
+.heroSideCardLeft {
+  left: clamp(0.75rem, 3.5vw, 3.5rem);
+  top: clamp(5rem, 9.5vw, 8.5rem);
+  transform: rotate(-2.5deg) translateY(-6px);
+  animation: floatLeftCard 6s ease-in-out infinite;
+}
+
+.heroSideCardRight {
+  right: clamp(0.75rem, 3.5vw, 3.5rem);
+  top: clamp(7.5rem, 13.5vw, 12.5rem);
+  transform: rotate(2.5deg) translateY(-6px);
+  animation: floatRightCard 6.5s ease-in-out infinite 0.5s;
+}
+
+.heroSideCardLeft:hover {
+  animation-play-state: paused;
+  transform: rotate(-0.5deg) scale(1.04) translateY(-12px);
+  box-shadow: 
+    0 34px 64px -14px rgba(15, 23, 42, 0.25),
+    0 16px 32px -8px rgba(15, 23, 42, 0.12);
+}
+
+.heroSideCardRight:hover {
+  animation-play-state: paused;
+  transform: rotate(0.5deg) scale(1.04) translateY(-12px);
+  box-shadow: 
+    0 34px 64px -14px rgba(15, 23, 42, 0.25),
+    0 16px 32px -8px rgba(15, 23, 42, 0.12);
+}
+
+.imageCardWrapper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #f8fafc;
+}
+
+.sideCardImg {
+  object-fit: cover;
+  object-position: center;
+  transform: scale(1.08);
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.heroSideCard:hover .sideCardImg {
+  transform: scale(1.13);
+}
+
+@keyframes floatLeftCard {
+  0%, 100% {
+    transform: rotate(-2.5deg) translateY(-6px);
+  }
+  50% {
+    transform: rotate(-1.5deg) translateY(-13px);
+  }
+}
+
+@keyframes floatRightCard {
+  0%, 100% {
+    transform: rotate(2.5deg) translateY(-6px);
+  }
+  50% {
+    transform: rotate(1.5deg) translateY(-13px);
+  }
+}
+
+/* Title Wrap: First Screen Centered */
+.titleWrap {
+  margin-top: 1rem;
+  margin-bottom: 1.75rem;
+  padding: 0 1.5rem;
+  max-width: 1160px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.heroHeadline {
+  font-family: var(--font-fraunces), var(--font-family-serif), Georgia, serif;
+  font-size: clamp(2.8rem, 5.5vw, 4.5rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  color: #1d1d1f;
+  margin: 0 0 1.25rem 0;
+  max-width: 960px;
+}
+
+.headlineSub {
+  color: #1d1d1f;
+  font-weight: 450;
+}
+
+.heroSubtitle {
+  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+  font-size: 1.18rem;
+  line-height: 1.55;
+  color: #6e6e73;
+  max-width: 640px;
+  margin: 0 auto;
+  font-weight: 400;
+}
+
+/* Single CTA Button Wrap */
+.ctaWrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 3.5rem;
+  padding: 0 1.5rem;
+}
+
+.primaryPillBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.88rem 2rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #ffffff;
+  background: #1d1d1f;
+  border: 1px solid #1d1d1f;
+  border-radius: 9999px;
+  text-decoration: none;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.primaryPillBtn:hover {
+  background: #2d2d30;
+  border-color: #2d2d30;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
+.primaryPillBtn:active {
+  transform: scale(0.98);
+}
+
+.btnArrow {
+  transition: transform 0.2s ease;
+}
+
+.primaryPillBtn:hover .btnArrow {
+  transform: translateX(3px);
+}
+
+/* Scroll Animation Track */
+.showcaseTrack {
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  margin: 0 auto;
+}
+
+/* Sticky Viewport Container: Always Centers Board in Viewport with Zero Cropping */
+.stickyViewport {
+  position: sticky;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  box-sizing: border-box;
+}
+
+.showcaseInteractiveStage {
+  position: relative;
+  width: calc(100vw - 2.5rem);
+  max-width: 1560px;
+  height: calc(100vh - 2.5rem);
+  max-height: 940px;
+  min-height: 560px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+  cursor: none;
+  box-sizing: border-box;
+}
+
+/* Antigravity-Style Smooth Lerp Custom Cursor Pill */
+.customCursor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 80;
+  will-change: transform;
+  transform: translate3d(-50%, -50%, 0);
+  transition: opacity 0.15s ease;
+}
+
+.cursorPill {
+  color: #000000;
+  padding: 13px 24px 13px 18px;
+  border-radius: 999px;
+  align-items: center;
+  gap: 9px;
+  white-space: nowrap;
+  background: #ffffff;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.16), 0 0 0 1px rgba(0, 0, 0, 0.05);
+  display: flex;
+  font-family: 'Google Sans Flex', var(--font-inter), system-ui, sans-serif;
+  font-weight: 500;
+  font-size: 15px;
+  letter-spacing: -0.01em;
+  user-select: none;
+}
+
+.playIconFilled {
+  fill: #000000;
+  color: #000000;
+  margin-top: 1px;
+}
+
+.boardWindow {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  background: #ffffff;
+  border-radius: 20px;
+  border: 1px solid #e2e8f0;
+  overflow: hidden;
+  transform-origin: center center;
+  will-change: transform, border-radius;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.06);
+}
+
+/* Classroom Topbar */
+.boardTopbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.95rem 1.75rem;
+  background: #ffffff;
+  border-bottom: 1px solid #e5e7eb;
+  font-size: 0.84rem;
+  flex-shrink: 0;
+}
+
+.topbarLeft {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.boardLogo {
+  border-radius: 4px;
+}
+
+.boardBrandName {
+  font-weight: 700;
+  color: #111827;
+  font-size: 0.9rem;
+}
+
+.sessionBreadcrumb {
+  color: #6b7280;
+  font-size: 0.82rem;
+  font-weight: 500;
+  margin-left: 0.35rem;
+}
+
+.topbarRight {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.latencyBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.18rem 0.6rem;
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(16, 185, 129, 0.25);
+  border-radius: 999px;
+  color: #059669;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.latencyDot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #10b981;
+}
+
+.timerBadge {
+  color: #6b7280;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+/* Canvas Area: Flex Fill to Occupy Full Height with Seamless Coordinate Grid */
+.boardCanvas {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background-color: #fafbfc;
+  background-image: 
+    linear-gradient(to right, rgba(226, 232, 240, 0.65) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(226, 232, 240, 0.65) 1px, transparent 1px);
+  background-size: 26px 26px;
+  padding: 1.75rem 2.25rem 5.5rem 2.25rem;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 2rem;
+  align-items: stretch;
+  text-align: left;
+}
+
+/* Central White Chalkboard Card */
+.blackboardCard {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 1.75rem 2rem;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-height: 100%;
+  overflow: hidden;
+  box-sizing: border-box;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.contentFading {
+  opacity: 0.15;
+  transform: translateY(3px);
+}
+
+.cardHeaderAction {
+  position: absolute;
+  top: 1rem;
+  right: 1.25rem;
+  color: #94a3b8;
+}
+
+.cardMainHeading {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.35;
+  margin: 0 0 1.25rem 0;
+  letter-spacing: -0.01em;
+  flex-shrink: 0;
+}
+
+/* Renderer Wrapper */
+.classroomRendererWrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.classroomRendererWrap :global(.simulationContainer),
+.classroomRendererWrap :global(.containerCompact) {
+  max-height: 100%;
+  height: 100%;
+}
+
+/* Right Side: Live Transcripts Panel */
+.transcriptsPanel {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-height: 100%;
+  overflow: hidden;
+  box-sizing: border-box;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.transcriptsHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.85rem 1.25rem;
+  border-bottom: 1px solid #f1f5f9;
+  flex-shrink: 0;
+}
+
+.transcriptsTitleWrap {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.clearBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  background: transparent;
+  border: none;
+  color: #ef4444;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0.2rem 0.45rem;
+  border-radius: 4px;
+}
+
+.clearBtn:hover {
+  background: #fee2e2;
+}
+
+.chatMessageArea {
+  flex: 1;
+  min-height: 0;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  background: #ffffff;
+  overflow-y: auto;
+}
+
+.aiTutorMsgRow {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+}
+
+.tutorAvatarMini {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #0f172a;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.msgBubbleWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.msgSenderMeta {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #94a3b8;
+}
+
+.msgBubble {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 0.95rem 1.1rem;
+  font-size: 0.84rem;
+  line-height: 1.6;
+  color: #1e293b;
+}
+
+.chatInputWrap {
+  display: flex;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  border-top: 1px solid #f1f5f9;
+  background: #ffffff;
+  gap: 0.6rem;
+  flex-shrink: 0;
+}
+
+.fakeInput {
+  flex: 1;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 0.45rem 0.75rem;
+  font-size: 0.78rem;
+  color: #94a3b8;
+  outline: none;
+  background: #f8fafc;
+}
+
+.fakeSendBtn {
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  background: #0f172a;
+  color: #ffffff;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+/* Floating Bottom Voice Control Dock */
+.bottomDockContainer {
+  position: absolute;
+  bottom: 1.25rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  z-index: 20;
+}
+
+.dockBar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.7rem;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+}
+
+.dockMicBtn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #0f172a;
+  color: #ffffff;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.dockBtn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: transparent;
+  color: #475569;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.dockBtn:hover {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.dockBtnActive {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #0f172a;
+  color: #ffffff;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.dockEndCallBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.45rem 0.95rem;
+  background: #ef4444;
+  color: #ffffff;
+  border: none;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  margin-left: 0.35rem;
+}
+
+/* Responsive */
+@media (max-width: 1280px) {
+  .heroSideCard {
+    width: clamp(150px, 13vw, 190px);
+  }
+
+  .heroSideCardLeft {
+    left: 1rem;
+  }
+
+  .heroSideCardRight {
+    right: 1rem;
+  }
+}
+
+@media (max-width: 1080px) {
+  /* Hide side cards on smaller laptop/tablet so headline has plenty of breathing room */
+  .heroSideCard {
+    display: none;
+  }
+}
+
+@media (max-width: 1024px) {
+  .showcaseInteractiveStage {
+    width: calc(100vw - 1rem);
+  }
+
+  .boardCanvas {
+    grid-template-columns: 1fr;
+    height: auto;
+    min-height: 680px;
+    max-height: none;
+    padding: 1.5rem 1.25rem 6rem 1.25rem;
+    gap: 1.5rem;
+  }
+
+  .blackboardCard,
+  .transcriptsPanel {
+    height: 340px;
+    max-height: 340px;
+  }
+}
+
+@media (max-width: 768px) {
+  .heroSection {
+    padding: 5.5rem 0 3rem 0;
+  }
+
+  .heroHeadline {
+    font-size: 2.75rem;
+    line-height: 1.12;
+  }
+
+  .titleWrap {
+    margin-bottom: 1.5rem;
+  }
+
+  .ctaWrap {
+    margin-bottom: 1rem;
+  }
+
+  .primaryPillBtn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  /* Completely hidden on mobile — Desktop / PC only */
+  .showcaseTrack {
+    display: none !important;
+  }
+}
+

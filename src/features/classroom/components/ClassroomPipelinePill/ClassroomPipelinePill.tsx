@@ -1,7 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
-import { Sparkles, Brain, Cpu, Search, Image as ImageIcon, FileText, Layers, CheckCircle2 } from 'lucide-react';
+import React, { useEffect, useState, useRef } from 'react';
 import { classroomService, PipelineLogData } from '../../services/classroom.service';
 import { AIState } from '../../interfaces/classroom.interface';
 import appIcon from '@/assets/logo/learny_labs_icon.png';
@@ -10,9 +9,8 @@ import styles from './ClassroomPipelinePill.module.css';
 
 export const ClassroomPipelinePill: React.FC = () => {
   const [pipelineData, setPipelineData] = useState<PipelineLogData | null>(null);
-  const [isVisible, setIsVisible] = useState<boolean>(false);
   const [aiState, setAiState] = useState<AIState>(AIState.LISTENING);
-  const aiStateRef = React.useRef<AIState>(AIState.LISTENING);
+  const aiStateRef = useRef<AIState>(AIState.LISTENING);
 
   useEffect(() => {
     aiStateRef.current = aiState;
@@ -21,24 +19,16 @@ export const ClassroomPipelinePill: React.FC = () => {
   useEffect(() => {
     const unsubLog = classroomService.subscribePipelineLog((data) => {
       if (data.step === 'turn_complete' || data.step === 'pipeline_end') {
-        setIsVisible(false);
         setPipelineData(null);
-      } else if (aiStateRef.current !== AIState.SPEAKING && aiStateRef.current !== AIState.LISTENING) {
+      } else {
         setPipelineData(data);
-        setIsVisible(true);
-      } else if (data.step === 'pipeline_start' || data.step === 'thinking') {
-        setPipelineData(data);
-        setIsVisible(true);
       }
     });
 
     const unsubState = classroomService.subscribeState((newState) => {
       setAiState(newState);
       aiStateRef.current = newState;
-      if (newState === AIState.THINKING) {
-        setIsVisible(true);
-      } else if (newState === AIState.SPEAKING || newState === AIState.LISTENING) {
-        setIsVisible(false);
+      if (newState !== AIState.THINKING) {
         setPipelineData(null);
       }
     });
@@ -49,10 +39,10 @@ export const ClassroomPipelinePill: React.FC = () => {
     };
   }, []);
 
-  const showLoader = isVisible || aiState === AIState.THINKING;
-  if (!showLoader) return null;
+  const isThinking = aiState === AIState.THINKING || (pipelineData !== null && pipelineData.iconType !== 'complete');
+  if (!isThinking) return null;
 
-  const currentLabel = pipelineData?.label || 'Thinking...';
+  const currentLabel = pipelineData?.label || 'Learny Labs Tutor is thinking...';
 
   return (
     <div className={`${transcriptStyles.messageRow} ${transcriptStyles.aiRow} ${styles.loaderWrapper} ${styles.visible}`}>
@@ -61,7 +51,7 @@ export const ClassroomPipelinePill: React.FC = () => {
       </div>
       <div className={transcriptStyles.messageBubble}>
         <div className={transcriptStyles.senderName}>
-          AI Tutor
+          Learny Labs Tutor
         </div>
         <div className={`${transcriptStyles.messageText} ${styles.typingBubble}`}>
           <div className={styles.typingIndicator}>

@@ -6,20 +6,29 @@ import {
 } from '@/features/admin/interfaces/admin.interface';
 
 const ADMIN_TOKEN_KEY = 'learny_admin_token';
+const ADMIN_REFRESH_TOKEN_KEY = 'learny_admin_refresh_token';
 
 export const adminTokenStorage = {
   get: (): string | null => {
     if (typeof window === 'undefined') return null;
     return localStorage.getItem(ADMIN_TOKEN_KEY);
   },
-  set: (token: string): void => {
+  getRefreshToken: (): string | null => {
+    if (typeof window === 'undefined') return null;
+    return localStorage.getItem(ADMIN_REFRESH_TOKEN_KEY);
+  },
+  set: (token: string, refreshToken?: string | null): void => {
     if (typeof window !== 'undefined') {
       localStorage.setItem(ADMIN_TOKEN_KEY, token);
+      if (refreshToken) {
+        localStorage.setItem(ADMIN_REFRESH_TOKEN_KEY, refreshToken);
+      }
     }
   },
   remove: (): void => {
     if (typeof window !== 'undefined') {
       localStorage.removeItem(ADMIN_TOKEN_KEY);
+      localStorage.removeItem(ADMIN_REFRESH_TOKEN_KEY);
     }
   },
 };
@@ -28,7 +37,7 @@ export const adminAuthApi = {
   login: async (credentials: AdminLoginRequest): Promise<AdminLoginResponse> => {
     const res = await postRequest<AdminLoginResponse>('/admin/auth/login', credentials);
     if (res.access_token) {
-      adminTokenStorage.set(res.access_token);
+      adminTokenStorage.set(res.access_token, res.refresh_token);
     }
     return res;
   },

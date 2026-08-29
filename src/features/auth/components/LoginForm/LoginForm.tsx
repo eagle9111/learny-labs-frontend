@@ -6,8 +6,10 @@ import styles from '../AuthForms.module.css';
 import { useUnifiedLogin } from '../../hooks/useUnifiedLogin';
 import { AuthBlockedNotice } from '../AuthBlockedNotice/AuthBlockedNotice';
 
+import { LoginResponse } from '../../interfaces/auth.interface';
+
 interface LoginFormProps {
-  onSuccess: () => void;
+  onSuccess: (data?: LoginResponse) => void;
   onForgotPassword?: () => void;
 }
 
@@ -55,6 +57,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onSuccess, onForgotPasswor
           placeholder="student@example.com or org@learny-labs.com"
           required
           autoFocus
+          autoComplete="email"
         />
       </div>
 
@@ -80,6 +83,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onSuccess, onForgotPasswor
             className={`${styles.input} ${styles.passwordInput}`}
             placeholder="••••••••"
             required
+            autoComplete="current-password"
           />
           <button
             type="button"

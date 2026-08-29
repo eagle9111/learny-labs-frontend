@@ -288,3 +288,24 @@
   border: none;
   background: #ffffff;
 }
+
+@media (max-width: 640px) {
+  .container {
+    min-height: 220px;
+  }
+  .lineNumbersGutter {
+    width: 28px;
+    padding: 6px 4px;
+    font-size: 10px;
+    line-height: 16px;
+  }
+  .lineNumberItem {
+    height: 16px;
+    line-height: 16px;
+  }
+  .codeTextarea {
+    font-size: 10.5px;
+    line-height: 16px;
+    padding: 6px 8px;
+  }
+}

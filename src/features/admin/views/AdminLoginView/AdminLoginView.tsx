@@ -2,7 +2,6 @@
 
 import React from 'react';
 import { Eye, EyeOff, AlertCircle } from 'lucide-react';
-import { BrandFullLogo } from '@/features/auth/components/BrandFullLogo/BrandFullLogo';
 import { useAdminLogin } from '../../hooks/useAdminLogin';
 import styles from './AdminLoginView.module.css';
 
@@ -23,7 +22,7 @@ export const AdminLoginView: React.FC = () => {
     <div className={styles.pageLayout}>
       <main className={styles.mainStage}>
         <div className={styles.logoContainer}>
-          <BrandFullLogo />
+          <span className={styles.brandText}>Learny Labs</span>
         </div>
 
         <div className={styles.headingSection}>

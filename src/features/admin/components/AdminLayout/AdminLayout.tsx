@@ -4,6 +4,7 @@ import React, { ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
 import { useAdminAuthStore } from '../../store/adminAuthStore';
 import { useAdminLayout } from '../../hooks/useAdminLayout';
+import { useAdminProactiveTokenRefresh } from '../../hooks/useAdminProactiveTokenRefresh';
 import { AdminSidebar } from './AdminSidebar';
 import { AdminHeader } from './AdminHeader';
 import styles from './AdminLayout.module.css';
@@ -17,6 +18,9 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
   const adminUser = useAdminAuthStore((state) => state.adminUser);
   const { isMobileSidebarOpen, openMobileSidebar, closeMobileSidebar } =
     useAdminLayout();
+
+  // Proactive silent token refresh — keeps the admin session alive even when idle
+  useAdminProactiveTokenRefresh();
 
   const isLoginPage = pathname === '/admin/login' || pathname === '/login';
 

@@ -52,104 +52,67 @@ export const useSideNav = ({
 
   const defaultNavItems: SideNavItem[] = useMemo(() => {
     const isOrgOwner = user?.role === 'org_owner';
-
-    if (!activeProject) {
-      const items: SideNavItem[] = [
-        {
-          id: 'nav-home',
-          path: '/',
-          label: 'Workspace',
-          icon: <LayoutDashboard size={18} />,
-          sectionTitle: 'Main',
-        },
-      ];
-
-      if (isOrgOwner) {
-        items.push(
-          {
-            id: 'nav-manage-users',
-            path: '/manage-users',
-            label: 'Manage Users',
-            icon: <Users size={18} />,
-            sectionTitle: 'Organization',
-          },
-          {
-            id: 'nav-analytics',
-            path: '/analytics',
-            label: 'Analytics',
-            icon: <BarChart2 size={18} />,
-          }
-        );
-      }
-
-      items.push({
-        id: 'nav-notifications',
-        path: '/notifications',
-        label: 'Notifications',
-        icon: <Bell size={18} />,
-      });
-
-      items.push({
-        id: 'create-project-prompt',
-        path: '#',
-        label: 'Create Project',
-        icon: <Plus size={18} />,
-      });
-
-      return items;
-    }
-
-    const slug = getProjectSlug(activeProject);
+    const hasProject = Boolean(activeProject);
+    const slug = activeProject ? getProjectSlug(activeProject) : '';
+    const basePath = activeProject ? `/sessions/${slug}` : '/sessions';
 
     const projectItems: SideNavItem[] = [
       {
         id: 'nav-overview',
-        path: `/sessions/${slug}`,
+        path: basePath,
         label: 'Overview',
         icon: <LayoutDashboard size={18} />,
         sectionTitle: 'Project',
+        isLocked: false,
       },
       {
         id: 'nav-transcripts',
-        path: `/sessions/${slug}/transcripts`,
+        path: activeProject ? `${basePath}/transcripts` : '/sessions',
         label: 'Transcript Logs',
         icon: <MessageSquare size={18} />,
+        isLocked: !hasProject,
       },
       {
         id: 'nav-images',
-        path: `/sessions/${slug}/media/images`,
+        path: activeProject ? `${basePath}/media/images` : '/sessions',
         label: 'Images',
         icon: <Image size={18} />,
+        isLocked: !hasProject,
       },
       {
         id: 'nav-diagrams',
-        path: `/sessions/${slug}/media/diagrams`,
+        path: activeProject ? `${basePath}/media/diagrams` : '/sessions',
         label: 'Diagrams',
         icon: <Workflow size={18} />,
+        isLocked: !hasProject,
       },
       {
         id: 'nav-simulations',
-        path: `/sessions/${slug}/media/simulations`,
+        path: activeProject ? `${basePath}/media/simulations` : '/sessions',
         label: 'Simulations',
         icon: <Atom size={18} />,
+        isLocked: !hasProject,
       },
       {
         id: 'nav-quizzes',
-        path: `/sessions/${slug}/quizzes`,
+        path: activeProject ? `${basePath}/quizzes` : '/sessions',
         label: 'MCQ Quizzes',
         icon: <ListChecks size={18} />,
+        isLocked: !hasProject,
       },
       {
         id: 'nav-reports',
-        path: `/sessions/${slug}/reports`,
+        path: activeProject ? `${basePath}/reports` : '/sessions',
         label: 'Reports',
         icon: <PieChart size={18} />,
+        isLocked: !hasProject,
       },
       {
         id: 'nav-settings',
-        path: `/sessions/${slug}/settings`,
+        path: activeProject ? `${basePath}/settings` : '/sessions',
         label: 'Settings',
         icon: <Settings2 size={18} />,
+        isLocked: !hasProject,
       },
     ];
 
@@ -178,6 +141,13 @@ export const useSideNav = ({
       icon: <Bell size={18} />,
     });
 
+    projectItems.push({
+      id: 'create-project-prompt',
+      path: '#',
+      label: 'Create Project',
+      icon: <Plus size={18} />,
+    });
+
     return projectItems;
   }, [activeProject, user]);
 
@@ -190,7 +160,12 @@ export const useSideNav = ({
       if (path === '/manage-users') return pathname === '/manage-users';
       if (path === '/analytics') return pathname === '/analytics' || pathname.startsWith('/analytics');
       if (path === '/notifications') return pathname === '/notifications' || pathname.startsWith('/notifications');
-      if (!activeProject) return false;
+      
+      if (!activeProject) {
+        if (path === '/sessions' && (pathname === '/sessions' || pathname === '/')) return true;
+        return false;
+      }
+
       const slug = getProjectSlug(activeProject);
       const overviewPath = `/sessions/${slug}`;
 

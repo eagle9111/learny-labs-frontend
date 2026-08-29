@@ -1,0 +1,313 @@
+.sectionContainer {
+  position: relative;
+  width: 100%;
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 4rem 1.5rem 7.5rem 1.5rem;
+  box-sizing: border-box;
+  scroll-margin-top: 5.5rem;
+}
+
+/* ------------------------------------------------------------- */
+/* 1. ROUNDED BLACK BACKGROUND SURFACE                           */
+/* ------------------------------------------------------------- */
+.roundedBlackSurface {
+  background: #09090b;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 36px;
+  padding: 4.5rem 3rem;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 3.5rem;
+  position: relative;
+  overflow: visible;
+}
+
+/* ------------------------------------------------------------- */
+/* 2. HEADER                                                     */
+/* ------------------------------------------------------------- */
+.header {
+  display: flex;
+  justify-content: center;
+  text-align: center;
+}
+
+.title {
+  font-family: var(--font-fraunces), var(--font-family-serif), Georgia, serif;
+  font-size: clamp(2.35rem, 4.5vw, 3.25rem);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.12;
+  color: #ffffff;
+  margin: 0;
+}
+
+/* ------------------------------------------------------------- */
+/* 3. DYNAMIC CREDIT PACKS GRID                                  */
+/* ------------------------------------------------------------- */
+.packsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+@media (max-width: 1024px) {
+  .packsGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .packsGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.packCard {
+  background: #161617;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 22px;
+  padding: 2.25rem 1.75rem;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.5rem;
+  position: relative;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.25s ease,
+              box-shadow 0.25s ease;
+  cursor: default;
+}
+
+.packCard:hover {
+  transform: scale(1.02);
+  border-color: rgba(255, 255, 255, 0.35);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+}
+
+.promoBadge {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  color: #ffffff;
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  box-shadow: 0 2px 8px rgba(99, 102, 241, 0.4);
+}
+
+/* Credits Header */
+.cardHeader {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
+}
+
+.creditsAmount {
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -0.02em;
+}
+
+.creditsLabel {
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #a1a1aa;
+}
+
+/* Price Row */
+.priceRow {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.priceText {
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 2.8rem;
+  font-weight: 900;
+  color: #ffffff;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.originalPriceCrossed {
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 1.35rem;
+  font-weight: 600;
+  color: #71717a;
+  text-decoration: line-through;
+  letter-spacing: -0.02em;
+}
+
+.saleDiscountPill {
+  background: rgba(34, 197, 94, 0.15);
+  color: #4ade80;
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 0.2rem 0.5rem;
+  border-radius: 6px;
+  align-self: center;
+}
+
+/* Calculations List */
+.calcsList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.15rem 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.calcItem {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.calcIcon {
+  color: #a1a1aa;
+  flex-shrink: 0;
+}
+
+.calcText {
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: #e4e4e7;
+  line-height: 1.35;
+}
+
+/* Or Divider */
+.orDivider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  margin: -0.1rem 0;
+}
+
+.orDivider::before,
+.orDivider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.orText {
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #71717a;
+}
+
+/* Action CTA Button */
+.cardActionRow {
+  margin-top: 0.25rem;
+}
+
+.cardActionBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  background: #ffffff;
+  color: #09090b;
+  padding: 0.8rem 1.25rem;
+  border-radius: 999px;
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background 0.2s ease, transform 0.2s ease;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.cardActionBtn:hover {
+  background: #f4f4f5;
+  transform: translateY(-1px);
+}
+
+.btnArrow {
+  transition: transform 0.2s ease;
+}
+
+.cardActionBtn:hover .btnArrow {
+  transform: translateX(3px);
+}
+
+/* ------------------------------------------------------------- */
+/* 4. NOTE (MIX & MATCH SERVICES)                                */
+/* ------------------------------------------------------------- */
+.noteContainer {
+  display: flex;
+  justify-content: center;
+  text-align: center;
+  padding: 0.25rem 0.5rem 0 0.5rem;
+}
+
+.noteText {
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: #a1a1aa;
+  line-height: 1.5;
+  margin: 0;
+  max-width: 720px;
+}
+
+/* ------------------------------------------------------------- */
+/* RESPONSIVE BREAKPOINTS                                        */
+/* ------------------------------------------------------------- */
+@media (max-width: 640px) {
+  .sectionContainer {
+    padding: 0 0 4rem 0;
+    max-width: 100vw;
+  }
+
+  .roundedBlackSurface {
+    width: 100vw;
+    margin-left: calc(-50vw + 50%);
+    margin-right: calc(-50vw + 50%);
+    border-radius: 0;
+    border-left: none;
+    border-right: none;
+    padding: 3.5rem 1.25rem;
+    gap: 2.25rem;
+    box-sizing: border-box;
+  }
+
+  .title {
+    font-size: 2.35rem;
+  }
+
+  .packsGrid {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+    padding: 0 0.25rem;
+  }
+
+  .packCard {
+    border-radius: 22px;
+    padding: 1.75rem 1.35rem;
+  }
+}

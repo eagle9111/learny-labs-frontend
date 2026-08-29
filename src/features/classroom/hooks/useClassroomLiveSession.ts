@@ -47,6 +47,16 @@ export const useClassroomLiveSession = ({
   onFinalSpeechTextRef.current = onFinalSpeechText;
 
   useEffect(() => {
+    audioRecorderService.setVadInterruption(vadInterruptionEnabled, () => {
+      console.log('[ClassroomLiveSession] Voice interruption triggered by VAD');
+      audioPlayerService.stopAndClear();
+      classroomService.interruptCurrentResponse();
+      aiStateRef.current = AIState.LISTENING;
+      setAiState(AIState.LISTENING);
+    });
+  }, [vadInterruptionEnabled, setAiState, aiStateRef]);
+
+  useEffect(() => {
     if (!isLoaded) return;
 
     if (isCompleted || isPaused) {
@@ -65,12 +75,9 @@ export const useClassroomLiveSession = ({
 
       if (newStatus === 'connected') {
         // If past transcripts exist on an existing session, transition out of SETUP state immediately
-        setTranscripts((prev) => {
-          if (prev.length > 0) {
-            setAiState((aiPrev) => (aiPrev === AIState.SETUP ? AIState.LISTENING : aiPrev));
-          }
-          return prev;
-        });
+        if (aiStateRef.current === AIState.SETUP) {
+          setAiState(AIState.LISTENING);
+        }
 
         // Only start recording if not already active to avoid killing in-progress speech turns on pings
         if (!audioRecorderService.getIsRecording()) {
@@ -219,8 +226,13 @@ export const useClassroomLiveSession = ({
     });
 
     const unsubscribeTranscript = classroomService.subscribeTranscript((msg) => {
-      if (msg.sender === 'ai' && msg.text) {
-        audioRecorderService.recordAiSpokenText(msg.text);
+      if (msg.sender === 'ai') {
+        if (aiStateRef.current === AIState.SETUP) {
+          setAiState(AIState.SPEAKING);
+        }
+        if (msg.text) {
+          audioRecorderService.recordAiSpokenText(msg.text);
+        }
       }
       setTranscripts((prev) => {
         const last = prev[prev.length - 1];
@@ -247,8 +259,6 @@ export const useClassroomLiveSession = ({
         }
 
         if (msg.sender === 'ai') {
-          setAiState((prevAi) => (prevAi === AIState.SETUP ? AIState.SPEAKING : prevAi));
-          
           // If this is a streaming chunk of the active AI turn, update the existing active bubble
           if (last && last.sender === 'ai' && isAiTurnActiveRef.current) {
             const updated = [...prev];

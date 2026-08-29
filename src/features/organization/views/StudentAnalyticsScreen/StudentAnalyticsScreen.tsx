@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo } from 'react';
 import { useSearchParams } from 'next/navigation';
+import { BarChart2 } from 'lucide-react';
 import { Navbar } from '@/core/shared/components/Navbar/Navbar';
 import { Select } from '@/core/shared/components/Select/Select';
 import { useOrgAnalytics } from '../../hooks/useOrgAnalytics';
@@ -45,9 +46,19 @@ export const StudentAnalyticsScreen: React.FC = () => {
       <Navbar title="Student Analytics" hideMenuOnDesktop={false} showProjectSelector={false} />
 
       <main className={styles.mainContent}>
-        {/* Header */}
-        <div className={styles.pageHeader}>
-          <h1 className={styles.pageTitle}>Analytics</h1>
+        {/* Unified Top Header Bar */}
+        <div className={styles.mediaUnifiedHeader}>
+          <div className={styles.mediaHeaderTitleSection}>
+            <div className={styles.mediaHeaderIconBadge}>
+              <BarChart2 size={18} />
+            </div>
+            <div className={styles.mediaHeaderMeta}>
+              <h3 className={styles.mediaHeaderHeading}>Student Analytics</h3>
+              <span className={styles.mediaHeaderSubtext}>
+                Performance metrics, engagement logs, and study analytics
+              </span>
+            </div>
+          </div>
 
           <div className={styles.timeframeGroup}>
             <button

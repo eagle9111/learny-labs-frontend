@@ -1,13 +1,13 @@
 'use client';
 
 import React from 'react';
-import { Inbox, RefreshCw, Trash2, Clock, Bell, MessageSquare } from 'lucide-react';
+import { Inbox, Trash2, Clock, Bell, CheckCircle2 } from 'lucide-react';
 import { Navbar } from '@/core/shared/components/Navbar/Navbar';
 import { useOrgNotifications } from '../../hooks/useOrgNotifications';
 import styles from './OrgNotificationsView.module.css';
 
 export const OrgNotificationsView: React.FC = () => {
-  const { notifications, loading, error, refresh, deleteNotification } = useOrgNotifications();
+  const { notifications, loading, error, deleteNotification } = useOrgNotifications();
 
   const formatDate = (iso: string) =>
     new Date(iso).toLocaleDateString(undefined, {
@@ -21,31 +21,23 @@ export const OrgNotificationsView: React.FC = () => {
       <Navbar title="Notifications" hideMenuOnDesktop={false} showProjectSelector={false} />
 
       <main className={styles.main}>
-        {/* Page Header */}
-        <div className={styles.pageHeader}>
-          <div className={styles.headerTitleStack}>
-            <div className={styles.titleRow}>
-              <h1 className={styles.pageTitle}>Notifications</h1>
-              <span className={styles.countBadge}>
-                {notifications.length} {notifications.length === 1 ? 'Message' : 'Messages'}
+        {/* Unified Top Header Bar */}
+        <div className={styles.mediaUnifiedHeader}>
+          <div className={styles.mediaHeaderTitleSection}>
+            <div className={styles.mediaHeaderIconBadge}>
+              <Bell size={18} />
+            </div>
+            <div className={styles.mediaHeaderMeta}>
+              <div className={styles.mediaHeaderHeadingRow}>
+                <h3 className={styles.mediaHeaderHeading}>Notifications</h3>
+                <span className={styles.countBadge}>
+                  {notifications.length} {notifications.length === 1 ? 'Message' : 'Messages'}
+                </span>
+              </div>
+              <span className={styles.mediaHeaderSubtext}>
+                Official platform communications, admin responses, and system updates
               </span>
             </div>
-            <p className={styles.subtitle}>
-              Official platform communications, admin responses, and system updates.
-            </p>
-          </div>
-
-          <div className={styles.headerActions}>
-            <button
-              type="button"
-              className={styles.refreshBtn}
-              onClick={refresh}
-              disabled={loading}
-              title="Refresh notifications"
-            >
-              <RefreshCw size={14} className={loading ? styles.spin : ''} />
-              <span>Refresh</span>
-            </button>
           </div>
         </div>
 
@@ -55,18 +47,22 @@ export const OrgNotificationsView: React.FC = () => {
         {/* Content */}
         {loading ? (
           <div className={styles.loadingContainer}>
-            <RefreshCw size={24} className={styles.spin} />
+            <div className={styles.spinner} />
             <span>Loading notifications...</span>
           </div>
         ) : notifications.length === 0 ? (
-          <div className={styles.empty}>
+          <div className={styles.emptyCard}>
             <div className={styles.emptyIconCircle}>
-              <Inbox size={26} />
+              <Inbox size={30} />
             </div>
-            <h2 className={styles.emptyTitle}>No notifications yet</h2>
+            <h2 className={styles.emptyTitle}>All caught up!</h2>
             <p className={styles.emptySubtitle}>
-              You&apos;re all caught up. Any replies from support or platform announcements will appear here.
+              You have no unread notifications or announcements at this time.
             </p>
+            <div className={styles.emptyStatusBadge}>
+              <CheckCircle2 size={13} />
+              <span>Inbox is up to date</span>
+            </div>
           </div>
         ) : (
           <ul className={styles.list}>

@@ -33,13 +33,13 @@
   display: flex;
   align-items: center;
   gap: 1.25rem;
-  background: #e5e5e5;
+  background: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
-  padding: 0.65rem 1.25rem;
+  padding: 0.65rem 1.35rem;
   border-radius: 100px;
-  border: 1px solid rgba(0, 0, 0, 0.05);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  box-shadow: 0 16px 36px -6px rgba(15, 23, 42, 0.08), 0 4px 12px rgba(0, 0, 0, 0.03), inset 0 1px 0 #ffffff;
   pointer-events: auto;
   position: relative;
 }
@@ -760,13 +760,13 @@
   }
 
   .gridItemActive .gridItemIcon {
-    background: #4f46e5;
+    background: #1d1d1f;
     color: #ffffff;
-    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
   }
 
   .gridItemActive .gridItemLabel {
-    color: #4338ca;
+    color: #1d1d1f;
   }
 
   .gridItemInterrupt .gridItemIcon {

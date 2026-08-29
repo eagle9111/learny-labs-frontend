@@ -1,0 +1,408 @@
+.wrapper {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  position: relative;
+  overflow: hidden;
+}
+
+/* ------------------------------------------------------------- */
+/* 1. TOP STUDYFETCH-STYLE SECTION                               */
+/* ------------------------------------------------------------- */
+.sectionContainer {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 4rem;
+  align-items: center;
+  width: 100%;
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 7rem 1.5rem 7.5rem 1.5rem;
+  box-sizing: border-box;
+  background: #ffffff;
+}
+
+/* LEFT COLUMN: Clean Editorial Headline */
+.headlineColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.mainTitle {
+  font-family: var(--font-fraunces), var(--font-family-serif), Georgia, serif;
+  font-size: clamp(2.6rem, 4.5vw, 3.85rem);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+  color: #1d1d1f;
+  margin: 0;
+  max-width: 520px;
+}
+
+/* RIGHT COLUMN: 3-Card Exact StudyFetch Collage (Desktop) */
+.collageContainer {
+  position: relative;
+  width: 100%;
+  max-width: 530px;
+  height: 480px;
+  margin-left: auto;
+}
+
+/* Base Card Style */
+.adaptiveCard,
+.recordCard,
+.quizCard {
+  position: absolute;
+  overflow: hidden;
+  border-radius: 28px;
+  background: #09090b;
+  box-sizing: border-box;
+  padding: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease, border-color 0.3s ease;
+  user-select: none;
+  cursor: pointer;
+}
+
+/* Card 1: Top Left Card (Adaptive Learning) */
+.adaptiveCard {
+  top: 0;
+  left: 0;
+  width: 245px;
+  height: 245px;
+  aspect-ratio: 1 / 1;
+  z-index: 1;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.1);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.adaptiveCard:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.25);
+  border-color: rgba(16, 185, 129, 0.4);
+}
+
+/* Card 2: Top Right Record Card */
+.recordCard {
+  top: 0;
+  right: 0;
+  width: 245px;
+  height: 245px;
+  aspect-ratio: 1 / 1;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  z-index: 2;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+}
+
+.recordCard:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.25);
+  border-color: rgba(59, 130, 246, 0.4);
+}
+
+/* Card 3: Bottom Overlapping MCQ Card */
+.quizCard {
+  top: 215px;
+  left: 125px;
+  width: 255px;
+  height: 255px;
+  aspect-ratio: 1 / 1;
+  z-index: 5;
+  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.22);
+  border: 2px solid rgba(255, 255, 255, 0.25);
+}
+
+.quizCard:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 28px 60px rgba(0, 0, 0, 0.32);
+  border-color: rgba(139, 92, 246, 0.4);
+}
+
+/* ------------------------------------------------------------- */
+/* RESTING STATE: Image / Icon & Bottom Pill                     */
+/* ------------------------------------------------------------- */
+.cardMediaLayer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 1;
+  transform: scale(1);
+  transition: opacity 0.35s ease, transform 0.4s ease;
+  pointer-events: none;
+}
+
+.adaptiveCard:hover .cardMediaLayer,
+.recordCard:hover .cardMediaLayer,
+.quizCard:hover .cardMediaLayer {
+  opacity: 0; /* Image fades out on hover */
+  transform: scale(1.08);
+}
+
+.cardBgImage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.centerIconContainer {
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.iconCircleBox {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+/* Resting State Bottom Pill */
+.restingBottomPill {
+  position: relative;
+  z-index: 4;
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  padding: 0.75rem 0.95rem;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.25s ease, transform 0.3s ease;
+}
+
+.adaptiveCard:hover .restingBottomPill,
+.recordCard:hover .restingBottomPill,
+.quizCard:hover .restingBottomPill {
+  opacity: 0;
+  transform: translateY(12px);
+  pointer-events: none;
+}
+
+.pillTitle {
+  font-family: var(--font-fraunces), var(--font-family-serif), Georgia, serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+}
+
+/* ------------------------------------------------------------- */
+/* HOVER STATE: Image Removed, Big Title on Top & Better Desc    */
+/* ------------------------------------------------------------- */
+.hoverContentLayer {
+  position: absolute;
+  inset: 0;
+  padding: 1.35rem 1.25rem;
+  box-sizing: border-box;
+  background: #ffffff;
+  border: 1.5px solid #e5e7eb;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 0.55rem;
+  z-index: 8;
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition: opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  border-radius: 28px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.08);
+}
+
+.adaptiveCard:hover .hoverContentLayer,
+.recordCard:hover .hoverContentLayer,
+.quizCard:hover .hoverContentLayer {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.hoverBigTitle {
+  font-family: var(--font-fraunces), var(--font-family-serif), Georgia, serif;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.18;
+  letter-spacing: -0.03em;
+  margin: 0;
+}
+
+.hoverDescription {
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 0.84rem;
+  font-weight: 400;
+  color: #475569;
+  line-height: 1.45;
+  margin: 0;
+}
+
+/* ------------------------------------------------------------- */
+/* 2. RICH MIDNIGHT WORDMARK: FRAUNCES DISPLAY TYPOGRAPHY       */
+/* ------------------------------------------------------------- */
+.fullScreenTextSection {
+  position: relative;
+  width: 100vw;
+  margin-left: calc(-50vw + 50%);
+  padding: 9rem 0 10.5rem 0;
+  box-sizing: border-box;
+  background: radial-gradient(circle at 50% 45%, #0f172a 0%, #060b18 55%, #020617 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  overflow: hidden;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.textBgGrid {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background-image: 
+    linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 48px 48px;
+  pointer-events: none;
+  opacity: 0.7;
+}
+
+.extraLargeStatement {
+  position: relative;
+  z-index: 2;
+  font-family: var(--font-fraunces), var(--font-serif), 'Newsreader', Georgia, serif;
+  font-size: 16.5vw;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 0.85;
+  color: #ffffff;
+  margin: 0;
+  padding: 0 1vw;
+  width: 100vw;
+  max-width: 100vw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  white-space: nowrap;
+  box-sizing: border-box;
+  text-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+}
+
+.statementLine {
+  display: block;
+  width: 100%;
+  text-align: center;
+}
+
+/* ------------------------------------------------------------- */
+/* RESPONSIVE DESIGN                                             */
+/* ------------------------------------------------------------- */
+@media (max-width: 1024px) {
+  .sectionContainer {
+    grid-template-columns: 1fr;
+    gap: 3.5rem;
+    padding: 4rem 1.5rem;
+  }
+
+  .mainTitle {
+    font-size: 3.2rem;
+    max-width: 100%;
+    text-align: center;
+  }
+
+  .collageContainer {
+    margin: 0 auto;
+  }
+}
+
+/* Mobile Layout */
+@media (max-width: 768px) {
+  .sectionContainer {
+    padding: 3.5rem 1.25rem 4.5rem 1.25rem;
+    gap: 2.5rem;
+  }
+
+  .mainTitle {
+    font-size: 2.35rem;
+    line-height: 1.15;
+    text-align: left;
+  }
+
+  .collageContainer {
+    position: static;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    width: 100%;
+    max-width: 360px;
+    height: auto;
+    margin: 0 auto;
+  }
+
+  .adaptiveCard,
+  .recordCard,
+  .quizCard {
+    position: relative;
+    top: auto;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    height: auto;
+    border-radius: 24px;
+    padding: 1.15rem;
+    box-sizing: border-box;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+  }
+
+  .hoverContentLayer {
+    border-radius: 24px;
+    padding: 1.4rem 1.2rem;
+  }
+
+  .hoverBigTitle {
+    font-size: 1.35rem;
+  }
+
+  .hoverDescription {
+    font-size: 0.82rem;
+  }
+
+  .fullScreenTextSection {
+    padding: 6rem 0 7rem 0;
+  }
+
+  .extraLargeStatement {
+    font-size: 17.5vw;
+    line-height: 0.88;
+  }
+}

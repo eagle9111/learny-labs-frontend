@@ -59,7 +59,10 @@ export const ClassroomTranscripts: React.FC<ClassroomTranscriptsProps> = ({
       <div className={styles.messagesArea}>
         {transcripts.length === 0 ? (
           <div className={styles.emptyState}>
-            <p>Live conversation transcript will appear here as you speak with your AI tutor.</p>
+            <div className={styles.emptyStateLogoWrapper}>
+              <img src={appIcon.src} alt="Learny Labs" className={styles.emptyStateLogo} />
+            </div>
+            <p className={styles.emptyStateText}>Live conversation transcript will appear here as you speak with your Learny Labs tutor.</p>
           </div>
         ) : (
           transcripts.map((item) => (
@@ -72,7 +75,7 @@ export const ClassroomTranscripts: React.FC<ClassroomTranscriptsProps> = ({
               </div>
               <div className={styles.messageBubble}>
                 <div className={styles.senderName}>
-                  {item.sender === 'user' ? 'You' : 'AI Tutor'}
+                  {item.sender === 'user' ? 'You' : 'Learny Labs Tutor'}
                   <span className={styles.timestamp}>
                     {item.isInterim ? 'Live...' : item.timestamp}
                   </span>

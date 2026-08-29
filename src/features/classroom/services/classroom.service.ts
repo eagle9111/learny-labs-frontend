@@ -4,24 +4,51 @@ import { audioPlayerService } from './audio_player.service';
 import { postStreamRequest, formatApiUrl } from '@/core/apis/api_helpers';
 import { showAlert } from '@/core/shared/alert';
 
-type StatusListener = (status: ConnectionStatus, pingMs: number) => void;
-type StateListener = (aiState: AIState) => void;
-type TranscriptListener = (message: TranscriptMessage) => void;
-type AnalyzerListener = (data: { subject?: string; grade_level?: string }) => void;
-export type BoardGridListener = (data: { action?: 'clear' | 'remove' | 'add'; id?: string; content?: string; content_type?: BoardContentType; priority?: BoardPriority; title?: string; description?: string; width?: string; height?: string; }) => void;
-export type StudentIntentListener = (data: { understanding: string; state: string; insight: string }) => void;
-export type PipelineLogData = {
+export type PipelineIconType = 'context' | 'thinking' | 'tool' | 'intent' | 'complete';
+
+export interface PipelineLogData {
   step: string;
   tool_name?: string;
-  args?: any;
-  intent?: any;
+  args?: Record<string, unknown>;
+  intent?: Record<string, unknown>;
   label: string;
-  iconType: 'context' | 'thinking' | 'tool' | 'intent' | 'complete';
-};
+  iconType: PipelineIconType;
+}
 
+export type StatusListener = (status: ConnectionStatus, pingMs: number) => void;
+export type StateListener = (aiState: AIState) => void;
+export type TranscriptListener = (message: TranscriptMessage) => void;
+export type AnalyzerListener = (data: { subject?: string; grade_level?: string }) => void;
+export type BoardGridListener = (data: {
+  action?: 'clear' | 'remove' | 'add';
+  id?: string;
+  content?: string;
+  content_type?: BoardContentType;
+  priority?: BoardPriority;
+  title?: string;
+  description?: string;
+  width?: string;
+  height?: string;
+}) => void;
+export type StudentIntentListener = (data: { understanding: string; state: string; insight: string }) => void;
 export type PipelineLogListener = (data: PipelineLogData) => void;
 
+interface SSEPayload {
+  type: string;
+  step?: string;
+  sender?: string;
+  text?: string;
+  audioContent?: string;
+  state?: string;
+  message?: string;
+  intent?: Record<string, unknown>;
+  tool_name?: string;
+  args?: Record<string, unknown>;
+  [key: string]: unknown;
+}
+
 class ClassroomService {
+  // Listeners
   private statusListeners: Set<StatusListener> = new Set();
   private stateListeners: Set<StateListener> = new Set();
   private transcriptListeners: Set<TranscriptListener> = new Set();
@@ -30,223 +57,294 @@ class ClassroomService {
   private studentIntentListeners: Set<StudentIntentListener> = new Set();
   private audioFallbackListeners: Set<(text: string) => void> = new Set();
   private pipelineLogListeners: Set<PipelineLogListener> = new Set();
+  private tokenLimitListeners: Set<() => void> = new Set();
 
-  public subscribePipelineLog(listener: PipelineLogListener): () => void {
-    this.pipelineLogListeners.add(listener);
-    return () => this.pipelineLogListeners.delete(listener);
-  }
-
-  private notifyPipelineLogListeners(data: PipelineLogData): void {
-    this.pipelineLogListeners.forEach(l => l(data));
-  }
-
-  public subscribeAudioFallback(listener: (text: string) => void): () => void {
-    this.audioFallbackListeners.add(listener);
-    return () => this.audioFallbackListeners.delete(listener);
-  }
-
-  private notifyAudioFallbackListeners(text: string): void {
-    this.audioFallbackListeners.forEach(l => l(text));
-  }
-
-  private notifyStatusListeners(status: ConnectionStatus, pingMs?: number): void {
-    this.statusListeners.forEach((l) => l(status, pingMs || 0));
-  }
-
+  // State Management & Atomic Request Sequencing
   private currentStatus: ConnectionStatus = 'disconnected';
   private currentPingMs: number = 0;
+  private currentAIState: AIState = AIState.SETUP;
   private activeSessionId: string | null = null;
-  private abortController: AbortController | null = null;
-  private pingInterval: NodeJS.Timeout | null = null;
+  private currentRequestId: number = 0;
+  private activeAbortController: AbortController | null = null;
+
+  // Health / Ping Timers
+  private pingTimer: ReturnType<typeof setTimeout> | null = null;
+  private isPingInFlight: boolean = false;
+  private isDestroyed: boolean = false;
+
+  // Stream Watchdog: 30 seconds of silence triggers timeout abort
+  private readonly STREAM_INACTIVITY_TIMEOUT_MS = 30000;
+  private readonly BASE_PING_INTERVAL_MS = 8000;
+
+  // =========================================================================
+  // Lifecycle & Session Initialization
+  // =========================================================================
 
   public initializeLiveSession(sessionId: string): void {
     this.cleanup();
+    this.isDestroyed = false;
     this.activeSessionId = sessionId;
     this.updateStatus('connected', this.currentPingMs || 0);
     this.notifyStateListeners(AIState.LISTENING);
-    this.startPingMeasurement();
+    // Trigger immediate ping check and schedule continuous heartbeat
+    this.scheduleNextPing(100);
   }
 
-  private startPingMeasurement(): void {
-    if (this.pingInterval) {
-      clearInterval(this.pingInterval);
-    }
-    const checkPing = async () => {
-      if (!this.activeSessionId) return;
-      try {
-        const start = performance.now();
-        const healthUrl = formatApiUrl('/health');
-        const res = await fetch(healthUrl, { method: 'GET', cache: 'no-store' });
-        if (res.ok) {
-          const latency = Math.max(1, Math.round(performance.now() - start));
-          this.updateStatus('connected', latency);
-        }
-      } catch {
-        // Keep current status on background ping error
-      }
-    };
-    this.pingInterval = setInterval(checkPing, 5000);
-    setTimeout(checkPing, 500);
+  // =========================================================================
+  // Resilient Ping Scheduler (Adaptive Backoff, Domain & CORS Safe)
+  // =========================================================================
+
+  private scheduleNextPing(delayMs: number): void {
+    if (this.isDestroyed || !this.activeSessionId) return;
+    if (this.pingTimer) clearTimeout(this.pingTimer);
+
+    this.pingTimer = setTimeout(() => {
+      this.executePing();
+    }, delayMs);
   }
+
+  private async executePing(): Promise<void> {
+    if (this.isDestroyed || !this.activeSessionId || this.isPingInFlight) {
+      return;
+    }
+
+    this.isPingInFlight = true;
+    let nextInterval = this.BASE_PING_INTERVAL_MS;
+
+    try {
+      const start = performance.now();
+      const healthUrl = formatApiUrl('/health');
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 4000);
+
+      const res = await fetch(healthUrl, {
+        method: 'GET',
+        cache: 'no-store',
+        credentials: 'include',
+        headers: {
+          'X-Requested-With': 'XMLHttpRequest',
+        },
+        signal: controller.signal,
+      });
+      clearTimeout(timeoutId);
+
+      if (res.ok) {
+        const latency = Math.max(1, Math.round(performance.now() - start));
+        this.updateStatus('connected', latency);
+      } else {
+        nextInterval = Math.min(25000, nextInterval * 1.5);
+      }
+    } catch {
+      nextInterval = Math.min(25000, nextInterval * 1.5);
+    } finally {
+      this.isPingInFlight = false;
+      this.scheduleNextPing(nextInterval);
+    }
+  }
+
+  // =========================================================================
+  // Streaming Core: Send User Text
+  // =========================================================================
 
   public async sendUserText(text: string): Promise<void> {
-    if (!this.activeSessionId || !text.trim()) return;
+    const trimmed = text.trim();
+    if (!this.activeSessionId || !trimmed || this.isDestroyed) return;
 
-    // Immediately trigger thinking state and loader
+    // 1. Atomic request sequence increment and abort of prior stream
+    const requestId = ++this.currentRequestId;
+    this.abortActiveStream();
+
+    const abortController = new AbortController();
+    this.activeAbortController = abortController;
+
+    // 2. Deterministically broadcast THINKING state and pipeline loader
     this.notifyStateListeners(AIState.THINKING);
     this.notifyPipelineLogListeners({
       step: 'thinking',
       label: 'AI Tutor is thinking...',
-      iconType: 'thinking'
+      iconType: 'thinking',
     });
 
-    // Abort any ongoing stream request first
-    if (this.abortController) {
-      this.abortController.abort();
-    }
-    this.abortController = new AbortController();
-
     let receivedTurnComplete = false;
+    let streamReader: ReadableStreamDefaultReader<Uint8Array> | null = null;
+    let watchdogTimer: ReturnType<typeof setTimeout> | null = null;
+
+    const resetWatchdog = () => {
+      if (watchdogTimer) clearTimeout(watchdogTimer);
+      watchdogTimer = setTimeout(() => {
+        console.warn(`[ClassroomService] Stream watchdog timeout triggered for turn #${requestId}.`);
+        abortController.abort(new Error('STREAM_TIMEOUT'));
+      }, this.STREAM_INACTIVITY_TIMEOUT_MS);
+    };
 
     try {
+      resetWatchdog();
+
       const response = await postStreamRequest(
         `/classroom/${this.activeSessionId}/chat`,
-        { message: text.trim() },
-        this.abortController.signal
+        { message: trimmed },
+        abortController.signal
       );
 
-      const reader = response.body?.getReader();
-      if (!reader) {
-        throw new Error('Response body reader is unavailable');
+      if (!response.body) {
+        throw new Error('Response stream body unavailable.');
       }
 
+      streamReader = response.body.getReader();
       const decoder = new TextDecoder();
       let buffer = '';
-      let fullResponseText = '';
 
       while (true) {
-        const { done, value } = await reader.read();
+        resetWatchdog();
+        const { done, value } = await streamReader.read();
         if (done) break;
 
         buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split('\n');
-        buffer = lines.pop() || '';
+        const lines = buffer.split(/\r?\n/);
+        buffer = lines.pop() ?? '';
 
         for (const line of lines) {
           const cleanLine = line.trim();
-          if (cleanLine.startsWith('data: ')) {
-            const dataStr = cleanLine.substring(6);
-            try {
-              const data = JSON.parse(dataStr);
-              if (data.type === 'turn_complete') {
-                receivedTurnComplete = true;
-              }
-              if (data.type === 'transcript' && data.sender === 'ai' && data.text) {
-                fullResponseText += data.text + ' ';
-              } else if (data.type === 'audio' && data.audioContent) {
-                this.notifyStateListeners(AIState.SPEAKING);
-                audioPlayerService.playBase64Audio(data.audioContent);
-              }
-              this.handleServerEvent(data);
-            } catch (err) {
-              console.warn('[ClassroomService] Failed to parse SSE line:', dataStr, err);
+          if (!cleanLine.startsWith('data: ')) continue;
+
+          const dataStr = cleanLine.substring(6).trim();
+          if (!dataStr || dataStr === '[DONE]') continue;
+
+          try {
+            const data: SSEPayload = JSON.parse(dataStr);
+            if (data.type === 'turn_complete') {
+              receivedTurnComplete = true;
             }
+            if (data.type === 'audio' && data.audioContent) {
+              this.notifyStateListeners(AIState.SPEAKING);
+              audioPlayerService.playBase64Audio(data.audioContent);
+            }
+            this.handleServerEvent(data);
+          } catch (jsonErr) {
+            console.warn('[ClassroomService] Non-JSON SSE chunk ignored:', dataStr, jsonErr);
           }
         }
       }
-    } catch (err: any) {
-      if (err.name === 'AbortError') {
-        console.log('[ClassroomService] Chat request aborted.');
+    } catch (err: unknown) {
+      if (err instanceof Error && (err.name === 'AbortError' || err.message === 'STREAM_TIMEOUT')) {
+        if (err.message === 'STREAM_TIMEOUT') {
+          this.emitSystemError('Connection timed out waiting for AI response. Please try again.');
+        }
         return;
       }
-      if (err.status === 429) {
-        console.warn('[ClassroomService] Daily token budget reached (HTTP 429).');
+
+      const status = (err as { status?: number })?.status;
+
+      if (status === 429) {
+        console.warn('[ClassroomService] Daily token limit reached (429).');
+        this.notifyTokenLimitListeners();
+        showAlert.error('Daily credit / study limit reached.');
+        this.emitSystemError('Daily token limit reached. Session paused.');
         return;
       }
+
+      if (status === 401) {
+        showAlert.error('Session expired. Please log in again.');
+        this.emitSystemError('Session expired. Please re-authenticate.');
+        return;
+      }
+
+      const message = err instanceof Error ? err.message : 'AI connection interrupted.';
       console.error('[ClassroomService] Stream chat error:', err);
-      const errMsg: TranscriptMessage = {
-        id: `${Date.now()}-${Math.random()}`,
-        sender: 'ai',
-        text: `*[System: ${err.message || 'AI service is temporarily resting due to high load. Please try again in a few minutes.'}]*`,
-        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        isInterim: false
-      };
-      this.notifyTranscriptListeners(errMsg);
+      showAlert.error('Connection error with AI Tutor.');
+      this.emitSystemError(message);
     } finally {
-      this.abortController = null;
-      // Safety: if no turn_complete was received (server crash, connection drop), reset AI state
-      if (!receivedTurnComplete) {
-        console.warn('[ClassroomService] Stream ended without turn_complete — resetting AI state to LISTENING.');
-        this.notifyStateListeners(AIState.LISTENING);
+      if (watchdogTimer) clearTimeout(watchdogTimer);
+
+      if (streamReader) {
+        try {
+          await streamReader.cancel().catch(() => {});
+          streamReader.releaseLock();
+        } catch {
+          // Reader lock released
+        }
+      }
+
+      // Check request sequence to prevent state race condition
+      if (this.currentRequestId === requestId) {
+        this.activeAbortController = null;
+        if (!receivedTurnComplete) {
+          this.notifyStateListeners(AIState.LISTENING);
+          this.notifyPipelineLogListeners({
+            step: 'pipeline_end',
+            label: 'Ready',
+            iconType: 'complete',
+          });
+        }
       }
     }
   }
 
   public async sendIdlePing(): Promise<void> {
-    if (!this.activeSessionId) return;
+    if (!this.activeSessionId || this.isDestroyed) return;
 
     this.notifyStateListeners(AIState.THINKING);
+    this.abortActiveStream();
 
-    if (this.abortController) {
-      this.abortController.abort();
-    }
-    this.abortController = new AbortController();
+    const abortController = new AbortController();
+    this.activeAbortController = abortController;
 
+    let streamReader: ReadableStreamDefaultReader<Uint8Array> | null = null;
     let receivedTurnComplete = false;
 
     try {
       const response = await postStreamRequest(
         `/classroom/${this.activeSessionId}/idle_ping`,
         undefined,
-        this.abortController.signal
+        abortController.signal
       );
 
-      const reader = response.body?.getReader();
-      if (!reader) {
-        throw new Error('Response body reader is unavailable');
-      }
+      if (!response.body) return;
 
-      this.notifyStateListeners(AIState.SPEAKING);
-
+      streamReader = response.body.getReader();
       const decoder = new TextDecoder();
       let buffer = '';
 
       while (true) {
-        const { done, value } = await reader.read();
+        const { done, value } = await streamReader.read();
         if (done) break;
 
         buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split('\n');
-        buffer = lines.pop() || '';
+        const lines = buffer.split(/\r?\n/);
+        buffer = lines.pop() ?? '';
 
         for (const line of lines) {
           const cleanLine = line.trim();
-          if (cleanLine.startsWith('data: ')) {
-            const dataStr = cleanLine.substring(6);
-            try {
-              const data = JSON.parse(dataStr);
-              if (data.type === 'turn_complete') {
-                receivedTurnComplete = true;
-              }
-              if (data.type === 'audio' && data.audioContent) {
-                audioPlayerService.playBase64Audio(data.audioContent);
-              }
-              this.handleServerEvent(data);
-            } catch (err) {
-              console.warn('Failed to parse SSE line JSON:', dataStr, err);
+          if (!cleanLine.startsWith('data: ')) continue;
+          const dataStr = cleanLine.substring(6).trim();
+          if (!dataStr || dataStr === '[DONE]') continue;
+
+          try {
+            const data: SSEPayload = JSON.parse(dataStr);
+            if (data.type === 'turn_complete') {
+              receivedTurnComplete = true;
             }
+            if (data.type === 'audio' && data.audioContent) {
+              audioPlayerService.playBase64Audio(data.audioContent);
+            }
+            this.handleServerEvent(data);
+          } catch {
+            // Safe catch
           }
         }
       }
-    } catch (err: any) {
-      if (err.name === 'AbortError') {
-        console.log('[ClassroomService] Idle ping request aborted.');
-      } else {
-        console.error('[ClassroomService] Stream chat error during ping:', err);
-      }
+    } catch {
+      // Idle ping safe fail
     } finally {
-      this.abortController = null;
-      // Safety: always reset to LISTENING after idle ping completes
+      if (streamReader) {
+        try {
+          await streamReader.cancel().catch(() => {});
+          streamReader.releaseLock();
+        } catch {
+          // Safe catch
+        }
+      }
+      this.activeAbortController = null;
       if (!receivedTurnComplete) {
         this.notifyStateListeners(AIState.LISTENING);
       }
@@ -254,28 +352,49 @@ class ClassroomService {
   }
 
   public interruptCurrentResponse(): void {
-    if (this.abortController) {
-      this.abortController.abort();
-      this.abortController = null;
-      console.log('[ClassroomService] Current AI response interrupted.');
-      this.notifyStateListeners(AIState.LISTENING);
+    this.abortActiveStream();
+    this.notifyStateListeners(AIState.LISTENING);
+    this.notifyPipelineLogListeners({
+      step: 'pipeline_end',
+      label: 'Interrupted',
+      iconType: 'complete',
+    });
+  }
+
+  private abortActiveStream(): void {
+    if (this.activeAbortController) {
+      try {
+        this.activeAbortController.abort();
+      } catch {
+        // Safe catch
+      }
+      this.activeAbortController = null;
     }
   }
 
-  private handleServerEvent(data: any): void {
+  private emitSystemError(text: string): void {
+    this.notifyStateListeners(AIState.LISTENING);
+    this.notifyPipelineLogListeners({
+      step: 'pipeline_end',
+      label: 'Error',
+      iconType: 'complete',
+    });
+
+    const errMsg: TranscriptMessage = {
+      id: `sys-err-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      sender: 'ai',
+      text: `*[System: ${text}]*`,
+      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      isInterim: false,
+    };
+    this.notifyTranscriptListeners(errMsg);
+  }
+
+  private handleServerEvent(data: SSEPayload): void {
     if (!data || !data.type) return;
 
     if (data.type === 'error') {
-      console.error('[ClassroomService] Received error event:', data.message);
-      this.notifyStateListeners(AIState.LISTENING);
-      const errMsg: TranscriptMessage = {
-        id: `${Date.now()}-${Math.random()}`,
-        sender: 'ai',
-        text: `*[System: ${data.message || 'AI service is temporarily resting due to high load. Please try again in a few minutes.'}]*`,
-        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        isInterim: false
-      };
-      this.notifyTranscriptListeners(errMsg);
+      this.emitSystemError(data.message || 'AI service is temporarily resting due to high load. Please try again in a few minutes.');
       return;
     }
 
@@ -283,7 +402,6 @@ class ClassroomService {
       const logData = this.mapPipelineLogEvent(data);
       if (logData) {
         this.notifyPipelineLogListeners(logData);
-        // Pipeline events (except end) indicate AI is thinking
         if (data.step !== 'pipeline_end') {
           this.notifyStateListeners(AIState.THINKING);
         }
@@ -303,28 +421,30 @@ class ClassroomService {
         cleanText.startsWith('[BOARD ADD]') ||
         cleanText.startsWith('[BOARD RESTORE]') ||
         cleanText.startsWith('[Visual Rendered:')
-      ) return;
+      ) {
+        return;
+      }
 
       const msg: TranscriptMessage = {
-        id: `${Date.now()}-${Math.random()}`,
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
         sender: data.sender === 'user' ? 'user' : 'ai',
         text: cleanText,
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        isInterim: false
+        isInterim: false,
       };
       this.notifyTranscriptListeners(msg);
     } else if (data.type === 'analyzer_update') {
-      this.notifyAnalyzerListeners(data);
+      this.notifyAnalyzerListeners(data as unknown as { subject?: string; grade_level?: string });
     } else if (data.type === 'board_grid_update') {
-      this.notifyBoardGridListeners(data);
+      this.notifyBoardGridListeners(data as unknown as Parameters<BoardGridListener>[0]);
     } else if (data.type === 'student_intent_update') {
-      this.notifyStudentIntentListeners(data);
+      this.notifyStudentIntentListeners(data as unknown as { understanding: string; state: string; insight: string });
     } else if (data.type === 'audio_fallback' && data.text) {
       this.notifyAudioFallbackListeners(data.text);
     }
   }
 
-  private mapPipelineLogEvent(data: any): PipelineLogData | null {
+  private mapPipelineLogEvent(data: SSEPayload): PipelineLogData | null {
     const step = data.step as string;
 
     if (step === 'pipeline_start') {
@@ -334,7 +454,7 @@ class ClassroomService {
     } else if (step === 'analyzing_intent') {
       return { step, intent: data.intent, label: 'Analyzing comprehension...', iconType: 'intent' };
     } else if (step === 'tool_exec') {
-      const toolName = data.tool_name as string;
+      const toolName = (data.tool_name as string) || '';
       const args = data.args;
       let label: string;
 
@@ -366,56 +486,55 @@ class ClassroomService {
     return null;
   }
 
-
-  public sendAudioChunk(buffer: ArrayBuffer): void {
-    // Legacy support, stubbed for pure text/whisper pipeline integration in next task
-  }
-
-  public sendTurnComplete(): void {
-    // Legacy support, stubbed for pure text/whisper pipeline integration in next task
-  }
+  // =========================================================================
+  // Subscriptions & Teardown
+  // =========================================================================
 
   public subscribeStatus(listener: StatusListener): () => void {
     this.statusListeners.add(listener);
     listener(this.currentStatus, this.currentPingMs);
-    return () => {
-      this.statusListeners.delete(listener);
-    };
+    return () => this.statusListeners.delete(listener);
   }
 
   public subscribeState(listener: StateListener): () => void {
     this.stateListeners.add(listener);
-    return () => {
-      this.stateListeners.delete(listener);
-    };
+    listener(this.currentAIState);
+    return () => this.stateListeners.delete(listener);
   }
 
   public subscribeTranscript(listener: TranscriptListener): () => void {
     this.transcriptListeners.add(listener);
-    return () => {
-      this.transcriptListeners.delete(listener);
-    };
+    return () => this.transcriptListeners.delete(listener);
   }
 
   public subscribeAnalyzer(listener: AnalyzerListener): () => void {
     this.analyzerListeners.add(listener);
-    return () => {
-      this.analyzerListeners.delete(listener);
-    };
+    return () => this.analyzerListeners.delete(listener);
   }
 
   public subscribeBoardGrid(listener: BoardGridListener): () => void {
     this.boardGridListeners.add(listener);
-    return () => {
-      this.boardGridListeners.delete(listener);
-    };
+    return () => this.boardGridListeners.delete(listener);
   }
 
   public subscribeStudentIntent(listener: StudentIntentListener): () => void {
     this.studentIntentListeners.add(listener);
-    return () => {
-      this.studentIntentListeners.delete(listener);
-    };
+    return () => this.studentIntentListeners.delete(listener);
+  }
+
+  public subscribePipelineLog(listener: PipelineLogListener): () => void {
+    this.pipelineLogListeners.add(listener);
+    return () => this.pipelineLogListeners.delete(listener);
+  }
+
+  public subscribeAudioFallback(listener: (text: string) => void): () => void {
+    this.audioFallbackListeners.add(listener);
+    return () => this.audioFallbackListeners.delete(listener);
+  }
+
+  public subscribeTokenLimit(listener: () => void): () => void {
+    this.tokenLimitListeners.add(listener);
+    return () => this.tokenLimitListeners.delete(listener);
   }
 
   private updateStatus(status: ConnectionStatus, pingMs: number): void {
@@ -425,6 +544,7 @@ class ClassroomService {
   }
 
   private notifyStateListeners(state: AIState): void {
+    this.currentAIState = state;
     this.stateListeners.forEach((fn) => fn(state));
   }
 
@@ -436,37 +556,36 @@ class ClassroomService {
     this.analyzerListeners.forEach((fn) => fn(data));
   }
 
-  private notifyBoardGridListeners(data: { action?: 'clear' | 'remove' | 'add'; id?: string; content?: string; content_type?: BoardContentType; priority?: BoardPriority; title?: string; description?: string }): void {
+  private notifyBoardGridListeners(data: Parameters<BoardGridListener>[0]): void {
     this.boardGridListeners.forEach((fn) => fn(data));
-  }
-
-  private tokenLimitListeners: Set<() => void> = new Set();
-
-  public subscribeTokenLimit(listener: () => void): () => void {
-    this.tokenLimitListeners.add(listener);
-    return () => {
-      this.tokenLimitListeners.delete(listener);
-    };
-  }
-
-  private notifyTokenLimitListeners(): void {
-    this.tokenLimitListeners.forEach((fn) => fn());
   }
 
   private notifyStudentIntentListeners(data: { understanding: string; state: string; insight: string }): void {
     this.studentIntentListeners.forEach((fn) => fn(data));
   }
 
+  private notifyPipelineLogListeners(data: PipelineLogData): void {
+    this.pipelineLogListeners.forEach((fn) => fn(data));
+  }
+
+  private notifyAudioFallbackListeners(text: string): void {
+    this.audioFallbackListeners.forEach((fn) => fn(text));
+  }
+
+  private notifyTokenLimitListeners(): void {
+    this.tokenLimitListeners.forEach((fn) => fn());
+  }
+
   public cleanup(): void {
-    if (this.pingInterval) {
-      clearInterval(this.pingInterval);
-      this.pingInterval = null;
+    this.isDestroyed = true;
+    this.currentRequestId++;
+    if (this.pingTimer) {
+      clearTimeout(this.pingTimer);
+      this.pingTimer = null;
     }
-    if (this.abortController) {
-      this.abortController.abort();
-      this.abortController = null;
-    }
+    this.abortActiveStream();
     this.activeSessionId = null;
+    this.currentAIState = AIState.LISTENING;
     this.updateStatus('disconnected', 0);
   }
 }

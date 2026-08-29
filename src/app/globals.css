@@ -30,8 +30,10 @@
   --color-info: #2563eb;                /* Blue 600 */
 
   /* Typography - Pro Enterprise & EdTech Stack */
-  --font-family-display: var(--font-plus-jakarta), 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-family-display: var(--font-fraunces), var(--font-plus-jakarta), system-ui, sans-serif;
   --font-family-sans: var(--font-inter), 'Inter', system-ui, -apple-system, sans-serif;
+  --font-family-serif: var(--font-fraunces), var(--font-serif), 'Newsreader', Georgia, serif;
+  --font-family-cartoon: var(--font-fraunces), 'Fraunces', Georgia, serif;
   --font-family-edu: var(--font-lexend), 'Lexend', system-ui, -apple-system, sans-serif;
   --font-family-mono: var(--font-mono), 'JetBrains Mono', monospace;
   
@@ -51,6 +53,11 @@
   box-sizing: border-box;
   padding: 0;
   margin: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5.5rem;
 }
 
 html,

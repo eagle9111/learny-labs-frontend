@@ -1,4 +1,6 @@
 import { showAlert } from '@/core/shared/alert';
+import { clearCookie } from '@/core/utils/cookieUtils';
+import { userTokenStorage } from '@/core/utils/tokenStorage';
 
 export { showAlert };
 
@@ -47,13 +49,18 @@ export interface AxiosRequestConfig {
   signal?: AbortSignal;
 }
 
+export interface ApiErrorDetailObject {
+  msg?: string;
+  [key: string]: unknown;
+}
+
 export class ApiError extends Error {
   status: number;
   url: string;
-  data: any;
-  response?: { status: number; data: any };
+  data?: unknown;
+  response?: { status: number; data?: unknown };
 
-  constructor(message: string, status: number, url: string, data?: any) {
+  constructor(message: string, status: number, url: string, data?: unknown) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
@@ -75,10 +82,85 @@ const addRefreshSubscriber = (cb: (success: boolean) => void) => {
   refreshSubscribers.push(cb);
 };
 
+const isPublicPath = (pathname: string): boolean => {
+  return (
+    pathname === '/' ||
+    pathname === '/login' ||
+    pathname === '/admin/login' ||
+    pathname === '/privacy' ||
+    pathname === '/terms'
+  );
+};
+
+const extractDetailMessage = (data: unknown, fallback: string): string => {
+  if (!data || typeof data !== 'object') {
+    return fallback;
+  }
+
+  const record = data as Record<string, unknown>;
+  if (record.error) {
+    return typeof record.error === 'object' ? JSON.stringify(record.error) : String(record.error);
+  }
+
+  if (record.detail) {
+    if (typeof record.detail === 'string') {
+      return record.detail;
+    }
+    if (Array.isArray(record.detail)) {
+      return record.detail
+        .map((item: unknown) => {
+          if (typeof item === 'object' && item !== null) {
+            const errObj = item as ApiErrorDetailObject;
+            return errObj.msg || JSON.stringify(errObj);
+          }
+          return String(item);
+        })
+        .join(', ');
+    }
+    if (typeof record.detail === 'object' && record.detail !== null) {
+      const errObj = record.detail as ApiErrorDetailObject;
+      return errObj.msg || JSON.stringify(errObj);
+    }
+    return String(record.detail);
+  }
+
+  return fallback;
+};
+
+const getAuthRedirectUrl = (isAdmin = false): string => {
+  if (typeof window === 'undefined') return isAdmin ? '/admin/login' : '/login';
+  const hostname = window.location.hostname;
+  const port = window.location.port ? `:${window.location.port}` : '';
+  if (isAdmin) {
+    if (hostname.includes('localhost') && !hostname.startsWith('admin.')) {
+      return `${window.location.protocol}//admin.${hostname.replace(/^(workspace|www)\./, '')}${port}/admin/login`;
+    }
+    if (hostname.includes('learny-labs.com') && !hostname.startsWith('admin.')) {
+      return 'https://admin.learny-labs.com/admin/login';
+    }
+    return '/admin/login';
+  }
+  if (hostname.startsWith('workspace.') || hostname.startsWith('admin.')) {
+    const mainHost = hostname.replace(/^(workspace|admin)\./, '');
+    return `${window.location.protocol}//${mainHost}${port}/login`;
+  }
+  return '/login';
+};
+
+/** URLs that should never trigger the 401 refresh+redirect cycle (handled by auth store) */
+const isSilentAuthEndpoint = (url: string): boolean => {
+  return (
+    url === '/auth/me' ||
+    url.endsWith('/auth/me') ||
+    url === '/admin/auth/me' ||
+    url.endsWith('/admin/auth/me')
+  );
+};
+
 const uploadRequestWithXHR = async <T,>(
   method: string,
   url: string,
-  body: any,
+  body: unknown,
   config: AxiosRequestConfig,
   isRetry = false
 ): Promise<T> => {
@@ -98,12 +180,19 @@ const uploadRequestWithXHR = async <T,>(
       });
     }
 
-    // Set default headers if not provided
-    if (!config.headers || !Object.keys(config.headers).some(k => k.toLowerCase() === 'ngrok-skip-browser-warning')) {
-      xhr.setRequestHeader('ngrok-skip-browser-warning', 'true');
-    }
     // CSRF protection header
     xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+
+    // Attach user or admin auth Bearer token if not explicitly provided
+    const isXhrAdmin = url.startsWith('/admin') || url.includes('/admin/');
+    if (!config?.headers?.['Authorization'] && !config?.headers?.['authorization']) {
+      const token = isXhrAdmin && typeof window !== 'undefined'
+        ? localStorage.getItem('learny_admin_token')
+        : userTokenStorage.get();
+      if (token) {
+        xhr.setRequestHeader('Authorization', `Bearer ${token}`);
+      }
+    }
 
     if (config.onUploadProgress && xhr.upload) {
       xhr.upload.onprogress = (event) => {
@@ -121,7 +210,7 @@ const uploadRequestWithXHR = async <T,>(
       const responseStatus = xhr.status;
       const responseText = xhr.responseText;
       
-      let parsedData: any = null;
+      let parsedData: unknown = null;
       try {
         parsedData = JSON.parse(responseText);
       } catch {
@@ -133,41 +222,14 @@ const uploadRequestWithXHR = async <T,>(
         return;
       }
 
-      let errorMessage = `HTTP Request failed with status ${responseStatus}`;
-      if (parsedData?.error) {
-        errorMessage = typeof parsedData.error === 'object' ? JSON.stringify(parsedData.error) : String(parsedData.error);
-      } else if (parsedData?.detail) {
-        if (typeof parsedData.detail === 'string') {
-          errorMessage = parsedData.detail;
-        } else if (Array.isArray(parsedData.detail)) {
-          errorMessage = parsedData.detail
-            .map((m: any) => (typeof m === 'object' && m !== null ? m.msg || JSON.stringify(m) : String(m)))
-            .join(', ');
-        } else if (typeof parsedData.detail === 'object' && parsedData.detail !== null) {
-          errorMessage = (parsedData.detail as any).msg || JSON.stringify(parsedData.detail);
-        } else {
-          errorMessage = String(parsedData.detail);
-        }
-      } else if (responseText) {
-        errorMessage = responseText;
-      }
-
+      const errorMessage = extractDetailMessage(parsedData, responseText || `HTTP Request failed with status ${responseStatus}`);
       const apiError = new ApiError(errorMessage, responseStatus, url, parsedData);
 
+
+
       // Handle 401 refresh token logic in upload request
-      if (responseStatus === 401 && !isRetry && url !== '/auth/refresh' && !url.endsWith('/auth/refresh')) {
-        const hasLoggedInCookie = typeof document !== 'undefined' && document.cookie.includes('logged_in=true');
-        if (!hasLoggedInCookie) {
-          if (typeof document !== 'undefined') {
-            document.cookie = 'logged_in=; Max-Age=0; path=/;';
-          }
-          if (typeof window !== 'undefined' && window.location.pathname !== '/login') {
-            showAlert.error('Session expired. Please log in again.');
-            window.location.href = '/login';
-          }
-          reject(apiError);
-          return;
-        }
+      if (responseStatus === 401 && !isRetry && url !== '/auth/refresh' && !url.endsWith('/auth/refresh') && url !== '/admin/auth/refresh' && !url.endsWith('/admin/auth/refresh')) {
+        const isAdmin = url.startsWith('/admin') || url.includes('/admin/');
 
         if (isRefreshing) {
           addRefreshSubscriber((success) => {
@@ -182,19 +244,18 @@ const uploadRequestWithXHR = async <T,>(
 
         isRefreshing = true;
         try {
-          await postRequest('/auth/refresh', {});
+          const refreshEndpoint = isAdmin ? '/admin/auth/refresh' : '/auth/refresh';
+          await postRequest(refreshEndpoint, {});
           onRefreshComplete(true);
           isRefreshing = false;
           uploadRequestWithXHR<T>(method, url, body, config, true).then(resolve, reject);
         } catch (refreshError) {
           onRefreshComplete(false);
           isRefreshing = false;
-          if (typeof document !== 'undefined') {
-            document.cookie = 'logged_in=; Max-Age=0; path=/;';
-          }
-          if (typeof window !== 'undefined' && window.location.pathname !== '/login') {
+          clearCookie(isAdmin ? 'admin_logged_in' : 'logged_in');
+          if (typeof window !== 'undefined' && !isPublicPath(window.location.pathname)) {
             showAlert.error('Session expired. Please log in again.');
-            window.location.href = '/login';
+            window.location.href = getAuthRedirectUrl(isAdmin);
           }
           reject(refreshError);
         }
@@ -221,14 +282,14 @@ const uploadRequestWithXHR = async <T,>(
       });
     }
 
-    xhr.send(body);
+    xhr.send(body as XMLHttpRequestBodyInit | null);
   });
 };
 
 const request = async <T,>(
   method: string,
   url: string,
-  body?: any,
+  body?: unknown,
   config?: AxiosRequestConfig,
   isRetry = false
 ): Promise<T> => {
@@ -250,21 +311,22 @@ const request = async <T,>(
     headers.delete('Content-Type');
   }
 
-  // Set skip warning header for ngrok development
-  if (!headers.has('ngrok-skip-browser-warning')) {
-    headers.set('ngrok-skip-browser-warning', 'true');
-  }
-
-  // Attach admin bearer token for admin routes if present in localStorage
-  if (typeof window !== 'undefined' && !headers.has('Authorization')) {
-    const adminToken = localStorage.getItem('learny_admin_token');
-    if (adminToken && (url.startsWith('/admin') || url.includes('/admin/'))) {
-      headers.set('Authorization', `Bearer ${adminToken}`);
-    }
-  }
-
   // CSRF protection header
   headers.set('X-Requested-With', 'XMLHttpRequest');
+
+  // Attach user or admin auth Bearer token if not explicitly provided
+  const isReqAdmin = url.startsWith('/admin') || url.includes('/admin/');
+  if (!headers.has('Authorization') && !headers.has('authorization')) {
+    let token: string | null = null;
+    if (isReqAdmin && typeof window !== 'undefined') {
+      token = localStorage.getItem('learny_admin_token');
+    } else {
+      token = userTokenStorage.get();
+    }
+    if (token) {
+      headers.set('Authorization', `Bearer ${token}`);
+    }
+  }
 
   const fetchOptions: RequestInit = {
     method,
@@ -274,7 +336,7 @@ const request = async <T,>(
   };
 
   if (body !== undefined && body !== null) {
-    fetchOptions.body = isFormData ? body : JSON.stringify(body);
+    fetchOptions.body = isFormData ? (body as FormData) : JSON.stringify(body);
   }
 
   try {
@@ -289,27 +351,13 @@ const request = async <T,>(
     }
 
     // Handle non-ok response status
-    let responseData: any = null;
+    let responseData: unknown = null;
     let errorMessage = `HTTP Request failed with status ${response.status}`;
     try {
       const text = await response.text();
       try {
         responseData = JSON.parse(text);
-        if (responseData?.error) {
-          errorMessage = typeof responseData.error === 'object' ? JSON.stringify(responseData.error) : String(responseData.error);
-        } else if (responseData?.detail) {
-          if (typeof responseData.detail === 'string') {
-            errorMessage = responseData.detail;
-          } else if (Array.isArray(responseData.detail)) {
-            errorMessage = responseData.detail
-              .map((m: any) => (typeof m === 'object' && m !== null ? m.msg || JSON.stringify(m) : String(m)))
-              .join(', ');
-          } else if (typeof responseData.detail === 'object' && responseData.detail !== null) {
-            errorMessage = (responseData.detail as any).msg || JSON.stringify(responseData.detail);
-          } else {
-            errorMessage = String(responseData.detail);
-          }
-        }
+        errorMessage = extractDetailMessage(responseData, text || errorMessage);
       } catch {
         responseData = text;
         if (text) errorMessage = text;
@@ -321,19 +369,15 @@ const request = async <T,>(
     const apiError = new ApiError(errorMessage, response.status, url, responseData);
 
     // Refresh token logic on 401
-    if (response.status === 401 && !isRetry && url !== '/auth/refresh' && !url.endsWith('/auth/refresh')) {
-      const hasLoggedInCookie = typeof document !== 'undefined' && document.cookie.includes('logged_in=true');
-      
-      if (!hasLoggedInCookie) {
-        if (typeof document !== 'undefined') {
-          document.cookie = 'logged_in=; Max-Age=0; path=/;';
-        }
-        if (typeof window !== 'undefined' && window.location.pathname !== '/login') {
-          showAlert.error('Session expired. Please log in again.');
-          window.location.href = '/login';
-        }
-        throw apiError;
-      }
+    if (
+      response.status === 401 &&
+      !isRetry &&
+      url !== '/auth/refresh' &&
+      !url.endsWith('/auth/refresh') &&
+      url !== '/admin/auth/refresh' &&
+      !url.endsWith('/admin/auth/refresh')
+    ) {
+      const isAdmin = url.startsWith('/admin') || url.includes('/admin/');
 
       if (isRefreshing) {
         return new Promise<T>((resolve, reject) => {
@@ -349,19 +393,41 @@ const request = async <T,>(
 
       isRefreshing = true;
       try {
-        await postRequest('/auth/refresh', {});
+        const refreshEndpoint = isAdmin ? '/admin/auth/refresh' : '/auth/refresh';
+        const refreshBody = isAdmin 
+          ? { refresh_token: (typeof window !== 'undefined' ? localStorage.getItem('learny_admin_refresh_token') : null) || undefined } 
+          : { refresh_token: userTokenStorage.getRefreshToken() || undefined };
+        const refreshRes = await postRequest<{ access_token?: string; refresh_token?: string }>(refreshEndpoint, refreshBody);
+        if (isAdmin && refreshRes?.access_token) {
+          if (typeof window !== 'undefined') {
+            localStorage.setItem('learny_admin_token', refreshRes.access_token);
+            if (refreshRes.refresh_token) {
+              localStorage.setItem('learny_admin_refresh_token', refreshRes.refresh_token);
+            }
+          }
+        } else if (!isAdmin && refreshRes?.access_token) {
+          userTokenStorage.set(refreshRes.access_token, refreshRes.refresh_token);
+        }
         onRefreshComplete(true);
         isRefreshing = false;
         return request<T>(method, url, body, config, true);
       } catch (refreshError) {
         onRefreshComplete(false);
         isRefreshing = false;
-        if (typeof document !== 'undefined') {
-          document.cookie = 'logged_in=; Max-Age=0; path=/;';
+        if (isAdmin) {
+          if (typeof window !== 'undefined') {
+            localStorage.removeItem('learny_admin_token');
+            localStorage.removeItem('learny_admin_refresh_token');
+          }
+          clearCookie('admin_logged_in');
+        } else {
+          userTokenStorage.remove();
+          clearCookie('logged_in');
         }
-        if (typeof window !== 'undefined' && window.location.pathname !== '/login') {
+        if (typeof window !== 'undefined' && !isPublicPath(window.location.pathname)) {
+          const redirectUrl = getAuthRedirectUrl(isAdmin);
           showAlert.error('Session expired. Please log in again.');
-          window.location.href = '/login';
+          window.location.href = redirectUrl;
         }
         throw refreshError;
       }
@@ -376,6 +442,8 @@ const request = async <T,>(
         url.endsWith('/auth/me') ||
         url === '/admin/auth/me' ||
         url.endsWith('/admin/auth/me') ||
+        url === '/admin/auth/refresh' ||
+        url.endsWith('/admin/auth/refresh') ||
         url === '/auth/token-budget' ||
         url.endsWith('/auth/token-budget'));
 
@@ -384,14 +452,14 @@ const request = async <T,>(
     }
     throw apiError;
 
-  } catch (error: any) {
+  } catch (error: unknown) {
     if (error instanceof ApiError) {
       throw error;
     }
-    // If it's a network error or abort, handle it
-    const isAborted = error.name === 'AbortError';
+    const errObj = error as { name?: string; message?: string };
+    const isAborted = errObj?.name === 'AbortError';
     if (!isAborted) {
-      showAlert.error(error.message || 'An unexpected error occurred.');
+      showAlert.error(errObj?.message || 'An unexpected error occurred.');
     }
     throw error;
   }
@@ -420,31 +488,25 @@ export const deleteRequest = async <T, D = unknown>(url: string, data?: D, confi
 
 export const postStreamRequest = async (url: string, data?: unknown, signal?: AbortSignal, isRetry = false): Promise<Response> => {
   const fullUrl = formatApiUrl(url);
+  const headers = new Headers({
+    'Content-Type': 'application/json',
+    'X-Requested-With': 'XMLHttpRequest',
+  });
+
+  const token = userTokenStorage.get();
+  if (token) {
+    headers.set('Authorization', `Bearer ${token}`);
+  }
+
   const response = await fetch(fullUrl, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'ngrok-skip-browser-warning': 'true',
-      'X-Requested-With': 'XMLHttpRequest',
-    },
+    headers,
     body: data ? JSON.stringify(data) : undefined,
     credentials: 'include',
     signal,
   });
 
-  if (response.status === 401 && !isRetry) {
-    const hasLoggedInCookie = typeof document !== 'undefined' && document.cookie.includes('logged_in=true');
-    if (!hasLoggedInCookie) {
-      if (typeof document !== 'undefined') {
-        document.cookie = 'logged_in=; Max-Age=0; path=/;';
-      }
-      if (typeof window !== 'undefined' && window.location.pathname !== '/login') {
-        showAlert.error('Session expired. Please log in again.');
-        window.location.href = '/login';
-      }
-      throw new Error(`HTTP stream request failed with status: 401`);
-    }
-
+  if (response.status === 401 && !isRetry && url !== '/auth/refresh' && !url.endsWith('/auth/refresh')) {
     if (isRefreshing) {
       return new Promise<Response>((resolve, reject) => {
         addRefreshSubscriber((success) => {
@@ -459,27 +521,31 @@ export const postStreamRequest = async (url: string, data?: unknown, signal?: Ab
 
     isRefreshing = true;
     try {
-      await postRequest('/auth/refresh', {});
+      const refreshRes = await postRequest<{ access_token?: string; refresh_token?: string }>('/auth/refresh', {
+        refresh_token: userTokenStorage.getRefreshToken(),
+      });
+      if (refreshRes?.access_token) {
+        userTokenStorage.set(refreshRes.access_token, refreshRes.refresh_token);
+      }
       onRefreshComplete(true);
       isRefreshing = false;
       return postStreamRequest(url, data, signal, true);
     } catch (refreshError) {
       onRefreshComplete(false);
       isRefreshing = false;
-      if (typeof document !== 'undefined') {
-        document.cookie = 'logged_in=; Max-Age=0; path=/;';
-      }
-      if (typeof window !== 'undefined' && window.location.pathname !== '/login') {
+      userTokenStorage.remove();
+      clearCookie('logged_in');
+      if (typeof window !== 'undefined' && !isPublicPath(window.location.pathname)) {
         showAlert.error('Session expired. Please log in again.');
-        window.location.href = '/login';
+        window.location.href = getAuthRedirectUrl(false);
       }
       throw refreshError;
     }
   }
 
   if (!response.ok) {
-    const err = new Error(`HTTP stream request failed with status: ${response.status}`);
-    (err as any).status = response.status;
+    const err = new Error(`HTTP stream request failed with status: ${response.status}`) as Error & { status: number };
+    err.status = response.status;
     throw err;
   }
   

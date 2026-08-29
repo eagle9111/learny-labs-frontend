@@ -157,6 +157,31 @@
   flex: 1;
 }
 
+.sideNavItemLocked {
+  opacity: 0.72;
+}
+
+.sideNavItemLocked:hover {
+  opacity: 1;
+  background: var(--color-brand-secondary, #f3f4f6);
+}
+
+.lockedIconWrap {
+  display: flex;
+  align-items: center;
+  color: var(--color-text-secondary, #6b7280);
+}
+
+.lockBadgeIcon {
+  color: #94a3b8;
+  margin-left: auto;
+  transition: color 0.15s ease;
+}
+
+.sideNavItemLocked:hover .lockBadgeIcon {
+  color: #64748b;
+}
+
 /* Mobile Media Query (< 768px) */
 @media (max-width: 768px) {
   .sideNav {

@@ -1,5 +1,6 @@
-import { RootLandingScreen } from '@/features/sessions_dashboard/views/RootLandingScreen/RootLandingScreen';
+import { LandingPageView } from '@/features/landing/views/LandingPageView/LandingPageView';
 
 export default function Home() {
-  return <RootLandingScreen />;
+  return <LandingPageView />;
 }
+

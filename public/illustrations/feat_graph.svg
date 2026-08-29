@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bgGrad4" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1c1303" />
+      <stop offset="50%" stop-color="#302005" />
+      <stop offset="100%" stop-color="#140c02" />
+    </linearGradient>
+    <radialGradient id="glow4" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#eab308" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#eab308" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fde047" />
+      <stop offset="100%" stop-color="#ca8a04" />
+    </linearGradient>
+    <filter id="neon4" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="4" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <rect width="400" height="300" fill="url(#bgGrad4)" />
+  <circle cx="200" cy="140" r="115" fill="url(#glow4)" />
+
+  <!-- Multi-Disciplinary Node Links -->
+  <g stroke="url(#goldGrad)" stroke-width="1.8" opacity="0.65" fill="none">
+    <line x1="200" y1="130" x2="110" y2="70" />
+    <line x1="200" y1="130" x2="290" y2="70" />
+    <line x1="200" y1="130" x2="90" y2="190" />
+    <line x1="200" y1="130" x2="310" y2="190" />
+    <line x1="200" y1="130" x2="200" y2="230" />
+    <line x1="110" y1="70" x2="290" y2="70" stroke-dasharray="3,3" opacity="0.4" />
+    <line x1="90" y1="190" x2="200" y2="230" />
+    <line x1="310" y1="190" x2="200" y2="230" />
+    <line x1="110" y1="70" x2="90" y2="190" />
+    <line x1="290" y1="70" x2="310" y2="190" />
+  </g>
+
+  <!-- Glowing Atlas Nodes -->
+  <g filter="url(#neon4)">
+    <!-- Central Node -->
+    <circle cx="200" cy="130" r="16" fill="#eab308" />
+    <circle cx="200" cy="130" r="7" fill="#ffffff" />
+
+    <!-- Satellite Nodes -->
+    <circle cx="110" cy="70" r="10" fill="#facc15" />
+    <circle cx="110" cy="70" r="4" fill="#ffffff" />
+
+    <circle cx="290" cy="70" r="10" fill="#facc15" />
+    <circle cx="290" cy="70" r="4" fill="#ffffff" />
+
+    <circle cx="90" cy="190" r="9" fill="#eab308" />
+    <circle cx="90" cy="190" r="3.5" fill="#ffffff" />
+
+    <circle cx="310" cy="190" r="9" fill="#eab308" />
+    <circle cx="310" cy="190" r="3.5" fill="#ffffff" />
+
+    <circle cx="200" cy="230" r="11" fill="#ca8a04" />
+    <circle cx="200" cy="230" r="4.5" fill="#ffffff" />
+  </g>
+
+  <!-- Node Labels -->
+  <g font-family="monospace" font-size="9" font-weight="700" fill="#fef08a">
+    <text x="100" y="52">CALCULUS</text>
+    <text x="280" y="52">PHYSICS</text>
+    <text x="50" y="210">LINEAR ALG</text>
+    <text x="290" y="210">STATISTICS</text>
+    <text x="175" y="255">SYNTHESIS</text>
+  </g>
+
+  <!-- Bottom Metric -->
+  <text x="32" y="280" fill="#facc15" font-family="monospace" font-size="11" font-weight="700" letter-spacing="1">CONCEPT ATLAS: 4,280 CROSS-LINKS</text>
+</svg>

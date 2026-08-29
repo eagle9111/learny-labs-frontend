@@ -48,6 +48,9 @@ export const authService = {
   getCurrentUser: async () => {
     return await getRequest<User>('/auth/me');
   },
+  syncSession: async (refreshToken: string) => {
+    return await postRequest<LoginResponse>('/auth/refresh', { refresh_token: refreshToken });
+  },
   contactSupport: async (data: { email: string; subject: string; message: string }) => {
     return await postRequest<{ message: string }>('/auth/contact-support', data);
   },

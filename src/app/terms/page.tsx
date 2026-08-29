@@ -4,299 +4,169 @@ import React from 'react';
 import { LegalLayout } from '@/core/shared/components/LegalLayout/LegalLayout';
 import styles from '@/core/shared/components/LegalLayout/LegalLayout.module.css';
 
-const TOC = [
-  { id: 'agreement-scope', title: '1. Agreement & Eligibility', badge: 'Binding' },
-  { id: 'educational-use', title: '2. Educational & Org Workspaces' },
-  { id: 'acceptable-use', title: '3. Acceptable Use & Academic Integrity', badge: 'Rules' },
-  { id: 'ai-disclaimer', title: '4. AI Tutoring & Machine Output Disclaimer' },
-  { id: 'intellectual-property', title: '5. Intellectual Property & User Ownership' },
-  { id: 'collaboration-voice', title: '6. Canvas, Audio & Voice Sessions' },
-  { id: 'billing-quotas', title: '7. Subscriptions, Quotas & Billing' },
-  { id: 'security-termination', title: '8. Security & Account Termination' },
-  { id: 'dmca-copyright', title: '9. DMCA & Copyright Policy' },
-  { id: 'liability-warranties', title: '10. Warranties & Liability Limitation' },
-  { id: 'dispute-resolution', title: '11. Governing Law & Arbitration' },
-  { id: 'contact', title: '12. Contact & Notices' },
-];
-
 export default function TermsOfServicePage() {
   return (
     <LegalLayout
-      title="Terms of Service"
-      description="The official terms, operational rules, user conduct standards, and binding legal agreement governing the use of Learny Labs smart blackboard, AI tutoring platform, and institutional services."
-      lastUpdated="August 23, 2026"
-      version="3.2.0"
+      title="Terms of Use"
+      description="The operational rules, fair-use daily token limits, credit economy, administrative rights, and binding terms governing your use of Learny Labs."
+      lastUpdated="August 29, 2026"
       activeTab="terms"
-      tableOfContents={TOC}
     >
-      {/* Callout */}
-      <section className={styles.calloutBox}>
-        <div className={styles.calloutTitle}>
-          ⚖️ Quick Summary for Students, Teachers & Organizations
-        </div>
-        <p className={styles.calloutText}>
-          By accessing or using Learny Labs, you agree to these Terms. You retain complete ownership of your study 
-          materials and whiteboard diagrams. Learny Labs provides AI-assisted pedagogical tutoring tools designed to 
-          support—not replace—academic rigor and ethical learning.
+      {/* 1. Agreement to Terms & Operator Status */}
+      <section className={styles.legalSection}>
+        <h2 className={styles.sectionHeading}>1. Agreement to Terms &amp; Operator Identification</h2>
+        <p className={styles.paragraph}>
+          These Terms of Use (&quot;Terms&quot;) constitute a legally binding agreement between you (whether as an individual learner, student, or on behalf of an educational academy or school) and <strong>Learny Labs</strong> (operated by an independent software developer and creator, &quot;the Operator,&quot; &quot;we,&quot; &quot;us,&quot; or &quot;our&quot;).
         </p>
+        <p className={styles.paragraph}>
+          By creating an account, accessing our website, or using any part of the Learny Labs smart blackboard tutoring platform, you acknowledge that you have read, understood, and agree to be bound by these Terms and our Privacy Policy.
+        </p>
+        <div className={styles.legalNotice}>
+          <strong>Individual Operator Disclosure:</strong> Learny Labs is developed, hosted, and operated by an individual independent creator based in Lebanon. It is not an incorporated enterprise or certified academic institution.
+        </div>
       </section>
 
-      {/* Section 1 */}
-      <section id="agreement-scope" className={styles.sectionBlock}>
-        <div className={styles.sectionHeader}>
-          <div className={styles.sectionNumber}>1</div>
-          <h2 className={styles.sectionHeading}>Agreement to Terms & Eligibility</h2>
-        </div>
-        <p className={styles.paragraph}>
-          These Terms of Service (&quot;Terms&quot;) constitute a legally binding agreement between you (whether individually 
-          as a student, educator, or on behalf of an educational institution, organization, or enterprise entity) 
-          and <strong>Learny Labs Inc.</strong> (&quot;Learny Labs&quot;, &quot;we&quot;, &quot;us&quot;, or &quot;our&quot;).
-        </p>
-        <p className={styles.paragraph}>
-          <strong>Eligibility Requirements:</strong>
-        </p>
+      {/* 2. Eligibility & Account Security */}
+      <section className={styles.legalSection}>
+        <h2 className={styles.sectionHeading}>2. Eligibility &amp; Account Responsibility</h2>
         <ul className={styles.bulletList}>
-          <li className={styles.bulletItem}>
-            You must be at least 13 years of age (or 16 in certain jurisdictions such as the European Union) to create 
-            an independent personal account.
+          <li className={styles.listItem}>
+            <strong>Age Requirements:</strong> You must be at least 13 years of age to register an independent account. If you are under the legal age of majority in your jurisdiction, you confirm that your parent, guardian, or educational instructor has reviewed and consented to these Terms.
           </li>
-          <li className={styles.bulletItem}>
-            If you are under the age of majority, you represent that your parent, legal guardian, or educational 
-            institution has reviewed and agreed to these Terms on your behalf.
-          </li>
-          <li className={styles.bulletItem}>
-            If you register an Organization or Enterprise account, you represent and warrant that you have full legal 
-            authority to bind your institution to these Terms.
+          <li className={styles.listItem}>
+            <strong>Account Security:</strong> You are solely responsible for maintaining the confidentiality of your authentication credentials. You agree to notify us immediately at <a href="mailto:help@learny-labs.com" className={styles.link}>help@learny-labs.com</a> if you suspect any unauthorized access.
           </li>
         </ul>
       </section>
 
-      {/* Section 2 */}
-      <section id="educational-use" className={styles.sectionBlock}>
-        <div className={styles.sectionHeader}>
-          <div className={styles.sectionNumber}>2</div>
-          <h2 className={styles.sectionHeading}>Educational & Organization Workspaces</h2>
-        </div>
+      {/* 3. Platform Capabilities & Features */}
+      <section className={styles.legalSection}>
+        <h2 className={styles.sectionHeading}>3. Real-Time Platform Features</h2>
         <p className={styles.paragraph}>
-          Educational institutions, tutoring centers, and universities may provision Organization Workspaces. 
-          The designated Workspace Administrator holds the authority to manage seat licensing, access permissions, 
-          review audit logs, and configure data governance policies for enrolled student and faculty members.
-        </p>
-        <p className={styles.paragraph}>
-          Institutional administrators agree to ensure all authorized users within their domain comply with these 
-          Terms and applicable local educational standards.
-        </p>
-      </section>
-
-      {/* Section 3 */}
-      <section id="acceptable-use" className={styles.sectionBlock}>
-        <div className={styles.sectionHeader}>
-          <div className={styles.sectionNumber}>3</div>
-          <h2 className={styles.sectionHeading}>Acceptable Use Policy & Academic Integrity</h2>
-        </div>
-        <p className={styles.paragraph}>
-          Learny Labs is built to foster genuine conceptual mastery. You agree not to misuse the platform. 
-          Strictly prohibited activities include:
+          Learny Labs provides real-time AI-powered STEM and humanities study assistance, including:
         </p>
         <ul className={styles.bulletList}>
-          <li className={styles.bulletItem}>
-            <strong>Academic Dishonesty:</strong> Using the AI tutor to execute automated cheating, illicitly bypass 
-            proctored exams, or generate unauthorized submissions in violation of your school&apos;s Honor Code.
+          <li className={styles.listItem}>
+            <strong>Interactive Socratic Voice Tutoring:</strong> Real-time browser speech recognition, reasoning dialogue, step-by-step inquiry, and neural speech synthesis.
           </li>
-          <li className={styles.bulletItem}>
-            <strong>Platform Exploitation & Abuse:</strong> Reverse engineering, decompiling, scraping, rate-limit dodging, 
-            or extracting the underlying AI model prompts, blackboard algorithms, or proprietary codebase.
+          <li className={styles.listItem}>
+            <strong>Smart Dynamic Blackboard:</strong> Real-time vector card generation, mathematical notation (LaTeX/KaTeX), step-by-step derivations, and interactive diagrams.
           </li>
-          <li className={styles.bulletItem}>
-            <strong>Security Infiltration:</strong> Attempting SQL injection, cross-site scripting (XSS), token replay 
-            attacks, or probing platform vulnerabilities without prior written authorization under a responsible disclosure agreement.
+          <li className={styles.listItem}>
+            <strong>Document &amp; PDF Grounding:</strong> Uploading lecture notes, textbooks, and syllabus PDFs securely stored in encrypted Cloudflare R2 storage for context-aware tutoring.
           </li>
-          <li className={styles.bulletItem}>
-            <strong>Unlawful or Toxic Content:</strong> Uploading, drawing, or transmitting abusive, defamatory, harassing, 
-            sexually explicit, or copyright-infringing materials onto shared blackboard canvases.
+          <li className={styles.listItem}>
+            <strong>Diagnostic Learning Analytics:</strong> Tracking hesitation patterns, concept mastery levels, and personalized weakness curves.
+          </li>
+          <li className={styles.listItem}>
+            <strong>Adaptive Quizzes &amp; Exports:</strong> Generating multiple-choice questions (MCQs), instant scoring, and PDF study sheet exports.
           </li>
         </ul>
       </section>
 
-      {/* Section 4 */}
-      <section id="ai-disclaimer" className={styles.sectionBlock}>
-        <div className={styles.sectionHeader}>
-          <div className={styles.sectionNumber}>4</div>
-          <h2 className={styles.sectionHeading}>AI Tutoring & Automated Machine Output Disclaimer</h2>
-        </div>
+      {/* 4. User Roles & Governance */}
+      <section className={styles.legalSection}>
+        <h2 className={styles.sectionHeading}>4. User Roles &amp; Administrative Controls</h2>
+        <h3 className={styles.subHeading}>A. Student &amp; Individual Learner</h3>
         <p className={styles.paragraph}>
-          Learny Labs utilizes artificial intelligence models to deliver dynamic step-by-step tutoring, speech synthesis, 
-          and mathematical problem-solving guidance.
+          Individual learners have access to live blackboard sessions, personal study projects, diagnostic reports, practice quizzes, and note exportation.
         </p>
-        <div className={styles.cardGrid}>
-          <div className={styles.infoCard}>
-            <div className={styles.infoCardTitle}>Assistive Technology</div>
-            <div className={styles.infoCardText}>
-              AI tutor outputs are generated probabilistically for instructional assistance. They do not constitute human professional advice, official grading, or accredited educational certification.
-            </div>
-          </div>
-          <div className={styles.infoCard}>
-            <div className={styles.infoCardTitle}>User Verification Responsibility</div>
-            <div className={styles.infoCardText}>
-              Learners are encouraged to critically verify formulas, factual historical claims, and code snippets against standard textbooks and qualified instructors.
-            </div>
-          </div>
-        </div>
-      </section>
 
-      {/* Section 5 */}
-      <section id="intellectual-property" className={styles.sectionBlock}>
-        <div className={styles.sectionHeader}>
-          <div className={styles.sectionNumber}>5</div>
-          <h2 className={styles.sectionHeading}>Intellectual Property Rights & User Content Ownership</h2>
-        </div>
-        <h3 className={styles.subHeading}>A. Your Content Remains Yours</h3>
+        <h3 className={styles.subHeading}>B. Organization / Academy Administrator</h3>
         <p className={styles.paragraph}>
-          You and your educational institution retain 100% full ownership of all sketches, diagrams, uploaded PDFs, 
-          audio questions, lesson plans, and blackboard notes created or uploaded to Learny Labs (&quot;User Content&quot;). 
-          You grant Learny Labs only the strictly necessary, non-exclusive license to host, render, and process your content 
-          solely for the purpose of operating the services for you.
+          Organization administrators have the ability to invite students via join codes, allocate organizational credits, and review aggregate student diagnostic trends.
         </p>
-        <h3 className={styles.subHeading}>B. Learny Labs Platform IP</h3>
+
+        <h3 className={styles.subHeading}>C. Super Administrator (Operator)</h3>
         <p className={styles.paragraph}>
-          The Learny Labs software, user interface, brand assets, vector canvas engine, audio orchestration pipeline, 
-          logos, and documentation are the exclusive intellectual property of Learny Labs Inc. and its licensors.
+          The platform Operator maintains the right to manage system configurations, review and seed pricing packages, adjust credit allocations, investigate security alerts, and block abusive accounts.
         </p>
       </section>
 
-      {/* Section 6 */}
-      <section id="collaboration-voice" className={styles.sectionBlock}>
-        <div className={styles.sectionHeader}>
-          <div className={styles.sectionNumber}>6</div>
-          <h2 className={styles.sectionHeading}>Canvas, Audio & Real-Time Voice Sessions</h2>
-        </div>
-        <p className={styles.paragraph}>
-          When participating in real-time blackboard sessions:
-        </p>
+      {/* 5. Credit Economy, Daily Token Quotas & Usage */}
+      <section className={styles.legalSection}>
+        <h2 className={styles.sectionHeading}>5. Credit Economy &amp; 1,500,000 Daily Token Limit</h2>
         <ul className={styles.bulletList}>
-          <li className={styles.bulletItem}>
-            <strong>Audio Permissions:</strong> Enabling microphone access grants the platform permission to process 
-            live voice streams for speech-to-text conversion and pedagogical conversational response generation.
+          <li className={styles.listItem}>
+            <strong>Digital Utility Credits:</strong> Learny Labs operates on a digital credit economy. Credits are consumed on a per-service basis for live voice classroom minutes and multiple-choice question generations. Credits hold no monetary cash value and are non-refundable once activated.
           </li>
-          <li className={styles.bulletItem}>
-            <strong>Multi-User Whiteboards:</strong> When collaborating in an organization classroom, your canvas 
-            annotations and voice transmissions may be visible and audible to other authorized participants in that room.
+          <li className={styles.listItem}>
+            <strong>1.5 Million Daily Token Fair-Use Ceiling:</strong> To guarantee lightning-fast response times, protect infrastructure from automated bot scraping, and maintain equal server availability for all students, <strong>every user account is granted a daily fair-use budget of up to 1,500,000 (1.5 Million) AI tokens per 24-hour UTC day</strong>.
+          </li>
+          <li className={styles.listItem}>
+            <strong>Daily Reset Window:</strong> Your 1.5M daily token budget automatically resets every day at <code>00:00 UTC</code>. Token consumption tracks input prompts, retrieved syllabus contexts, blackboard cards, and AI generation tokens.
+          </li>
+          <li className={styles.listItem}>
+            <strong>Usage Estimates:</strong> Any session durations (e.g., &quot;~5 Hours Live Session&quot;) or question quantities (e.g., &quot;~2,700 MCQ Questions&quot;) shown on pricing packs represent approximations based on standard dialogue length. Actual credit consumption varies depending on student speaking speed and problem complexity.
+          </li>
+          <li className={styles.listItem}>
+            <strong>Promotional Sales:</strong> Time-bounded promotional sales and discount badges configured on credit packs are active only during their specified sale duration dates.
           </li>
         </ul>
       </section>
 
-      {/* Section 7 */}
-      <section id="billing-quotas" className={styles.sectionBlock}>
-        <div className={styles.sectionHeader}>
-          <div className={styles.sectionNumber}>7</div>
-          <h2 className={styles.sectionHeading}>Subscriptions, AI Quotas & Billing Terms</h2>
-        </div>
+      {/* 6. Content Ownership */}
+      <section className={styles.legalSection}>
+        <h2 className={styles.sectionHeading}>6. Intellectual Property &amp; Content Ownership</h2>
         <p className={styles.paragraph}>
-          Learny Labs provides free individual tiers as well as premium paid subscriptions and institutional seat plans:
+          <strong>You own 100% of your content:</strong> You retain complete ownership over all study notes, handwritten equations, drawings, uploaded PDF documents, and study questions. You grant Learny Labs only a limited, non-exclusive license to process and render your content to deliver tutoring services to you.
+        </p>
+        <p className={styles.paragraph}>
+          The Learny Labs software, user interface design, blackboard algorithms, and visual branding are the property of the Operator.
+        </p>
+      </section>
+
+      {/* 7. Acceptable Use & Academic Integrity */}
+      <section className={styles.legalSection}>
+        <h2 className={styles.sectionHeading}>7. Acceptable Use &amp; Academic Integrity</h2>
+        <p className={styles.paragraph}>
+          You agree not to misuse the platform. Prohibited activities include:
         </p>
         <ul className={styles.bulletList}>
-          <li className={styles.bulletItem}>
-            <strong>Usage Quotas:</strong> Certain plans include monthly AI compute credits or session limits. 
-            Exceeding limits may throttle response speed until the next billing rollover or upgrade.
+          <li className={styles.listItem}>Using the live AI tutor to cheat during live proctored academic examinations in violation of your school&apos;s Honor Code.</li>
+          <li className={styles.listItem}>Automated bot scraping, reverse engineering system prompts, or exploiting API endpoints.</li>
+          <li className={styles.listItem}>Attempting SQL injection, token forgery, unauthorized access, or DDoS attacks.</li>
+          <li className={styles.listItem}>Uploading unlawful, abusive, defamatory, or copyright-infringing documents.</li>
+        </ul>
+      </section>
+
+      {/* 8. AI Disclaimers */}
+      <section className={styles.legalSection}>
+        <h2 className={styles.sectionHeading}>8. AI Output &amp; Educational Disclaimers</h2>
+        <ul className={styles.bulletList}>
+          <li className={styles.listItem}>
+            <strong>Study Aid Only:</strong> Learny Labs is an assistive educational tool. It does not provide certified human instruction, medical advice, legal counsel, or guaranteed exam grades.
           </li>
-          <li className={styles.bulletItem}>
-            <strong>Billing Cycles:</strong> Paid plans are billed on a recurring monthly or annual basis. 
-            You may cancel at any time via your account dashboard; cancellations take effect at the conclusion of the current prepaid billing period.
-          </li>
-          <li className={styles.bulletItem}>
-            <strong>Refunds:</strong> Subscription fees are non-refundable except where required by applicable statutory consumer protection law.
+          <li className={styles.listItem}>
+            <strong>Verification Responsibility:</strong> Artificial intelligence models may occasionally generate inaccurate formulas or explanations (&quot;hallucinations&quot;). You are solely responsible for verifying critical facts and calculations.
           </li>
         </ul>
       </section>
 
-      {/* Section 8 */}
-      <section id="security-termination" className={styles.sectionBlock}>
-        <div className={styles.sectionHeader}>
-          <div className={styles.sectionNumber}>8</div>
-          <h2 className={styles.sectionHeading}>Security Auditing, Account Suspension & Token Revocation</h2>
-        </div>
+      {/* 9. Disclaimer of Warranties & Limitation of Liability */}
+      <section className={styles.legalSection}>
+        <h2 className={styles.sectionHeading}>9. Disclaimer of Warranties &amp; Limitation of Liability</h2>
         <p className={styles.paragraph}>
-          We maintain an automated <strong>Security Audit Log</strong> system. We reserve the right to immediately 
-          suspend, terminate, or revoke authentication tokens for any user or organization found:
-        </p>
-        <ul className={styles.bulletList}>
-          <li className={styles.bulletItem}>Engaging in credential stuffing, unauthorized API automation, or token forgery.</li>
-          <li className={styles.bulletItem}>Repeatedly breaching our Academic Integrity or Acceptable Use policies.</li>
-          <li className={styles.bulletItem}>Attempting to disrupt infrastructure availability for other learners.</li>
-        </ul>
-      </section>
-
-      {/* Section 9 */}
-      <section id="dmca-copyright" className={styles.sectionBlock}>
-        <div className={styles.sectionHeader}>
-          <div className={styles.sectionNumber}>9</div>
-          <h2 className={styles.sectionHeading}>DMCA & Copyright Infringement Policy</h2>
-        </div>
-        <p className={styles.paragraph}>
-          Learny Labs respects the intellectual property rights of creators. If you believe any instructional material 
-          or blackboard document hosted on our platform infringes your copyright under the Digital Millennium Copyright Act (17 U.S.C. § 512), 
-          please send a written notice to our designated Copyright Agent:
-        </p>
-        <div className={styles.infoCard}>
-          <div className={styles.infoCardTitle}>DMCA Designated Agent</div>
-          <div className={styles.infoCardText}>
-            Learny Labs Inc. Attention: Legal Copyright Department<br />
-            Email: <a href="mailto:dmca@learnylabs.com" className={styles.contactLink}>dmca@learnylabs.com</a><br />
-            Please include proof of copyright ownership, identification of the infringing asset URL, and your physical/electronic signature.
-          </div>
-        </div>
-      </section>
-
-      {/* Section 10 */}
-      <section id="liability-warranties" className={styles.sectionBlock}>
-        <div className={styles.sectionHeader}>
-          <div className={styles.sectionNumber}>10</div>
-          <h2 className={styles.sectionHeading}>Disclaimers of Warranties & Limitation of Liability</h2>
-        </div>
-        <p className={styles.paragraph}>
-          TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW, LEARNY LABS AND ITS SERVICES ARE PROVIDED &quot;AS IS&quot; 
-          AND &quot;AS AVAILABLE&quot; WITHOUT WARRANTIES OF ANY KIND, WHETHER EXPRESS, IMPLIED, STATUTORY, OR OTHERWISE, 
-          INCLUDING IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT.
+          LEARNY LABS IS PROVIDED ON AN &quot;AS IS&quot; AND &quot;AS AVAILABLE&quot; BASIS WITHOUT WARRANTIES OF ANY KIND, EXPRESS OR IMPLIED. TO THE FULLEST EXTENT PERMITTED BY LAW, THE OPERATOR SHALL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, CONSEQUENTIAL, SPECIAL, OR PUNITIVE DAMAGES, OR LOSS OF DATA OR ACADEMIC STANDING.
         </p>
         <p className={styles.paragraph}>
-          IN NO EVENT SHALL LEARNY LABS INC., ITS DIRECTORS, EMPLOYEES, OR SUPPLIERS BE LIABLE FOR ANY INDIRECT, 
-          PUNITIVE, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR EXEMPLARY DAMAGES (INCLUDING LOSS OF PROFITS, DATA, OR ACADEMIC RECORD) 
-          ARISING OUT OF OR RELATING TO THE USE OF THE PLATFORM. OUR TOTAL AGGREGATE LIABILITY SHALL NOT EXCEED THE GREATER 
-          OF ONE HUNDRED US DOLLARS ($100) OR THE TOTAL AMOUNT PAID BY YOU TO LEARNY LABS IN THE PRECEDING TWELVE (12) MONTHS.
+          THE TOTAL AGGREGATE LIABILITY OF THE OPERATOR FOR ALL CLAIMS ARISING OUT OF OR RELATING TO THESE TERMS SHALL NOT EXCEED THE TOTAL AMOUNT ACTUALLY PAID BY YOU TO LEARNY LABS IN THE PRECEDING TWELVE (12) MONTHS, OR ONE HUNDRED US DOLLARS ($100.00 USD), WHICHEVER IS LESS.
         </p>
       </section>
 
-      {/* Section 11 */}
-      <section id="dispute-resolution" className={styles.sectionBlock}>
-        <div className={styles.sectionHeader}>
-          <div className={styles.sectionNumber}>11</div>
-          <h2 className={styles.sectionHeading}>Governing Law, Dispute Resolution & Binding Arbitration</h2>
-        </div>
+      {/* 10. Governing Law & Contact */}
+      <section className={styles.legalSection}>
+        <h2 className={styles.sectionHeading}>10. Governing Law &amp; Contact</h2>
         <p className={styles.paragraph}>
-          These Terms are governed by and construed in accordance with the laws of the State of Delaware, United States, 
-          without regard to conflict of law principles. Any dispute or claim arising out of or in connection with these 
-          Terms shall be resolved through confidential, binding individual arbitration administered by the American Arbitration 
-          Association (AAA). You agree to waive any right to participate in a class action lawsuit or class-wide arbitration.
+          These Terms are governed by and construed in accordance with the laws of <strong>Lebanon</strong>.
         </p>
-      </section>
-
-      {/* Section 12 */}
-      <section id="contact" className={styles.sectionBlock}>
-        <div className={styles.sectionHeader}>
-          <div className={styles.sectionNumber}>12</div>
-          <h2 className={styles.sectionHeading}>Contact & Official Legal Notices</h2>
-        </div>
         <p className={styles.paragraph}>
-          For legal inquiries, contractual agreements, or institutional enterprise licensing inquiries:
+          If you have questions regarding these Terms or need support, contact:
         </p>
-        <div className={styles.infoCard}>
-          <div className={styles.infoCardTitle}>Learny Labs Legal Operations</div>
-          <div className={styles.infoCardText}>
-            General Legal: <a href="mailto:legal@learnylabs.com" className={styles.contactLink}>legal@learnylabs.com</a><br />
-            Institutional Inquiries: <a href="mailto:support@learnylabs.com" className={styles.contactLink}>support@learnylabs.com</a><br />
-            Learny Labs Inc. Legal Department
-          </div>
-        </div>
+        <p className={styles.paragraph}>
+          <strong>Learny Labs Operations</strong><br />
+          Email: <a href="mailto:help@learny-labs.com" className={styles.link}>help@learny-labs.com</a>
+        </p>
       </section>
     </LegalLayout>
   );

@@ -3,6 +3,7 @@ import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/core/store/authStore';
 import { authService } from '@/features/auth/services/auth.service';
 import { showAlert } from '@/core/shared/alert';
+import { clearCookie } from '@/core/utils/cookieUtils';
 import axios from 'axios';
 
 export const useDeleteAccount = () => {
@@ -49,9 +50,7 @@ export const useDeleteAccount = () => {
       }
 
       closeModal();
-      if (typeof document !== 'undefined') {
-        document.cookie = "logged_in=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax; Secure";
-      }
+      clearCookie('logged_in');
       setUser(null);
       showAlert.success('Account permanently deleted.');
       router.replace('/login');

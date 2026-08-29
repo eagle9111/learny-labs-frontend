@@ -14,7 +14,7 @@ export const useTokenArcAvatar = ({ userPic }: UseTokenArcAvatarProps) => {
 
   const percentage = Math.min(100, Math.max(0, budgetInfo?.percentage ?? 0));
   const used = budgetInfo?.used_tokens ?? 0;
-  const total = budgetInfo?.daily_budget ?? 50000;
+  const total = budgetInfo?.daily_budget ?? 1500000;
 
   // Arc ring math for 360° full circle wrapping around profile picture
   const r = 20;

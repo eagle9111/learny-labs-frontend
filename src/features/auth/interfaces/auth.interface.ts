@@ -24,6 +24,8 @@ export interface User {
 export interface LoginResponse {
   message: string;
   user: User;
+  access_token?: string;
+  refresh_token?: string;
 }
 
 export interface OrgRegistrationResponse {

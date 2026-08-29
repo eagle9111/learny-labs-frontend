@@ -45,13 +45,13 @@ export const ClassroomScreen: React.FC<ClassroomScreenProps> = ({ sessionId }) =
       <button 
         className={styles.sideHelpBtn} 
         onClick={actions.toggleHelp}
-        aria-label="Open AI Guide & Tips"
-        title="AI Tutor Guide & Tips"
+        aria-label="Open Learny Labs Guide & Tips"
+        title="Learny Labs Tutor Guide & Tips"
       >
         <span className={styles.sideHelpBtnIcon}>
           <HelpCircle size={20} />
         </span>
-        <span>AI Guide</span>
+        <span>Learny Labs Guide</span>
       </button>
 
       {/* White Border Board & Real Top Status with Ping */}
@@ -64,6 +64,8 @@ export const ClassroomScreen: React.FC<ClassroomScreenProps> = ({ sessionId }) =
         isPaused={state.isPaused}
         sessionName={state.sessionName}
         gradeLevel={state.gradeLevel}
+        activeQuestion={state.activeQuestion}
+        isAiSpeaking={state.isAiSpeaking}
       />
 
       {/* Apple Siri-Style Fullscreen Centered Loader Overlay while Connecting */}
@@ -82,7 +84,7 @@ export const ClassroomScreen: React.FC<ClassroomScreenProps> = ({ sessionId }) =
             <span className={styles.thinkingWaveBar2} />
             <span className={styles.thinkingWaveBar3} />
           </div>
-          <span className={styles.thinkingPillText}>AI Tutor is thinking...</span>
+          <span className={styles.thinkingPillText}>{state.pipelineStepLabel || 'Learny Labs Tutor is thinking...'}</span>
         </div>
       )}
 
@@ -95,6 +97,8 @@ export const ClassroomScreen: React.FC<ClassroomScreenProps> = ({ sessionId }) =
           isPaused={state.isPaused}
           isCompleted={state.isCompleted}
           gridItems={state.gridItems}
+          activeQuestion={state.activeQuestion}
+          isAiSpeaking={state.isAiSpeaking}
           idleWarningTime={state.idleWarningTime}
           onResume={actions.resumeSession}
           onStayActive={actions.onStayActive}

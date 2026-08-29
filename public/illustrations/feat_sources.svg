@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="100%" height="100%">
+  <defs>
+    <linearGradient id="srcBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#141006"/>
+      <stop offset="100%" stop-color="#080602"/>
+    </linearGradient>
+    <linearGradient id="amberPill" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="400" height="300" fill="url(#srcBg)"/>
+  
+  <!-- Subtle Grid -->
+  <pattern id="srcGrid" width="20" height="20" patternUnits="userSpaceOnUse">
+    <path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(255,255,255,0.03)" stroke-width="1"/>
+  </pattern>
+  <rect width="400" height="300" fill="url(#srcGrid)"/>
+
+  <!-- Card Frame -->
+  <rect x="40" y="35" width="320" height="230" rx="12" fill="#1b160b" stroke="rgba(255,255,255,0.12)" stroke-width="1.5"/>
+
+  <!-- Upload Header Pill -->
+  <rect x="60" y="55" width="110" height="20" rx="6" fill="rgba(245,158,11,0.15)" stroke="rgba(245,158,11,0.35)" stroke-width="1"/>
+  <text x="70" y="69" fill="#fbbf24" font-family="monospace" font-size="9" font-weight="700">SOURCE CONNECT</text>
+
+  <!-- Status -->
+  <text x="320" y="69" fill="#10b981" font-family="monospace" font-size="10" font-weight="600" text-anchor="end">● Indexed</text>
+
+  <!-- Uploaded File Item 1: Textbook PDF -->
+  <rect x="60" y="90" width="280" height="42" rx="8" fill="rgba(0,0,0,0.4)" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+  <rect x="72" y="100" width="24" height="22" rx="4" fill="#ef4444" opacity="0.85"/>
+  <text x="84" y="114" fill="#ffffff" font-family="monospace" font-size="8" font-weight="700" text-anchor="middle">PDF</text>
+  <text x="106" y="109" fill="#ffffff" font-family="system-ui, sans-serif" font-size="11" font-weight="600">Calculus_Vol2_Stewart.pdf</text>
+  <text x="106" y="123" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="9">548 pages • 1,240 formulas parsed</text>
+  <path d="M 320 110 L 324 114 L 330 106" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round"/>
+
+  <!-- Uploaded File Item 2: Lecture Slides -->
+  <rect x="60" y="142" width="280" height="42" rx="8" fill="rgba(0,0,0,0.4)" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+  <rect x="72" y="152" width="24" height="22" rx="4" fill="#f59e0b" opacity="0.85"/>
+  <text x="84" y="166" fill="#ffffff" font-family="monospace" font-size="8" font-weight="700" text-anchor="middle">PPT</text>
+  <text x="106" y="161" fill="#ffffff" font-family="system-ui, sans-serif" font-size="11" font-weight="600">MIT_Quantum_Mechanics_Lec04.pptx</text>
+  <text x="106" y="175" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="9">42 slides • Synced to blackboard</text>
+  <path d="M 320 162 L 324 166 L 330 158" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round"/>
+
+  <!-- Uploaded File Item 3: Video Lecture -->
+  <rect x="60" y="194" width="280" height="42" rx="8" fill="rgba(0,0,0,0.4)" stroke="rgba(255,255,255,0.08)" stroke-width="1"/>
+  <rect x="72" y="204" width="24" height="22" rx="4" fill="#3b82f6" opacity="0.85"/>
+  <text x="84" y="218" fill="#ffffff" font-family="monospace" font-size="8" font-weight="700" text-anchor="middle">MP4</text>
+  <text x="106" y="213" fill="#ffffff" font-family="system-ui, sans-serif" font-size="11" font-weight="600">Professor_Linear_Algebra_Full.mp4</text>
+  <text x="106" y="227" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="9">1h 14m • Voice transcription ready</text>
+  <path d="M 320 214 L 324 218 L 330 210" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round"/>
+</svg>

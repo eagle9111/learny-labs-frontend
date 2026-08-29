@@ -7,6 +7,10 @@ const nextConfig: NextConfig = {
     'learnylabs.vercel.app',
     'admin.localhost:3000',
     'admin.localhost',
+    'workspace.localhost:3000',
+    'workspace.localhost',
+    'localhost:3000',
+    'localhost',
   ],
 
   // Add the headers function to allow Google's popup to communicate with your app

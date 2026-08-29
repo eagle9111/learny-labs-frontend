@@ -32,10 +32,7 @@ export const ProjectTransitionLoader: React.FC<ProjectTransitionLoaderProps> = (
 
         <div className={styles.textGroup}>
           <span className={styles.title}>
-            {projectName ? `Switching to ${projectName}` : 'Opening Workspace'}
-          </span>
-          <span className={styles.subtitle}>
-            {message || 'Loading your tutoring sessions and data...'}
+            {projectName ? `Opening ${projectName}...` : (message || 'Opening Workspace...')}
           </span>
         </div>
 

@@ -6,4 +6,6 @@ export interface ClassroomBorderProps {
   pingMs?: number;
   sessionName?: string;
   gradeLevel?: string;
+  activeQuestion?: string | null;
+  isAiSpeaking?: boolean;
 }

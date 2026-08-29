@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { getRequest } from '@/core/apis/api_helpers';
+import { userTokenStorage } from '@/core/utils/tokenStorage';
 
 export interface TokenBudgetInfo {
   used_tokens: number;
@@ -33,7 +34,12 @@ export const useTokenBudget = () => {
   const [secondsUntilReset, setSecondsUntilReset] = useState<number>(getSecondsUntilLocalMidnight());
 
   const fetchBudget = useCallback(async () => {
-    if (typeof document !== 'undefined' && !document.cookie.includes('logged_in=true')) {
+    const hasAuthToken = Boolean(
+      userTokenStorage.get() ||
+      (typeof document !== 'undefined' && document.cookie.includes('logged_in=true'))
+    );
+
+    if (!hasAuthToken) {
       setIsLoading(false);
       return;
     }
@@ -56,12 +62,22 @@ export const useTokenBudget = () => {
       if (
         typeof window !== 'undefined' &&
         (window.location.pathname === '/login' ||
-          window.location.pathname.startsWith('/admin') ||
-          !document.cookie.includes('logged_in=true'))
+          window.location.pathname.startsWith('/admin'))
       ) {
         if (isMounted) setIsLoading(false);
         return;
       }
+
+      const hasAuthToken = Boolean(
+        userTokenStorage.get() ||
+        (typeof document !== 'undefined' && document.cookie.includes('logged_in=true'))
+      );
+
+      if (!hasAuthToken) {
+        if (isMounted) setIsLoading(false);
+        return;
+      }
+
       try {
         const data = await getRequest<TokenBudgetInfo>('/auth/token-budget');
         if (isMounted && data) {

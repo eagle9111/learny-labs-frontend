@@ -239,8 +239,13 @@ export const ProjectDashboardView = () => {
               <div className={styles.sessionsCardBody}>
                 {sortedSessions.length === 0 ? (
                   <div className={styles.emptySessionsState}>
-                    <Brain size={40} className={styles.emptyStateIcon} />
-                    <p className={styles.emptyStateText}>No active chat sessions inside this project yet.</p>
+                    <div className={styles.emptyStateIconBadge}>
+                      <Brain size={30} className={styles.emptyStateIcon} />
+                    </div>
+                    <h4 className={styles.emptyStateTitle}>No sessions created yet</h4>
+                    <p className={styles.emptyStateText}>
+                      Start a focused tutoring session tailored to your study configuration.
+                    </p>
                     <button
                       onClick={() => {
                         if (isLocked) return;

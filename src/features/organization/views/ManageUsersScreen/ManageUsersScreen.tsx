@@ -13,6 +13,7 @@ import {
   Eye,
   EyeOff,
   TrendingUp,
+  Users,
 } from 'lucide-react';
 import { Navbar } from '@/core/shared/components/Navbar/Navbar';
 import { useOrgUsers } from '../../hooks/useOrgUsers';
@@ -75,33 +76,46 @@ export const ManageUsersScreen: React.FC = () => {
       <Navbar title="Manage Users" hideMenuOnDesktop={false} showProjectSelector={false} />
 
       <main className={styles.mainContent}>
-        {/* Header */}
-        <div className={styles.pageHeader}>
-          <div className={styles.headerTitleStack}>
-            <h1 className={styles.pageTitle}>Users</h1>
-            <span className={styles.seatsCount}>
-              {currentStudentsCount} of {maxStudents} seats used
-            </span>
+        {/* Unified Top Header Bar */}
+        <div className={styles.mediaUnifiedHeader}>
+          <div className={styles.mediaHeaderTitleSection}>
+            <div className={styles.mediaHeaderIconBadge}>
+              <Users size={18} />
+            </div>
+            <div className={styles.mediaHeaderMeta}>
+              <div className={styles.mediaHeaderHeadingRow}>
+                <h3 className={styles.mediaHeaderHeading}>User Management</h3>
+                <span className={styles.seatsCountBadge}>
+                  {currentStudentsCount} / {maxStudents} Seats
+                </span>
+              </div>
+              <span className={styles.mediaHeaderSubtext}>
+                Manage student accounts, credentials, and classroom access
+              </span>
+            </div>
+          </div>
+
+          <div className={styles.headerActions}>
             <button
               type="button"
               className={styles.requestLimitBtn}
               onClick={() => setIsLimitModalOpen(true)}
-              title="Request higher student capacity limit"
+              aria-label="Request higher student capacity limit"
             >
-              <TrendingUp size={12} />
-              <span>Request More Seats</span>
+              <TrendingUp size={13} />
+              <span>Request Seats</span>
+            </button>
+
+            <button
+              type="button"
+              className={styles.primaryAddBtn}
+              onClick={openAddModal}
+              disabled={currentStudentsCount >= maxStudents}
+            >
+              <Plus size={15} />
+              <span>Add User</span>
             </button>
           </div>
-
-          <button
-            type="button"
-            className={styles.primaryAddBtn}
-            onClick={openAddModal}
-            disabled={currentStudentsCount >= maxStudents}
-          >
-            <Plus size={15} />
-            <span>Add User</span>
-          </button>
         </div>
 
         {/* Controls */}

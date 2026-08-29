@@ -368,15 +368,15 @@
     border-radius: 6px;
   }
   .canvasWrapper {
-    min-height: 180px;
-    height: 200px;
+    min-height: 130px;
+    height: 145px;
   }
   .controlsBar {
-    padding: 0.5rem 0.75rem;
+    padding: 0.4rem 0.65rem;
   }
   .controlsHeader {
     font-size: 0.65rem;
-    margin-bottom: 0.35rem;
+    margin-bottom: 0.25rem;
   }
   .slidersGrid {
     grid-template-columns: 1fr;

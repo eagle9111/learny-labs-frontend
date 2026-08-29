@@ -28,6 +28,7 @@ interface SpeechRecognitionInstance {
   continuous: boolean;
   interimResults: boolean;
   lang: string;
+  onstart: (() => void) | null;
   onresult: ((event: SpeechRecognitionEvent) => void) | null;
   onerror: ((event: SpeechRecognitionErrorEvent) => void) | null;
   onend: (() => void) | null;
@@ -36,15 +37,13 @@ interface SpeechRecognitionInstance {
   abort: () => void;
 }
 
-// Silence timeout (ms) after last recognized speech to finalize user turn.
-// Very generous — allows natural breathing pauses and thinking mid-sentence.
-const TURN_SILENCE_MS = 3500;
+// Snappy silence timeout (ms) after speech ends to finalize user turn
+const TURN_SILENCE_MS = 1200;
 // Minimum character length to accept a final turn
 const MIN_TURN_LENGTH = 2;
-// VAD amplitude threshold for detecting speech (lowered to catch quiet talkers)
+// VAD amplitude threshold for detecting speech
 const VAD_THRESHOLD = 0.015;
-// Number of silent chunks before declaring silence.
-// At ~4096 samples / 44100 Hz ≈ 93ms per chunk, 30 chunks ≈ 2.8s hangover.
+// Number of silent chunks before declaring silence (~2.8s hangover)
 const VAD_HANGOVER_CHUNKS = 30;
 
 export class AudioRecorderService {
@@ -73,22 +72,51 @@ export class AudioRecorderService {
   // Deduplication guard to prevent duplicate speech sends
   private lastSentText: string = '';
   private lastSentTime: number = 0;
-  // Guard against double-fire of triggerTurnComplete
   private isTurnFinalizing: boolean = false;
 
+  // STT Lifecycle & State Machine
+  private isRecognitionStarting: boolean = false;
+  private isRecognitionActive: boolean = false;
+  private sttWatchdogTimer: ReturnType<typeof setInterval> | null = null;
+  private restartTimeout: ReturnType<typeof setTimeout> | null = null;
+
   // STT Buffer Management & Echo Cancellation
-  private accumulatedFinalText: string = '';
   private lastSpokenText: string = '';
-  private speechSilenceTimer: NodeJS.Timeout | null = null;
-  private restartTimeout: NodeJS.Timeout | null = null;
-  private lastFinalizedResultIndex: number = -1;
+  private speechSilenceTimer: ReturnType<typeof setTimeout> | null = null;
   private isAiSpeaking: boolean = false;
   private recentAiSpokenTexts: string[] = [];
-  private aiSpeakingCooldownTimer: NodeJS.Timeout | null = null;
-  // Carryover buffer: preserves accumulated speech text when the browser auto-restarts recognition
-  private webSpeechCarryoverText: string = '';
-  // Flag to prevent finalizing turn while Whisper is actively processing
+  private aiSpeakingCooldownTimer: ReturnType<typeof setTimeout> | null = null;
   private isWhisperProcessing: boolean = false;
+
+  // VAD Interruption Configuration
+  private vadInterruptionEnabled: boolean = true;
+  private onVadInterrupt: (() => void) | null = null;
+  private vadInterruptStreak: number = 0;
+
+  public setVadInterruption(enabled: boolean, onInterrupt?: () => void): void {
+    this.vadInterruptionEnabled = enabled;
+    if (onInterrupt) {
+      this.onVadInterrupt = onInterrupt;
+    }
+  }
+
+  public getVadInterruptionEnabled(): boolean {
+    return this.vadInterruptionEnabled;
+  }
+
+  private triggerVadInterruption(): void {
+    if (!this.vadInterruptionEnabled) return;
+    this.isAiSpeaking = false;
+    this.vadInterruptStreak = 0;
+    if (this.aiSpeakingCooldownTimer) {
+      clearTimeout(this.aiSpeakingCooldownTimer);
+      this.aiSpeakingCooldownTimer = null;
+    }
+    this.setWorkletGate(false);
+    if (this.onVadInterrupt) {
+      this.onVadInterrupt();
+    }
+  }
 
   public setAiSpeaking(isSpeaking: boolean): void {
     if (this.aiSpeakingCooldownTimer) {
@@ -98,17 +126,47 @@ export class AudioRecorderService {
 
     if (isSpeaking) {
       this.isAiSpeaking = true;
-      this.clearSttBuffers();
-      if (this.onInterimTranscript) {
-        this.onInterimTranscript('');
+      this.vadInterruptStreak = 0;
+
+      if (!this.vadInterruptionEnabled) {
+        this.setWorkletGate(true);
+
+        // HARD ABORT speech recognition so the microphone NEVER listens to speaker audio while AI is talking
+        if (this.speechRecognition) {
+          try {
+            this.speechRecognition.onresult = null;
+            this.speechRecognition.onerror = null;
+            this.speechRecognition.onend = null;
+            this.speechRecognition.abort();
+          } catch {
+            // Safe catch
+          }
+          this.speechRecognition = null;
+        }
+        this.isRecognitionActive = false;
+        this.isRecognitionStarting = false;
+        this.clearSttBuffers();
+        if (this.onInterimTranscript) {
+          this.onInterimTranscript('');
+        }
+      } else {
+        // VAD Interruption enabled: keep worklet and recognition running so user voice can interrupt
+        this.setWorkletGate(false);
+        this.ensureSpeechRecognitionRunning();
       }
     } else {
       this.clearSttBuffers();
       if (this.onInterimTranscript) {
         this.onInterimTranscript('');
       }
-      this.isAiSpeaking = false;
-      this.ensureSpeechRecognitionRunning();
+      // Hold isAiSpeaking for 400ms after audio playback ends to block room reverberations and speaker echo
+      this.aiSpeakingCooldownTimer = setTimeout(() => {
+        this.isAiSpeaking = false;
+        this.aiSpeakingCooldownTimer = null;
+        this.setWorkletGate(false);
+        this.clearSttBuffers();
+        this.initSpeechRecognition(this.lastLanguageCode);
+      }, 400);
     }
   }
 
@@ -117,10 +175,41 @@ export class AudioRecorderService {
     const clean = text.toLowerCase().replace(/[^\w\s]/g, ' ').trim();
     if (clean.length > 0) {
       this.recentAiSpokenTexts.push(clean);
-      if (this.recentAiSpokenTexts.length > 15) {
+      if (this.recentAiSpokenTexts.length > 30) {
         this.recentAiSpokenTexts.shift();
       }
     }
+  }
+
+  public isEchoOfAi(transcript: string): boolean {
+    if (!transcript || !transcript.trim()) return false;
+    const clean = transcript.toLowerCase().replace(/[^\w\s]/g, ' ').trim();
+    if (!clean || clean.length < 2) return false;
+
+    const transcriptWords = clean.split(/\s+/).filter((w) => w.length > 0);
+    if (transcriptWords.length === 0) return false;
+
+    for (const aiText of this.recentAiSpokenTexts) {
+      if (!aiText) continue;
+      // Exact or substring match in either direction
+      if (aiText.includes(clean) || clean.includes(aiText)) {
+        return true;
+      }
+
+      // Word-level overlap match (if >= 40% of words overlap with recent AI speech)
+      const aiWords = new Set(aiText.split(/\s+/).filter((w) => w.length > 0));
+      let matchCount = 0;
+      for (const w of transcriptWords) {
+        if (aiWords.has(w)) {
+          matchCount++;
+        }
+      }
+      if (matchCount / transcriptWords.length >= 0.4) {
+        return true;
+      }
+    }
+
+    return false;
   }
 
   public setLastAiText(text: string): void {
@@ -129,21 +218,15 @@ export class AudioRecorderService {
 
   constructor() {
     if (typeof window !== 'undefined') {
-      const unlockAudioAndStt = () => {
-        // ONLY act if the user is inside an active classroom session
-        if (!this.isRecording) return;
-
+      const unlockAudioContext = () => {
         if (this.audioContext && this.audioContext.state === 'suspended') {
           this.audioContext.resume().catch(() => {});
         }
-        if (this.isRecording && !this.isMuted && !this.isSystemPaused) {
-          this.ensureSpeechRecognitionRunning();
-        }
       };
-      window.addEventListener('pointerdown', unlockAudioAndStt, { passive: true });
-      window.addEventListener('click', unlockAudioAndStt, { passive: true });
-      window.addEventListener('touchstart', unlockAudioAndStt, { passive: true });
-      window.addEventListener('keydown', unlockAudioAndStt, { passive: true });
+      window.addEventListener('pointerdown', unlockAudioContext, { passive: true });
+      window.addEventListener('click', unlockAudioContext, { passive: true });
+      window.addEventListener('touchstart', unlockAudioContext, { passive: true });
+      window.addEventListener('keydown', unlockAudioContext, { passive: true });
     }
   }
 
@@ -174,7 +257,6 @@ export class AudioRecorderService {
     return !!(win.SpeechRecognition || win.webkitSpeechRecognition);
   }
 
-
   // --- Worklet Gate ---
 
   private setWorkletGate(gated: boolean): void {
@@ -186,12 +268,9 @@ export class AudioRecorderService {
   // --- STT Buffer Management ---
 
   private clearSttBuffers(): void {
-    this.accumulatedFinalText = '';
     this.lastSpokenText = '';
-    this.lastFinalizedResultIndex = -1;
     this.whisperTurnFloat32Chunks = [];
     this.isTurnFinalizing = false;
-    this.webSpeechCarryoverText = '';
     if (this.speechSilenceTimer) {
       clearTimeout(this.speechSilenceTimer);
       this.speechSilenceTimer = null;
@@ -199,7 +278,7 @@ export class AudioRecorderService {
   }
 
   private async processWhisperSpeechTurn(): Promise<void> {
-    if (!whisperSTTService.isReady() || this.whisperTurnFloat32Chunks.length === 0 || this.isAiSpeaking) {
+    if (!whisperSTTService.isReady() || this.whisperTurnFloat32Chunks.length === 0 || this.isAiSpeaking || this.aiSpeakingCooldownTimer) {
       this.whisperTurnFloat32Chunks = [];
       return;
     }
@@ -209,7 +288,6 @@ export class AudioRecorderService {
 
     let totalLength = 0;
     for (const c of chunks) totalLength += c.length;
-    // Ignore micro-bursts under ~0.3s (4800 samples at 16kHz)
     if (totalLength < 4800) return;
 
     const merged = new Float32Array(totalLength);
@@ -223,18 +301,13 @@ export class AudioRecorderService {
     try {
       const text = await whisperSTTService.transcribe(merged, this.lastLanguageCode);
       const cleaned = text.trim();
-      if (cleaned.length >= MIN_TURN_LENGTH && !this.isAiSpeaking) {
-        // Only use Whisper result if it's LONGER than what Web Speech API already captured.
-        // Whisper enhances; it never replaces a more complete transcript.
+      if (cleaned.length >= MIN_TURN_LENGTH && !this.isAiSpeaking && !this.aiSpeakingCooldownTimer) {
         if (cleaned.length > this.lastSpokenText.length) {
           this.lastSpokenText = cleaned;
           if (this.onInterimTranscript) {
             this.onInterimTranscript(cleaned);
           }
         }
-        // Do NOT call triggerTurnComplete() here.
-        // Let the silence timer (TURN_SILENCE_MS) handle finalization so the user
-        // has time to resume speaking without their sentence being split.
       }
     } catch (err) {
       console.warn('[AudioRecorder] Whisper transcription warning:', err);
@@ -244,84 +317,125 @@ export class AudioRecorderService {
   }
 
   private triggerTurnComplete(): void {
-    // Guard against premature cutoff!
-    // If Web Speech API goes deaf (due to a restart during a breath), its timer will
-    // expire while the user is STILL speaking. VAD is our source of truth.
-    if (this.currentlySpeaking || this.isWhisperProcessing) {
-      // User is still speaking (or in VAD hangover), or Whisper is transcribing.
-      // Defer finalization!
+    if (this.isWhisperProcessing) {
       if (this.speechSilenceTimer) clearTimeout(this.speechSilenceTimer);
       this.speechSilenceTimer = setTimeout(() => {
         this.triggerTurnComplete();
-      }, 1000); // Check again in 1 second
+      }, 200);
       return;
     }
 
-    // Guard against re-entrant or double-fire calls
     if (this.isTurnFinalizing) return;
     this.isTurnFinalizing = true;
 
-    if (this.speechSilenceTimer) {
-      clearTimeout(this.speechSilenceTimer);
-      this.speechSilenceTimer = null;
-    }
-    const finalText = this.lastSpokenText.trim();
-    this.lastSpokenText = '';
-    this.accumulatedFinalText = '';
-    this.webSpeechCarryoverText = '';
+    try {
+      if (this.speechSilenceTimer) {
+        clearTimeout(this.speechSilenceTimer);
+        this.speechSilenceTimer = null;
+      }
+      const finalText = this.lastSpokenText.trim();
+      this.clearSttBuffers();
 
-    if (this.isAiSpeaking) {
-      this.isTurnFinalizing = false;
-      return;
-    }
-
-    const now = Date.now();
-    const isDuplicate = finalText === this.lastSentText && (now - this.lastSentTime < 1200);
-
-    if (finalText && finalText.length >= MIN_TURN_LENGTH && !isDuplicate && this.onTurnComplete) {
-      console.log(`%c[STT-DEBUG] >>> SENDING FINAL TEXT: "${finalText}" (${finalText.length} chars)`, 'color: green; font-weight: bold; font-size: 14px');
-      this.lastSentText = finalText;
-      this.lastSentTime = now;
-
-      // Clear interim transcript on turn completion
-      if (this.onInterimTranscript) {
-        this.onInterimTranscript('');
+      // Ensure finalText is not an acoustic speaker echo
+      if (this.isEchoOfAi(finalText)) {
+        console.log('[AudioRecorder] Dropped final speech turn because it matched AI echo:', finalText);
+        return;
       }
 
-      // Re-initialize a clean speech recognition instance for the next turn
-      this.initSpeechRecognition(this.lastLanguageCode);
+      // Self-heal isAiSpeaking state if audio player is no longer playing
+      if (this.isAiSpeaking && !audioPlayerService.getIsPlaying() && !this.aiSpeakingCooldownTimer) {
+        this.isAiSpeaking = false;
+      }
 
-      this.onTurnComplete(finalText);
-    } else {
-      console.log(`%c[STT-DEBUG] triggerTurnComplete SKIPPED (text="${finalText}", len=${finalText.length}, isDuplicate=${isDuplicate}, hasCallback=${!!this.onTurnComplete})`, 'color: gray');
+      if (this.isAiSpeaking || this.aiSpeakingCooldownTimer) {
+        return;
+      }
+
+      const now = Date.now();
+      const isDuplicate = finalText === this.lastSentText && (now - this.lastSentTime < 1200);
+
+      if (finalText && finalText.length >= MIN_TURN_LENGTH && !isDuplicate && this.onTurnComplete) {
+        this.lastSentText = finalText;
+        this.lastSentTime = now;
+
+        if (this.onInterimTranscript) {
+          this.onInterimTranscript('');
+        }
+
+        // Hard reset SpeechRecognition instance so browser internal event.results buffer is completely purged
+        this.initSpeechRecognition(this.lastLanguageCode);
+
+        this.onTurnComplete(finalText);
+      }
+    } finally {
+      this.isTurnFinalizing = false;
     }
-
-    this.isTurnFinalizing = false;
   }
 
-  // --- Speech Recognition Lifecycle ---
+  // --- Speech Recognition Lifecycle & Self-Healing Machine ---
 
   public ensureSpeechRecognitionRunning(): void {
     if (!this.isRecording || this.isMuted || this.isSystemPaused) return;
+    if (this.isAiSpeaking && !this.vadInterruptionEnabled) return;
+
+    if (this.isRecognitionActive || this.isRecognitionStarting) {
+      return;
+    }
+
     this.initSpeechRecognition(this.lastLanguageCode);
   }
 
-  private initSpeechRecognition(languageCode: string = 'en-US'): void {
+  private scheduleSpeechRecognitionRestart(delayMs: number = 100): void {
     if (!this.isRecording || this.isMuted || this.isSystemPaused) return;
+    if (this.isAiSpeaking && !this.vadInterruptionEnabled) return;
+    if (this.restartTimeout) clearTimeout(this.restartTimeout);
 
+    this.restartTimeout = setTimeout(() => {
+      this.restartTimeout = null;
+      if (this.isRecording && !this.isMuted && !this.isSystemPaused && (!this.isAiSpeaking || this.vadInterruptionEnabled) && !this.isRecognitionActive && !this.isRecognitionStarting) {
+        this.initSpeechRecognition(this.lastLanguageCode);
+      }
+    }, delayMs);
+  }
+
+  private startSttWatchdog(): void {
+    this.stopSttWatchdog();
+    this.sttWatchdogTimer = setInterval(() => {
+      if (this.isRecording && !this.isMuted && !this.isSystemPaused && (!this.isAiSpeaking || this.vadInterruptionEnabled)) {
+        if (!this.isRecognitionActive && !this.isRecognitionStarting) {
+          this.initSpeechRecognition(this.lastLanguageCode);
+        }
+      }
+    }, 2500);
+  }
+
+  private stopSttWatchdog(): void {
+    if (this.sttWatchdogTimer) {
+      clearInterval(this.sttWatchdogTimer);
+      this.sttWatchdogTimer = null;
+    }
+  }
+
+  private initSpeechRecognition(languageCode: string = 'en-US'): void {
+    if (!this.isRecording || this.isMuted || this.isSystemPaused || (this.isAiSpeaking && !this.vadInterruptionEnabled)) {
+      this.isRecognitionStarting = false;
+      this.isRecognitionActive = false;
+      return;
+    }
+
+    // Clean up existing instance before recreating
     if (this.speechRecognition) {
       try {
+        this.speechRecognition.onstart = null;
         this.speechRecognition.onresult = null;
         this.speechRecognition.onerror = null;
         this.speechRecognition.onend = null;
         this.speechRecognition.abort();
       } catch {
-        // ignore
+        // Safe catch
       }
       this.speechRecognition = null;
     }
-
-    this.lastFinalizedResultIndex = -1;
 
     const win = window as unknown as {
       SpeechRecognition?: new () => SpeechRecognitionInstance;
@@ -330,9 +444,10 @@ export class AudioRecorderService {
     const SpeechRecognitionClass = win.SpeechRecognition || win.webkitSpeechRecognition;
 
     if (!SpeechRecognitionClass) {
-      console.info('[WebSpeech] Speech Recognition not supported natively in this browser.');
       return;
     }
+
+    this.isRecognitionStarting = true;
 
     try {
       const recognition = new SpeechRecognitionClass();
@@ -340,10 +455,20 @@ export class AudioRecorderService {
       recognition.interimResults = true;
       recognition.lang = languageCode;
 
+      recognition.onstart = () => {
+        this.isRecognitionStarting = false;
+        this.isRecognitionActive = true;
+      };
+
       recognition.onresult = (event: SpeechRecognitionEvent) => {
-        if (!this.isRecording || this.isMuted || this.isSystemPaused || this.isAiSpeaking) {
+        if (!this.isRecording || this.isMuted || this.isSystemPaused) {
           this.clearSttBuffers();
           return;
+        }
+
+        // Self-heal isAiSpeaking state if audio player is no longer playing
+        if (this.isAiSpeaking && !audioPlayerService.getIsPlaying() && !this.aiSpeakingCooldownTimer) {
+          this.isAiSpeaking = false;
         }
 
         let finalTranscript = '';
@@ -362,53 +487,64 @@ export class AudioRecorderService {
         }
 
         const currentSessionText = `${finalTranscript} ${interimTranscript}`.trim();
+        if (!currentSessionText) return;
 
-        // Prepend any text carried over from previous recognition sessions.
-        const fullText = this.webSpeechCarryoverText
-          ? `${this.webSpeechCarryoverText} ${currentSessionText}`.trim()
-          : currentSessionText;
-
-        if (fullText.length > 0) {
-          this.lastSpokenText = fullText;
-
-          if (this.onInterimTranscript) {
-            this.onInterimTranscript(this.lastSpokenText);
-          }
-
-          if (this.speechSilenceTimer) clearTimeout(this.speechSilenceTimer);
-          this.speechSilenceTimer = setTimeout(() => {
-            this.triggerTurnComplete();
-          }, TURN_SILENCE_MS);
+        // CRITICAL: Filter out speaker echo (TTS picked up by microphone)
+        if (this.isEchoOfAi(currentSessionText)) {
+          return;
         }
+
+        if (this.isAiSpeaking) {
+          if (this.vadInterruptionEnabled && currentSessionText.length >= 2) {
+            this.triggerVadInterruption();
+          } else {
+            return;
+          }
+        }
+
+        this.lastSpokenText = currentSessionText;
+
+        if (this.onInterimTranscript) {
+          this.onInterimTranscript(this.lastSpokenText);
+        }
+
+        if (this.speechSilenceTimer) clearTimeout(this.speechSilenceTimer);
+        this.speechSilenceTimer = setTimeout(() => {
+          this.triggerTurnComplete();
+        }, TURN_SILENCE_MS);
       };
 
       recognition.onerror = (e: SpeechRecognitionErrorEvent) => {
-        if (e.error === 'no-speech' || e.error === 'aborted') return;
-        console.warn('[WebSpeech] Speech recognition error:', e.error);
+        this.isRecognitionStarting = false;
+        if (e.error === 'no-speech') {
+          return;
+        }
+        if (e.error === 'aborted') {
+          this.isRecognitionActive = false;
+          return;
+        }
+
+        console.warn('[WebSpeech] Speech recognition error event:', e.error);
+        this.isRecognitionActive = false;
+        this.scheduleSpeechRecognitionRestart(300);
       };
 
       recognition.onend = () => {
-        // Preserve accumulated text so it survives across browser-initiated restarts.
-        if (this.lastSpokenText.trim()) {
-          this.webSpeechCarryoverText = this.lastSpokenText.trim();
-        }
+        this.isRecognitionStarting = false;
+        this.isRecognitionActive = false;
 
-        // Automatically restart speech recognition as long as session is active
-        if (this.isRecording && !this.isMuted && !this.isSystemPaused) {
-          if (this.restartTimeout) clearTimeout(this.restartTimeout);
-          this.restartTimeout = setTimeout(() => {
-            this.restartTimeout = null;
-            if (this.isRecording && !this.isMuted && !this.isSystemPaused) {
-              this.initSpeechRecognition(this.lastLanguageCode);
-            }
-          }, 50);
+        if (this.isRecording && !this.isMuted && !this.isSystemPaused && (!this.isAiSpeaking || this.vadInterruptionEnabled)) {
+          this.scheduleSpeechRecognitionRestart(100);
         }
       };
 
       this.speechRecognition = recognition;
       recognition.start();
     } catch (err) {
-      console.warn('[WebSpeech] Could not start speech recognition:', err);
+      this.isRecognitionStarting = false;
+      this.isRecognitionActive = false;
+      console.warn('[WebSpeech] Could not start speech recognition, retrying in 350ms:', err);
+      this.scheduleSpeechRecognitionRestart(350);
     }
   }
 
@@ -448,7 +584,10 @@ export class AudioRecorderService {
         const AudioContextClass = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
         this.audioContext = new AudioContextClass();
 
-        // 1. Register worklet via inline Blob URL to guarantee module is always present without network requests
+        if (this.audioContext.state === 'suspended') {
+          this.audioContext.resume().catch(() => {});
+        }
+
         const WORKLET_CODE = `
 class RecorderWorklet extends AudioWorkletProcessor {
   constructor() {
@@ -466,7 +605,7 @@ class RecorderWorklet extends AudioWorkletProcessor {
 
   process(inputs, outputs, parameters) {
     const input = inputs[0];
-    if (!input || !input.length) return true;
+    if (!input || !input.length || this.gated) return true;
     const channelData = input[0];
     for (let i = 0; i < channelData.length; i++) {
       this.buffer[this.bufferIndex++] = channelData[i];
@@ -531,7 +670,22 @@ registerProcessor('recorder-worklet', RecorderWorklet);
               if (abs > maxAmplitude) maxAmplitude = abs;
             }
 
-            // Speech detection
+            // VAD Interruption Check while AI is speaking
+            if (this.isAiSpeaking) {
+              if (this.vadInterruptionEnabled && maxAmplitude > 0.035) {
+                this.vadInterruptStreak++;
+                if (this.vadInterruptStreak >= 2) {
+                  this.vadInterruptStreak = 0;
+                  this.triggerVadInterruption();
+                }
+              } else {
+                this.vadInterruptStreak = 0;
+              }
+              return;
+            }
+
+            if (this.aiSpeakingCooldownTimer) return;
+
             if (!isGated && maxAmplitude > VAD_THRESHOLD) {
               this.speechChunksCount++;
               if (this.speechChunksCount >= 2) {
@@ -557,7 +711,6 @@ registerProcessor('recorder-worklet', RecorderWorklet);
               }
             }
 
-            // Forward PCM to the network / recording when not gated
             if (!isGated && this.silenceChunksCount < VAD_HANGOVER_CHUNKS) {
               const downsampled = this.downsampleBuffer(inputBuffer, this.audioContext?.sampleRate || 44100, 16000);
               if (whisperSTTService.isReady() && (hasSpokenInTurn || this.currentlySpeaking)) {
@@ -589,8 +742,8 @@ registerProcessor('recorder-worklet', RecorderWorklet);
       this.isRecording = true;
       this.silenceChunksCount = 0;
 
-      // Start Web Speech Recognition
       this.initSpeechRecognition(languageCode);
+      this.startSttWatchdog();
     } catch (err) {
       console.warn('[AudioRecorder] Initialization warning:', err);
     } finally {
@@ -608,14 +761,19 @@ registerProcessor('recorder-worklet', RecorderWorklet);
       });
     }
     if (muted) {
+      if (this.lastSpokenText && this.lastSpokenText.trim().length >= MIN_TURN_LENGTH) {
+        this.triggerTurnComplete();
+      }
       this.clearSttBuffers();
       if (this.speechRecognition) {
         try {
           this.speechRecognition.abort();
         } catch {}
       }
+      this.isRecognitionActive = false;
+      this.isRecognitionStarting = false;
     } else {
-      if (!this.isRecording || !this.mediaStream || !this.speechRecognition) {
+      if (!this.isRecording || !this.mediaStream) {
         if (this.onAudioData) {
           this.start(this.onAudioData, this.onInterimTranscript || undefined, this.onTurnComplete || undefined, this.lastLanguageCode);
         }
@@ -628,6 +786,9 @@ registerProcessor('recorder-worklet', RecorderWorklet);
   public setSystemPaused(paused: boolean): void {
     this.isSystemPaused = paused;
     if (paused) {
+      if (this.lastSpokenText && this.lastSpokenText.trim().length >= MIN_TURN_LENGTH) {
+        this.triggerTurnComplete();
+      }
       this.clearRecordedAudio();
       this.clearSttBuffers();
       if (this.speechRecognition) {
@@ -635,6 +796,8 @@ registerProcessor('recorder-worklet', RecorderWorklet);
           this.speechRecognition.abort();
         } catch {}
       }
+      this.isRecognitionActive = false;
+      this.isRecognitionStarting = false;
     } else {
       this.ensureSpeechRecognitionRunning();
     }
@@ -648,31 +811,48 @@ registerProcessor('recorder-worklet', RecorderWorklet);
     return this.isRecording;
   }
 
-  // --- Stop & Complete Teardown (Leaves zero background connections outside classroom) ---
+  public clearRecordedAudio(): void {
+    this.recordedChunks = [];
+    this.silenceChunksCount = 0;
+    this.speechChunksCount = 0;
+    this.whisperTurnFloat32Chunks = [];
+  }
+
+  // --- Stop & Complete Teardown ---
 
   public stop(): void {
     this.isRecording = false;
     this.isStarting = false;
+    this.isRecognitionStarting = false;
+    this.isRecognitionActive = false;
     this.onAudioData = null;
     this.onInterimTranscript = null;
     this.onTurnComplete = null;
+
+    this.stopSttWatchdog();
 
     if (this.restartTimeout) {
       clearTimeout(this.restartTimeout);
       this.restartTimeout = null;
     }
 
+    if (this.aiSpeakingCooldownTimer) {
+      clearTimeout(this.aiSpeakingCooldownTimer);
+      this.aiSpeakingCooldownTimer = null;
+    }
+
     this.clearSttBuffers();
 
     if (this.speechRecognition) {
       try {
+        this.speechRecognition.onstart = null;
         this.speechRecognition.onresult = null;
         this.speechRecognition.onerror = null;
         this.speechRecognition.onend = null;
         this.speechRecognition.abort();
         this.speechRecognition.stop();
       } catch {
-        // ignore
+        // Safe catch
       }
       this.speechRecognition = null;
     }
@@ -734,65 +914,13 @@ registerProcessor('recorder-worklet', RecorderWorklet);
   }
 
   private floatTo16BitPCM(input: Float32Array): ArrayBuffer {
-    const buffer = new ArrayBuffer(input.length * 2);
-    const view = new DataView(buffer);
+    const output = new DataView(new ArrayBuffer(input.length * 2));
     for (let i = 0; i < input.length; i++) {
       const s = Math.max(-1, Math.min(1, input[i]));
-      view.setInt16(i * 2, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+      output.setInt16(i * 2, s < 0 ? s * 0x8000 : s * 0x7fff, true);
     }
-    return buffer;
-  }
-
-  public getWavBlob(): Blob | null {
-    if (this.recordedChunks.length === 0) return null;
-
-    let totalLength = 0;
-    for (const chunk of this.recordedChunks) {
-      totalLength += chunk.byteLength;
-    }
-
-    const mergedBuffer = new Uint8Array(totalLength);
-    let offset = 0;
-    for (const chunk of this.recordedChunks) {
-      mergedBuffer.set(new Uint8Array(chunk), offset);
-      offset += chunk.byteLength;
-    }
-
-    const header = this.writeWavHeader(totalLength, 16000);
-    return new Blob([header, mergedBuffer], { type: 'audio/wav' });
-  }
-
-  public clearRecordedAudio(): void {
-    this.recordedChunks = [];
-  }
-
-  private writeWavHeader(dataLength: number, sampleRate: number): ArrayBuffer {
-    const buffer = new ArrayBuffer(44);
-    const view = new DataView(buffer);
-
-    const writeString = (offset: number, str: string) => {
-      for (let i = 0; i < str.length; i++) {
-        view.setUint8(offset + i, str.charCodeAt(i));
-      }
-    };
-
-    writeString(0, 'RIFF');
-    view.setUint32(4, 36 + dataLength, true);
-    writeString(8, 'WAVE');
-    writeString(12, 'fmt ');
-    view.setUint32(16, 16, true);
-    view.setUint16(20, 1, true);
-    view.setUint16(22, 1, true);
-    view.setUint32(24, sampleRate, true);
-    view.setUint32(28, sampleRate * 2, true);
-    view.setUint16(32, 2, true);
-    view.setUint16(34, 16, true);
-    writeString(36, 'data');
-    view.setUint32(40, dataLength, true);
-
-    return buffer;
+    return output.buffer;
   }
 }
 
 export const audioRecorderService = new AudioRecorderService();
-

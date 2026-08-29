@@ -18,6 +18,7 @@ import { aiVoiceMuteToolService } from '../services/tools/ai_voice_mute_tool.ser
 import { sessionEndToolService } from '../services/tools/session_end_tool.service';
 import { aiCutoffToolService } from '../services/tools/ai_cutoff_tool.service';
 import { useTokenBudget } from '@/core/hooks/useTokenBudget';
+import { useActiveQuestion } from './useActiveQuestion';
 
 export const useClassroom = (sessionId: string) => {
   const router = useRouter();
@@ -66,6 +67,19 @@ export const useClassroom = (sessionId: string) => {
     };
   }, []);
 
+  const [pipelineStepLabel, setPipelineStepLabel] = useState<string | null>(null);
+
+  useEffect(() => {
+    const unsubscribe = classroomService.subscribePipelineLog((data) => {
+      if (data.step === 'turn_complete' || data.step === 'pipeline_end') {
+        setPipelineStepLabel(null);
+      } else if (data.label) {
+        setPipelineStepLabel(data.label);
+      }
+    });
+    return () => unsubscribe();
+  }, []);
+
   const { gridItems, addBoardItem, removeBoardItem, clearBoard } = useBoardGrid();
 
   const {
@@ -74,6 +88,8 @@ export const useClassroom = (sessionId: string) => {
     isAiTurnActiveRef,
     parseBoardAndCleanText
   } = useClassroomTranscripts();
+
+  const { activeQuestion, isAiSpeaking } = useActiveQuestion(transcripts, aiState);
 
   const handleTimeLimitReached = useCallback(() => {
     audioRecorderService.stop();
@@ -161,11 +177,11 @@ export const useClassroom = (sessionId: string) => {
     if (isLoaded && initialTranscriptCheckDone && status === 'connected' && !hasSentInitialGreeting.current) {
       hasSentInitialGreeting.current = true;
       if (hasPastTranscripts) {
-        // AI Tutor proactively resumes and speaks its greeting turn!
-        classroomService.sendUserText("[SESSION_RESUME: Welcome the student back warmly in the language specified in your context, briefly recap where we left off, and ask how they want to proceed today]");
+        // Learny Labs Tutor proactively resumes and speaks its greeting turn!
+        classroomService.sendUserText("[SESSION_RESUME: Welcome the student back warmly as Learny Labs Tutor in the language specified in your context, briefly recap where we left off, and ask how they want to proceed today]");
       } else {
-        // Brand new session: AI Tutor proactively initiates the greeting and lesson setup!
-        classroomService.sendUserText("[SESSION_START: Introduce yourself warmly as the AI Tutor in the language specified in your context, welcome the student, state today's lesson goal, set up an initial welcoming note on the board, and ask an opening question]");
+        // Brand new session: Learny Labs Tutor proactively initiates the greeting and lesson setup!
+        classroomService.sendUserText("[SESSION_START: Introduce yourself warmly as Learny Labs Tutor in the language specified in your context, welcome the student, state today's lesson goal, set up an initial welcoming note on the board, and ask an opening question]");
       }
     }
   }, [isLoaded, initialTranscriptCheckDone, status, hasPastTranscripts]);
@@ -218,8 +234,9 @@ export const useClassroom = (sessionId: string) => {
 
   const interruptAi = useCallback(() => {
     aiCutoffToolService.execute();
-    clearTranscripts();
-  }, [clearTranscripts]);
+    aiStateRef.current = AIState.LISTENING;
+    setAiState(AIState.LISTENING);
+  }, [setAiState]);
 
   const sendUserMessage = (text: string) => {
     if (!text.trim()) return;
@@ -273,6 +290,9 @@ export const useClassroom = (sessionId: string) => {
       isHelpOpen,
       transcripts,
       gridItems,
+      activeQuestion,
+      isAiSpeaking,
+      pipelineStepLabel,
       status,
       pingMs,
       isPaused,

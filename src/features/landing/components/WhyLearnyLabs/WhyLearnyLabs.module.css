@@ -1,0 +1,522 @@
+.sectionContainer {
+  position: relative;
+  width: 100%;
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 7rem 1.5rem 7.5rem 1.5rem;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3.5rem;
+  background: #ffffff;
+  scroll-margin-top: 5.5rem;
+}
+
+/* ------------------------------------------------------------- */
+/* SECTION HEADER                                                */
+/* ------------------------------------------------------------- */
+.header {
+  text-align: center;
+  max-width: 740px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.title {
+  font-family: var(--font-fraunces), var(--font-family-serif), Georgia, serif;
+  font-size: clamp(2.5rem, 5vw, 3.5rem);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.12;
+  color: #1d1d1f;
+  margin: 0;
+}
+
+.subtitle {
+  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+  font-size: 1.12rem;
+  color: #6e6e73;
+  line-height: 1.55;
+  margin: 0;
+  max-width: 580px;
+}
+
+/* ------------------------------------------------------------- */
+/* 1. BIG MAIN SOUND SHOWCASE SCREEN                             */
+/* ------------------------------------------------------------- */
+.mainShowcaseScreen {
+  width: 100%;
+  max-width: 1160px;
+  background: #ffffff;
+  border: 1px solid #e5e5e7;
+  border-radius: 28px;
+  padding: 3rem 3.5rem;
+  box-shadow: 
+    0 16px 40px rgba(0, 0, 0, 0.04),
+    0 2px 8px rgba(0, 0, 0, 0.02);
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  box-sizing: border-box;
+}
+
+.screenHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #f1f5f9;
+  padding-bottom: 1.15rem;
+}
+
+.voiceMetaLeft {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.pulseDot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #94a3b8;
+  transition: all 0.3s ease;
+}
+
+.pulseDotActive {
+  background: #10b981;
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.6);
+  animation: pulseGreen 1.5s infinite ease-in-out;
+}
+
+@keyframes pulseGreen {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.85);
+  }
+}
+
+.voiceStatusText {
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #0f172a;
+  letter-spacing: -0.01em;
+}
+
+.volumeIcon {
+  color: #64748b;
+}
+
+/* 24-Bar High-End Audio Waveform Equalizer */
+.audioWaveContainer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 60px;
+  margin: 0.25rem 0;
+}
+
+.waveBar {
+  width: 5px;
+  background: linear-gradient(to top, #0f172a, #3b82f6);
+  border-radius: 999px;
+  transition: transform 0.25s ease, opacity 0.25s ease;
+}
+
+.audioWavePlaying .waveBar {
+  animation: eqWave 1.2s infinite ease-in-out alternate;
+}
+
+.audioWaveStatic .waveBar {
+  animation: none;
+  transform: scaleY(0.3);
+  opacity: 0.45;
+}
+
+.bar1 { height: 18px; animation-delay: 0.05s; }
+.bar2 { height: 36px; animation-delay: 0.2s; }
+.bar3 { height: 52px; animation-delay: 0.1s; }
+.bar4 { height: 28px; animation-delay: 0.35s; }
+.bar5 { height: 48px; animation-delay: 0.15s; }
+.bar6 { height: 32px; animation-delay: 0.45s; }
+.bar7 { height: 56px; animation-delay: 0.25s; }
+.bar8 { height: 24px; animation-delay: 0.3s; }
+.bar9 { height: 44px; animation-delay: 0.12s; }
+.bar10 { height: 20px; animation-delay: 0.4s; }
+.bar11 { height: 50px; animation-delay: 0.18s; }
+.bar12 { height: 30px; animation-delay: 0.28s; }
+
+@keyframes eqWave {
+  0% { transform: scaleY(0.22); }
+  100% { transform: scaleY(1); }
+}
+
+.speechBox {
+  background: #f8fafc;
+  border: 1px solid #e5e5e7;
+  border-radius: 22px;
+  padding: 2rem 2.5rem;
+  text-align: center;
+}
+
+.speechText {
+  font-family: var(--font-fraunces), var(--font-family-serif), Georgia, serif;
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: #1d1d1f;
+  line-height: 1.55;
+  margin: 0;
+  letter-spacing: -0.015em;
+}
+
+.speechTextArabic {
+  font-family: 'Segoe UI Arabic', 'Noto Sans Arabic', var(--font-inter), system-ui, -apple-system, sans-serif;
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1.85;
+  color: #1d1d1f;
+  letter-spacing: 0;
+  text-align: center;
+}
+
+/* Screen Footer Controls */
+.screenFooterControls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding-top: 0.35rem;
+}
+
+.playAudioBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  background: #1d1d1f;
+  border: 1px solid #1d1d1f;
+  color: #ffffff;
+  padding: 0.68rem 1.5rem;
+  border-radius: 9999px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+  flex-shrink: 0;
+}
+
+.playAudioBtn:hover:not(:disabled) {
+  background: #2d2d30;
+  border-color: #2d2d30;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+}
+
+.playAudioBtnActive {
+  background: #e11d48;
+  border-color: #e11d48;
+  color: #ffffff;
+}
+
+.playAudioBtnActive:hover:not(:disabled) {
+  background: #be123c;
+  border-color: #be123c;
+}
+
+.playAudioBtn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.btnIconFill {
+  fill: currentColor;
+}
+
+.spinnerIcon {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.languagePillsRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  align-items: center;
+}
+
+.langBtn {
+  background: #f5f5f7;
+  border: 1px solid rgba(0, 0, 0, 0.04);
+  color: #6e6e73;
+  padding: 0.48rem 1.05rem;
+  border-radius: 9999px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.langBtn:hover {
+  background: #ebebee;
+  color: #1d1d1f;
+}
+
+.langBtnActive {
+  background: #1d1d1f;
+  border-color: #1d1d1f;
+  color: #ffffff;
+}
+
+/* ------------------------------------------------------------- */
+/* 2. APPLE-STYLE MINIMALIST FEATURE CARDS                       */
+/* ------------------------------------------------------------- */
+.appleGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.25rem;
+  width: 100%;
+  max-width: 1160px;
+  box-sizing: border-box;
+}
+
+.appleCard {
+  background: #f5f5f7;
+  border-radius: 22px;
+  padding: 2.25rem 1.85rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 275px;
+  box-sizing: border-box;
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+              background 0.28s ease,
+              box-shadow 0.28s ease;
+  cursor: default;
+}
+
+.appleCard:hover {
+  transform: scale(1.02);
+  background: #ededf0;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.06);
+}
+
+.appleCardTop {
+  display: flex;
+  flex-direction: column;
+}
+
+.appleIconTile {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #1d1d1f;
+  transition: transform 0.25s ease;
+}
+
+.appleCard:hover .appleIconTile {
+  transform: scale(1.08);
+}
+
+.appleIcon {
+  color: #1d1d1f;
+}
+
+.appleEyebrow {
+  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #86868b;
+  letter-spacing: -0.01em;
+  margin-top: 1rem;
+  display: block;
+}
+
+.appleCardContent {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin-top: 1.75rem;
+}
+
+.appleHeadline {
+  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  color: #1d1d1f;
+  margin: 0;
+}
+
+.appleDescription {
+  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: #6e6e73;
+  margin: 0;
+  font-weight: 400;
+}
+
+/* ------------------------------------------------------------- */
+/* RESPONSIVE DESIGN                                             */
+/* ------------------------------------------------------------- */
+@media (max-width: 1024px) {
+  .title {
+    font-size: 2.75rem;
+  }
+
+  .mainShowcaseScreen {
+    padding: 2.25rem 2rem;
+  }
+
+  .appleGrid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.25rem;
+  }
+
+  .speechText {
+    font-size: 1.25rem;
+  }
+
+  .appleCard {
+    min-height: 250px;
+    padding: 2rem 1.65rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .sectionContainer {
+    padding: 5rem 1.15rem 5.5rem 1.15rem;
+    gap: 2rem;
+    scroll-margin-top: 5rem;
+  }
+
+  .header {
+    gap: 0.65rem;
+  }
+
+  .title {
+    font-size: clamp(1.85rem, 6.5vw, 2.25rem);
+    line-height: 1.15;
+  }
+
+  .subtitle {
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+
+  .mainShowcaseScreen {
+    padding: 1.5rem 1.15rem;
+    border-radius: 24px;
+    gap: 1.35rem;
+  }
+
+  .screenHeader {
+    padding-bottom: 0.85rem;
+  }
+
+  .voiceStatusText {
+    font-size: 0.86rem;
+  }
+
+  .audioWaveContainer {
+    gap: 4px;
+    height: 44px;
+  }
+
+  .waveBar {
+    width: 3.5px;
+  }
+
+  .speechBox {
+    padding: 1.25rem 1rem;
+    border-radius: 18px;
+  }
+
+  .speechText {
+    font-size: 1.15rem;
+    line-height: 1.5;
+  }
+
+  .speechTextArabic {
+    font-size: 1.12rem;
+    line-height: 1.8;
+  }
+
+  .screenFooterControls {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.75rem;
+    width: 100%;
+  }
+
+  .playAudioBtn {
+    width: 100%;
+    justify-content: center;
+    padding: 0.78rem 1.25rem;
+    font-size: 0.92rem;
+    border-radius: 9999px;
+  }
+
+  .languagePillsRow {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0.3rem;
+    width: 100%;
+  }
+
+  .langBtn {
+    padding: 0.48rem 0.1rem;
+    font-size: 0.75rem;
+    text-align: center;
+    width: 100%;
+    border-radius: 9999px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .appleGrid {
+    grid-template-columns: 1fr;
+    gap: 0.95rem;
+  }
+
+  .appleCard {
+    padding: 1.75rem 1.35rem;
+    border-radius: 20px;
+    min-height: auto;
+    gap: 1.25rem;
+  }
+
+  .appleCardContent {
+    margin-top: 1rem;
+  }
+
+  .appleHeadline {
+    font-size: 1.22rem;
+  }
+
+  .appleDescription {
+    font-size: 0.88rem;
+    line-height: 1.5;
+  }
+}

@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="100%" height="100%">
+  <defs>
+    <linearGradient id="quizBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#090d16"/>
+      <stop offset="100%" stop-color="#05080e"/>
+    </linearGradient>
+    <linearGradient id="correctGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <linearGradient id="pillGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="400" height="300" fill="url(#quizBg)"/>
+  
+  <!-- Subtle Grid -->
+  <pattern id="qGrid" width="20" height="20" patternUnits="userSpaceOnUse">
+    <path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(255,255,255,0.03)" stroke-width="1"/>
+  </pattern>
+  <rect width="400" height="300" fill="url(#qGrid)"/>
+
+  <!-- Quiz Card Container -->
+  <rect x="40" y="35" width="320" height="230" rx="12" fill="#0f172a" stroke="rgba(255,255,255,0.1)" stroke-width="1.5"/>
+
+  <!-- Top Quiz Header -->
+  <rect x="60" y="55" width="80" height="18" rx="4" fill="rgba(59,130,246,0.15)" stroke="rgba(59,130,246,0.3)" stroke-width="1"/>
+  <text x="70" y="68" fill="#60a5fa" font-family="monospace" font-size="9" font-weight="700">QUESTION 04</text>
+  
+  <circle cx="330" cy="64" r="6" fill="#10b981" opacity="0.8"/>
+  <text x="330" y="67" fill="#ffffff" font-family="monospace" font-size="8" font-weight="700" text-anchor="middle">✓</text>
+
+  <!-- Question Prompt Lines -->
+  <text x="60" y="96" fill="#ffffff" font-family="system-ui, sans-serif" font-size="12" font-weight="600">Which theorem proves convergence?</text>
+  <rect x="60" y="108" width="200" height="3" rx="1.5" fill="rgba(255,255,255,0.1)"/>
+
+  <!-- Option A (Unselected) -->
+  <rect x="60" y="125" width="280" height="32" rx="8" fill="url(#pillGrad)" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+  <circle cx="80" cy="141" r="8" fill="rgba(255,255,255,0.06)"/>
+  <text x="80" y="144" fill="#94a3b8" font-family="monospace" font-size="9" font-weight="700" text-anchor="middle">A</text>
+  <text x="100" y="145" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="11">Divergence Test (Limit ≠ 0)</text>
+
+  <!-- Option B (Correct Selected) -->
+  <rect x="60" y="165" width="280" height="32" rx="8" fill="rgba(16,185,129,0.12)" stroke="#10b981" stroke-width="1.5"/>
+  <circle cx="80" cy="181" r="8" fill="url(#correctGrad)"/>
+  <text x="80" y="184" fill="#ffffff" font-family="monospace" font-size="9" font-weight="700" text-anchor="middle">B</text>
+  <text x="100" y="185" fill="#ffffff" font-family="system-ui, sans-serif" font-size="11" font-weight="600">Ratio Test: L = lim |a_n+1 / a_n| &lt; 1</text>
+  <path d="M 320 178 L 324 182 L 332 174" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round"/>
+
+  <!-- Option C (Unselected) -->
+  <rect x="60" y="205" width="280" height="32" rx="8" fill="url(#pillGrad)" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+  <circle cx="80" cy="221" r="8" fill="rgba(255,255,255,0.06)"/>
+  <text x="80" y="224" fill="#94a3b8" font-family="monospace" font-size="9" font-weight="700" text-anchor="middle">C</text>
+  <text x="100" y="225" fill="#94a3b8" font-family="system-ui, sans-serif" font-size="11">Integral Test with asymptotic decay</text>
+</svg>

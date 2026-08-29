@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { X, Plus } from 'lucide-react';
+import { X, Plus, Lock } from 'lucide-react';
 import learnyLabsLogo from '@/assets/logo/learny_labs_icon.png';
 import { useSideNav } from './hooks/useSideNav';
 import styles from './SideNav.module.css';
@@ -15,6 +15,7 @@ export interface SideNavItem {
   icon: React.ReactNode;
   sectionTitle?: string;
   children?: SideNavItem[];
+  isLocked?: boolean;
 }
 
 export interface SideNavProps {
@@ -57,6 +58,30 @@ export const SideNav: React.FC<SideNavProps> = ({
           >
             {item.icon}
             <span className={styles.sideNavText}>{item.label}</span>
+          </button>
+        </React.Fragment>
+      );
+    }
+
+    // If item is locked because no project exists yet
+    if (item.isLocked) {
+      return (
+        <React.Fragment key={item.id}>
+          {item.sectionTitle && (
+            <div className={styles.sectionHeader}>{item.sectionTitle}</div>
+          )}
+          <button
+            type="button"
+            className={`${styles.sideNavItem} ${styles.sideNavItemLocked}`}
+            onClick={() => {
+              handleLinkClick();
+              openCreateProjectModal();
+            }}
+            title={`Create a project to access ${item.label}`}
+          >
+            <span className={styles.lockedIconWrap}>{item.icon}</span>
+            <span className={styles.sideNavText}>{item.label}</span>
+            <Lock size={12} className={styles.lockBadgeIcon} />
           </button>
         </React.Fragment>
       );
