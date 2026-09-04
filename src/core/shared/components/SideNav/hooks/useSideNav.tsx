@@ -62,7 +62,7 @@ export const useSideNav = ({
         path: basePath,
         label: 'Overview',
         icon: <LayoutDashboard size={18} />,
-        sectionTitle: 'Project',
+        // sectionTitle: 'Project',
         isLocked: false,
       },
       {

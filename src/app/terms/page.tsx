@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { LegalLayout } from '@/core/shared/components/LegalLayout/LegalLayout';
+import { SUPPORT_EMAIL } from '@/core/utils/support';
 import styles from '@/core/shared/components/LegalLayout/LegalLayout.module.css';
 
 export default function TermsOfServicePage() {
@@ -16,7 +17,8 @@ export default function TermsOfServicePage() {
       <section className={styles.legalSection}>
         <h2 className={styles.sectionHeading}>1. Agreement to Terms &amp; Operator Identification</h2>
         <p className={styles.paragraph}>
-          These Terms of Use (&quot;Terms&quot;) constitute a legally binding agreement between you (whether as an individual learner, student, or on behalf of an educational academy or school) and <strong>Learny Labs</strong> (operated by an independent software developer and creator, &quot;the Operator,&quot; &quot;we,&quot; &quot;us,&quot; or &quot;our&quot;).
+          {/* Original: These Terms of Use (&quot;Terms&quot;) constitute a legally binding agreement between you (whether as an individual learner, student, or on behalf of an educational academy or school) and <strong>Learny Labs</strong> (operated by an independent software developer and creator, &quot;the Operator,&quot; &quot;we,&quot; &quot;us,&quot; or &quot;our&quot;). */}
+          These Terms of Use (&quot;Terms&quot;) constitute a legally binding agreement between you (as an individual learner) and <strong>Learny Labs</strong> (operated by an independent software developer and creator, &quot;the Operator,&quot; &quot;we,&quot; &quot;us,&quot; or &quot;our&quot;).
         </p>
         <p className={styles.paragraph}>
           By creating an account, accessing our website, or using any part of the Learny Labs smart blackboard tutoring platform, you acknowledge that you have read, understood, and agree to be bound by these Terms and our Privacy Policy.
@@ -34,7 +36,7 @@ export default function TermsOfServicePage() {
             <strong>Age Requirements:</strong> You must be at least 13 years of age to register an independent account. If you are under the legal age of majority in your jurisdiction, you confirm that your parent, guardian, or educational instructor has reviewed and consented to these Terms.
           </li>
           <li className={styles.listItem}>
-            <strong>Account Security:</strong> You are solely responsible for maintaining the confidentiality of your authentication credentials. You agree to notify us immediately at <a href="mailto:help@learny-labs.com" className={styles.link}>help@learny-labs.com</a> if you suspect any unauthorized access.
+            <strong>Account Security:</strong> You are solely responsible for maintaining the confidentiality of your authentication credentials. You agree to notify us immediately at <a href={`mailto:${SUPPORT_EMAIL}`} className={styles.link}>{SUPPORT_EMAIL}</a> if you suspect any unauthorized access.
           </li>
         </ul>
       </section>
@@ -67,17 +69,19 @@ export default function TermsOfServicePage() {
       {/* 4. User Roles & Governance */}
       <section className={styles.legalSection}>
         <h2 className={styles.sectionHeading}>4. User Roles &amp; Administrative Controls</h2>
-        <h3 className={styles.subHeading}>A. Student &amp; Individual Learner</h3>
+        <h3 className={styles.subHeading}>A. Individual Learner</h3>
         <p className={styles.paragraph}>
           Individual learners have access to live blackboard sessions, personal study projects, diagnostic reports, practice quizzes, and note exportation.
         </p>
 
+        {/* Organization / Academy Administrator (commented out for this release)
         <h3 className={styles.subHeading}>B. Organization / Academy Administrator</h3>
         <p className={styles.paragraph}>
           Organization administrators have the ability to invite students via join codes, allocate organizational credits, and review aggregate student diagnostic trends.
         </p>
+        */}
 
-        <h3 className={styles.subHeading}>C. Super Administrator (Operator)</h3>
+        <h3 className={styles.subHeading}>B. Super Administrator (Operator)</h3>
         <p className={styles.paragraph}>
           The platform Operator maintains the right to manage system configurations, review and seed pricing packages, adjust credit allocations, investigate security alerts, and block abusive accounts.
         </p>
@@ -165,7 +169,7 @@ export default function TermsOfServicePage() {
         </p>
         <p className={styles.paragraph}>
           <strong>Learny Labs Operations</strong><br />
-          Email: <a href="mailto:help@learny-labs.com" className={styles.link}>help@learny-labs.com</a>
+          Email: <a href={`mailto:${SUPPORT_EMAIL}`} className={styles.link}>{SUPPORT_EMAIL}</a>
         </p>
       </section>
     </LegalLayout>

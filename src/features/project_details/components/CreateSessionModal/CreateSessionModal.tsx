@@ -88,6 +88,7 @@ export const CreateSessionModal: React.FC<CreateSessionModalProps> = ({
                 onChange={(e) => handleSessionNameChange(e.target.value)}
                 placeholder="e.g. Session 1"
                 className={styles.modalInput}
+                maxLength={100}
                 required
                 autoFocus
               />
@@ -118,6 +119,7 @@ export const CreateSessionModal: React.FC<CreateSessionModalProps> = ({
                 onChange={(e) => setStoreSessionGoal(e.target.value)}
                 className={styles.modalInput}
                 placeholder="What do you want to learn today?"
+                maxLength={1000}
                 required
               />
             </div>

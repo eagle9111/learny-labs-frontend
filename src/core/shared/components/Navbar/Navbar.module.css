@@ -22,26 +22,6 @@
   border-bottom-color: rgba(255, 255, 255, 0.08);
 }
 
-.logoContainer {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  text-decoration: none;
-  transition: opacity 0.2s ease;
-  flex-shrink: 0;
-}
-
-.logoContainer:hover {
-  opacity: 0.9;
-}
-
-.logoText {
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: var(--color-text-primary, #111827);
-  letter-spacing: -0.02em;
-}
-
 .navbarActions {
   display: flex;
   align-items: center;
@@ -70,8 +50,7 @@
 
 @media (min-width: 769px) {
 
-  .menuToggleBtn,
-  .logoContainer {
+  .menuToggleBtn {
     display: none !important;
   }
 }
@@ -130,10 +109,6 @@
 
   .rightSection {
     gap: 8px;
-  }
-
-  .logoText {
-    display: none;
   }
 }
 

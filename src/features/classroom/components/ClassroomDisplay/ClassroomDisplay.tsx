@@ -14,6 +14,8 @@ import { useClassroomDisplay } from '../../hooks/useClassroomDisplay';
 import { resolveBoardImageUrl } from '../../utils/boardImageUtils';
 import styles from './ClassroomDisplay.module.css';
 
+import { Chip } from '@/core/shared/components/Chip/Chip';
+
 export const ClassroomDisplay: React.FC<ClassroomDisplayProps> = ({
   isPaused,
   isCompleted,
@@ -96,11 +98,11 @@ export const ClassroomDisplay: React.FC<ClassroomDisplayProps> = ({
                       <div className={styles.cardActionHeader}>
                         <div className={styles.cardHeaderLeft}>
                           {isMulti && isFocused ? (
-                            <span className={styles.activeCardBadge}>
+                            <span className={styles.cardGrayNoteActive}>
                               {item.contentType === 'json_quiz' ? 'Interactive Quiz' : 'Active Focus'}
                             </span>
                           ) : isMulti ? (
-                            <span className={styles.referenceCardBadge}>Reference Note</span>
+                            <span className={styles.cardGrayNote}>Reference Note</span>
                           ) : null}
                         </div>
                         <div className={styles.cardHeaderActions}>
@@ -108,8 +110,9 @@ export const ClassroomDisplay: React.FC<ClassroomDisplayProps> = ({
                             className={styles.cardHeaderBtn}
                             onClick={() => setActiveModalItem(item)}
                             title="Inspect in full modal"
+                            aria-label="Expand card to modal"
                           >
-                            <Maximize2 size={13} />
+                            <Maximize2 size={14} />
                           </button>
                         </div>
                       </div>

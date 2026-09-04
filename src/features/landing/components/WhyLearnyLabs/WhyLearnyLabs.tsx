@@ -7,10 +7,6 @@ import {
   Play,
   Square,
   Loader2,
-  Mic,
-  Brain,
-  Download,
-  Sparkles,
 } from 'lucide-react';
 import {
   useWhyLearnyLabs,
@@ -18,21 +14,6 @@ import {
   SubFeatureItem,
 } from '../../hooks/useWhyLearnyLabs';
 import styles from './WhyLearnyLabs.module.css';
-
-const getAppleFeatureIcon = (icon: SubFeatureItem['icon']) => {
-  switch (icon) {
-    case 'mic':
-      return <Mic size={22} className={styles.appleIcon} strokeWidth={1.8} />;
-    case 'brain':
-      return <Brain size={22} className={styles.appleIcon} strokeWidth={1.8} />;
-    case 'download':
-      return <Download size={22} className={styles.appleIcon} strokeWidth={1.8} />;
-    case 'sparkles':
-      return <Sparkles size={22} className={styles.appleIcon} strokeWidth={1.8} />;
-    default:
-      return <Sparkles size={22} className={styles.appleIcon} strokeWidth={1.8} />;
-  }
-};
 
 export const WhyLearnyLabs: React.FC = () => {
   const {
@@ -163,13 +144,19 @@ export const WhyLearnyLabs: React.FC = () => {
               viewport={{ once: true, margin: '-20px' }}
               transition={{ delay: idx * 0.06, duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
             >
-              <div className={styles.appleCardTop}>
-                <div className={styles.appleIconTile}>
-                  {getAppleFeatureIcon(feat.icon)}
-                </div>
-                <span className={styles.appleEyebrow}>{feat.eyebrow}</span>
+              {/* Upper Card: Visual Image with soft shades */}
+              <div className={styles.cardImageStage}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={feat.imageSrc}
+                  alt={feat.name}
+                  className={styles.cardFeatureImg}
+                  loading="lazy"
+                />
+                <div className={styles.imageShadeOverlay} />
               </div>
 
+              {/* Bottom Left Content: Eyebrow, Headline & Text */}
               <div className={styles.appleCardContent}>
                 <h3 className={styles.appleHeadline}>{feat.name}</h3>
                 <p className={styles.appleDescription}>{feat.shortDescription}</p>

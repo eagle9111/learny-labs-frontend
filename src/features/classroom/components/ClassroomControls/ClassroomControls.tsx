@@ -40,15 +40,6 @@ export const ClassroomControls: React.FC<ClassroomControlsProps> = ({
     handleSheetTouchEnd
   } = useClassroomControls(isMuted, isAiMuted, isSpeechSupported, onSendUserMessage);
 
-  const [showTip, setShowTip] = useState(true);
-
-  React.useEffect(() => {
-    const timer = setTimeout(() => {
-      setShowTip(false);
-    }, 8000);
-    return () => clearTimeout(timer);
-  }, []);
-
   const isSpeechActive = !isMuted && isSpeechSupported && isUserSpeaking;
 
   return (
@@ -134,18 +125,6 @@ export const ClassroomControls: React.FC<ClassroomControlsProps> = ({
         {/* Screen & Audio Recorder */}
         {onScreenRecordToggle && (
           <div className={styles.btnWrapper}>
-            {showTip && !isRecording && (
-              <div className={styles.recordingTipPopover}>
-                <span>💡 Tip: You can record this session! Saved to your device.</span>
-                <button
-                  className={styles.dismissTipBtn}
-                  onClick={() => setShowTip(false)}
-                  aria-label="Dismiss tip"
-                >
-                  <X size={12} />
-                </button>
-              </div>
-            )}
             <button
               className={`${styles.floatingBtn} ${isRecording ? styles.recordingBtn : ''}`}
               onClick={onScreenRecordToggle}

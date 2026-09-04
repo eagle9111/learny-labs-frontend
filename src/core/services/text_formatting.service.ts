@@ -226,13 +226,16 @@ export class TextFormattingService {
 
     let f = formula;
 
-    // 1. Convert Unicode superscripts to ^{...} (e.g. 10²⁴ -> 10^{24})
+    // 1. Convert prime symbols (e.g. y' -> y^\prime, f' -> f^\prime, x' -> x^\prime) for bulletproof KaTeX parsing
+    f = f.replace(/([a-zA-Z])'/g, '$1^\\prime');
+
+    // 2. Convert Unicode superscripts to ^{...} (e.g. 10²⁴ -> 10^{24})
     f = f.replace(/([0-9a-zA-Z\)])([⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿⁱˣʸᶻᵃᵇᶜᵈᵉᶠᵍʰʲᵏˡᵐᵒᵖʳˢᵗᵘᵛʷ]+)/g, (_, base, exp) => {
       const converted = exp.split('').map((ch: string) => this.REV_SUPER_MAP[ch] || ch).join('');
       return `${base}^{${converted}}`;
     });
 
-    // 2. Convert Unicode math operators to LaTeX equivalents
+    // 3. Convert Unicode math operators to LaTeX equivalents
     f = f.replace(/×\s*/g, '\\times ');
     f = f.replace(/·\s*/g, '\\cdot ');
     f = f.replace(/÷\s*/g, '\\div ');
@@ -245,7 +248,7 @@ export class TextFormattingService {
     f = f.replace(/∞/g, '\\infty ');
     f = f.replace(/°/g, '^\\circ ');
 
-    // 3. Fix common phonetic terms in math (e.g. lamda -> \lambda)
+    // 4. Fix common phonetic terms in math (e.g. lamda -> \lambda)
     f = f.replace(/\blamda\b/gi, '\\lambda');
 
     return f;
@@ -254,7 +257,7 @@ export class TextFormattingService {
   /**
    * Formats text specifically for Blackboard display cards rendered via ReactMarkdown + KaTeX.
    * Normalizes newlines, ensures LaTeX math notation is preserved and properly delimited with $ or $$,
-   * and converts loose/unwrapped math expressions into human-readable notation.
+   * heals missing opening/closing delimiters, and converts loose/unwrapped math expressions.
    */
   public static formatForBoard(text: string, isPartial: boolean = false): string {
     if (!text) return '';
@@ -269,26 +272,37 @@ export class TextFormattingService {
     // 3. Fix common typos in AI responses (e.g. "lamda" -> "\lambda")
     s = s.replace(/\blamda\b/gi, '\\lambda');
 
-    // 3.5 Normalize \frac and \dfrac blocks and scientific notations inside them
+    // 4. Heal equations that start with '=' or LaTeX commands and have a trailing $$ without a leading $$
+    // Example: "= \underbrace{...} ... - \int ... $$ So the condition becomes: $$0 = ... $$"
+    s = s.replace(/(^|\n)([ \t]*)(=(?:\s*|\\)[\s\S]*?)\$\$/g, (match, prefix, indent, body) => {
+      if (body.includes('$$')) return match;
+      return `${prefix}${indent}$$\n${body.trim()}\n$$`;
+    });
+
+    // 5. Ensure inline prose attached to $$ is cleanly split into separate Markdown paragraphs
+    s = s.replace(/([^\$\n])\$\$([A-Za-z])/g, '$1\n$$\n\n$2');
+    s = s.replace(/([A-Za-z:.,])\$\$([0-9a-zA-Z\\=])/g, '$1\n\n$$\n$2');
+
+    // 6. Normalize \frac and \dfrac blocks and scientific notations inside them
     s = s.replace(/\\d?frac\{([^}]+)\}\{([^}]+)\}/g, (_, num, den) => `\\frac{${this.normalizeLatexForKatex(num.trim())}}{${this.normalizeLatexForKatex(den.trim())}}`);
 
-    // 4. Ensure standalone multi-line equations written with \[ ... \] are converted to $$ ... $$
-    s = s.replace(/\\\[([\s\S]*?)\\\]/g, (_, formula) => `$$\n${this.normalizeLatexForKatex(formula.trim())}\n$$`);
+    // 7. Ensure standalone multi-line equations written with \[ ... \] are converted to $$ ... $$
+    s = s.replace(/\\\[([\s\S]*?)\\\]/g, (_, formula) => `\n\n$$\n${this.normalizeLatexForKatex(formula.trim())}\n$$\n\n`);
 
-    // 5. Ensure inline equations written with \( ... \) are converted to $ ... $
+    // 8. Ensure inline equations written with \( ... \) are converted to $ ... $
     s = s.replace(/\\\(([\s\S]*?)\\\)/g, (_, formula) => `$${this.normalizeLatexForKatex(formula.trim())}$`);
 
-    // 6. Normalize existing $$ ... $$ blocks
-    s = s.replace(/\$\$([\s\S]*?)\$\$/g, (_, formula) => `$$${this.normalizeLatexForKatex(formula)}$$`);
+    // 9. Normalize existing $$ ... $$ blocks
+    s = s.replace(/\$\$([\s\S]*?)\$\$/g, (_, formula) => `\n\n$$\n${this.normalizeLatexForKatex(formula.trim())}\n$$\n\n`);
 
-    // 7. Normalize existing $ ... $ blocks
+    // 10. Normalize existing $ ... $ blocks
     s = s.replace(/\$([^\$\n]+)\$/g, (_, formula) => `$${this.normalizeLatexForKatex(formula)}$`);
 
-    // 8. If isPartial is true (typewriter typing in progress), ensure math delimiters are closed so KaTeX doesn't throw parse errors
+    // 11. If isPartial is true (typewriter typing in progress), ensure math delimiters are closed so KaTeX doesn't throw parse errors
     if (isPartial) {
       const doubleCount = (s.match(/\$\$/g) || []).length;
       if (doubleCount % 2 !== 0) {
-        s += '$$';
+        s += '\n$$';
       } else {
         const withoutDouble = s.replace(/\$\$[\s\S]*?\$\$/g, '');
         const singleCount = (withoutDouble.match(/\$/g) || []).length;
@@ -301,4 +315,3 @@ export class TextFormattingService {
     return s;
   }
 }
-

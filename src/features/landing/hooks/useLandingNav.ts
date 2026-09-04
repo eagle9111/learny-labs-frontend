@@ -1,15 +1,11 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import { useAuthStore } from '@/core/store/authStore';
 
 export const useLandingNav = () => {
   const [isVisible, setIsVisible] = useState(true);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-
-  const user = useAuthStore((state) => state.user);
-  const loading = useAuthStore((state) => state.loading);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -73,9 +69,6 @@ export const useLandingNav = () => {
     isVisible,
     isScrolled,
     isMobileMenuOpen,
-    user,
-    loading,
-    getWorkspaceUrl,
     toggleMobileMenu,
     closeMobileMenu,
     handleNavClick,

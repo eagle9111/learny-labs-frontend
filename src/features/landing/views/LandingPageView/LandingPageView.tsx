@@ -22,7 +22,7 @@ export const LandingPageView: React.FC = () => {
         <LandingHero />
         <BentoFeatures />
         <WhyLearnyLabs />
-        <InstitutionsSection />
+        {/* <InstitutionsSection /> */}
         <PricingSection />
         <FAQSection />
       </main>

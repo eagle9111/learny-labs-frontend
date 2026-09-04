@@ -4,29 +4,41 @@ import { adminTokenStorage } from '@/core/apis/adminAuth.api';
 import { useAdminAuthStore } from '@/features/admin/store/adminAuthStore';
 
 /**
- * Proactive Silent Token Refresh Hook (Admin Auth)
+ * Dynamic Proactive Silent Token Refresh Hook (Admin Auth)
  *
- * Runs a background interval that refreshes the admin's access token
- * BEFORE it expires (default: every 12 minutes, well before the 15-minute expiry).
- * This prevents the admin from being silently kicked out when idle.
- *
- * The admin refresh token lives in an HttpOnly cookie (set by the backend),
- * so we just POST to the refresh endpoint with credentials and the browser
- * attaches the cookie automatically. The backend returns a new access_token
- * which we store in localStorage.
+ * Reads the JWT `exp` timestamp dynamically and automatically schedules
+ * a silent token refresh before expiry.
  */
 
-const REFRESH_INTERVAL_MS = 12 * 60 * 1000; // 12 minutes
+function parseJwtExp(token: string | null): number | null {
+  if (!token) return null;
+  try {
+    const parts = token.split('.');
+    if (parts.length < 2) return null;
+    const base64Url = parts[1];
+    const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+    const jsonPayload = decodeURIComponent(
+      atob(base64)
+        .split('')
+        .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+        .join('')
+    );
+    const parsed = JSON.parse(jsonPayload);
+    return typeof parsed.exp === 'number' ? parsed.exp : null;
+  } catch {
+    return null;
+  }
+}
 
 export const useAdminProactiveTokenRefresh = (): void => {
   const adminUser = useAdminAuthStore((state) => state.adminUser);
-  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     if (!adminUser) {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
-        intervalRef.current = null;
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+        timeoutRef.current = null;
       }
       return;
     }
@@ -37,7 +49,7 @@ export const useAdminProactiveTokenRefresh = (): void => {
           access_token?: string;
           refresh_token?: string;
         }>('/admin/auth/refresh', {
-          refresh_token: adminTokenStorage.getRefreshToken() || undefined
+          refresh_token: adminTokenStorage.getRefreshToken() || undefined,
         });
 
         if (res?.access_token) {
@@ -48,13 +60,64 @@ export const useAdminProactiveTokenRefresh = (): void => {
       }
     };
 
-    // Refresh periodically every REFRESH_INTERVAL_MS (12 minutes)
-    intervalRef.current = setInterval(silentRefresh, REFRESH_INTERVAL_MS);
+    const scheduleNextRefresh = () => {
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+        timeoutRef.current = null;
+      }
+
+      const token = adminTokenStorage.get();
+      const exp = parseJwtExp(token);
+      let delayMs = 12 * 60 * 1000; // default fallback 12 mins
+
+      if (exp) {
+        const expiresInMs = exp * 1000 - Date.now();
+        if (expiresInMs > 25000) {
+          delayMs = expiresInMs - 20000;
+        } else {
+          delayMs = Math.max(3000, expiresInMs - 5000);
+        }
+      }
+
+      timeoutRef.current = setTimeout(async () => {
+        await silentRefresh();
+        scheduleNextRefresh();
+      }, delayMs);
+    };
+
+    const checkAndRefreshIfNeeded = async () => {
+      const token = adminTokenStorage.get();
+      const exp = parseJwtExp(token);
+      if (exp) {
+        const expiresInMs = exp * 1000 - Date.now();
+        if (expiresInMs < 30000) {
+          await silentRefresh();
+        }
+      }
+      scheduleNextRefresh();
+    };
+
+    const handleVisibilityOrFocus = () => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
+        checkAndRefreshIfNeeded();
+      }
+    };
+
+    scheduleNextRefresh();
+
+    if (typeof window !== 'undefined') {
+      window.addEventListener('focus', handleVisibilityOrFocus);
+      document.addEventListener('visibilitychange', handleVisibilityOrFocus);
+    }
 
     return () => {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
-        intervalRef.current = null;
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+        timeoutRef.current = null;
+      }
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('focus', handleVisibilityOrFocus);
+        document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
       }
     };
   }, [adminUser]);

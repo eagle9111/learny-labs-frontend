@@ -7,6 +7,7 @@ export const useUserProfileMenu = () => {
 
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [isOrgModalOpen, setIsOrgModalOpen] = useState(false);
+  const [isHelpModalOpen, setIsHelpModalOpen] = useState(false);
   const [failedPic, setFailedPic] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState(false);
 
@@ -25,6 +26,8 @@ export const useUserProfileMenu = () => {
   const closeProfileModal = () => setIsProfileModalOpen(false);
   const openOrgModal = () => setIsOrgModalOpen(true);
   const closeOrgModal = () => setIsOrgModalOpen(false);
+  const openHelpModal = () => setIsHelpModalOpen(true);
+  const closeHelpModal = () => setIsHelpModalOpen(false);
 
   const handleImageError = () => {
     setFailedPic(avatarPic || null);
@@ -55,8 +58,12 @@ export const useUserProfileMenu = () => {
     isOrgModalOpen,
     openOrgModal,
     closeOrgModal,
+    isHelpModalOpen,
+    openHelpModal,
+    closeHelpModal,
     copiedId,
     handleCopyUserId,
     logoutUser,
   };
+
 };

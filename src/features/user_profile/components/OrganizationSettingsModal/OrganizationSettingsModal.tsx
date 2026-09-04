@@ -122,6 +122,7 @@ export const OrganizationSettingsModal: React.FC<OrganizationSettingsModalProps>
               onChange={(e) => setOrgName(e.target.value)}
               className={styles.textInput}
               placeholder="e.g. Acme Academy"
+              maxLength={150}
               required
             />
           </div>
@@ -134,6 +135,7 @@ export const OrganizationSettingsModal: React.FC<OrganizationSettingsModalProps>
               onChange={(e) => setAdminName(e.target.value)}
               className={styles.textInput}
               placeholder="e.g. Dr. Jane Smith"
+              maxLength={100}
             />
           </div>
 
@@ -145,6 +147,7 @@ export const OrganizationSettingsModal: React.FC<OrganizationSettingsModalProps>
               onChange={(e) => setWebsiteUrl(e.target.value)}
               className={styles.textInput}
               placeholder="https://acme.edu"
+              maxLength={2048}
             />
           </div>
         </div>
@@ -239,6 +242,7 @@ export const OrganizationSettingsModal: React.FC<OrganizationSettingsModalProps>
             onChange={(e) => setOldPassword(e.target.value)}
             className={styles.textInput}
             placeholder="••••••••"
+            maxLength={128}
             required
           />
         </div>
@@ -251,6 +255,7 @@ export const OrganizationSettingsModal: React.FC<OrganizationSettingsModalProps>
             onChange={(e) => setNewPassword(e.target.value)}
             className={styles.textInput}
             placeholder="••••••••"
+            maxLength={128}
             required
           />
           <div className={styles.securityRequirements}>
@@ -266,6 +271,7 @@ export const OrganizationSettingsModal: React.FC<OrganizationSettingsModalProps>
             onChange={(e) => setConfirmPassword(e.target.value)}
             className={styles.textInput}
             placeholder="••••••••"
+            maxLength={128}
             required
           />
         </div>

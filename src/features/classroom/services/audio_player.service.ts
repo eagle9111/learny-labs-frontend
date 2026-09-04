@@ -1,3 +1,8 @@
+interface WindowWithWebkitAudio {
+  AudioContext?: typeof AudioContext;
+  webkitAudioContext?: typeof AudioContext;
+}
+
 export class AudioPlayerService {
   private audioContext: AudioContext | null = null;
   private isMuted: boolean = false;
@@ -8,6 +13,10 @@ export class AudioPlayerService {
   // High-precision timeline scheduling
   private nextStartTime: number = 0;
   private activeSources: Set<AudioBufferSourceNode> = new Set();
+
+  // Pending queue for audio arriving while AudioContext is suspended (iOS autoplay policy)
+  private pendingBase64Chunks: string[] = [];
+  private unlockListenersAttached: boolean = false;
 
   public subscribePlaying(listener: (isPlaying: boolean) => void): () => void {
     this.playingListeners.add(listener);
@@ -23,31 +32,67 @@ export class AudioPlayerService {
   }
 
   constructor() {
-    if (typeof window !== 'undefined') {
-      const unlockAudio = () => {
-        const ctx = this.getAudioContext();
-        if (ctx.state === 'suspended') {
-          ctx.resume().catch(() => {});
-        }
-        if (ctx.state === 'running') {
-          window.removeEventListener('pointerdown', unlockAudio);
-          window.removeEventListener('keydown', unlockAudio);
-          window.removeEventListener('click', unlockAudio);
-          window.removeEventListener('touchstart', unlockAudio);
-        }
-      };
-      window.addEventListener('pointerdown', unlockAudio, { passive: true });
-      window.addEventListener('keydown', unlockAudio, { passive: true });
-      window.addEventListener('click', unlockAudio, { passive: true });
-      window.addEventListener('touchstart', unlockAudio, { passive: true });
-    }
+    this.attachUnlockListeners();
+  }
+
+  private attachUnlockListeners(): void {
+    if (typeof window === 'undefined' || this.unlockListenersAttached) return;
+    this.unlockListenersAttached = true;
+
+    const unlockAudio = () => {
+      const ctx = this.getAudioContext();
+      if (ctx.state === 'suspended') {
+        ctx.resume().catch(() => {});
+      }
+
+      // iOS WebKit: Play a 1-sample silent buffer to explicitly switch hardware audio routing to active
+      try {
+        const silentBuffer = ctx.createBuffer(1, 1, 22050);
+        const source = ctx.createBufferSource();
+        source.buffer = silentBuffer;
+        source.connect(ctx.destination);
+        source.start(0);
+      } catch {}
+
+      // iOS WebKit: Prime SpeechSynthesis during user gesture for local TTS fallback
+      if ('speechSynthesis' in window) {
+        try {
+          const primeUtterance = new SpeechSynthesisUtterance('');
+          window.speechSynthesis.speak(primeUtterance);
+        } catch {}
+      }
+
+      // Flush any queued audio that arrived before this user gesture
+      if (this.pendingBase64Chunks.length > 0) {
+        const queued = [...this.pendingBase64Chunks];
+        this.pendingBase64Chunks = [];
+        queued.forEach((chunk) => void this.playBase64Audio(chunk));
+      }
+
+      if (ctx.state === 'running' && this.pendingBase64Chunks.length === 0) {
+        window.removeEventListener('pointerdown', unlockAudio);
+        window.removeEventListener('keydown', unlockAudio);
+        window.removeEventListener('click', unlockAudio);
+        window.removeEventListener('touchstart', unlockAudio);
+        this.unlockListenersAttached = false;
+      }
+    };
+
+    window.addEventListener('pointerdown', unlockAudio, { passive: true });
+    window.addEventListener('keydown', unlockAudio, { passive: true });
+    window.addEventListener('click', unlockAudio, { passive: true });
+    window.addEventListener('touchstart', unlockAudio, { passive: true });
   }
 
   private getAudioContext(): AudioContext {
     if (!this.audioContext || this.audioContext.state === 'closed') {
-      this.audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+      const win = typeof window !== 'undefined' ? (window as unknown as WindowWithWebkitAudio) : null;
+      const AudioCtx = win ? (win.AudioContext || win.webkitAudioContext) : null;
+      if (AudioCtx) {
+        this.audioContext = new AudioCtx();
+      }
     }
-    return this.audioContext;
+    return this.audioContext as AudioContext;
   }
 
   public async playBase64Audio(base64Data: string): Promise<void> {
@@ -55,6 +100,8 @@ export class AudioPlayerService {
     
     try {
       const ctx = this.getAudioContext();
+      if (!ctx) return;
+
       if (ctx.state === 'suspended') {
         try {
           await ctx.resume();
@@ -63,14 +110,16 @@ export class AudioPlayerService {
         }
       }
 
-      console.log('[AudioPlayerService] 🔊 Playing backend audio stream (Piper/Neural TTS)');
-
-      // If the browser permanently blocked autoplay due to missing user gesture,
-      // abort playback so we don't permanently freeze the AI/STT state machine.
+      // If on iOS and context is still suspended (waiting for user tap):
+      // Queue the audio and ensure unlock listeners are armed so it plays immediately on tap
       if (ctx.state === 'suspended') {
-        console.warn('[AudioPlayerService] Aborting audio playback because AudioContext is suspended (requires user click).');
+        console.warn('[AudioPlayerService] AudioContext suspended (iOS requires user gesture). Queuing audio.');
+        this.pendingBase64Chunks.push(base64Data);
+        this.attachUnlockListeners();
         return;
       }
+
+      console.log('[AudioPlayerService] 🔊 Playing backend audio stream (Piper/Neural TTS)');
 
       const binaryString = window.atob(base64Data);
       const len = binaryString.length;
@@ -175,10 +224,12 @@ export class AudioPlayerService {
    */
   public destroy(): void {
     this.stopAndClear();
+    this.pendingBase64Chunks = [];
     if (this.audioContext && this.audioContext.state !== 'closed') {
-      this.audioContext.close();
+      this.audioContext.close().catch(() => {});
       this.audioContext = null;
     }
+    this.attachUnlockListeners();
   }
 }
 

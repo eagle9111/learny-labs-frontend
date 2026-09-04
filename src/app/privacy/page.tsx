@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { LegalLayout } from '@/core/shared/components/LegalLayout/LegalLayout';
+import { SUPPORT_EMAIL } from '@/core/utils/support';
 import styles from '@/core/shared/components/LegalLayout/LegalLayout.module.css';
 
 export default function PrivacyPolicyPage() {
@@ -33,7 +34,8 @@ export default function PrivacyPolicyPage() {
         <h3 className={styles.subHeading}>A. Account &amp; Profile Data</h3>
         <ul className={styles.bulletList}>
           <li className={styles.listItem}>
-            <strong>Registration Information:</strong> Your name, email address, hashed password, account role (Student, Organization Admin, Super Admin), and optional grade level or subject preference.
+            {/* Original: <strong>Registration Information:</strong> Your name, email address, hashed password, account role (Student, Organization Admin, Super Admin), and optional grade level or subject preference. */}
+            <strong>Registration Information:</strong> Your name, email address, and profile details provided during account creation.
           </li>
           <li className={styles.listItem}>
             <strong>Google OAuth 2.0:</strong> If you sign in via Google, we receive only your verified email, name, and profile picture directly from Google.
@@ -91,7 +93,7 @@ export default function PrivacyPolicyPage() {
         <ul className={styles.bulletList}>
           <li className={styles.listItem}>Operating the real-time AI tutor, streaming voice synthesis, and rendering step-by-step blackboard notes.</li>
           <li className={styles.listItem}>Adapting explanation difficulty to match your diagnosed mastery level.</li>
-          <li className={styles.listItem}>Enabling organization administrators to manage student rosters and allocate team credits.</li>
+          {/* <li className={styles.listItem}>Enabling organization administrators to manage student rosters and allocate team credits.</li> */}
           <li className={styles.listItem}>Managing credit balances and enforcing the 1.5M daily fair-use token quota.</li>
           <li className={styles.listItem}>Protecting platform infrastructure against malicious bots, automated scraping, and DDoS attacks.</li>
         </ul>
@@ -140,7 +142,7 @@ export default function PrivacyPolicyPage() {
             <strong>Access &amp; Export:</strong> You can view and export your session transcripts, quiz questions, and study notes at any time.
           </li>
           <li className={styles.listItem}>
-            <strong>Correction &amp; Erasure:</strong> You can update your profile information or request the complete permanent deletion of your account and uploaded documents by contacting <a href="mailto:help@learny-labs.com" className={styles.link}>help@learny-labs.com</a>.
+            <strong>Correction &amp; Erasure:</strong> You can update your profile information or request the complete permanent deletion of your account and uploaded documents by contacting <a href={`mailto:${SUPPORT_EMAIL}`} className={styles.link}>{SUPPORT_EMAIL}</a>.
           </li>
         </ul>
       </section>
@@ -161,7 +163,7 @@ export default function PrivacyPolicyPage() {
         </p>
         <p className={styles.paragraph}>
           <strong>Learny Labs Privacy</strong><br />
-          Email: <a href="mailto:help@learny-labs.com" className={styles.link}>help@learny-labs.com</a><br />
+          Email: <a href={`mailto:${SUPPORT_EMAIL}`} className={styles.link}>{SUPPORT_EMAIL}</a><br />
           Location: Lebanon
         </p>
       </section>

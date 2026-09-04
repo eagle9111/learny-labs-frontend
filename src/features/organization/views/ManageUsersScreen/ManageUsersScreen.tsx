@@ -332,6 +332,7 @@ export const ManageUsersScreen: React.FC = () => {
                     value={addForm.full_name}
                     onChange={(e) => setAddForm({ ...addForm, full_name: e.target.value })}
                     className={styles.input}
+                    maxLength={100}
                     autoFocus
                   />
                 </div>
@@ -345,6 +346,7 @@ export const ManageUsersScreen: React.FC = () => {
                     value={addForm.username}
                     onChange={(e) => setAddForm({ ...addForm, username: e.target.value })}
                     className={styles.input}
+                    maxLength={30}
                   />
                   <span className={styles.inputHint}>
                     Login: {addForm.username ? `${addForm.username.trim().toLowerCase()}+${orgSlug}@learny-labs.com` : `username+${orgSlug}@learny-labs.com`}
@@ -371,6 +373,7 @@ export const ManageUsersScreen: React.FC = () => {
                     value={addForm.password}
                     onChange={(e) => setAddForm({ ...addForm, password: e.target.value })}
                     className={styles.input}
+                    maxLength={128}
                   />
                 </div>
               </div>
@@ -420,6 +423,7 @@ export const ManageUsersScreen: React.FC = () => {
                     value={editForm.full_name}
                     onChange={(e) => setEditForm({ ...editForm, full_name: e.target.value })}
                     className={styles.input}
+                    maxLength={100}
                     autoFocus
                   />
                 </div>
@@ -443,6 +447,7 @@ export const ManageUsersScreen: React.FC = () => {
                     value={editForm.password}
                     onChange={(e) => setEditForm({ ...editForm, password: e.target.value })}
                     className={styles.input}
+                    maxLength={128}
                   />
                   {selectedUser.password && (
                     <span className={styles.inputHint}>

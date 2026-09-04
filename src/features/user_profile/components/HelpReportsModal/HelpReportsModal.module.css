@@ -1,0 +1,576 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 10000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+@media (min-width: 640px) {
+  .overlay {
+    padding: 1.25rem;
+  }
+}
+
+.modalCard {
+  background: #ffffff;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 0;
+  border: none;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: modalFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  font-family: var(--font-family-sans, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
+  box-sizing: border-box;
+}
+
+@media (min-width: 640px) {
+  .modalCard {
+    width: 560px;
+    max-width: 560px;
+    height: auto;
+    max-height: 92vh;
+    border-radius: 14px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 20px 40px -12px rgba(15, 23, 42, 0.22);
+    overflow: hidden;
+  }
+}
+
+
+@keyframes modalFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Header */
+.modalHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 14px 20px;
+  border-bottom: 1px solid #f1f5f9;
+  background-color: #ffffff;
+  flex-shrink: 0;
+  border-top-left-radius: 14px;
+  border-top-right-radius: 14px;
+}
+
+.headerInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.modalTitleRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.titleIcon {
+  color: #0f172a;
+}
+
+.modalTitle {
+  font-size: 16px;
+  font-weight: 700;
+  color: #0f172a;
+  letter-spacing: -0.015em;
+  margin: 0;
+}
+
+.modalSubtitle {
+  font-size: 12px;
+  color: #64748b;
+  margin: 0;
+  line-height: 1.4;
+}
+
+.closeButton {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: #94a3b8;
+  padding: 5px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+  margin-top: -2px;
+  margin-right: -4px;
+}
+
+.closeButton:hover {
+  color: #0f172a;
+  background-color: #f1f5f9;
+}
+
+/* Form Body - Compact without scrolling */
+.formBody {
+  padding: 14px 20px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+
+.formBody::-webkit-scrollbar {
+  width: 4px;
+}
+
+.formBody::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.formBody::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+
+.errorBanner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background-color: #fef2f2;
+  border: 1px solid #fee2e2;
+  color: #b91c1c;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.errorIcon {
+  flex-shrink: 0;
+}
+
+/* Two Column Row */
+.twoColRow {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+@media (min-width: 520px) {
+  .twoColRow {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+}
+
+/* Field Groups */
+.fieldGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.fieldLabel {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #475569;
+  letter-spacing: 0.02em;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.optionalBadge {
+  font-size: 10.5px;
+  color: #94a3b8;
+  font-weight: 400;
+}
+
+/* Global Select Component Customization */
+.selectInput {
+  height: 38px !important;
+  min-height: 38px !important;
+  background-color: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 8px !important;
+  padding: 0 32px 0 12px !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  color: #0f172a !important;
+  box-shadow: none !important;
+  transition: all 0.15s ease !important;
+}
+
+.selectInput:hover {
+  border-color: #cbd5e1 !important;
+  background-color: #ffffff !important;
+}
+
+/* Inputs */
+.input {
+  width: 100%;
+  height: 38px;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 0 12px;
+  font-size: 13px;
+  color: #0f172a;
+  outline: none;
+  transition: all 0.15s ease;
+  box-sizing: border-box;
+}
+
+.input:focus {
+  border-color: #0f172a;
+  box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.08);
+}
+
+.input::placeholder {
+  color: #94a3b8;
+  font-size: 12.5px;
+}
+
+.textarea {
+  width: 100%;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #0f172a;
+  outline: none;
+  resize: vertical;
+  min-height: 74px;
+  height: 74px;
+  transition: all 0.15s ease;
+  font-family: inherit;
+  box-sizing: border-box;
+}
+
+.textarea:focus {
+  border-color: #0f172a;
+  box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.08);
+}
+
+.textarea::placeholder {
+  color: #94a3b8;
+  font-size: 12.5px;
+}
+
+/* Compact Attachment Bar */
+.compactDropzone {
+  height: 38px;
+  border: 1px dashed #cbd5e1;
+  border-radius: 8px;
+  padding: 0 12px;
+  background-color: #f8fafc;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  user-select: none;
+  box-sizing: border-box;
+}
+
+.compactDropzone:hover {
+  border-color: #94a3b8;
+  background-color: #f1f5f9;
+}
+
+.compactDropzoneDragging {
+  border-color: #0f172a;
+  background-color: #e2e8f0;
+}
+
+.hiddenFileInput {
+  display: none;
+}
+
+.compactDropzoneLeft {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: #64748b;
+}
+
+.compactAttachIcon {
+  color: #64748b;
+  flex-shrink: 0;
+}
+
+.compactDropzoneText {
+  font-size: 12.5px;
+  color: #334155;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.compactDropzoneSub {
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+.compactBrowseBadge {
+  font-size: 11px;
+  font-weight: 600;
+  color: #0f172a;
+  background-color: #e2e8f0;
+  padding: 3px 8px;
+  border-radius: 5px;
+  flex-shrink: 0;
+  transition: background 0.15s ease;
+}
+
+.compactDropzone:hover .compactBrowseBadge {
+  background-color: #cbd5e1;
+}
+
+/* Compact Selected Attachment Card */
+.compactAttachmentCard {
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 0 10px 0 12px;
+  box-sizing: border-box;
+}
+
+.compactFileInfo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.compactFileIcon {
+  color: #0f172a;
+  flex-shrink: 0;
+}
+
+.compactFileName {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #0f172a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 280px;
+}
+
+.compactFileSize {
+  font-size: 10.5px;
+  color: #64748b;
+  background: #e2e8f0;
+  padding: 1px 6px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.compactRemoveBtn {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: #94a3b8;
+  padding: 5px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.compactRemoveBtn:hover {
+  color: #ef4444;
+  background-color: #fee2e2;
+}
+
+/* Actions Footer */
+.actionsRow {
+  padding: 11px 20px;
+  border-top: 1px solid #f1f5f9;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  background-color: #ffffff;
+  flex-shrink: 0;
+  border-bottom-left-radius: 14px;
+  border-bottom-right-radius: 14px;
+}
+
+.cancelButton {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  color: #475569;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 8px 15px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  min-height: 36px;
+}
+
+.cancelButton:hover:not(:disabled) {
+  background-color: #f8fafc;
+  color: #0f172a;
+  border-color: #cbd5e1;
+}
+
+.cancelButton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.submitButton {
+  background-color: #0f172a;
+  border: 1px solid #0f172a;
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 8px 18px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 0.15s ease;
+  min-height: 36px;
+}
+
+.submitButton:hover:not(:disabled) {
+  background-color: #1e293b;
+  border-color: #1e293b;
+}
+
+.submitButton:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.spinner {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Success View */
+.successBody {
+  padding: 36px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  flex: 1;
+  border-bottom-left-radius: 14px;
+  border-bottom-right-radius: 14px;
+}
+
+.successIconWrapper {
+  width: 52px;
+  height: 52px;
+  border-radius: 9999px;
+  background-color: #ecfdf5;
+  border: 1px solid #d1fae5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+
+.successIcon {
+  color: #10b981;
+  width: 28px;
+  height: 28px;
+}
+
+.successTitle {
+  font-size: 17px;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 6px;
+  letter-spacing: -0.015em;
+}
+
+.successDesc {
+  font-size: 13px;
+  color: #64748b;
+  line-height: 1.5;
+  max-width: 400px;
+  margin-bottom: 22px;
+}
+
+.doneButton {
+  background-color: #0f172a;
+  border: none;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 9px 28px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.doneButton:hover {
+  background-color: #1e293b;
+}
+
+@media (max-width: 639px) {
+  .modalCard,
+  .modalHeader,
+  .actionsRow,
+  .successBody {
+    border-radius: 0;
+  }
+  .actionsRow {
+    padding: 10px 16px;
+  }
+  .formBody {
+    padding: 14px 16px;
+    gap: 10px;
+  }
+  .compactFileName {
+    max-width: 180px;
+  }
+}
+
+.honeypotField {
+  display: none !important;
+  opacity: 0;
+  position: absolute;
+  left: -9999px;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}

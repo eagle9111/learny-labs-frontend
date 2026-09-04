@@ -34,7 +34,23 @@ export const useRootRedirect = () => {
     }
   }, [user, authLoading, hasFetched, isLoading, projects, activeProject, router]);
 
-  const isResolving = authLoading || !hasFetched || isLoading;
+  // Unauthenticated fallback: Redirect unauthenticated guests to login
+  useEffect(() => {
+    if (authLoading || user) return;
+
+    if (typeof window !== 'undefined') {
+      const hostname = window.location.hostname;
+      const port = window.location.port ? `:${window.location.port}` : '';
+      if (hostname.startsWith('workspace.') || hostname.startsWith('admin.')) {
+        const mainHost = hostname.replace(/^(workspace|admin)\./, '');
+        window.location.href = `${window.location.protocol}//${mainHost}${port}/login`;
+        return;
+      }
+    }
+    router.replace('/login');
+  }, [authLoading, user, router]);
+
+  const isResolving = authLoading || (Boolean(user) && (!hasFetched || isLoading));
 
   return {
     isLoading: isResolving,

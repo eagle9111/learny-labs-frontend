@@ -73,10 +73,10 @@ export const LandingHero: React.FC = () => {
           <div className={styles.heroCenterContent}>
             <div className={styles.titleWrap}>
               <h1 className={styles.heroHeadline}>
-                The AI classroom that adapts to how you think.
+                The AI Tutor and Smart Blackboard that adapts to how you think.
               </h1>
               <p className={styles.heroSubtitle}>
-                Interactive blackboard derivations, step-by-step Socratic hints, and practice quizzes in real time.
+                Experience real-time Socratic voice tutoring, automated blackboard derivations, visual concept maps, and adaptive quizzes.
               </p>
             </div>
 
@@ -140,135 +140,131 @@ export const LandingHero: React.FC = () => {
                   borderRadius: `${Math.max(16, 28 - scrollFactor * 12)}px`,
                 }}
               >
-                {/* Classroom Topbar */}
+                {/* Classroom Minimal Top Bar */}
                 <div className={styles.boardTopbar}>
                   <div className={styles.topbarLeft}>
-                    <Image src={learnyLogo} alt="Learny Labs" width={22} height={22} className={styles.boardLogo} />
+                    <Image src={learnyLogo} alt="Learny Labs" width={24} height={24} className={styles.boardLogo} />
                     <span className={styles.boardBrandName}>Learny Labs</span>
+                    <span className={styles.topbarDivider} />
                     <span className={styles.sessionBreadcrumb}>{activeSlide.sessionBreadcrumb}</span>
                   </div>
 
                   <div className={styles.topbarRight}>
-                    <span className={styles.latencyBadge}>
-                      <span className={styles.latencyDot} />
-                      3ms
+                    <span className={styles.liveBadge}>
+                      <span className={styles.liveDot} />
+                      Live
                     </span>
-                    <span className={styles.timerBadge}>REMAINING: {activeSlide.timer}</span>
+                    <span className={styles.timerBadge}>Remaining: {activeSlide.timer}</span>
+                    <span className={styles.topbarDivider} />
+                    <span className={styles.dateBadge}>Sunday, August 30, 2026</span>
                   </div>
                 </div>
 
-                {/* Classroom Main Side-by-Side Canvas Area */}
+                {/* Question Subheader Bar */}
+                <div className={styles.questionSubheader}>
+                  <span className={styles.questionMark}>QUESTION</span>
+                  <span className={styles.questionText}>
+                    {activeSlide.id === 'tables' && 'Quick check : which ion influx triggers the rapid depolarization phase of the action potential ?'}
+                    {activeSlide.id === 'code' && 'Quick check : why do we rollback local state immediately when the server mutation rejects ?'}
+                    {activeSlide.id === 'simulation' && 'Quick check : at the apex of the harmonic wavepacket, what happens to the velocity amplitude ?'}
+                    {activeSlide.id === 'quizzes' && 'Quick check : what is the minimum LTV to CAC ratio required for venture-scalable SaaS businesses ?'}
+                    {activeSlide.id === 'mermaid' && 'Quick check : how does the streaming broker eliminate turn-taking latency for student audio ?'}
+                  </span>
+                </div>
+
+                {/* Real Classroom Dual Canvas Area */}
                 <div className={styles.boardCanvas}>
-                  {/* Left Side: Real Frontend Classroom Renderers */}
-                  <div className={`${styles.blackboardCard} ${isTransitioning ? styles.contentFading : ''}`}>
-                    <div className={styles.cardHeaderAction}>
-                      <Maximize2 size={14} className={styles.expandIcon} />
+                  {/* Left Card: Dynamic Subject Reference Note */}
+                  <div className={`${styles.classroomCard} ${styles.referenceCard} ${isTransitioning ? styles.contentFading : ''}`}>
+                    <div className={styles.cardActionHeader}>
+                      <span className={styles.cardGrayNote}>REFERENCE NOTE</span>
+                      <Maximize2 size={13} className={styles.cardExpandIcon} />
                     </div>
 
-                    <h3 className={styles.cardMainHeading}>{activeSlide.title}</h3>
+                    <h4 className={styles.cardHeading}>{activeSlide.referenceNote.title}</h4>
+                    <p className={styles.cardSubtext}>{activeSlide.referenceNote.subtext}</p>
 
-                    {/* 1. ACTUAL JSON TABLE RENDERER */}
+                    <div className={styles.formulaDerivationBox}>
+                      <div className={styles.formulaText}>
+                        {activeSlide.referenceNote.formulaExpression}
+                      </div>
+                      {activeSlide.referenceNote.formulaLabels && activeSlide.referenceNote.formulaLabels.length > 0 && (
+                        <div className={styles.formulaLabelRow}>
+                          {activeSlide.referenceNote.formulaLabels.map((lbl, i) => (
+                            <span key={i} className={styles.formulaLabelChip}>
+                              <strong>{lbl.math}</strong> = {lbl.label}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className={styles.bulletList}>
+                      {activeSlide.referenceNote.bullets.map((bullet, i) => (
+                        <div key={i} className={styles.bulletItem}>{bullet}</div>
+                      ))}
+                    </div>
+
+                    <p className={styles.cardFooterNote}>{activeSlide.referenceNote.footerNote}</p>
+                  </div>
+
+                  {/* Right Card: Active Focus (Interactive Renderer) */}
+                  <div className={`${styles.classroomCard} ${styles.activeFocusCard} ${isTransitioning ? styles.contentFading : ''}`}>
+                    <div className={styles.cardActionHeader}>
+                      <span className={styles.cardGrayNoteActive}>ACTIVE FOCUS</span>
+                      <Maximize2 size={13} className={styles.cardExpandIcon} />
+                    </div>
+
+                    <h4 className={styles.cardHeading}>{activeSlide.title}</h4>
+
+                    {/* 1. JSON TABLE RENDERER */}
                     {activeSlide.id === 'tables' && (
-                      <div className={styles.classroomRendererWrap}>
+                      <div className={styles.rendererContainer}>
                         <JsonTableRenderer content={activeSlide.content} />
                       </div>
                     )}
 
-                    {/* 2. ACTUAL CODE NODE RENDERER */}
+                    {/* 2. CODE NODE RENDERER */}
                     {activeSlide.id === 'code' && (
-                      <div className={styles.classroomRendererWrap}>
+                      <div className={styles.rendererContainer}>
                         <CodeNodeRenderer content={activeSlide.content} mode={CodeContainerMode.PREVIEW} />
                       </div>
                     )}
 
-                    {/* 3. ACTUAL SIMULATION RENDERER */}
+                    {/* 3. SIMULATION RENDERER */}
                     {activeSlide.id === 'simulation' && (
-                      <div className={styles.classroomRendererWrap}>
+                      <div className={styles.rendererContainer}>
                         <SimulationRenderer content={activeSlide.content} mode="compact" />
                       </div>
                     )}
 
-                    {/* 4. ACTUAL JSON QUIZ RENDERER */}
+                    {/* 4. JSON QUIZ RENDERER */}
                     {activeSlide.id === 'quizzes' && (
-                      <div className={styles.classroomRendererWrap}>
+                      <div className={styles.rendererContainer}>
                         <JsonQuizRenderer jsonString={activeSlide.content} />
                       </div>
                     )}
 
-                    {/* 5. ACTUAL MERMAID RENDERER */}
+                    {/* 5. MERMAID RENDERER */}
                     {activeSlide.id === 'mermaid' && (
-                      <div className={styles.classroomRendererWrap}>
+                      <div className={styles.rendererContainer}>
                         <MermaidRenderer content={activeSlide.content} />
                       </div>
                     )}
                   </div>
 
-                  {/* Right Side: Live Transcripts Chat Panel */}
-                  <div className={`${styles.transcriptsPanel} ${isTransitioning ? styles.contentFading : ''}`}>
-                    <div className={styles.transcriptsHeader}>
-                      <div className={styles.transcriptsTitleWrap}>
-                        <MessageSquare size={14} />
-                        <span>Live Transcripts</span>
-                      </div>
-                      <button type="button" className={styles.clearBtn} onClick={(e) => e.stopPropagation()}>
-                        <Trash2 size={11} />
-                        <span>Clear All</span>
-                      </button>
-                    </div>
-
-                    <div className={styles.chatMessageArea}>
-                      <div className={styles.aiTutorMsgRow}>
-                        <div className={styles.tutorAvatarMini}>
-                          <Sparkles size={11} />
-                        </div>
-                        <div className={styles.msgBubbleWrap}>
-                          <div className={styles.msgSenderMeta}>AI Tutor • 11:36 AM</div>
-                          <div className={styles.msgBubble}>
-                            {activeSlide.tutorSpeech}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className={styles.chatInputWrap} onClick={(e) => e.stopPropagation()}>
-                      <input
-                        type="text"
-                        readOnly
-                        value="Type a message or speak..."
-                        className={styles.fakeInput}
-                      />
-                      <button type="button" className={styles.fakeSendBtn} aria-label="Send message">
-                        <Send size={12} />
-                      </button>
-                    </div>
-                  </div>
-
                   {/* Floating Bottom Voice Control Dock */}
-                  <div className={styles.bottomDockContainer} onClick={(e) => e.stopPropagation()}>
-                    <div className={styles.dockBar}>
-                      <button type="button" className={styles.dockMicBtn} title="Microphone Active">
-                        <Mic size={16} />
-                      </button>
-                      <button type="button" className={styles.dockBtn} title="Volume">
-                        <Volume2 size={16} />
-                      </button>
-                      <button type="button" className={styles.dockBtn} title="Raise Hand">
-                        <Hand size={16} />
-                      </button>
-                      <button type="button" className={styles.dockBtnActive} title="Live Transcripts">
-                        <MessageSquare size={16} />
-                      </button>
-                      <button type="button" className={styles.dockBtn} title="Study Materials">
-                        <BookOpen size={16} />
-                      </button>
-                      <button type="button" className={styles.dockBtn} title="Camera">
-                        <Video size={16} />
-                      </button>
-                      <button type="button" className={styles.dockEndCallBtn} title="End Session">
-                        <PhoneOff size={14} />
-                        <span>End Call</span>
-                      </button>
-                    </div>
+                  <div className={styles.bottomControlDock} onClick={(e) => e.stopPropagation()}>
+                    <button type="button" className={styles.dockBtn} title="Microphone"><Mic size={15} /></button>
+                    <button type="button" className={styles.dockBtn} title="Speaker"><Volume2 size={15} /></button>
+                    <button type="button" className={styles.dockBtn} title="Raise Hand"><Hand size={15} /></button>
+                    <button type="button" className={styles.dockBtn} title="Transcripts"><MessageSquare size={15} /></button>
+                    <button type="button" className={styles.dockBtn} title="Study Materials"><BookOpen size={15} /></button>
+                    <button type="button" className={styles.dockBtn} title="Video"><Video size={15} /></button>
+                    <button type="button" className={styles.dockEndBtn} title="End Session">
+                      <PhoneOff size={13} />
+                      <span>End Call</span>
+                    </button>
                   </div>
                 </div>
               </div>

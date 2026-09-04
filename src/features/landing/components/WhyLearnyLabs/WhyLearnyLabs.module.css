@@ -55,7 +55,7 @@
   border: 1px solid #e5e5e7;
   border-radius: 28px;
   padding: 3rem 3.5rem;
-  box-shadow: 
+  box-shadow:
     0 16px 40px rgba(0, 0, 0, 0.04),
     0 2px 8px rgba(0, 0, 0, 0.02);
   display: flex;
@@ -93,10 +93,13 @@
 }
 
 @keyframes pulseGreen {
-  0%, 100% {
+
+  0%,
+  100% {
     opacity: 1;
     transform: scale(1);
   }
+
   50% {
     opacity: 0.45;
     transform: scale(0.85);
@@ -142,22 +145,74 @@
   opacity: 0.45;
 }
 
-.bar1 { height: 18px; animation-delay: 0.05s; }
-.bar2 { height: 36px; animation-delay: 0.2s; }
-.bar3 { height: 52px; animation-delay: 0.1s; }
-.bar4 { height: 28px; animation-delay: 0.35s; }
-.bar5 { height: 48px; animation-delay: 0.15s; }
-.bar6 { height: 32px; animation-delay: 0.45s; }
-.bar7 { height: 56px; animation-delay: 0.25s; }
-.bar8 { height: 24px; animation-delay: 0.3s; }
-.bar9 { height: 44px; animation-delay: 0.12s; }
-.bar10 { height: 20px; animation-delay: 0.4s; }
-.bar11 { height: 50px; animation-delay: 0.18s; }
-.bar12 { height: 30px; animation-delay: 0.28s; }
+.bar1 {
+  height: 18px;
+  animation-delay: 0.05s;
+}
+
+.bar2 {
+  height: 36px;
+  animation-delay: 0.2s;
+}
+
+.bar3 {
+  height: 52px;
+  animation-delay: 0.1s;
+}
+
+.bar4 {
+  height: 28px;
+  animation-delay: 0.35s;
+}
+
+.bar5 {
+  height: 48px;
+  animation-delay: 0.15s;
+}
+
+.bar6 {
+  height: 32px;
+  animation-delay: 0.45s;
+}
+
+.bar7 {
+  height: 56px;
+  animation-delay: 0.25s;
+}
+
+.bar8 {
+  height: 24px;
+  animation-delay: 0.3s;
+}
+
+.bar9 {
+  height: 44px;
+  animation-delay: 0.12s;
+}
+
+.bar10 {
+  height: 20px;
+  animation-delay: 0.4s;
+}
+
+.bar11 {
+  height: 50px;
+  animation-delay: 0.18s;
+}
+
+.bar12 {
+  height: 30px;
+  animation-delay: 0.28s;
+}
 
 @keyframes eqWave {
-  0% { transform: scaleY(0.22); }
-  100% { transform: scaleY(1); }
+  0% {
+    transform: scaleY(0.22);
+  }
+
+  100% {
+    transform: scaleY(1);
+  }
 }
 
 .speechBox {
@@ -247,8 +302,13 @@
 }
 
 @keyframes spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .languagePillsRow {
@@ -294,82 +354,88 @@
 }
 
 .appleCard {
-  background: #f5f5f7;
+  background: #ffffff;
+  border: 1px solid #e8e8ed;
   border-radius: 22px;
-  padding: 2.25rem 1.85rem;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  min-height: 275px;
   box-sizing: border-box;
   transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
-              background 0.28s ease,
-              box-shadow 0.28s ease;
+    box-shadow 0.28s ease,
+    border-color 0.28s ease;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.03);
   cursor: default;
 }
 
 .appleCard:hover {
-  transform: scale(1.02);
-  background: #ededf0;
-  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.06);
+  transform: translateY(-4px);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.07);
+  border-color: #d1d5db;
 }
 
-.appleCardTop {
+/* Upper Card: Visual Image with soft shades */
+.cardImageStage {
+  position: relative;
+  width: 100%;
+  height: 190px;
+  overflow: hidden;
+  background: #f8fafc;
+}
+
+.cardFeatureImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.appleCard:hover .cardFeatureImg {
+  transform: scale(1.05);
+}
+
+.imageShadeOverlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0) 50%, rgba(255, 255, 255, 0.6) 85%, #ffffff 100%);
+  pointer-events: none;
+}
+
+/* Bottom Left Content Area */
+.appleCardContent {
   display: flex;
   flex-direction: column;
-}
-
-.appleIconTile {
-  width: 48px;
-  height: 48px;
-  border-radius: 14px;
-  background: #ffffff;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #1d1d1f;
-  transition: transform 0.25s ease;
-}
-
-.appleCard:hover .appleIconTile {
-  transform: scale(1.08);
-}
-
-.appleIcon {
-  color: #1d1d1f;
+  align-items: flex-start;
+  text-align: left;
+  padding: 1.35rem 1.45rem 1.65rem 1.45rem;
+  gap: 0.45rem;
+  flex: 1;
 }
 
 .appleEyebrow {
   font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
-  font-size: 0.8rem;
-  font-weight: 600;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
   color: #86868b;
-  letter-spacing: -0.01em;
-  margin-top: 1rem;
-  display: block;
-}
-
-.appleCardContent {
-  display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
-  margin-top: 1.75rem;
+  margin: 0;
 }
 
 .appleHeadline {
   font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
-  font-size: 1.35rem;
+  font-size: 1.25rem;
   font-weight: 700;
   letter-spacing: -0.025em;
-  line-height: 1.2;
+  line-height: 1.22;
   color: #1d1d1f;
   margin: 0;
 }
 
 .appleDescription {
   font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
-  font-size: 0.92rem;
+  font-size: 0.88rem;
   line-height: 1.5;
   color: #6e6e73;
   margin: 0;
@@ -397,10 +463,7 @@
     font-size: 1.25rem;
   }
 
-  .appleCard {
-    min-height: 250px;
-    padding: 2rem 1.65rem;
-  }
+
 }
 
 @media (max-width: 640px) {
@@ -501,22 +564,24 @@
   }
 
   .appleCard {
-    padding: 1.75rem 1.35rem;
     border-radius: 20px;
     min-height: auto;
-    gap: 1.25rem;
+  }
+
+  .cardImageStage {
+    height: 170px;
   }
 
   .appleCardContent {
-    margin-top: 1rem;
+    padding: 1.15rem 1.25rem 1.45rem 1.25rem;
   }
 
   .appleHeadline {
-    font-size: 1.22rem;
+    font-size: 1.18rem;
   }
 
   .appleDescription {
-    font-size: 0.88rem;
+    font-size: 0.86rem;
     line-height: 1.5;
   }
 }

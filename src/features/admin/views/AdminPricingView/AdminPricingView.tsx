@@ -1,29 +1,25 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Tag,
   Plus,
   Search,
-  Sparkles,
-  Layers,
-  Percent,
-  CheckCircle2,
-  Calendar,
-  Mic,
-  ListChecks,
   Edit2,
   Trash2,
-  Eye,
-  EyeOff,
-  RefreshCw,
 } from 'lucide-react';
-import { useAdminPricing, PricingFilterStatus } from '../../hooks/useAdminPricing';
+import {
+  useAdminPricing,
+  PricingFilterStatus,
+  PricingFilterCategory,
+} from '../../hooks/useAdminPricing';
 import { AdminPricingModal } from '../../components/AdminPricingModal/AdminPricingModal';
-import { AdminPricingPlan } from '../../interfaces/admin_pricing.interface';
+import { AdminPricingPlan, PricingPlanCategory } from '../../interfaces/admin_pricing.interface';
 import styles from './AdminPricingView.module.css';
 
 export const AdminPricingView: React.FC = () => {
+  const [mountTime] = useState(() => Date.now());
+
   const {
     plans,
     metrics,
@@ -32,6 +28,8 @@ export const AdminPricingView: React.FC = () => {
     setSearchTerm,
     filterStatus,
     setFilterStatus,
+    filterCategory,
+    setFilterCategory,
     isModalOpen,
     editingPlan,
     isSubmitting,
@@ -41,67 +39,64 @@ export const AdminPricingView: React.FC = () => {
     handleSavePlan,
     handleDeletePlan,
     handleToggleActive,
-    handleToggleSale,
-    handleSeedDefaults,
-    refreshPlans,
   } = useAdminPricing();
 
-  const formatSaleDuration = (plan: AdminPricingPlan) => {
+  const getSaleDurationLeft = (plan: AdminPricingPlan): string => {
     if (plan.remaining_hours !== null && plan.remaining_hours !== undefined) {
-      if (plan.remaining_hours <= 0) return 'Sale ended';
-      if (plan.remaining_hours < 24) return `Expires in ${plan.remaining_hours} hours`;
+      if (plan.remaining_hours <= 0) return 'Ended';
+      if (plan.remaining_hours < 1) return '< 1h left';
+      if (plan.remaining_hours < 24) return `${Math.round(plan.remaining_hours)}h left`;
       const days = Math.floor(plan.remaining_hours / 24);
       const hours = Math.round(plan.remaining_hours % 24);
-      return `Expires in ${days}d ${hours > 0 ? `${hours}h` : ''} (${plan.remaining_hours}h total)`;
+      return `${days}d ${hours > 0 ? `${hours}h ` : ''}left`;
     }
     if (plan.sale_end_date) {
-      return `Ends ${new Date(plan.sale_end_date).toLocaleDateString()}`;
+      const diff = (new Date(plan.sale_end_date).getTime() - mountTime) / (1000 * 3600);
+      if (diff <= 0) return 'Ended';
+      if (diff < 1) return '< 1h left';
+      if (diff < 24) return `${Math.round(diff)}h left`;
+      const days = Math.floor(diff / 24);
+      return `${days}d left`;
     }
-    return 'Ongoing promotional sale';
+    return 'Ongoing';
   };
 
   return (
     <div className={styles.container}>
-      {/* 1. Metrics Grid */}
-      <div className={styles.metricsGrid}>
-        <div className={styles.metricCard}>
-          <div className={`${styles.metricIconWrapper} ${styles.iconPrimary}`}>
-            <Layers size={20} />
-          </div>
-          <div className={styles.metricInfo}>
-            <span className={styles.metricLabel}>Total Plans</span>
-            <span className={styles.metricValue}>{metrics.total}</span>
-          </div>
+      {/* 1. Header & Summary Stats */}
+      <div className={styles.headerSection}>
+        <div className={styles.headerTitles}>
+          <h1 className={styles.title}>Pricing Plans</h1>
+          <p className={styles.subtitle}>
+            Manage credit packages for individual students and enterprise organizations.
+          </p>
         </div>
 
-        <div className={styles.metricCard}>
-          <div className={`${styles.metricIconWrapper} ${styles.iconSuccess}`}>
-            <CheckCircle2 size={20} />
+        {/* Minimalist Summary Stats (No Badges) */}
+        <div className={styles.summaryBar}>
+          <div className={styles.summaryItem}>
+            <span className={styles.summaryLabel}>Total:</span>
+            <span className={styles.summaryValue}>{metrics.total}</span>
           </div>
-          <div className={styles.metricInfo}>
-            <span className={styles.metricLabel}>Active on Landing</span>
-            <span className={styles.metricValue}>{metrics.active}</span>
+          <span className={styles.summaryDot}>•</span>
+          <div className={styles.summaryItem}>
+            <span className={styles.summaryLabel}>Users:</span>
+            <span className={styles.summaryValue}>{metrics.usersCount}</span>
           </div>
-        </div>
-
-        <div className={styles.metricCard}>
-          <div className={`${styles.metricIconWrapper} ${styles.iconPurple}`}>
-            <Sparkles size={20} />
+          <span className={styles.summaryDot}>•</span>
+          <div className={styles.summaryItem}>
+            <span className={styles.summaryLabel}>Organizations:</span>
+            <span className={styles.summaryValue}>{metrics.orgCount}</span>
           </div>
-          <div className={styles.metricInfo}>
-            <span className={styles.metricLabel}>Packs on Sale</span>
-            <span className={styles.metricValue}>{metrics.onSale}</span>
-          </div>
-        </div>
-
-        <div className={styles.metricCard}>
-          <div className={`${styles.metricIconWrapper} ${styles.iconDanger}`}>
-            <Percent size={20} />
-          </div>
-          <div className={styles.metricInfo}>
-            <span className={styles.metricLabel}>Max Active Discount</span>
-            <span className={styles.metricValue}>{metrics.maxDiscount > 0 ? `${metrics.maxDiscount}%` : '—'}</span>
-          </div>
+          {metrics.onSale > 0 && (
+            <>
+              <span className={styles.summaryDot}>•</span>
+              <div className={styles.summaryItem}>
+                <span className={styles.summaryLabel}>On Sale:</span>
+                <span className={styles.summaryValueSale}>{metrics.onSale}</span>
+              </div>
+            </>
+          )}
         </div>
       </div>
 
@@ -112,30 +107,40 @@ export const AdminPricingView: React.FC = () => {
             <Search size={16} className={styles.searchIcon} />
             <input
               type="text"
-              placeholder="Search plans by name, credits, or price..."
+              placeholder="Search by name, credits, or price..."
               className={styles.searchInput}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
           </div>
 
+          {/* Audience Filter */}
+          <select
+            className={styles.filterSelect}
+            value={filterCategory}
+            onChange={(e) => setFilterCategory(e.target.value as PricingFilterCategory)}
+            aria-label="Filter by audience"
+          >
+            <option value="all">All Audiences ({metrics.total})</option>
+            <option value={PricingPlanCategory.USERS}>Users Only ({metrics.usersCount})</option>
+            <option value={PricingPlanCategory.ORG}>Organizations Only ({metrics.orgCount})</option>
+          </select>
+
+          {/* Status Filter */}
           <select
             className={styles.filterSelect}
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value as PricingFilterStatus)}
+            aria-label="Filter by status"
           >
-            <option value="all">All Plans ({metrics.total})</option>
-            <option value="active">Active Only ({metrics.active})</option>
-            <option value="inactive">Inactive Only</option>
+            <option value="all">All Statuses</option>
+            <option value="active">Active ({metrics.active})</option>
+            <option value="inactive">Draft Only</option>
             <option value="sale">On Sale ({metrics.onSale})</option>
           </select>
         </div>
 
         <div className={styles.rightButtonsGroup}>
-          <button type="button" className={styles.seedBtn} onClick={handleSeedDefaults} title="Verify/Seed default packs">
-            <RefreshCw size={14} />
-            <span>Seed Defaults</span>
-          </button>
           <button type="button" className={styles.createBtn} onClick={openCreateModal}>
             <Plus size={16} />
             <span>Add Pricing Plan</span>
@@ -143,7 +148,7 @@ export const AdminPricingView: React.FC = () => {
         </div>
       </div>
 
-      {/* 3. Pricing Plans Cards Grid */}
+      {/* 3. Extremely Clear, Pro-Level Pricing Cards (Zero Badges) */}
       {isLoading ? (
         <div className={styles.loadingState}>
           <span>Loading pricing plans...</span>
@@ -152,7 +157,7 @@ export const AdminPricingView: React.FC = () => {
         <div className={styles.emptyState}>
           <Tag size={36} color="#64748b" />
           <h3 className={styles.emptyStateTitle}>No Pricing Plans Found</h3>
-          <p>Create your first pricing plan or seed the standard default packs.</p>
+          <p>No plans match your current filters. Create a new plan to get started.</p>
           <button type="button" className={styles.createBtn} onClick={openCreateModal}>
             <Plus size={16} />
             <span>Create New Plan</span>
@@ -161,127 +166,104 @@ export const AdminPricingView: React.FC = () => {
       ) : (
         <div className={styles.plansGrid}>
           {plans.map((plan: AdminPricingPlan) => {
-            const hasSale = plan.is_sale_active;
-            const salePrice = plan.sale_price_usd;
+            const isOrg = plan.category === PricingPlanCategory.ORG;
+            const hasSale = plan.is_sale_active && plan.sale_price_usd !== null && plan.sale_price_usd !== undefined;
 
             return (
               <div
                 key={plan.id}
                 className={`${styles.planCard} ${!plan.is_active ? styles.planCardInactive : ''}`}
               >
-                <div>
-                  {/* Top: Name & Badges */}
-                  <div className={styles.cardTop}>
-                    <div className={styles.planNameGroup}>
-                      <h3 className={styles.planName}>{plan.name}</h3>
-                      <span className={styles.orderBadge}>Display Order: #{plan.display_order}</span>
-                    </div>
-                    <div className={styles.statusPills}>
-                      {plan.is_active ? (
-                        <span className={styles.activePill}>Active</span>
+                {/* Card Header: Plan Name & Audience Text (No Badges) */}
+                <div className={styles.cardHeader}>
+                  <div className={styles.titleArea}>
+                    <h3 className={styles.planName}>{plan.name || `${plan.credits.toLocaleString()} Credits`}</h3>
+                    <span className={styles.categorySubtext}>
+                      {isOrg ? 'Organization' : 'Individual User'}
+                    </span>
+                  </div>
+
+                  {/* Clean Status Switch / Link (No Badge) */}
+                  <button
+                    type="button"
+                    className={`${styles.statusBtn} ${plan.is_active ? styles.statusBtnActive : styles.statusBtnDraft}`}
+                    onClick={() => handleToggleActive(plan)}
+                    title={plan.is_active ? 'Click to deactivate' : 'Click to activate'}
+                  >
+                    <span className={styles.statusDot} />
+                    <span>{plan.is_active ? 'Active' : 'Draft'}</span>
+                  </button>
+                </div>
+
+                {/* Price, Sale & Duration Left (No Badges) */}
+                <div className={styles.pricingSection}>
+                  <div className={styles.pricingMainRow}>
+                    <div className={styles.priceContainer}>
+                      {hasSale ? (
+                        <div className={styles.salePriceStack}>
+                          <div className={styles.priceRow}>
+                            <span className={styles.priceCrossed}>${plan.price_usd.toFixed(2)}</span>
+                            <span className={styles.priceSale}>${plan.sale_price_usd?.toFixed(2)}</span>
+                          </div>
+                          <div className={styles.saleMetaRow}>
+                            <span className={styles.saleActiveIndicator}>Sale active</span>
+                            <span className={styles.metaDot}>•</span>
+                            <span className={styles.durationLeft}>{getSaleDurationLeft(plan)}</span>
+                            {plan.sale_discount_percent && (
+                              <>
+                                <span className={styles.metaDot}>•</span>
+                                <span className={styles.discountText}>{plan.sale_discount_percent}% off</span>
+                              </>
+                            )}
+                          </div>
+                        </div>
                       ) : (
-                        <span className={styles.inactivePill}>Draft</span>
-                      )}
-                      {hasSale && (
-                        <span className={styles.saleBadgePill}>
-                          {plan.badge_text || 'Sale'}
-                        </span>
+                        <div className={styles.normalPriceRow}>
+                          <span className={styles.priceRegular}>${plan.price_usd.toFixed(2)}</span>
+                        </div>
                       )}
                     </div>
-                  </div>
 
-                  {/* Credits */}
-                  <div className={styles.creditsValueBox}>
-                    <span className={styles.creditsHuge}>{plan.credits.toLocaleString()}</span>
-                    <span className={styles.creditsHugeLabel}>Credits</span>
-                  </div>
-
-                  {/* Pricing Display */}
-                  <div className={styles.priceContainer}>
-                    {hasSale && salePrice !== null && salePrice !== undefined ? (
-                      <>
-                        <span className={styles.crossedPrice}>${plan.price_usd.toFixed(2)}</span>
-                        <span className={styles.salePriceHighlight}>${salePrice.toFixed(2)}</span>
-                        {plan.sale_discount_percent && (
-                          <span className={styles.discountPercentage}>
-                            -{plan.sale_discount_percent}%
-                          </span>
-                        )}
-                      </>
-                    ) : (
-                      <span className={styles.regularPrice}>${plan.price_usd.toFixed(2)}</span>
-                    )}
-                  </div>
-
-                  {/* Sale Duration Banner (if on sale) */}
-                  {hasSale && (
-                    <div className={styles.saleDurationBanner}>
-                      <div className={styles.saleDurationLabel}>
-                        <Calendar size={12} />
-                        <span>Sale Duration</span>
-                      </div>
-                      <span className={styles.saleDurationValue}>
-                        {formatSaleDuration(plan)}
-                      </span>
-                    </div>
-                  )}
-
-                  {/* Estimates */}
-                  <div className={styles.estimatesList}>
-                    <div className={styles.estimateRow}>
-                      <Mic size={14} color="#818cf8" />
-                      <span>{plan.session_time_estimate || `~${Math.floor(plan.credits / 60)}h Live Session`}</span>
-                    </div>
-                    <div className={styles.estimateRow}>
-                      <ListChecks size={14} color="#38bdf8" />
-                      <span>{plan.mcq_estimate || `~${(plan.credits * 9).toLocaleString()} MCQ Questions`}</span>
+                    <div className={styles.creditsContainer}>
+                      <span className={styles.creditsNumber}>{plan.credits.toLocaleString()}</span>
+                      <span className={styles.creditsLabel}>credits</span>
                     </div>
                   </div>
                 </div>
 
-                {/* Card Actions Footer */}
-                <div className={styles.cardActionsRow}>
-                  <div className={styles.actionBtnGroup}>
-                    {/* Toggle Active */}
-                    <button
-                      type="button"
-                      className={`${styles.iconBtn} ${plan.is_active ? styles.iconBtnActive : ''}`}
-                      onClick={() => handleToggleActive(plan)}
-                      title={plan.is_active ? 'Deactivate Pack' : 'Activate on Landing Page'}
-                    >
-                      {plan.is_active ? <Eye size={15} /> : <EyeOff size={15} />}
-                    </button>
+                {/* Value Estimates */}
+                <div className={styles.estimatesText}>
+                  <span>
+                    {plan.session_time_estimate || `~${Math.floor((plan.credits * 60) / 90 / 60)}h Live`}
+                  </span>
+                  <span className={styles.estimatesDot}>•</span>
+                  <span>
+                    {plan.mcq_estimate || `~${(plan.credits * 6).toLocaleString()} MCQs`}
+                  </span>
+                </div>
 
-                    {/* Toggle Sale */}
-                    <button
-                      type="button"
-                      className={`${styles.iconBtn} ${plan.is_sale_active ? styles.iconBtnActive : ''}`}
-                      onClick={() => handleToggleSale(plan)}
-                      title={plan.is_sale_active ? 'Disable Sale' : 'Enable Sale'}
-                    >
-                      <Sparkles size={15} />
-                    </button>
+                {/* Clean Footer Actions */}
+                <div className={styles.cardFooter}>
+                  <span className={styles.orderText}>${plan.price_usd.toFixed(2)} Regular</span>
 
-                    {/* Delete Plan */}
+                  <div className={styles.actionsGroup}>
                     <button
                       type="button"
                       className={styles.deleteBtn}
-                      onClick={() => handleDeletePlan(plan.id, plan.name)}
-                      title="Delete Plan"
+                      onClick={() => handleDeletePlan(plan.id, plan.name || `${plan.credits} Credits`)}
+                      title="Delete plan"
                     >
-                      <Trash2 size={15} />
+                      <Trash2 size={14} />
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.editBtn}
+                      onClick={() => openEditModal(plan)}
+                    >
+                      <Edit2 size={13} />
+                      <span>Edit</span>
                     </button>
                   </div>
-
-                  {/* Edit Button */}
-                  <button
-                    type="button"
-                    className={styles.editPlanBtn}
-                    onClick={() => openEditModal(plan)}
-                  >
-                    <Edit2 size={13} className={styles.editIcon} />
-                    Edit Pack
-                  </button>
                 </div>
               </div>
             );

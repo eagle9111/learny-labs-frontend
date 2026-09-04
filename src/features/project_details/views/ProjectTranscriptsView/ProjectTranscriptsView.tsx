@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Files, User, Sparkles, SlidersHorizontal, X, Download, ChevronRight, ChevronLeft, FileText, FileCode, FileType } from 'lucide-react';
+import Image from 'next/image';
+import { Files, User, SlidersHorizontal, X, Download, ChevronRight, ChevronLeft, FileText, FileCode, FileType } from 'lucide-react';
 import { useProjectDetailsStore } from '../../store/projectDetailsStore';
 import { Select } from '@/core/shared/components/Select/Select';
 import { TranscriptFilters } from '@/core/shared/components/TranscriptFilters/TranscriptFilters';
@@ -12,6 +13,7 @@ import { TranscriptSenderFilter, TranscriptTimeFilter, TranscriptTimeSort } from
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { parseBoardAndCleanText } from '@/features/classroom/utils/board_parser';
+import appLogo from '@/assets/logo/learny_labs_icon.png';
 import styles from '../ProjectViews.module.css';
 
 const isSystemPrompt = (text: string): boolean => {
@@ -218,7 +220,13 @@ export const ProjectTranscriptsView = () => {
                             </>
                           ) : (
                             <>
-                              <Sparkles size={12} />
+                              <Image
+                                src={appLogo}
+                                alt="Learny Labs Tutor"
+                                width={13}
+                                height={13}
+                                className={styles.tutorLogoIcon}
+                              />
                               <span>Tutor</span>
                             </>
                           )}

@@ -1,8 +1,13 @@
+import { PricingPlanCategory } from '@/features/landing/types/pricing.types';
+
+export { PricingPlanCategory };
+
 export interface AdminPricingPlan {
   id: string;
   name: string;
   credits: number;
   price_usd: number;
+  category: PricingPlanCategory;
   is_sale_active: boolean;
   sale_price_usd?: number | null;
   sale_discount_percent?: number | null;
@@ -20,9 +25,10 @@ export interface AdminPricingPlan {
 }
 
 export interface CreatePricingPlanDto {
-  name: string;
+  name?: string;
   credits: number;
   price_usd: number;
+  category?: PricingPlanCategory;
   is_sale_active?: boolean;
   sale_price_usd?: number | null;
   sale_duration_hours?: number | null;
@@ -40,6 +46,7 @@ export interface UpdatePricingPlanDto {
   name?: string;
   credits?: number;
   price_usd?: number;
+  category?: PricingPlanCategory;
   is_sale_active?: boolean;
   sale_price_usd?: number | null;
   sale_duration_hours?: number | null;

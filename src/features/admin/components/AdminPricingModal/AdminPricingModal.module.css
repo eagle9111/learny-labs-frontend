@@ -123,6 +123,24 @@
   gap: 14px;
 }
 
+.rateHintRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: -6px;
+}
+
+.rateHint {
+  font-size: 0.74rem;
+  color: #64748b;
+  font-weight: 500;
+}
+
+.volumeBadge {
+  color: #059669;
+  font-weight: 600;
+}
+
 .formGroup {
   display: flex;
   flex-direction: column;
@@ -164,6 +182,99 @@
 
 .input::placeholder {
   color: #a1a1aa;
+}
+
+/* Category / Audience Selector */
+.categorySelector {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.categoryOption {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0.65rem 0.85rem;
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+  color: #475569;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.categoryOption:hover {
+  background: #f8fafc;
+  color: #0f172a;
+  border-color: #cbd5e1;
+}
+
+.categoryOptionActive {
+  background: #09090b;
+  color: #ffffff;
+  border-color: #09090b;
+}
+
+.categoryOptionActive:hover {
+  background: #18181b;
+  color: #ffffff;
+}
+
+.previewAudienceTag {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #a5b4fc;
+  margin-bottom: 0.45rem;
+}
+
+/* Computed Usage Potential Box */
+.estimatesComputedBox {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.estimatesHeader {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.estimatesRow {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.computedPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  padding: 0.4rem 0.75rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.calcIcon {
+  color: #64748b;
+  flex-shrink: 0;
 }
 
 /* Sale Toggle Box */
@@ -246,6 +357,7 @@ input:checked + .slider:before {
 }
 
 /* Quick Duration Presets */
+.presetsRow,
 .quickDurationRow {
   display: flex;
   align-items: center;
@@ -254,6 +366,7 @@ input:checked + .slider:before {
   margin-top: -4px;
 }
 
+.presetLabel,
 .quickDurationLabel {
   font-size: 0.75rem;
   color: #71717a;
@@ -358,14 +471,15 @@ input:checked + .slider:before {
   position: absolute;
   top: 12px;
   right: 12px;
-  background: linear-gradient(135deg, #6366f1, #8b5cf6);
-  color: #ffffff;
+  background: #ffffff;
+  color: #09090b;
   font-size: 0.65rem;
-  font-weight: 800;
+  font-weight: 700;
   padding: 0.2rem 0.55rem;
   border-radius: 999px;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
   text-transform: uppercase;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
 }
 
 .previewCreditsRow {

@@ -5,17 +5,19 @@ import { adminPricingService } from '../services/admin_pricing.service';
 import {
   AdminPricingPlan,
   CreatePricingPlanDto,
-  UpdatePricingPlanDto,
+  PricingPlanCategory,
 } from '../interfaces/admin_pricing.interface';
 import { showAlert } from '@/core/shared/alert';
 
 export type PricingFilterStatus = 'all' | 'active' | 'inactive' | 'sale';
+export type PricingFilterCategory = 'all' | PricingPlanCategory;
 
 export const useAdminPricing = () => {
   const [plans, setPlans] = useState<AdminPricingPlan[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [filterStatus, setFilterStatus] = useState<PricingFilterStatus>('all');
+  const [filterCategory, setFilterCategory] = useState<PricingFilterCategory>('all');
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const [editingPlan, setEditingPlan] = useState<AdminPricingPlan | null>(null);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
@@ -34,8 +36,28 @@ export const useAdminPricing = () => {
   }, []);
 
   useEffect(() => {
-    fetchPlans();
-  }, [fetchPlans]);
+    let isMounted = true;
+
+    adminPricingService
+      .getPricingPlans()
+      .then((data) => {
+        if (isMounted) {
+          setPlans(data);
+          setIsLoading(false);
+        }
+      })
+      .catch((err: unknown) => {
+        if (isMounted) {
+          const message = err instanceof Error ? err.message : 'Failed to fetch pricing plans';
+          showAlert.error(message);
+          setIsLoading(false);
+        }
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   const openCreateModal = useCallback(() => {
     setEditingPlan(null);
@@ -58,11 +80,13 @@ export const useAdminPricing = () => {
       try {
         if (editingPlan) {
           const updated = await adminPricingService.updatePricingPlan(editingPlan.id, formData);
-          setPlans((prev) => prev.map((p) => (p.id === editingPlan.id ? updated : p)));
+          setPlans((prev) =>
+            prev.map((p) => (p.id === editingPlan.id ? updated : p)).sort((a, b) => a.price_usd - b.price_usd)
+          );
           showAlert.success(`Updated "${updated.name}" successfully.`);
         } else {
           const created = await adminPricingService.createPricingPlan(formData);
-          setPlans((prev) => [...prev, created].sort((a, b) => a.display_order - b.display_order));
+          setPlans((prev) => [...prev, created].sort((a, b) => a.price_usd - b.price_usd));
           showAlert.success(`Created "${created.name}" successfully.`);
         }
         closeModal();
@@ -134,17 +158,24 @@ export const useAdminPricing = () => {
 
       if (!matchesSearch) return false;
 
+      if (filterCategory !== 'all') {
+        const planCat = plan.category || PricingPlanCategory.USERS;
+        if (planCat !== filterCategory) return false;
+      }
+
       if (filterStatus === 'active') return plan.is_active;
       if (filterStatus === 'inactive') return !plan.is_active;
       if (filterStatus === 'sale') return plan.is_sale_active;
 
       return true;
     });
-  }, [plans, searchTerm, filterStatus]);
+  }, [plans, searchTerm, filterStatus, filterCategory]);
 
   const metrics = useMemo(() => {
     const total = plans.length;
     const active = plans.filter((p) => p.is_active).length;
+    const usersCount = plans.filter((p) => (p.category || PricingPlanCategory.USERS) === PricingPlanCategory.USERS).length;
+    const orgCount = plans.filter((p) => p.category === PricingPlanCategory.ORG).length;
     const onSale = plans.filter((p) => p.is_sale_active && p.is_active).length;
     const maxDiscount = plans.reduce((max, p) => {
       if (p.is_sale_active && p.sale_discount_percent) {
@@ -153,7 +184,7 @@ export const useAdminPricing = () => {
       return max;
     }, 0);
 
-    return { total, active, onSale, maxDiscount };
+    return { total, active, usersCount, orgCount, onSale, maxDiscount };
   }, [plans]);
 
   return {
@@ -165,6 +196,8 @@ export const useAdminPricing = () => {
     setSearchTerm,
     filterStatus,
     setFilterStatus,
+    filterCategory,
+    setFilterCategory,
     isModalOpen,
     editingPlan,
     isSubmitting,

@@ -94,6 +94,7 @@ export const ContactSupportModal: React.FC<ContactSupportModalProps> = ({
                 onChange={handleEmailChange}
                 placeholder="name@example.com"
                 className={styles.input}
+                maxLength={255}
                 required
                 autoFocus
               />
@@ -108,6 +109,7 @@ export const ContactSupportModal: React.FC<ContactSupportModalProps> = ({
                 onChange={handleSubjectChange}
                 placeholder="e.g. Account Access / Reactivation Request"
                 className={styles.input}
+                maxLength={200}
                 required
               />
             </div>
@@ -121,6 +123,7 @@ export const ContactSupportModal: React.FC<ContactSupportModalProps> = ({
                 placeholder="Please provide details regarding your account inquiry..."
                 className={styles.textarea}
                 rows={4}
+                maxLength={3000}
                 required
               />
             </div>

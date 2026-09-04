@@ -1,4 +1,6 @@
 import { postRequest, getRequest, putRequest, deleteRequest } from '@/core/apis/api_helpers';
+import { userTokenStorage } from '@/core/utils/tokenStorage';
+import { setLoginCookie } from '@/core/utils/cookieUtils';
 import {
   LoginResponse,
   OrgRegistrationResponse,
@@ -12,10 +14,20 @@ import {
 
 export const authService = {
   loginWithGoogle: async (token: string) => {
-    return await postRequest<LoginResponse>('/auth/google/login', { token });
+    const res = await postRequest<LoginResponse>('/auth/google/login', { token });
+    if (res?.access_token) {
+      userTokenStorage.set(res.access_token, res.refresh_token || undefined);
+      setLoginCookie('logged_in');
+    }
+    return res;
   },
   loginWithJWT: async (data: JWTLoginRequest) => {
-    return await postRequest<LoginResponse>('/auth/jwt/login', data);
+    const res = await postRequest<LoginResponse>('/auth/jwt/login', data);
+    if (res?.access_token) {
+      userTokenStorage.set(res.access_token, res.refresh_token || undefined);
+      setLoginCookie('logged_in');
+    }
+    return res;
   },
   forgotPassword: async (data: ForgotPasswordRequest) => {
     return await postRequest<{ message: string }>('/auth/forgot-password', data);

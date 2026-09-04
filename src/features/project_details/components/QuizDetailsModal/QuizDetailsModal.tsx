@@ -27,7 +27,9 @@ export interface QuizDetailsModalProps {
   onClose: () => void;
   onTakeQuiz: (quizId: string) => void;
   onRetryQuiz?: (quizId: string) => void;
+  onContinueQuiz?: (quizId: string) => void;
   isRetrying?: boolean;
+  isContinuing?: boolean;
 }
 
 export const QuizDetailsModal: React.FC<QuizDetailsModalProps> = ({
@@ -38,7 +40,9 @@ export const QuizDetailsModal: React.FC<QuizDetailsModalProps> = ({
   onClose,
   onTakeQuiz,
   onRetryQuiz,
+  onContinueQuiz,
   isRetrying = false,
+  isContinuing = false,
 }) => {
   const [details, setDetails] = useState<QuizDetailsResponse | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -142,6 +146,7 @@ export const QuizDetailsModal: React.FC<QuizDetailsModalProps> = ({
   return (
     <div className={styles.modalOverlay} onClick={onClose} role="dialog" aria-modal="true">
       <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
+        <div className={styles.sheetGrabHandle} />
         {/* Header */}
         <div className={styles.modalHeader}>
           <div className={styles.headerLeft}>
@@ -248,8 +253,9 @@ export const QuizDetailsModal: React.FC<QuizDetailsModalProps> = ({
               disabled={isExportingPdf}
               title="Export printable practice test without answers"
             >
-              <FileText size={15} />
-              <span>Export Worksheet (PDF)</span>
+              <FileText size={14} />
+              <span className={styles.btnLabelDesktop}>Export Worksheet (PDF)</span>
+              <span className={styles.btnLabelMobile}>Worksheet (PDF)</span>
             </button>
 
             <button
@@ -259,8 +265,9 @@ export const QuizDetailsModal: React.FC<QuizDetailsModalProps> = ({
               disabled={isExportingPdf}
               title="Export full test with answer key and explanations"
             >
-              <FileCheck size={15} />
-              <span>Export with Answers (PDF)</span>
+              <FileCheck size={14} />
+              <span className={styles.btnLabelDesktop}>Export with Answers (PDF)</span>
+              <span className={styles.btnLabelMobile}>With Answers (PDF)</span>
             </button>
           </div>
 
@@ -279,18 +286,35 @@ export const QuizDetailsModal: React.FC<QuizDetailsModalProps> = ({
                 <span>{isRetrying ? 'Retrying Generation...' : 'Retry Generation'}</span>
               </button>
             ) : (
-              <button
-                type="button"
-                className={styles.startQuizPrimaryBtn}
-                onClick={() => {
-                  onClose();
-                  onTakeQuiz(quiz.id);
-                }}
-                disabled={quiz.status !== 'ready'}
-              >
-                <Play size={15} fill="currentColor" />
-                <span>{isCompletedOnce ? 'Practice Again' : 'Start Practice Quiz'}</span>
-              </button>
+              <>
+                {quiz.status === 'ready' && totalQuestions < quiz.max_questions && onContinueQuiz && (
+                  <button
+                    type="button"
+                    className={styles.continueModalBtn}
+                    onClick={() => {
+                      onClose();
+                      onContinueQuiz(quiz.id);
+                    }}
+                    disabled={isContinuing}
+                    title={`Generate the remaining ${quiz.max_questions - totalQuestions} questions`}
+                  >
+                    <Sparkles size={14} className={isContinuing ? styles.spinningLoader : ''} />
+                    <span>{isContinuing ? 'Generating...' : 'Continue Generating'}</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className={styles.startQuizPrimaryBtn}
+                  onClick={() => {
+                    onClose();
+                    onTakeQuiz(quiz.id);
+                  }}
+                  disabled={quiz.status !== 'ready'}
+                >
+                  <Play size={15} fill="currentColor" />
+                  <span>{isCompletedOnce ? 'Practice Again' : 'Start Practice Quiz'}</span>
+                </button>
+              </>
             )}
           </div>
         </div>

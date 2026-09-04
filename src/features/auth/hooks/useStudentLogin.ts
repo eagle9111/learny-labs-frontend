@@ -3,7 +3,9 @@ import { authService } from '../services/auth.service';
 import axios from 'axios';
 import { extractErrorMessage } from '@/core/utils/errorUtils';
 
-export const useStudentLogin = (onSuccess: () => void) => {
+import { LoginResponse } from '../interfaces/auth.interface';
+
+export const useStudentLogin = (onSuccess: (data?: LoginResponse) => void) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -23,8 +25,8 @@ export const useStudentLogin = (onSuccess: () => void) => {
     setLoading(true);
 
     try {
-      await authService.loginWithJWT({ email: email.trim().toLowerCase(), password });
-      onSuccess();
+      const res = await authService.loginWithJWT({ email: email.trim().toLowerCase(), password });
+      onSuccess(res);
     } catch (err: unknown) {
       const detailMsg = extractErrorMessage(err, 'Invalid student email or password');
       let status = 0;

@@ -1,0 +1,422 @@
+.formContainer {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(12px, 1.8vw, 16px);
+  width: 100%;
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 20px;
+  padding: clamp(1.4rem, 3.2vw, 2.1rem);
+  box-shadow: 0 16px 44px -10px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(0, 0, 0, 0.02);
+  box-sizing: border-box;
+  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  container-type: inline-size;
+  container-name: contactForm;
+}
+
+.formContainer:hover {
+  border-color: rgba(15, 23, 42, 0.14);
+  box-shadow: 0 20px 48px -8px rgba(15, 23, 42, 0.08);
+}
+
+.formRow {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(10px, 1.8vw, 14px);
+}
+
+@media (min-width: 580px) {
+  .formRow {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@container contactForm (min-width: 460px) {
+  .formRow {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.fieldGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.fieldLabel {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #475569;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+/* Custom Select Styling */
+.selectInput {
+  height: 44px !important;
+  min-height: 44px !important;
+  background-color: #f8fafc !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 10px !important;
+  padding: 0 34px 0 14px !important;
+  font-size: 0.88rem !important;
+  font-weight: 500 !important;
+  color: #0f172a !important;
+  box-shadow: none !important;
+  transition: all 0.2s ease !important;
+}
+
+.selectInput:hover {
+  border-color: #cbd5e1 !important;
+  background-color: #ffffff !important;
+}
+
+.selectInput:focus-within {
+  border-color: #0f172a !important;
+  background-color: #ffffff !important;
+  box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.06) !important;
+}
+
+/* Inputs & Textareas */
+.input {
+  width: 100%;
+  height: 44px;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 0 14px;
+  font-size: 0.88rem;
+  font-family: inherit;
+  color: #0f172a;
+  outline: none;
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+}
+
+.input:hover {
+  border-color: #cbd5e1;
+  background-color: #ffffff;
+}
+
+.input:focus {
+  border-color: #0f172a;
+  background-color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.06);
+}
+
+.input::placeholder {
+  color: #94a3b8;
+  font-size: 0.84rem;
+}
+
+.textarea {
+  width: 100%;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  font-family: inherit;
+  color: #0f172a;
+  outline: none;
+  resize: vertical;
+  min-height: 100px;
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+}
+
+.textarea:hover {
+  border-color: #cbd5e1;
+  background-color: #ffffff;
+}
+
+.textarea:focus {
+  border-color: #0f172a;
+  background-color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.06);
+}
+
+.textarea::placeholder {
+  color: #94a3b8;
+  font-size: 0.84rem;
+}
+
+/* Hidden File Input */
+.hiddenFileInput {
+  display: none;
+}
+
+/* Bottom Bar Row: Attachment + Send Action */
+.bottomBarRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 2px;
+  padding-top: 4px;
+  flex-wrap: wrap;
+}
+
+.attachmentControl {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.attachTriggerBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  padding: 0.42rem 0.82rem;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: #475569;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-family: inherit;
+}
+
+.attachTriggerBtn:hover {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+.attachIcon {
+  color: #64748b;
+}
+
+.attachHint {
+  font-size: 0.72rem;
+  color: #94a3b8;
+  font-weight: 400;
+}
+
+/* Attachment Selected Chip */
+.attachmentChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  padding: 0.38rem 0.72rem;
+  border-radius: 8px;
+  box-sizing: border-box;
+}
+
+.chipFileIcon {
+  color: #0f172a;
+  flex-shrink: 0;
+}
+
+.chipFileName {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #0f172a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: clamp(120px, 35vw, 200px);
+}
+
+.chipFileSize {
+  font-size: 0.7rem;
+  color: #64748b;
+  flex-shrink: 0;
+}
+
+.chipRemoveBtn {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: #94a3b8;
+  padding: 2px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+  flex-shrink: 0;
+}
+
+.chipRemoveBtn:hover {
+  color: #ef4444;
+  background-color: #fee2e2;
+}
+
+/* Submit Button */
+.submitBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #0f172a;
+  color: #ffffff;
+  border: 1px solid #0f172a;
+  border-radius: 9999px;
+  padding: 0.65rem 1.6rem;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12);
+  margin-left: auto;
+}
+
+.submitBtn:hover:not(:disabled) {
+  background: #1e293b;
+  border-color: #1e293b;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.18);
+}
+
+.submitBtn:hover .sendIcon {
+  transform: translateX(2px) translateY(-1px);
+}
+
+.sendIcon {
+  transition: transform 0.2s ease;
+}
+
+.submitBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.spinner {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Error Banner */
+.errorBanner {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  background-color: #fef2f2;
+  border: 1px solid #fee2e2;
+  color: #b91c1c;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.errorIcon {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+/* Success Card */
+.successCard {
+  width: 100%;
+  background: #ffffff;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 20px;
+  padding: 2.5rem 1.75rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  box-shadow: 0 16px 40px -10px rgba(15, 23, 42, 0.06);
+  box-sizing: border-box;
+  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+}
+
+.successIconWrapper {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background-color: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+
+.successIcon {
+  color: #0f172a;
+}
+
+.successTitle {
+  font-family: var(--font-fraunces), var(--font-family-serif), Georgia, serif;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0 0 8px 0;
+  letter-spacing: -0.025em;
+}
+
+.successDescription {
+  font-size: 0.88rem;
+  color: #64748b;
+  line-height: 1.6;
+  max-width: 440px;
+  margin: 0;
+}
+
+.highlightEmail {
+  color: #0f172a;
+  font-weight: 600;
+}
+
+/* ------------------------------------------------------------- */
+/* RESPONSIVE BREAKPOINTS                                        */
+/* ------------------------------------------------------------- */
+@media (max-width: 640px) {
+  .formContainer {
+    padding: 1.25rem 1rem;
+    border-radius: 16px;
+  }
+
+  /* Prevent auto-zoom in iOS Safari */
+  .input,
+  .textarea,
+  .selectInput {
+    font-size: 16px !important;
+  }
+
+  .bottomBarRow {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.85rem;
+  }
+
+  .attachmentControl {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .submitBtn {
+    width: 100%;
+    padding: 0.75rem 1.4rem;
+  }
+}
+
+.honeypotField {
+  display: none !important;
+  opacity: 0;
+  position: absolute;
+  left: -9999px;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}

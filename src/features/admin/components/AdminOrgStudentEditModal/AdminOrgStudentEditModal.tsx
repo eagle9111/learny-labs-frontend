@@ -77,6 +77,7 @@ export const AdminOrgStudentEditModal: React.FC<AdminOrgStudentEditModalProps> =
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               placeholder="e.g. Jane Doe"
+              maxLength={100}
               className={styles.input}
             />
           </div>

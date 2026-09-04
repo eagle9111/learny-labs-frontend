@@ -54,6 +54,7 @@ export function proxy(request: NextRequest) {
   }
 
   // 3. MAIN DOMAIN (learny-labs.com / localhost:3000)
+
   // Redirect /admin paths to admin subdomain
   if (pathname === '/admin' || pathname.startsWith('/admin/')) {
     const subPath = pathname.replace(/^\/admin/, '') || '/';

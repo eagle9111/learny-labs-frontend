@@ -11,6 +11,7 @@ import {
 } from '@/core/interfaces/quiz.interface';
 
 export type QuizResultsFilterType = 'all' | 'correct' | 'incorrect';
+export type FastTravelFilterType = 'all' | 'unsolved' | 'answered';
 
 export interface UseQuizPlayerProps {
   projectId: string;
@@ -32,15 +33,21 @@ export function useQuizPlayer({ projectId, quizId, onClose }: UseQuizPlayerProps
   const [resultsFilter, setResultsFilter] = useState<QuizResultsFilterType>('all');
   const [isExitConfirmOpen, setIsExitConfirmOpen] = useState<boolean>(false);
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
+  const [isCompletionModalOpen, setIsCompletionModalOpen] = useState<boolean>(false);
+  const [isResetConfirmOpen, setIsResetConfirmOpen] = useState<boolean>(false);
+  const [isFastTravelOpen, setIsFastTravelOpen] = useState<boolean>(false);
+  const [fastTravelFilter, setFastTravelFilter] = useState<FastTravelFilterType>('all');
 
   const autoAdvanceTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const saveProgressDebounceTimerRef = useRef<NodeJS.Timeout | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const hasShownCompletionModalRef = useRef<boolean>(false);
 
   // Synchronized refs to avoid stale closures in event listeners and unmount handlers
   const selectedAnswersRef = useRef<Record<string, string>>({});
   const submissionResultRef = useRef<QuizSubmissionResult | null>(null);
   const isLoadedRef = useRef<boolean>(false);
+  const isSubmittingRef = useRef<boolean>(false);
 
   useEffect(() => {
     selectedAnswersRef.current = selectedAnswers;
@@ -145,10 +152,30 @@ export function useQuizPlayer({ projectId, quizId, onClose }: UseQuizPlayerProps
       selectedAnswersRef.current = restoredAnswers;
       isLoadedRef.current = true;
 
-      // If already completed and graded, directly restore results view
-      if (data.submission_result) {
+      const urlParams = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+      const requestedView = urlParams?.get('view');
+
+      if (requestedView === 'take') {
+        // Explicitly requested to retake/practice
+        setSubmissionResult(null);
+        submissionResultRef.current = null;
+        setCurrentIndex(0);
+      } else if (data.submission_result) {
+        // Already completed and graded, directly restore results view
         setSubmissionResult(data.submission_result);
         submissionResultRef.current = data.submission_result;
+      } else if (requestedView === 'results' || data.is_completed) {
+        // Results requested or completed, grade and show results view
+        try {
+          const gradedResult = await projectDetailsApiService.submitQuizAnswers(projectId, quizId, {
+            answers: restoredAnswers,
+            seconds_elapsed: data.seconds_elapsed || 0,
+          });
+          setSubmissionResult(gradedResult);
+          submissionResultRef.current = gradedResult;
+        } catch (err: unknown) {
+          console.error('Failed to grade results for results view:', err);
+        }
       } else {
         // Auto-navigate to first unanswered question if answers exist
         const questionsList = data.questions || [];
@@ -242,12 +269,22 @@ export function useQuizPlayer({ projectId, quizId, onClose }: UseQuizPlayerProps
         saveProgressDebounceTimerRef.current = null;
       }, 400);
 
-      // Auto-advance to next question with comfortable smooth delay
+      // Auto-advance: on selection, if not on last question, immediately move to next question
       if (currentIndex < totalQuestions - 1) {
         autoAdvanceTimeoutRef.current = setTimeout(() => {
           setCurrentIndex((prev) => Math.min(prev + 1, totalQuestions - 1));
           autoAdvanceTimeoutRef.current = null;
-        }, 400);
+        }, 100);
+      } else if (
+        currentIndex === totalQuestions - 1 &&
+        !hasShownCompletionModalRef.current &&
+        !submissionResult
+      ) {
+        hasShownCompletionModalRef.current = true;
+        autoAdvanceTimeoutRef.current = setTimeout(() => {
+          setIsCompletionModalOpen(true);
+          autoAdvanceTimeoutRef.current = null;
+        }, 250);
       }
     },
     [submissionResult, clearAutoAdvance, selectedAnswers, saveProgress, currentIndex, totalQuestions]
@@ -280,10 +317,68 @@ export function useQuizPlayer({ projectId, quizId, onClose }: UseQuizPlayerProps
     [clearAutoAdvance, saveProgress, totalQuestions]
   );
 
+  // Fast travel directly to the next unsolved question
+  const goToNextUnsolved = useCallback(() => {
+    if (totalQuestions === 0) return -1;
+    for (let i = 1; i < totalQuestions; i++) {
+      const targetIdx = (currentIndex + i) % totalQuestions;
+      const q = questions[targetIdx];
+      if (q && !selectedAnswers[q.id]) {
+        goToQuestion(targetIdx);
+        return targetIdx;
+      }
+    }
+    return -1;
+  }, [totalQuestions, currentIndex, questions, selectedAnswers, goToQuestion]);
+
+  const openFastTravel = useCallback(() => {
+    setIsFastTravelOpen(true);
+  }, []);
+
+  const closeFastTravel = useCallback(() => {
+    setIsFastTravelOpen(false);
+  }, []);
+
+  const jumpToQuestionAndCloseFastTravel = useCallback(
+    (index: number) => {
+      goToQuestion(index);
+      setIsFastTravelOpen(false);
+    },
+    [goToQuestion]
+  );
+
+  const jumpToNextUnsolvedAndCloseFastTravel = useCallback(() => {
+    goToNextUnsolved();
+    setIsFastTravelOpen(false);
+  }, [goToNextUnsolved]);
+
+  const fastTravelQuestions = useMemo(() => {
+    return questions.map((q, idx) => ({
+      question: q,
+      index: idx,
+      questionNumber: idx + 1,
+      isAnswered: Boolean(selectedAnswers[q.id]),
+      isCurrent: idx === currentIndex,
+    }));
+  }, [questions, selectedAnswers, currentIndex]);
+
+  const filteredFastTravelQuestions = useMemo(() => {
+    if (fastTravelFilter === 'unsolved') {
+      return fastTravelQuestions.filter((item) => !item.isAnswered);
+    }
+    if (fastTravelFilter === 'answered') {
+      return fastTravelQuestions.filter((item) => item.isAnswered);
+    }
+    return fastTravelQuestions;
+  }, [fastTravelQuestions, fastTravelFilter]);
+
   // Submit and grade quiz securely
   const submitQuiz = useCallback(async () => {
     clearAutoAdvance();
     if (!projectId || !quizId) return;
+    if (isSubmittingRef.current || isSubmitting) return;
+
+    isSubmittingRef.current = true;
     setIsSubmitting(true);
     try {
       const result = await projectDetailsApiService.submitQuizAnswers(projectId, quizId, {
@@ -297,8 +392,9 @@ export function useQuizPlayer({ projectId, quizId, onClose }: UseQuizPlayerProps
       setError(msg);
     } finally {
       setIsSubmitting(false);
+      isSubmittingRef.current = false;
     }
-  }, [clearAutoAdvance, projectId, quizId, selectedAnswers]);
+  }, [clearAutoAdvance, projectId, quizId, selectedAnswers, isSubmitting]);
 
   // Clear answer for current or specific question
   const clearCurrentAnswer = useCallback(
@@ -336,11 +432,27 @@ export function useQuizPlayer({ projectId, quizId, onClose }: UseQuizPlayerProps
     selectedAnswersRef.current = {};
     setSubmissionResult(null);
     submissionResultRef.current = null;
+    hasShownCompletionModalRef.current = false;
+    setIsCompletionModalOpen(false);
+    setIsResetConfirmOpen(false);
     setCurrentIndex(0);
     setActiveReviewIndex(0);
     setResultsFilter('all');
     saveProgress({}, true);
   }, [clearAutoAdvance, saveProgress]);
+
+  // Request reset with confirmation popup
+  const requestReset = useCallback(() => {
+    setIsResetConfirmOpen(true);
+  }, []);
+
+  const cancelReset = useCallback(() => {
+    setIsResetConfirmOpen(false);
+  }, []);
+
+  const confirmReset = useCallback(() => {
+    resetAllAnswers();
+  }, [resetAllAnswers]);
 
   // Retake
   const handleRetake = useCallback(() => {
@@ -353,11 +465,22 @@ export function useQuizPlayer({ projectId, quizId, onClose }: UseQuizPlayerProps
     selectedAnswersRef.current = {};
     setSubmissionResult(null);
     submissionResultRef.current = null;
+    hasShownCompletionModalRef.current = false;
+    setIsCompletionModalOpen(false);
     setCurrentIndex(0);
     setActiveReviewIndex(0);
     setResultsFilter('all');
     saveProgress({}, true);
   }, [clearAutoAdvance, saveProgress]);
+
+  const closeCompletionModal = useCallback(() => {
+    setIsCompletionModalOpen(false);
+  }, []);
+
+  const confirmSubmitFromModal = useCallback(async () => {
+    setIsCompletionModalOpen(false);
+    await submitQuiz();
+  }, [submitQuiz]);
 
   // Perform exit navigation
   const executeExitNavigation = useCallback(() => {
@@ -469,6 +592,46 @@ export function useQuizPlayer({ projectId, quizId, onClose }: UseQuizPlayerProps
         }
       }
 
+      // Fast travel modal keyboard shortcuts
+      if (isFastTravelOpen) {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          closeFastTravel();
+          return;
+        }
+        return;
+      }
+
+      // Reset modal keyboard shortcuts
+      if (isResetConfirmOpen) {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          cancelReset();
+          return;
+        }
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          confirmReset();
+          return;
+        }
+        return;
+      }
+
+      // Completion modal keyboard shortcuts
+      if (isCompletionModalOpen) {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          closeCompletionModal();
+          return;
+        }
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          confirmSubmitFromModal();
+          return;
+        }
+        return;
+      }
+
       // Escape key to close/exit
       if (e.key === 'Escape') {
         e.preventDefault();
@@ -482,6 +645,9 @@ export function useQuizPlayer({ projectId, quizId, onClose }: UseQuizPlayerProps
     };
   }, [
     isExitConfirmOpen,
+    isCompletionModalOpen,
+    closeCompletionModal,
+    confirmSubmitFromModal,
     isLoading,
     isSubmitting,
     submissionResult,
@@ -519,6 +685,23 @@ export function useQuizPlayer({ projectId, quizId, onClose }: UseQuizPlayerProps
     isFullscreen,
     toggleFullscreen,
     isExitConfirmOpen,
+    isCompletionModalOpen,
+    isResetConfirmOpen,
+    isFastTravelOpen,
+    unsolvedCount: Math.max(0, totalQuestions - answeredCount),
+    openFastTravel,
+    closeFastTravel,
+    goToNextUnsolved,
+    fastTravelFilter,
+    setFastTravelFilter,
+    filteredFastTravelQuestions,
+    jumpToQuestionAndCloseFastTravel,
+    jumpToNextUnsolvedAndCloseFastTravel,
+    requestReset,
+    cancelReset,
+    confirmReset,
+    closeCompletionModal,
+    confirmSubmitFromModal,
     requestExit,
     confirmExit,
     cancelExit,

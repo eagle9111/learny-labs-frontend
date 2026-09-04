@@ -97,7 +97,7 @@ export const useClassroomLiveSession = ({
                   id: 'user-interim',
                   sender: 'user',
                   text: text,
-                  timestamp: 'Live...',
+                  timestamp: '',
                   messageType: 'conversation',
                   isInterim: true
                 };
@@ -146,10 +146,11 @@ export const useClassroomLiveSession = ({
         setAiState(AIState.SPEAKING);
         setTranscripts((prev) => prev.filter((msg) => msg.id !== 'user-interim'));
       } else {
+        isAiTurnActiveRef.current = false;
         if (pendingAiState !== null) {
           setAiState(pendingAiState);
           pendingAiState = null;
-        } else if (!isAiTurnActiveRef.current) {
+        } else {
           setAiState(AIState.LISTENING);
         }
 
@@ -172,6 +173,7 @@ export const useClassroomLiveSession = ({
 
     const unsubscribeAudioFallback = classroomService.subscribeAudioFallback((text) => {
       if (!text) return;
+      audioRecorderService.recordAiSpokenText(text);
       
       console.log(`[TTS] Using Web Speech API (Local Fallback) for: "${text.substring(0, 30)}..."`);
       const utterance = new SpeechSynthesisUtterance(text);
@@ -187,9 +189,8 @@ export const useClassroomLiveSession = ({
       
       utterance.onend = () => {
         audioRecorderService.setAiSpeaking(false);
-        if (!isAiTurnActiveRef.current) {
-          setAiState(AIState.LISTENING);
-        }
+        isAiTurnActiveRef.current = false;
+        setAiState(AIState.LISTENING);
       };
       
       window.speechSynthesis.speak(utterance);

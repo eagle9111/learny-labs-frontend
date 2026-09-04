@@ -10,6 +10,7 @@ import { JsonTableRenderer } from '@/features/classroom/components/JsonTableRend
 import { JsonChartRenderer } from '@/features/classroom/components/JsonChartRenderer/JsonChartRenderer';
 import { MermaidRenderer } from '@/features/classroom/components/MermaidRenderer/MermaidRenderer';
 import { downloadDiagramsAsPdf } from '@/core/utils/imageToPdf';
+import { sanitizeSvg } from '@/core/utils/sanitizer';
 import styles from '../ProjectViews.module.css';
 
 const CONTENT_TYPE_LABELS: Record<string, string> = {
@@ -57,7 +58,7 @@ const renderDiagramContent = (contentType: string, content: string) => {
         return (
           <div
             className={styles.diagramSvgWrapper}
-            dangerouslySetInnerHTML={{ __html: content }}
+            dangerouslySetInnerHTML={{ __html: sanitizeSvg(content) }}
           />
         );
       }

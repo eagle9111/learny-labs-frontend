@@ -15,6 +15,8 @@ import {
   Target,
   LayoutDashboard,
   Plus,
+  CheckCircle2,
+  ArrowRight,
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useProjectDetailsStore } from '../../store/projectDetailsStore';
@@ -50,6 +52,18 @@ export const ProjectDashboardView = () => {
 
   const handleSessionClick = async (sessionId: string) => {
     if (isLocked) return;
+
+    // If the session is already completed, go directly to reports page with this session selected
+    const targetSession = project?.sessions?.find((s) => s.id === sessionId);
+    const isDone = targetSession
+      ? (targetSession.max_time_minutes - targetSession.time_consumed_minutes) <= 0
+      : false;
+
+    if (isDone && project?.id) {
+      router.push(`/sessions/${project.id}/reports?session_id=${sessionId}`);
+      return;
+    }
+
     const isCached = await whisperSTTService.checkIsModelCached();
     if (isCached && whisperSTT.isReady) {
       router.push(`/classroom/${sessionId}`);
@@ -99,9 +113,6 @@ export const ProjectDashboardView = () => {
         {/* Unified Top Header Bar */}
         <div className={styles.mediaUnifiedHeader}>
           <div className={styles.mediaHeaderTitleSection}>
-            <div className={styles.mediaHeaderIconBadge}>
-              <LayoutDashboard size={18} />
-            </div>
             <div className={styles.mediaHeaderMeta}>
               <h3 className={styles.mediaHeaderHeading}>Project Overview</h3>
               <span className={styles.mediaHeaderSubtext}>
@@ -118,8 +129,7 @@ export const ProjectDashboardView = () => {
             <div className={styles.overviewSectionCard}>
               <div className={styles.overviewCardHeader}>
                 <div className={styles.sidebarCardHeaderTitleGroup}>
-                  <Layers size={16} />
-                  <h3>Configuration Overview</h3>
+                  <h3>Configuration</h3>
                 </div>
               </div>
 
@@ -127,12 +137,9 @@ export const ProjectDashboardView = () => {
                 <div className={styles.overviewGrid}>
                   {/* Tutor Persona */}
                   <div className={styles.overviewMetaCard}>
-                    <div className={styles.overviewMetaIcon}>
-                      <User size={18} />
-                    </div>
                     <div className={styles.overviewMetaContent}>
                       <div className={styles.overviewMetaLabelRow}>
-                        <span>Tutor Persona</span>
+                        <span>TUTOR PERSONA</span>
                         <InfoTooltip content="The personality and teaching behavior of the AI tutor." />
                       </div>
                       <span className={styles.overviewMetaVal}>
@@ -143,12 +150,9 @@ export const ProjectDashboardView = () => {
 
                   {/* Language */}
                   <div className={styles.overviewMetaCard}>
-                    <div className={styles.overviewMetaIcon}>
-                      <Globe size={18} />
-                    </div>
                     <div className={styles.overviewMetaContent}>
                       <div className={styles.overviewMetaLabelRow}>
-                        <span>Language</span>
+                        <span>LANGUAGE</span>
                         <InfoTooltip content="The primary communication language used by the AI tutor." />
                       </div>
                       <span className={styles.overviewMetaVal}>
@@ -159,12 +163,9 @@ export const ProjectDashboardView = () => {
 
                   {/* Prior Knowledge */}
                   <div className={styles.overviewMetaCard}>
-                    <div className={styles.overviewMetaIcon}>
-                      <Brain size={18} />
-                    </div>
                     <div className={styles.overviewMetaContent}>
                       <div className={styles.overviewMetaLabelRow}>
-                        <span>Prior Knowledge</span>
+                        <span>PRIOR KNOWLEDGE</span>
                         <InfoTooltip content="Your initial familiarity with the subject to calibrate instructions." />
                       </div>
                       <span className={styles.overviewMetaVal}>
@@ -175,12 +176,9 @@ export const ProjectDashboardView = () => {
 
                   {/* Subject */}
                   <div className={styles.overviewMetaCard}>
-                    <div className={styles.overviewMetaIcon}>
-                      <BookOpen size={18} />
-                    </div>
                     <div className={styles.overviewMetaContent}>
                       <div className={styles.overviewMetaLabelRow}>
-                        <span>Subject</span>
+                        <span>SUBJECT</span>
                         <InfoTooltip content="The primary academic subject of the project." />
                       </div>
                       <span className={styles.overviewMetaVal}>
@@ -191,12 +189,9 @@ export const ProjectDashboardView = () => {
 
                   {/* Grade Level */}
                   <div className={styles.overviewMetaCard}>
-                    <div className={styles.overviewMetaIcon}>
-                      <GraduationCap size={18} />
-                    </div>
                     <div className={styles.overviewMetaContent}>
                       <div className={styles.overviewMetaLabelRow}>
-                        <span>Grade Level</span>
+                        <span>GRADE LEVEL</span>
                         <InfoTooltip content="The target academic difficulty and study tier." />
                       </div>
                       <span className={styles.overviewMetaVal}>
@@ -207,12 +202,9 @@ export const ProjectDashboardView = () => {
 
                   {/* Curriculum */}
                   <div className={styles.overviewMetaCard}>
-                    <div className={styles.overviewMetaIcon}>
-                      <Layers size={18} />
-                    </div>
                     <div className={styles.overviewMetaContent}>
                       <div className={styles.overviewMetaLabelRow}>
-                        <span>Curriculum</span>
+                        <span>CURRICULUM</span>
                         <InfoTooltip content="The regional academic standards applied." />
                       </div>
                       <span className={styles.overviewMetaVal}>
@@ -228,7 +220,6 @@ export const ProjectDashboardView = () => {
             <div className={styles.sessionsSectionCard}>
               <div className={styles.sessionsSectionHeader}>
                 <div className={styles.sessionsHeaderTitleGroup}>
-                  <Brain size={18} className={styles.sessionsHeaderIcon} />
                   <h3 className={styles.cardTitle}>Sessions</h3>
                   <span className={styles.sessionsCountBadge}>
                     {project.sessions?.length || 0}/10
@@ -239,9 +230,6 @@ export const ProjectDashboardView = () => {
               <div className={styles.sessionsCardBody}>
                 {sortedSessions.length === 0 ? (
                   <div className={styles.emptySessionsState}>
-                    <div className={styles.emptyStateIconBadge}>
-                      <Brain size={30} className={styles.emptyStateIcon} />
-                    </div>
                     <h4 className={styles.emptyStateTitle}>No sessions created yet</h4>
                     <p className={styles.emptyStateText}>
                       Start a focused tutoring session tailored to your study configuration.
@@ -276,40 +264,25 @@ export const ProjectDashboardView = () => {
                         <div
                           key={s.id}
                           className={`${styles.sessionListItem} ${menuOpenId === s.id ? styles.sessionListItemMenuOpen : ''}`}
-                          onClick={() => handleSessionClick(s.id)}
-                          role="button"
-                          tabIndex={0}
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter' || e.key === ' ') {
-                              handleSessionClick(s.id);
-                            }
-                          }}
                         >
-                          {/* Left Icon Badge */}
-                          <div className={styles.sessionItemIconBox} data-done={isDone}>
-                            <Brain size={20} className={styles.sessionItemIcon} />
-                          </div>
-
-                          {/* Main Content Info */}
-                          <div className={styles.sessionItemMain}>
-                            <div className={styles.sessionItemHeaderRow}>
+                          {/* Left: Title & Learning Goal */}
+                          <div className={styles.sessionItemLeft}>
+                            <div className={styles.sessionItemTitleRow}>
                               <h4 className={styles.sessionItemTitle} title={s.name}>{s.name}</h4>
-                              <div className={styles.sessionItemMetaDate}>
-                                <Calendar size={11} />
-                                <span>{formattedDate}</span>
-                              </div>
+                              <span className={styles.sessionItemDot}>&middot;</span>
+                              <span className={styles.sessionItemDate}>{formattedDate}</span>
                             </div>
 
-                            {/* Learning Goal (if any) */}
                             {s.learning_goal && (
-                              <div className={styles.sessionItemGoalWrap} title={s.learning_goal}>
-                                <Target size={12} className={styles.sessionGoalIcon} />
-                                <span className={styles.sessionGoalSnippet}>{s.learning_goal}</span>
-                              </div>
+                              <p className={styles.sessionItemGoal} title={s.learning_goal}>
+                                {s.learning_goal}
+                              </p>
                             )}
+                          </div>
 
-                            {/* Progress / Time Bar */}
-                            <div className={styles.sessionItemProgressSection}>
+                          {/* Right: Progress, CTA & Menu */}
+                          <div className={styles.sessionItemRight}>
+                            <div className={styles.sessionProgressSection}>
                               <div className={styles.progressBarBg}>
                                 <div
                                   className={styles.progressBarFill}
@@ -318,77 +291,75 @@ export const ProjectDashboardView = () => {
                                 />
                               </div>
                               <span className={styles.progressConsumed}>
-                                <Clock size={11} />
                                 {s.time_consumed_minutes}m / {s.max_time_minutes}m
                               </span>
                             </div>
-                          </div>
 
-                          {/* Actions & Menu */}
-                          <div className={styles.sessionItemActions}>
-                            <button
-                              className={isDone ? styles.actionBtnReview : styles.actionBtnEnter}
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleSessionClick(s.id);
-                              }}
-                              disabled={isLocked}
-                              title={isLocked ? 'Daily limit reached.' : isDone ? 'Review session transcripts' : 'Enter tutoring session'}
-                            >
-                              {isLocked ? <Lock size={13} /> : null}
-                              <span>{isDone ? 'Review' : 'Enter'}</span>
-                            </button>
-
-                            <div
-                              className={`${styles.menuContainer} ${menuOpenId === s.id ? styles.menuContainerOpen : ''}`}
-                              ref={menuOpenId === s.id ? menuRef : null}
-                              onClick={(e) => e.stopPropagation()}
-                            >
+                            <div className={styles.sessionItemActions}>
                               <button
-                                className={styles.menuButton}
+                                className={isDone ? styles.actionBtnReview : styles.actionBtnEnter}
                                 onClick={(e) => {
                                   e.stopPropagation();
-                                  setMenuOpenId(menuOpenId === s.id ? null : s.id);
+                                  handleSessionClick(s.id);
                                 }}
-                                aria-label="More options"
+                                disabled={isLocked}
+                                title={isLocked ? 'Daily limit reached.' : isDone ? 'Review session transcripts' : 'Enter tutoring session'}
                               >
-                                <MoreVertical size={16} />
+                                {isLocked ? <Lock size={13} /> : null}
+                                <span>{isDone ? 'Review' : 'Enter'}</span>
                               </button>
-                              {menuOpenId === s.id && (
-                                <div className={styles.dropdownMenu}>
-                                  <button
-                                    className={styles.dropdownItem}
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      setMenuOpenId(null);
-                                      setRenameSessionId(s.id);
-                                      setRenameSessionName(s.name);
-                                    }}
-                                  >
-                                    Rename
-                                  </button>
-                                  <button
-                                    className={`${styles.dropdownItem} ${styles.dangerItem}`}
-                                    onClick={async (e) => {
-                                      e.stopPropagation();
-                                      setMenuOpenId(null);
-                                      const isConfirmed = await confirm({
-                                        title: 'Delete Session',
-                                        message: 'Are you sure you want to completely delete this session and all its data?',
-                                        confirmText: 'Delete Session',
-                                        cancelText: 'Keep Session',
-                                        isDestructive: true,
-                                        requiredInputText: s.name,
-                                      });
-                                      if (isConfirmed) {
-                                        deleteSession(s.id);
-                                      }
-                                    }}
-                                  >
-                                    Delete
-                                  </button>
-                                </div>
-                              )}
+
+                              <div
+                                className={`${styles.menuContainer} ${menuOpenId === s.id ? styles.menuContainerOpen : ''}`}
+                                ref={menuOpenId === s.id ? menuRef : null}
+                                onClick={(e) => e.stopPropagation()}
+                              >
+                                <button
+                                  className={styles.menuButton}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setMenuOpenId(menuOpenId === s.id ? null : s.id);
+                                  }}
+                                  aria-label="More options"
+                                >
+                                  <MoreVertical size={16} />
+                                </button>
+                                {menuOpenId === s.id && (
+                                  <div className={styles.dropdownMenu}>
+                                    <button
+                                      className={styles.dropdownItem}
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        setMenuOpenId(null);
+                                        setRenameSessionId(s.id);
+                                        setRenameSessionName(s.name);
+                                      }}
+                                    >
+                                      Rename
+                                    </button>
+                                    <button
+                                      className={`${styles.dropdownItem} ${styles.dangerItem}`}
+                                      onClick={async (e) => {
+                                        e.stopPropagation();
+                                        setMenuOpenId(null);
+                                        const isConfirmed = await confirm({
+                                          title: 'Delete Session',
+                                          message: 'Are you sure you want to completely delete this session and all its data?',
+                                          confirmText: 'Delete Session',
+                                          cancelText: 'Keep Session',
+                                          isDestructive: true,
+                                          requiredInputText: s.name,
+                                        });
+                                        if (isConfirmed) {
+                                          deleteSession(s.id);
+                                        }
+                                      }}
+                                    >
+                                      Delete
+                                    </button>
+                                  </div>
+                                )}
+                              </div>
                             </div>
                           </div>
                         </div>
@@ -400,60 +371,61 @@ export const ProjectDashboardView = () => {
             </div>
           </div>
         </div>
-      </div>
 
-      {renameSessionId && (
-        <div className={styles.modalOverlay}>
-          <div className={styles.modalContent}>
-            <h3 className={styles.modalTitle}>Rename Session</h3>
-            <input
-              autoFocus
-              className={styles.modalInput}
-              value={renameSessionName}
-              onChange={(e) => setRenameSessionName(e.target.value)}
-              placeholder="Session Name"
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && renameSessionName.trim()) {
-                  renameSession(renameSessionId, renameSessionName.trim());
-                  setRenameSessionId(null);
-                } else if (e.key === 'Escape') {
-                  setRenameSessionId(null);
-                }
-              }}
-            />
-            <div className={styles.modalActions}>
-              <button
-                className={styles.modalBtnCancel}
-                onClick={() => setRenameSessionId(null)}
-              >
-                Cancel
-              </button>
-              <button
-                className={styles.modalBtnSave}
-                disabled={!renameSessionName.trim()}
-                onClick={() => {
-                  renameSession(renameSessionId, renameSessionName.trim());
-                  setRenameSessionId(null);
+        {/* Rename Session Modal */}
+        {renameSessionId && (
+          <div className={styles.modalOverlay}>
+            <div className={styles.modalContent}>
+              <h3 className={styles.modalTitle}>Rename Session</h3>
+              <input
+                autoFocus
+                className={styles.modalInput}
+                value={renameSessionName}
+                onChange={(e) => setRenameSessionName(e.target.value)}
+                placeholder="Session Name"
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && renameSessionName.trim()) {
+                    renameSession(renameSessionId, renameSessionName.trim());
+                    setRenameSessionId(null);
+                  } else if (e.key === 'Escape') {
+                    setRenameSessionId(null);
+                  }
                 }}
-              >
-                Save
-              </button>
+              />
+              <div className={styles.modalActions}>
+                <button
+                  className={styles.modalBtnCancel}
+                  onClick={() => setRenameSessionId(null)}
+                >
+                  Cancel
+                </button>
+                <button
+                  className={styles.modalBtnSave}
+                  disabled={!renameSessionName.trim()}
+                  onClick={() => {
+                    renameSession(renameSessionId, renameSessionName.trim());
+                    setRenameSessionId(null);
+                  }}
+                >
+                  Save
+                </button>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        )}
 
-      {/* In-Browser Whisper Voice Engine Setup Modal */}
-      <WhisperSetupModal
-        isOpen={isWhisperModalOpen}
-        status={whisperSTT.status}
-        progress={whisperSTT.progress}
-        errorMessage={whisperSTT.errorMessage}
-        onStartDownload={whisperSTT.startDownload}
-        onEnterClassroom={handleEnterPendingClassroom}
-        onClose={() => setIsWhisperModalOpen(false)}
-        onSkipToWebSpeech={handleEnterPendingClassroom}
-      />
+        {/* In-Browser Whisper Voice Engine Setup Modal */}
+        <WhisperSetupModal
+          isOpen={isWhisperModalOpen}
+          status={whisperSTT.status}
+          progress={whisperSTT.progress}
+          errorMessage={whisperSTT.errorMessage}
+          onStartDownload={whisperSTT.startDownload}
+          onEnterClassroom={handleEnterPendingClassroom}
+          onClose={() => setIsWhisperModalOpen(false)}
+          onSkipToWebSpeech={handleEnterPendingClassroom}
+        />
+      </div>
     </div>
   );
 };

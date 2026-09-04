@@ -14,11 +14,11 @@ import {
   Minimize2,
   Check,
   ArrowRight,
-  Trophy,
-  Award,
   Sparkles,
   BookOpen,
   RotateCw,
+  Compass,
+  Zap,
 } from 'lucide-react';
 import { useQuizPlayer } from '../../hooks/useQuizPlayer';
 import { QuizMathRenderer } from '../../components/QuizMathRenderer/QuizMathRenderer';
@@ -54,6 +54,23 @@ export const QuizPlayerView: React.FC<QuizPlayerViewProps> = ({
     isFullscreen,
     toggleFullscreen,
     isExitConfirmOpen,
+    isCompletionModalOpen,
+    isResetConfirmOpen,
+    isFastTravelOpen,
+    unsolvedCount,
+    openFastTravel,
+    closeFastTravel,
+    goToNextUnsolved,
+    fastTravelFilter,
+    setFastTravelFilter,
+    filteredFastTravelQuestions,
+    jumpToQuestionAndCloseFastTravel,
+    jumpToNextUnsolvedAndCloseFastTravel,
+    requestReset,
+    cancelReset,
+    confirmReset,
+    closeCompletionModal,
+    confirmSubmitFromModal,
     requestExit,
     confirmExit,
     cancelExit,
@@ -129,7 +146,11 @@ export const QuizPlayerView: React.FC<QuizPlayerViewProps> = ({
         </header>
 
         {/* ================= MAIN CONTENT STAGE ================= */}
-        <main className={styles.mainStage}>
+        <main
+          className={`${styles.mainStage} ${
+            !submissionResult ? styles.mainStagePlayer : styles.mainStageResults
+          }`}
+        >
           {/* Loading State */}
           {isLoading && (
             <div className={styles.stateContainer}>
@@ -158,41 +179,6 @@ export const QuizPlayerView: React.FC<QuizPlayerViewProps> = ({
           {/* ================= TEST TAKING VIEW ================= */}
           {!isLoading && !error && !submissionResult && currentQuestion && (
             <div key={currentQuestion.id} className={styles.questionCanvas}>
-              {/* All Answered Notice Banner */}
-              {answeredCount === totalQuestions && totalQuestions > 0 && (
-                <div className={styles.allAnsweredBanner}>
-                  <div className={styles.allAnsweredBannerLeft}>
-                    <CheckCircle2 size={18} className={styles.allAnsweredIcon} />
-                    <div className={styles.allAnsweredTextGroup}>
-                      <span className={styles.allAnsweredHeading}>
-                        All {totalQuestions} questions completed!
-                      </span>
-                      <span className={styles.allAnsweredSubheading}>
-                        You can review your answers or click Submit to grade and view your full breakdown.
-                      </span>
-                    </div>
-                  </div>
-
-                  <button
-                    type="button"
-                    className={styles.bannerSubmitBtn}
-                    onClick={submitQuiz}
-                    disabled={isSubmitting}
-                  >
-                    {isSubmitting ? (
-                      <>
-                        <Loader2 size={14} className={styles.spinningLoader} />
-                        <span>Grading...</span>
-                      </>
-                    ) : (
-                      <>
-                        <span>Submit & View Results</span>
-                        <ArrowRight size={14} />
-                      </>
-                    )}
-                  </button>
-                </div>
-              )}
 
               {/* Question Index & Topic Header */}
               <div className={styles.questionMetaRow}>
@@ -275,54 +261,32 @@ export const QuizPlayerView: React.FC<QuizPlayerViewProps> = ({
               {/* Executive Score Hero Card */}
               <div className={styles.resultsHeroCard}>
                 <div className={styles.resultsHeroHeaderRow}>
-                  <div className={styles.heroBadgeRow}>
-                    <span className={styles.heroStatusPill}>Assessment Completed</span>
-                    {quizData?.difficulty && (
-                      <span className={styles.heroDifficultyPill}>
-                        {quizData.difficulty}
-                      </span>
-                    )}
-                  </div>
-                  <span className={styles.heroPctBadge}>{scorePercentage}% Accuracy</span>
-                </div>
-
-                <div className={styles.resultsScoreRow}>
-                  <div className={styles.resultsIconCircle}>
-                    {scorePercentage >= 80 ? (
-                      <Trophy size={26} />
-                    ) : (
-                      <Award size={26} />
-                    )}
-                  </div>
-                  <div className={styles.heroScoreGroup}>
-                    <h2 className={styles.heroScoreValue}>
-                      {correctCount}
-                      <span className={styles.heroScoreDenom}> / {totalCount}</span>
+                  <div className={styles.resultsHeroMeta}>
+                    <span className={styles.resultsEyebrow}>Assessment Summary</span>
+                    <h2 className={styles.resultsTitle}>
+                      {quizData?.title || 'MCQ Practice Quiz'}
                     </h2>
-                    <span className={styles.heroScoreLabel}>
-                      {scorePercentage >= 80
-                        ? 'Mastery Achieved — Excellent Performance'
-                        : scorePercentage >= 60
-                        ? 'Solid Understanding — Passed'
-                        : 'Practice Completed — Review Recommended'}
-                    </span>
+                  </div>
+                  <div className={styles.resultsScoreDisplay}>
+                    <span className={styles.heroScoreValue}>{correctCount}</span>
+                    <span className={styles.heroScoreDenom}> / {totalCount}</span>
                   </div>
                 </div>
 
                 {/* 3-Column Metrics Grid */}
                 <div className={styles.heroStatsGrid}>
                   <div className={styles.heroStatBox}>
-                    <span className={styles.heroStatLabel}>Overall Score</span>
+                    <span className={styles.heroStatLabel}>Score</span>
                     <span className={styles.heroStatValue}>{scorePercentage}%</span>
                   </div>
                   <div className={styles.heroStatBox}>
-                    <span className={styles.heroStatLabel}>Correct Answers</span>
+                    <span className={styles.heroStatLabel}>Correct</span>
                     <span className={`${styles.heroStatValue} ${styles.statValueGreen}`}>
                       {correctCount} <span className={styles.statSubTotal}>/ {totalCount}</span>
                     </span>
                   </div>
                   <div className={styles.heroStatBox}>
-                    <span className={styles.heroStatLabel}>Incorrect Answers</span>
+                    <span className={styles.heroStatLabel}>Incorrect</span>
                     <span className={`${styles.heroStatValue} ${styles.statValueRed}`}>
                       {incorrectCount} <span className={styles.statSubTotal}>/ {totalCount}</span>
                     </span>
@@ -479,28 +443,52 @@ export const QuizPlayerView: React.FC<QuizPlayerViewProps> = ({
                   onClick={goToPrev}
                   disabled={currentIndex === 0 || isSubmitting}
                   title="Previous Question (←)"
+                  aria-label="Previous Question"
                 >
-                  <ChevronLeft size={16} />
-                  <span>Previous</span>
+                  <ChevronLeft size={18} />
+                  <span className={styles.btnLabelDesktop}>Previous</span>
                 </button>
 
                 {answeredCount > 0 && (
                   <button
                     type="button"
                     className={styles.resetAllBtn}
-                    onClick={resetAllAnswers}
+                    onClick={requestReset}
                     title="Clear all answered questions and start fresh"
+                    aria-label="Reset All Answers"
                   >
-                    <RotateCw size={13} />
-                    <span>Reset All</span>
+                    <RotateCw size={15} />
+                    <span className={styles.btnLabelDesktop}>Reset All</span>
                   </button>
                 )}
               </div>
 
               <div className={styles.dockCenter}>
-                <span className={styles.dockAnsweredCount}>
-                  {answeredCount} of {totalQuestions} answered
-                </span>
+                <button
+                  type="button"
+                  className={`${styles.dockFastTravelTriggerBtn} ${
+                    answeredCount === totalQuestions && totalQuestions > 0
+                      ? styles.dockAnsweredComplete
+                      : ''
+                  }`}
+                  onClick={openFastTravel}
+                  title="Open Question Fast Travel Navigator"
+                  aria-label="Open Question Fast Travel Navigator"
+                >
+                  <Compass size={14} className={styles.fastTravelCompassIcon} />
+                  {answeredCount === totalQuestions && totalQuestions > 0 ? (
+                    <>
+                      <CheckCircle2 size={13} className={styles.dockCompleteCheck} />
+                      <span className={styles.answeredCountDesktop}>All {totalQuestions} answered</span>
+                      <span className={styles.answeredCountMobile}>{totalQuestions}/{totalQuestions}</span>
+                    </>
+                  ) : (
+                    <>
+                      <span className={styles.answeredCountDesktop}>{answeredCount} of {totalQuestions} answered</span>
+                      <span className={styles.answeredCountMobile}>{answeredCount}/{totalQuestions}</span>
+                    </>
+                  )}
+                </button>
               </div>
 
               <div className={styles.dockRight}>
@@ -510,9 +498,11 @@ export const QuizPlayerView: React.FC<QuizPlayerViewProps> = ({
                     className={styles.nextBtn}
                     onClick={goToNext}
                     disabled={isSubmitting}
+                    title="Next Question (→)"
+                    aria-label="Next Question"
                   >
-                    <span>Next</span>
-                    <ChevronRight size={16} />
+                    <span className={styles.btnLabelDesktop}>Next</span>
+                    <ChevronRight size={18} />
                   </button>
                 )}
 
@@ -522,6 +512,8 @@ export const QuizPlayerView: React.FC<QuizPlayerViewProps> = ({
                     className={styles.submitBtn}
                     onClick={submitQuiz}
                     disabled={isSubmitting || answeredCount === 0}
+                    title="Submit Quiz"
+                    aria-label="Submit Quiz"
                   >
                     {isSubmitting ? (
                       <>
@@ -530,7 +522,7 @@ export const QuizPlayerView: React.FC<QuizPlayerViewProps> = ({
                       </>
                     ) : (
                       <>
-                        <span>Submit Assignment</span>
+                        <span>Submit</span>
                         <ArrowRight size={16} />
                       </>
                     )}
@@ -562,6 +554,46 @@ export const QuizPlayerView: React.FC<QuizPlayerViewProps> = ({
         </footer>
       </div>
 
+      {/* ================= RESET CONFIRMATION DIALOG ================= */}
+      {isResetConfirmOpen && (
+        <div className={styles.confirmOverlay} onClick={cancelReset}>
+          <div className={styles.confirmBox} onClick={(e) => e.stopPropagation()}>
+            <div className={styles.modalHeaderRow}>
+              <h4 className={styles.confirmHeading}>Reset All Answers?</h4>
+              <button
+                type="button"
+                className={styles.modalCloseIconBtn}
+                onClick={cancelReset}
+                aria-label="Close dialog"
+                title="Close"
+              >
+                <X size={16} />
+              </button>
+            </div>
+            <p className={styles.confirmSubtext}>
+              Are you sure you want to reset? All your selected choices will be cleared and you will start back from Question 1.
+            </p>
+            <div className={styles.confirmButtons}>
+              <button
+                type="button"
+                className={styles.confirmCancelButton}
+                onClick={cancelReset}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className={styles.confirmResetDangerBtn}
+                onClick={confirmReset}
+              >
+                <RotateCw size={13} />
+                <span>Reset Answers</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* ================= EXIT CONFIRMATION DIALOG ================= */}
       {isExitConfirmOpen && (
         <div className={styles.confirmOverlay} onClick={cancelExit}>
@@ -585,6 +617,168 @@ export const QuizPlayerView: React.FC<QuizPlayerViewProps> = ({
               >
                 Exit
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ================= QUIZ COMPLETION POPUP MODAL ================= */}
+      {isCompletionModalOpen && (
+        <div className={styles.confirmOverlay} onClick={closeCompletionModal}>
+          <div className={styles.confirmBox} onClick={(e) => e.stopPropagation()}>
+            <div className={styles.modalHeaderRow}>
+              <h4 className={styles.confirmHeading}>All Questions Answered</h4>
+              <button
+                type="button"
+                className={styles.modalCloseIconBtn}
+                onClick={closeCompletionModal}
+                aria-label="Close dialog"
+                title="Close"
+              >
+                <X size={16} />
+              </button>
+            </div>
+            <p className={styles.confirmSubtext}>
+              You have answered all {totalQuestions} questions. Ready to submit and review your score breakdown?
+            </p>
+            <div className={styles.confirmButtons}>
+              <button
+                type="button"
+                className={styles.confirmCancelButton}
+                onClick={closeCompletionModal}
+              >
+                Review Answers
+              </button>
+              <button
+                type="button"
+                className={styles.confirmSubmitButton}
+                onClick={confirmSubmitFromModal}
+                disabled={isSubmitting}
+              >
+                {isSubmitting ? (
+                  <>
+                    <Loader2 size={14} className={styles.spinningLoader} />
+                    <span>Grading...</span>
+                  </>
+                ) : (
+                  <>
+                    <span>View Results</span>
+                    <ArrowRight size={14} />
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {/* ================= FAST TRAVEL NAVIGATOR MODAL / BOTTOM SHEET ================= */}
+      {isFastTravelOpen && (
+        <div
+          className={`${styles.confirmOverlay} ${styles.sheetOverlay}`}
+          onClick={closeFastTravel}
+        >
+          <div className={styles.fastTravelModalBox} onClick={(e) => e.stopPropagation()}>
+            <div className={styles.sheetHandle} />
+            <div className={styles.modalHeaderRow}>
+              <div className={styles.fastTravelTitleGroup}>
+                <div className={styles.fastTravelHeadingRow}>
+                  <Compass size={18} className={styles.fastTravelHeaderIcon} />
+                  <h4 className={styles.confirmHeading}>Fast Travel Navigator</h4>
+                </div>
+                <p className={styles.fastTravelSubtitle}>
+                  {answeredCount} answered • {unsolvedCount} unsolved of {totalQuestions} total
+                </p>
+              </div>
+              <button
+                type="button"
+                className={styles.modalCloseIconBtn}
+                onClick={closeFastTravel}
+                aria-label="Close fast travel navigator"
+                title="Close"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            {/* Filter pills and quick action */}
+            <div className={styles.fastTravelControlsRow}>
+              <div className={styles.filterPillGroup}>
+                <button
+                  type="button"
+                  className={`${styles.filterBtn} ${
+                    fastTravelFilter === 'all' ? styles.filterBtnActive : ''
+                  }`}
+                  onClick={() => setFastTravelFilter('all')}
+                >
+                  All ({totalQuestions})
+                </button>
+                <button
+                  type="button"
+                  className={`${styles.filterBtn} ${
+                    fastTravelFilter === 'unsolved' ? styles.filterBtnActive : ''
+                  }`}
+                  onClick={() => setFastTravelFilter('unsolved')}
+                >
+                  Unsolved ({unsolvedCount})
+                </button>
+                <button
+                  type="button"
+                  className={`${styles.filterBtn} ${
+                    fastTravelFilter === 'answered' ? styles.filterBtnActive : ''
+                  }`}
+                  onClick={() => setFastTravelFilter('answered')}
+                >
+                  Answered ({answeredCount})
+                </button>
+              </div>
+            </div>
+
+            {/* Questions Grid */}
+            <div className={styles.fastTravelGridContainer}>
+              <div className={styles.fastTravelGrid}>
+                {filteredFastTravelQuestions.map((item) => {
+                  const chipClass = [
+                    styles.fastTravelChip,
+                    item.isAnswered ? styles.chipSolved : styles.chipUnsolved,
+                    item.isCurrent ? styles.chipCurrent : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' ');
+
+                  return (
+                    <button
+                      key={item.question.id}
+                      type="button"
+                      className={chipClass}
+                      onClick={() => jumpToQuestionAndCloseFastTravel(item.index)}
+                      title={`Question ${item.questionNumber}: ${
+                        item.isAnswered ? 'Answered' : 'Unsolved'
+                      }${item.isCurrent ? ' (Current)' : ''}`}
+                    >
+                      <span className={styles.chipNumber}>{item.questionNumber}</span>
+                      {item.isAnswered && (
+                        <Check size={11} className={styles.chipCheckIcon} />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Legend */}
+            <div className={styles.fastTravelLegendRow}>
+              <div className={styles.legendItem}>
+                <span className={`${styles.legendDot} ${styles.legendDotCurrent}`} />
+                <span>Current</span>
+              </div>
+              <div className={styles.legendItem}>
+                <span className={`${styles.legendDot} ${styles.legendDotSolved}`} />
+                <span>Answered</span>
+              </div>
+              <div className={styles.legendItem}>
+                <span className={`${styles.legendDot} ${styles.legendDotUnsolved}`} />
+                <span>Unsolved</span>
+              </div>
             </div>
           </div>
         </div>

@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Menu, X, ArrowRight, Sparkles } from 'lucide-react';
+import { Menu, X, ArrowRight } from 'lucide-react';
 import { useLandingNav } from '../../hooks/useLandingNav';
 import styles from './LandingNavbar.module.css';
 
@@ -11,8 +11,6 @@ export const LandingNavbar: React.FC = () => {
     isVisible,
     isScrolled,
     isMobileMenuOpen,
-    user,
-    getWorkspaceUrl,
     toggleMobileMenu,
     closeMobileMenu,
     handleNavClick,
@@ -20,9 +18,8 @@ export const LandingNavbar: React.FC = () => {
 
   return (
     <header
-      className={`${styles.navHeader} ${
-        isVisible ? styles.navHeaderVisible : styles.navHeaderHidden
-      } ${isScrolled ? styles.navHeaderScrolled : ''}`}
+      className={`${styles.navHeader} ${isVisible ? styles.navHeaderVisible : styles.navHeaderHidden
+        } ${isScrolled ? styles.navHeaderScrolled : ''}`}
     >
       <div className={styles.navContainer}>
         {/* Brand Logo: Clean Minimal Editorial Typography (No Icons/Badges) */}
@@ -46,13 +43,13 @@ export const LandingNavbar: React.FC = () => {
           >
             Why Learny Labs
           </Link>
-          <Link
+          {/* <Link
             href="#institutions"
             className={styles.navLink}
             onClick={(e) => handleNavClick(e, '#institutions')}
           >
             Institutions
-          </Link>
+          </Link> */}
           <Link
             href="#pricing"
             className={styles.navLink}
@@ -60,35 +57,31 @@ export const LandingNavbar: React.FC = () => {
           >
             Pricing
           </Link>
+          <Link
+            href="#contact"
+            className={styles.navLink}
+            onClick={(e) => handleNavClick(e, '#contact')}
+          >
+            Contact
+          </Link>
         </nav>
 
         {/* Right Action CTAs (Desktop) */}
         <div className={styles.actionsDesktop}>
-          {user ? (
-            <a href={getWorkspaceUrl()} className={styles.ctaBtn}>
-              <Sparkles size={14} className={styles.ctaSparkle} />
-              <span>Workspace</span>
-              <ArrowRight size={14} className={styles.ctaIcon} />
-            </a>
-          ) : (
-            <>
-              <Link href="/login" className={styles.signInBtn}>
-                Log In
-              </Link>
-              <Link href="/login" className={styles.ctaBtn}>
-                <span>Get Started</span>
-                <ArrowRight size={14} className={styles.ctaIcon} />
-              </Link>
-            </>
-          )}
+          <Link href="/login" className={styles.signInBtn}>
+            Log In
+          </Link>
+          <Link href="/login" className={styles.ctaBtn}>
+            <span>Get Started</span>
+            <ArrowRight size={14} className={styles.ctaIcon} />
+          </Link>
         </div>
 
         {/* Mobile Hamburger Toggle */}
         <button
           type="button"
-          className={`${styles.mobileMenuToggle} ${
-            isMobileMenuOpen ? styles.mobileMenuToggleActive : ''
-          }`}
+          className={`${styles.mobileMenuToggle} ${isMobileMenuOpen ? styles.mobileMenuToggleActive : ''
+            }`}
           onClick={toggleMobileMenu}
           aria-label="Toggle navigation menu"
           aria-expanded={isMobileMenuOpen}
@@ -114,13 +107,13 @@ export const LandingNavbar: React.FC = () => {
               >
                 Why Learny Labs
               </Link>
-              <Link
+              {/* <Link
                 href="#institutions"
                 className={styles.mobileNavLink}
                 onClick={(e) => handleNavClick(e, '#institutions')}
               >
                 Institutions
-              </Link>
+              </Link> */}
               <Link
                 href="#pricing"
                 className={styles.mobileNavLink}
@@ -128,38 +121,31 @@ export const LandingNavbar: React.FC = () => {
               >
                 Pricing
               </Link>
+              <Link
+                href="#contact"
+                className={styles.mobileNavLink}
+                onClick={(e) => handleNavClick(e, '#contact')}
+              >
+                Contact
+              </Link>
             </nav>
 
             <div className={styles.mobileActions}>
-              {user ? (
-                <a
-                  href={getWorkspaceUrl()}
-                  className={styles.mobileCtaBtn}
-                  onClick={closeMobileMenu}
-                >
-                  <Sparkles size={15} />
-                  <span>Go to Workspace</span>
-                  <ArrowRight size={15} />
-                </a>
-              ) : (
-                <>
-                  <Link
-                    href="/login"
-                    className={styles.mobileSignInBtn}
-                    onClick={closeMobileMenu}
-                  >
-                    Log In
-                  </Link>
-                  <Link
-                    href="/login"
-                    className={styles.mobileCtaBtn}
-                    onClick={closeMobileMenu}
-                  >
-                    <span>Get Started</span>
-                    <ArrowRight size={15} />
-                  </Link>
-                </>
-              )}
+              <Link
+                href="/login"
+                className={styles.mobileSignInBtn}
+                onClick={closeMobileMenu}
+              >
+                Log In
+              </Link>
+              <Link
+                href="/login"
+                className={styles.mobileCtaBtn}
+                onClick={closeMobileMenu}
+              >
+                <span>Get Started</span>
+                <ArrowRight size={15} />
+              </Link>
             </div>
           </div>
         )}

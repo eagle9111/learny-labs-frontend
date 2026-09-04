@@ -11,6 +11,8 @@ import {
   AlertCircle,
   CheckCircle2,
   Clock,
+  Globe,
+  ShieldCheck,
 } from 'lucide-react';
 import styles from '../AuthForms.module.css';
 import { ImageUploader } from '../ImageUploader/ImageUploader';
@@ -57,10 +59,10 @@ export const OrgRegistrationForm: React.FC<OrgRegistrationFormProps> = ({
     return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
   };
 
-  const stepsList: Array<{ step: RegistrationStep; title: string; icon: React.ReactNode }> = [
-    { step: 1, title: 'Profile', icon: <Building2 size={14} /> },
-    { step: 2, title: 'Domain & Code', icon: <Mail size={14} /> },
-    { step: 3, title: 'Security', icon: <Lock size={14} /> },
+  const stepsList: Array<{ step: RegistrationStep; title: string; subtitle: string; icon: React.ReactNode }> = [
+    { step: 1, title: 'Profile', subtitle: 'Brand & Identity', icon: <Building2 size={14} /> },
+    { step: 2, title: 'Domain', subtitle: 'Verification & Slug', icon: <Mail size={14} /> },
+    { step: 3, title: 'Security', subtitle: 'Master Credentials', icon: <Lock size={14} /> },
   ];
 
   if (isSubmitted) {
@@ -94,7 +96,7 @@ export const OrgRegistrationForm: React.FC<OrgRegistrationFormProps> = ({
 
   return (
     <form className={styles.formContainer} onSubmit={handleRegister}>
-      {/* Visual Stepper Header */}
+      {/* Enterprise Stepper Header */}
       <div className={styles.stepperContainer}>
         {stepsList.map((s, idx) => {
           const isCompleted = currentStep > s.step;
@@ -110,9 +112,12 @@ export const OrgRegistrationForm: React.FC<OrgRegistrationFormProps> = ({
                 onClick={() => goToStep(s.step)}
               >
                 <div className={styles.stepCircle}>
-                  {isCompleted ? <Check size={12} strokeWidth={3} /> : s.icon}
+                  {isCompleted ? <Check size={13} strokeWidth={3} /> : s.icon}
                 </div>
-                <span className={styles.stepTitle}>{s.title}</span>
+                <div className={styles.stepTextCol}>
+                  <span className={styles.stepTitle}>{s.title}</span>
+                  <span className={styles.stepSubtitle}>{s.subtitle}</span>
+                </div>
               </button>
 
               {idx < stepsList.length - 1 && (
@@ -140,8 +145,7 @@ export const OrgRegistrationForm: React.FC<OrgRegistrationFormProps> = ({
         <div className={styles.stepPanel}>
           <div className={styles.inputGroup}>
             <label>
-              Organization Logo
-              <span className={styles.labelHint}>Required</span>
+              <span>Organization Logo</span>
             </label>
             <ImageUploader
               onImageSelected={setLogoFile}
@@ -150,43 +154,54 @@ export const OrgRegistrationForm: React.FC<OrgRegistrationFormProps> = ({
             />
           </div>
 
-          <div className={styles.inputGroup}>
-            <label>Organization / School Name</label>
-            <input
-              type="text"
-              name="org_name"
-              value={formData.org_name}
-              onChange={handleChange}
-              className={styles.input}
-              placeholder="e.g. Acme Academy"
-              required
-              autoFocus
-            />
+          <div className={styles.twoColRow}>
+            <div className={styles.inputGroup}>
+              <label>Organization / Institution Name</label>
+              <input
+                type="text"
+                name="org_name"
+                value={formData.org_name}
+                onChange={handleChange}
+                className={styles.input}
+                placeholder="e.g. Stanford University"
+                maxLength={150}
+                required
+                autoFocus
+              />
+            </div>
+
+            <div className={styles.inputGroup}>
+              <label>Primary Administrator Name</label>
+              <input
+                type="text"
+                name="personal_name"
+                value={formData.personal_name}
+                onChange={handleChange}
+                className={styles.input}
+                placeholder="e.g. Dr. Jane Smith"
+                maxLength={100}
+                required
+              />
+            </div>
           </div>
 
           <div className={styles.inputGroup}>
-            <label>Primary Administrator Name</label>
-            <input
-              type="text"
-              name="personal_name"
-              value={formData.personal_name}
-              onChange={handleChange}
-              className={styles.input}
-              placeholder="e.g. Dr. Jane Smith"
-              required
-            />
-          </div>
-
-          <div className={styles.inputGroup}>
-            <label>Website URL (Optional)</label>
-            <input
-              type="url"
-              name="website_url"
-              value={formData.website_url}
-              onChange={handleChange}
-              className={styles.input}
-              placeholder="https://acme.edu"
-            />
+            <label>
+              <span>Official Website URL</span>
+              <span className={styles.labelHint}>Optional</span>
+            </label>
+            <div className={styles.inputWithIcon}>
+              <Globe size={16} className={styles.fieldLeadingIcon} />
+              <input
+                type="url"
+                name="website_url"
+                value={formData.website_url}
+                onChange={handleChange}
+                className={`${styles.input} ${styles.inputPrefixed}`}
+                placeholder="https://stanford.edu"
+                maxLength={2048}
+              />
+            </div>
           </div>
 
           <div className={styles.stepActions}>
@@ -206,7 +221,10 @@ export const OrgRegistrationForm: React.FC<OrgRegistrationFormProps> = ({
       {currentStep === 2 && (
         <div className={styles.stepPanel}>
           <div className={styles.inputGroup}>
-            <label>Organization Login Email</label>
+            <label>
+              <span>Organization Workplace Address</span>
+              <span className={styles.labelHint}>Unique Workspace ID</span>
+            </label>
             <div className={styles.slugInputContainer}>
               <input
                 type="text"
@@ -214,16 +232,22 @@ export const OrgRegistrationForm: React.FC<OrgRegistrationFormProps> = ({
                 value={formData.org_email_slug}
                 onChange={handleChange}
                 className={`${styles.input} ${styles.slugInput}`}
-                placeholder="acme"
+                placeholder="stanford"
+                maxLength={100}
                 required
                 autoFocus
               />
               <span className={styles.slugDomain}>@learny-labs.com</span>
             </div>
+            {formData.org_email_slug && (
+              <span className={styles.portalPreviewText}>
+                Portal address: <strong>https://learny-labs.com/org/{formData.org_email_slug}</strong>
+              </span>
+            )}
           </div>
 
           <div className={styles.inputGroup}>
-            <label>Verification / Recovery Email</label>
+            <label>Administrator Verification Email</label>
             <div className={styles.emailWithAction}>
               <input
                 type="email"
@@ -231,7 +255,8 @@ export const OrgRegistrationForm: React.FC<OrgRegistrationFormProps> = ({
                 value={formData.verification_email}
                 onChange={handleChange}
                 className={styles.input}
-                placeholder="admin@example.com"
+                placeholder="admin@institution.edu"
+                maxLength={255}
                 required
               />
               <button
@@ -272,7 +297,7 @@ export const OrgRegistrationForm: React.FC<OrgRegistrationFormProps> = ({
               required
             />
             <span className={styles.hintText}>
-              Code valid for 5 days. Resend available every 3 min.
+              Security code sent to your email. Valid for 5 days.
             </span>
           </div>
 
@@ -302,76 +327,90 @@ export const OrgRegistrationForm: React.FC<OrgRegistrationFormProps> = ({
         <div className={styles.stepPanel}>
           {/* Quick Review Badge Card */}
           <div className={styles.summaryCard}>
-            <div className={styles.summaryRow}>
-              <span className={styles.summaryLabel}>Organization:</span>
-              <span className={styles.summaryValue}>{formData.org_name || '—'}</span>
+            <div className={styles.summaryHeader}>
+              <ShieldCheck size={16} className={styles.summaryIcon} />
+              <span>Review Organization Details</span>
             </div>
-            <div className={styles.summaryRow}>
-              <span className={styles.summaryLabel}>Login Address:</span>
-              <span className={styles.summaryValue}>
-                {formData.org_email_slug ? `${formData.org_email_slug}@learny-labs.com` : '—'}
-              </span>
-            </div>
-            <div className={styles.summaryRow}>
-              <span className={styles.summaryLabel}>Recovery:</span>
-              <span className={styles.summaryValue}>{formData.verification_email || '—'}</span>
-            </div>
-          </div>
-
-          <div className={styles.inputGroup}>
-            <label>Master Password</label>
-            <div className={styles.passwordWrapper}>
-              <input
-                type={showPassword ? 'text' : 'password'}
-                name="password"
-                value={formData.password}
-                onChange={handleChange}
-                className={`${styles.input} ${styles.passwordInput}`}
-                placeholder="At least 8 characters"
-                required
-                autoFocus
-              />
-              <button
-                type="button"
-                className={styles.passwordToggleBtn}
-                onClick={() => setShowPassword(!showPassword)}
-                title={showPassword ? 'Hide password' : 'Show password'}
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
-              >
-                {showPassword ? (
-                  <EyeOff size={16} className={styles.toggleIcon} />
-                ) : (
-                  <Eye size={16} className={styles.toggleIcon} />
-                )}
-              </button>
+            <div className={styles.summaryGrid}>
+              <div className={styles.summaryItem}>
+                <span className={styles.summaryLabel}>Organization</span>
+                <span className={styles.summaryValue}>{formData.org_name || '—'}</span>
+              </div>
+              <div className={styles.summaryItem}>
+                <span className={styles.summaryLabel}>Workplace Email</span>
+                <span className={styles.summaryValue}>
+                  {formData.org_email_slug ? `${formData.org_email_slug}@learny-labs.com` : '—'}
+                </span>
+              </div>
+              <div className={styles.summaryItem}>
+                <span className={styles.summaryLabel}>Primary Administrator</span>
+                <span className={styles.summaryValue}>{formData.personal_name || '—'}</span>
+              </div>
+              <div className={styles.summaryItem}>
+                <span className={styles.summaryLabel}>Recovery Contact</span>
+                <span className={styles.summaryValue}>{formData.verification_email || '—'}</span>
+              </div>
             </div>
           </div>
 
-          <div className={styles.inputGroup}>
-            <label>Confirm Password</label>
-            <div className={styles.passwordWrapper}>
-              <input
-                type={showConfirmPassword ? 'text' : 'password'}
-                name="confirmPassword"
-                value={formData.confirmPassword}
-                onChange={handleChange}
-                className={`${styles.input} ${styles.passwordInput}`}
-                placeholder="Re-enter password"
-                required
-              />
-              <button
-                type="button"
-                className={styles.passwordToggleBtn}
-                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                title={showConfirmPassword ? 'Hide password' : 'Show password'}
-                aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
-              >
-                {showConfirmPassword ? (
-                  <EyeOff size={16} className={styles.toggleIcon} />
-                ) : (
-                  <Eye size={16} className={styles.toggleIcon} />
-                )}
-              </button>
+          <div className={styles.twoColRow}>
+            <div className={styles.inputGroup}>
+              <label>Master Password</label>
+              <div className={styles.passwordWrapper}>
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  name="password"
+                  value={formData.password}
+                  onChange={handleChange}
+                  className={`${styles.input} ${styles.passwordInput}`}
+                  placeholder="At least 8 characters"
+                  maxLength={128}
+                  required
+                  autoFocus
+                />
+                <button
+                  type="button"
+                  className={styles.passwordToggleBtn}
+                  onClick={() => setShowPassword(!showPassword)}
+                  title={showPassword ? 'Hide password' : 'Show password'}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                >
+                  {showPassword ? (
+                    <EyeOff size={16} className={styles.toggleIcon} />
+                  ) : (
+                    <Eye size={16} className={styles.toggleIcon} />
+                  )}
+                </button>
+              </div>
+            </div>
+
+            <div className={styles.inputGroup}>
+              <label>Confirm Password</label>
+              <div className={styles.passwordWrapper}>
+                <input
+                  type={showConfirmPassword ? 'text' : 'password'}
+                  name="confirmPassword"
+                  value={formData.confirmPassword}
+                  onChange={handleChange}
+                  className={`${styles.input} ${styles.passwordInput}`}
+                  placeholder="Re-enter password"
+                  maxLength={128}
+                  required
+                />
+                <button
+                  type="button"
+                  className={styles.passwordToggleBtn}
+                  onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                  title={showConfirmPassword ? 'Hide password' : 'Show password'}
+                  aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
+                >
+                  {showConfirmPassword ? (
+                    <EyeOff size={16} className={styles.toggleIcon} />
+                  ) : (
+                    <Eye size={16} className={styles.toggleIcon} />
+                  )}
+                </button>
+              </div>
             </div>
           </div>
 
@@ -390,7 +429,7 @@ export const OrgRegistrationForm: React.FC<OrgRegistrationFormProps> = ({
               className={styles.submitButton}
               disabled={loading}
             >
-              {loading ? 'Creating Workspace...' : 'Register Organization'}
+              {loading ? 'Creating Enterprise Workspace...' : 'Complete Registration'}
             </button>
           </div>
         </div>

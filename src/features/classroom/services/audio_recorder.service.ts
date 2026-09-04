@@ -37,14 +37,14 @@ interface SpeechRecognitionInstance {
   abort: () => void;
 }
 
-// Snappy silence timeout (ms) after speech ends to finalize user turn
-const TURN_SILENCE_MS = 1200;
+// Ultra-responsive silence timeout (ms) after speech ends to finalize user turn
+const TURN_SILENCE_MS = 400;
 // Minimum character length to accept a final turn
 const MIN_TURN_LENGTH = 2;
 // VAD amplitude threshold for detecting speech
 const VAD_THRESHOLD = 0.015;
-// Number of silent chunks before declaring silence (~2.8s hangover)
-const VAD_HANGOVER_CHUNKS = 30;
+// Number of silent chunks before declaring silence (~450ms hangover)
+const VAD_HANGOVER_CHUNKS = 5;
 
 export class AudioRecorderService {
   private mediaStream: MediaStream | null = null;
@@ -80,8 +80,9 @@ export class AudioRecorderService {
   private sttWatchdogTimer: ReturnType<typeof setInterval> | null = null;
   private restartTimeout: ReturnType<typeof setTimeout> | null = null;
 
-  // STT Buffer Management & Echo Cancellation
+  // STT Buffer Management & Multi-Sentence Accumulator
   private lastSpokenText: string = '';
+  private turnCommittedPrefix: string = '';
   private speechSilenceTimer: ReturnType<typeof setTimeout> | null = null;
   private isAiSpeaking: boolean = false;
   private recentAiSpokenTexts: string[] = [];
@@ -113,9 +114,15 @@ export class AudioRecorderService {
       this.aiSpeakingCooldownTimer = null;
     }
     this.setWorkletGate(false);
+    this.clearSttBuffers();
+    if (this.onInterimTranscript) {
+      this.onInterimTranscript('');
+    }
     if (this.onVadInterrupt) {
       this.onVadInterrupt();
     }
+    // Restart SpeechRecognition immediately to listen to the user who just interrupted
+    this.initSpeechRecognition(this.lastLanguageCode);
   }
 
   public setAiSpeaking(isSpeaking: boolean): void {
@@ -128,45 +135,44 @@ export class AudioRecorderService {
       this.isAiSpeaking = true;
       this.vadInterruptStreak = 0;
 
-      if (!this.vadInterruptionEnabled) {
-        this.setWorkletGate(true);
+      // Always abort SpeechRecognition while AI is talking so STT NEVER transcribes speaker output
+      if (this.speechRecognition) {
+        try {
+          this.speechRecognition.onresult = null;
+          this.speechRecognition.onerror = null;
+          this.speechRecognition.onend = null;
+          this.speechRecognition.abort();
+        } catch {
+          // Safe catch
+        }
+        this.speechRecognition = null;
+      }
+      this.isRecognitionActive = false;
+      this.isRecognitionStarting = false;
+      this.clearSttBuffers();
+      if (this.onInterimTranscript) {
+        this.onInterimTranscript('');
+      }
 
-        // HARD ABORT speech recognition so the microphone NEVER listens to speaker audio while AI is talking
-        if (this.speechRecognition) {
-          try {
-            this.speechRecognition.onresult = null;
-            this.speechRecognition.onerror = null;
-            this.speechRecognition.onend = null;
-            this.speechRecognition.abort();
-          } catch {
-            // Safe catch
-          }
-          this.speechRecognition = null;
-        }
-        this.isRecognitionActive = false;
-        this.isRecognitionStarting = false;
-        this.clearSttBuffers();
-        if (this.onInterimTranscript) {
-          this.onInterimTranscript('');
-        }
-      } else {
-        // VAD Interruption enabled: keep worklet and recognition running so user voice can interrupt
+      if (this.vadInterruptionEnabled) {
+        // Keep worklet un-gated so amplitude VAD can detect loud intentional human voice to interrupt
         this.setWorkletGate(false);
-        this.ensureSpeechRecognitionRunning();
+      } else {
+        this.setWorkletGate(true);
       }
     } else {
       this.clearSttBuffers();
       if (this.onInterimTranscript) {
         this.onInterimTranscript('');
       }
-      // Hold isAiSpeaking for 400ms after audio playback ends to block room reverberations and speaker echo
+      // Hold isAiSpeaking for 300ms after audio playback ends to block room reverberations
       this.aiSpeakingCooldownTimer = setTimeout(() => {
         this.isAiSpeaking = false;
         this.aiSpeakingCooldownTimer = null;
         this.setWorkletGate(false);
         this.clearSttBuffers();
         this.initSpeechRecognition(this.lastLanguageCode);
-      }, 400);
+      }, 300);
     }
   }
 
@@ -175,36 +181,47 @@ export class AudioRecorderService {
     const clean = text.toLowerCase().replace(/[^\w\s]/g, ' ').trim();
     if (clean.length > 0) {
       this.recentAiSpokenTexts.push(clean);
-      if (this.recentAiSpokenTexts.length > 30) {
+      if (this.recentAiSpokenTexts.length > 6) {
         this.recentAiSpokenTexts.shift();
       }
     }
   }
 
   public isEchoOfAi(transcript: string): boolean {
+    // If AI is NOT currently speaking and not in post-speech cooldown, speakers are quiet -> NEVER block user speech!
+    if (!this.isAiSpeaking && !this.aiSpeakingCooldownTimer) {
+      return false;
+    }
+
     if (!transcript || !transcript.trim()) return false;
     const clean = transcript.toLowerCase().replace(/[^\w\s]/g, ' ').trim();
-    if (!clean || clean.length < 2) return false;
+    if (!clean) return false;
 
-    const transcriptWords = clean.split(/\s+/).filter((w) => w.length > 0);
-    if (transcriptWords.length === 0) return false;
-
+    // Check against what the AI is currently speaking / recently spoke
     for (const aiText of this.recentAiSpokenTexts) {
       if (!aiText) continue;
-      // Exact or substring match in either direction
+
+      // 1. Direct containment: If the AI is saying "good question here's what you need...",
+      // and the mic picks up "good", "question", "good question", or "energy", it is 100% speaker echo!
       if (aiText.includes(clean) || clean.includes(aiText)) {
         return true;
       }
 
-      // Word-level overlap match (if >= 40% of words overlap with recent AI speech)
+      // 2. Word-by-word containment: If all words the mic picked up exist in the AI's sentence
+      const transcriptWords = clean.split(/\s+/).filter((w) => w.length > 0);
       const aiWords = new Set(aiText.split(/\s+/).filter((w) => w.length > 0));
+      if (transcriptWords.length > 0 && transcriptWords.every((w) => aiWords.has(w))) {
+        return true;
+      }
+
+      // 3. Word-level overlap match: if >= 50% overlap with current AI speech
       let matchCount = 0;
       for (const w of transcriptWords) {
         if (aiWords.has(w)) {
           matchCount++;
         }
       }
-      if (matchCount / transcriptWords.length >= 0.4) {
+      if (transcriptWords.length > 0 && matchCount / transcriptWords.length >= 0.5) {
         return true;
       }
     }
@@ -269,6 +286,7 @@ export class AudioRecorderService {
 
   private clearSttBuffers(): void {
     this.lastSpokenText = '';
+    this.turnCommittedPrefix = '';
     this.whisperTurnFloat32Chunks = [];
     this.isTurnFinalizing = false;
     if (this.speechSilenceTimer) {
@@ -278,7 +296,7 @@ export class AudioRecorderService {
   }
 
   private async processWhisperSpeechTurn(): Promise<void> {
-    if (!whisperSTTService.isReady() || this.whisperTurnFloat32Chunks.length === 0 || this.isAiSpeaking || this.aiSpeakingCooldownTimer) {
+    if (this.isMuted || !whisperSTTService.isReady() || this.whisperTurnFloat32Chunks.length === 0 || this.isAiSpeaking || this.aiSpeakingCooldownTimer) {
       this.whisperTurnFloat32Chunks = [];
       return;
     }
@@ -301,7 +319,7 @@ export class AudioRecorderService {
     try {
       const text = await whisperSTTService.transcribe(merged, this.lastLanguageCode);
       const cleaned = text.trim();
-      if (cleaned.length >= MIN_TURN_LENGTH && !this.isAiSpeaking && !this.aiSpeakingCooldownTimer) {
+      if (cleaned.length >= MIN_TURN_LENGTH && !this.isMuted && !this.isAiSpeaking && !this.aiSpeakingCooldownTimer && !this.isEchoOfAi(cleaned)) {
         if (cleaned.length > this.lastSpokenText.length) {
           this.lastSpokenText = cleaned;
           if (this.onInterimTranscript) {
@@ -317,6 +335,21 @@ export class AudioRecorderService {
   }
 
   private triggerTurnComplete(): void {
+    if (this.isMuted || !this.isRecording || this.isSystemPaused) {
+      this.clearSttBuffers();
+      this.clearRecordedAudio();
+      return;
+    }
+
+    // If user is actively producing voice according to VAD, extend silence timer so we never cut them off
+    if (this.currentlySpeaking) {
+      if (this.speechSilenceTimer) clearTimeout(this.speechSilenceTimer);
+      this.speechSilenceTimer = setTimeout(() => {
+        this.triggerTurnComplete();
+      }, 500);
+      return;
+    }
+
     if (this.isWhisperProcessing) {
       if (this.speechSilenceTimer) clearTimeout(this.speechSilenceTimer);
       this.speechSilenceTimer = setTimeout(() => {
@@ -375,8 +408,7 @@ export class AudioRecorderService {
   // --- Speech Recognition Lifecycle & Self-Healing Machine ---
 
   public ensureSpeechRecognitionRunning(): void {
-    if (!this.isRecording || this.isMuted || this.isSystemPaused) return;
-    if (this.isAiSpeaking && !this.vadInterruptionEnabled) return;
+    if (!this.isRecording || this.isMuted || this.isSystemPaused || this.isAiSpeaking || this.aiSpeakingCooldownTimer) return;
 
     if (this.isRecognitionActive || this.isRecognitionStarting) {
       return;
@@ -386,13 +418,12 @@ export class AudioRecorderService {
   }
 
   private scheduleSpeechRecognitionRestart(delayMs: number = 100): void {
-    if (!this.isRecording || this.isMuted || this.isSystemPaused) return;
-    if (this.isAiSpeaking && !this.vadInterruptionEnabled) return;
+    if (!this.isRecording || this.isMuted || this.isSystemPaused || this.isAiSpeaking || this.aiSpeakingCooldownTimer) return;
     if (this.restartTimeout) clearTimeout(this.restartTimeout);
 
     this.restartTimeout = setTimeout(() => {
       this.restartTimeout = null;
-      if (this.isRecording && !this.isMuted && !this.isSystemPaused && (!this.isAiSpeaking || this.vadInterruptionEnabled) && !this.isRecognitionActive && !this.isRecognitionStarting) {
+      if (this.isRecording && !this.isMuted && !this.isSystemPaused && !this.isAiSpeaking && !this.aiSpeakingCooldownTimer && !this.isRecognitionActive && !this.isRecognitionStarting) {
         this.initSpeechRecognition(this.lastLanguageCode);
       }
     }, delayMs);
@@ -401,7 +432,7 @@ export class AudioRecorderService {
   private startSttWatchdog(): void {
     this.stopSttWatchdog();
     this.sttWatchdogTimer = setInterval(() => {
-      if (this.isRecording && !this.isMuted && !this.isSystemPaused && (!this.isAiSpeaking || this.vadInterruptionEnabled)) {
+      if (this.isRecording && !this.isMuted && !this.isSystemPaused && !this.isAiSpeaking && !this.aiSpeakingCooldownTimer) {
         if (!this.isRecognitionActive && !this.isRecognitionStarting) {
           this.initSpeechRecognition(this.lastLanguageCode);
         }
@@ -417,7 +448,15 @@ export class AudioRecorderService {
   }
 
   private initSpeechRecognition(languageCode: string = 'en-US'): void {
-    if (!this.isRecording || this.isMuted || this.isSystemPaused || (this.isAiSpeaking && !this.vadInterruptionEnabled)) {
+    if (!this.isRecording || this.isMuted || this.isSystemPaused || this.isAiSpeaking || this.aiSpeakingCooldownTimer) {
+      this.isRecognitionStarting = false;
+      this.isRecognitionActive = false;
+      return;
+    }
+
+    // If Whisper is active, it processes audio directly from the microphone stream.
+    // Avoid starting WebSpeech concurrently to prevent audio hardware conflicts on iOS WebKit.
+    if (whisperSTTService.isReady()) {
       this.isRecognitionStarting = false;
       this.isRecognitionActive = false;
       return;
@@ -486,8 +525,12 @@ export class AudioRecorderService {
           }
         }
 
-        const currentSessionText = `${finalTranscript} ${interimTranscript}`.trim();
-        if (!currentSessionText) return;
+        const instanceText = `${finalTranscript} ${interimTranscript}`.trim();
+        if (!instanceText) return;
+
+        const currentSessionText = this.turnCommittedPrefix
+          ? `${this.turnCommittedPrefix} ${instanceText}`.trim()
+          : instanceText;
 
         // CRITICAL: Filter out speaker echo (TTS picked up by microphone)
         if (this.isEchoOfAi(currentSessionText)) {
@@ -533,8 +576,13 @@ export class AudioRecorderService {
         this.isRecognitionStarting = false;
         this.isRecognitionActive = false;
 
+        // Retain current speech accumulation across recognition restarts
+        if (this.lastSpokenText && this.lastSpokenText.trim()) {
+          this.turnCommittedPrefix = this.lastSpokenText.trim();
+        }
+
         if (this.isRecording && !this.isMuted && !this.isSystemPaused && (!this.isAiSpeaking || this.vadInterruptionEnabled)) {
-          this.scheduleSpeechRecognitionRestart(100);
+          this.scheduleSpeechRecognitionRestart(50);
         }
       };
 
@@ -564,15 +612,14 @@ export class AudioRecorderService {
     this.lastLanguageCode = languageCode;
 
     try {
-      this.mediaStream = await navigator.mediaDevices.getUserMedia({
-        audio: {
-          echoCancellation: true,
-          noiseSuppression: true,
-          autoGainControl: true,
-          channelCount: 1,
-          sampleRate: { ideal: 16000 },
-          sampleSize: { ideal: 16 },
-        },
+      const audioConstraints = {
+        echoCancellation: true,
+        noiseSuppression: true,
+        autoGainControl: true,
+      };
+      this.mediaStream = await navigator.mediaDevices.getUserMedia({ audio: audioConstraints }).catch(async (primaryErr) => {
+        console.warn('[AudioRecorder] Enhanced audio constraints failed, falling back to basic audio:', primaryErr);
+        return navigator.mediaDevices.getUserMedia({ audio: true });
       }).catch((micErr) => {
         console.warn('[AudioRecorder] Microphone access not available or denied:', micErr);
         return null;
@@ -672,9 +719,9 @@ registerProcessor('recorder-worklet', RecorderWorklet);
 
             // VAD Interruption Check while AI is speaking
             if (this.isAiSpeaking) {
-              if (this.vadInterruptionEnabled && maxAmplitude > 0.035) {
+              if (this.vadInterruptionEnabled && maxAmplitude > 0.12) {
                 this.vadInterruptStreak++;
-                if (this.vadInterruptStreak >= 2) {
+                if (this.vadInterruptStreak >= 5) {
                   this.vadInterruptStreak = 0;
                   this.triggerVadInterruption();
                 }
@@ -727,6 +774,14 @@ registerProcessor('recorder-worklet', RecorderWorklet);
               handleAudioSamples(event.data.samples, event.data.gated);
             };
             this.mediaStreamSource.connect(this.audioWorkletNode);
+
+            // WebKit iOS requirement: connect worklet to destination (muted) so WebKit engine keeps the audio pipeline running
+            try {
+              const dummyGain = this.audioContext.createGain();
+              dummyGain.gain.value = 0;
+              this.audioWorkletNode.connect(dummyGain);
+              dummyGain.connect(this.audioContext.destination);
+            } catch {}
           } else if (this.audioContext.createScriptProcessor) {
             const scriptNode = this.audioContext.createScriptProcessor(4096, 1, 1);
             scriptNode.onaudioprocess = (e) => {
@@ -754,17 +809,23 @@ registerProcessor('recorder-worklet', RecorderWorklet);
   // --- Mute / Pause ---
 
   public setMuted(muted: boolean): void {
+    const wasUnmuted = !this.isMuted;
     this.isMuted = muted;
+
     if (this.mediaStream) {
       this.mediaStream.getAudioTracks().forEach((track) => {
         track.enabled = !muted;
       });
     }
+
     if (muted) {
-      if (this.lastSpokenText && this.lastSpokenText.trim().length >= MIN_TURN_LENGTH) {
-        this.triggerTurnComplete();
-      }
+      const textToDispatch = this.lastSpokenText ? this.lastSpokenText.trim() : '';
+
+      this.clearRecordedAudio();
       this.clearSttBuffers();
+      this.notifySpeechState(false);
+      this.currentlySpeaking = false;
+
       if (this.speechRecognition) {
         try {
           this.speechRecognition.abort();
@@ -772,6 +833,13 @@ registerProcessor('recorder-worklet', RecorderWorklet);
       }
       this.isRecognitionActive = false;
       this.isRecognitionStarting = false;
+
+      // If user was actively speaking right before muting, dispatch their accumulated prompt
+      if (wasUnmuted && textToDispatch.length >= MIN_TURN_LENGTH && !this.isEchoOfAi(textToDispatch)) {
+        if (this.onTurnComplete) {
+          this.onTurnComplete(textToDispatch);
+        }
+      }
     } else {
       if (!this.isRecording || !this.mediaStream) {
         if (this.onAudioData) {

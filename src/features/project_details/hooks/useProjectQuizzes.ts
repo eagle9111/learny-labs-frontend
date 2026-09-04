@@ -32,6 +32,7 @@ export function useProjectQuizzes() {
   const [isTakeModalOpen, setIsTakeModalOpen] = useState<boolean>(false);
   const [isDeletingId, setIsDeletingId] = useState<string | null>(null);
   const [isRetryingId, setIsRetryingId] = useState<string | null>(null);
+  const [isContinuingId, setIsContinuingId] = useState<string | null>(null);
 
   const pollTimerRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -115,6 +116,11 @@ export function useProjectQuizzes() {
   const handleDeleteQuiz = useCallback(
     async (quizId: string, quizTitle?: string) => {
       if (!projectId) return;
+
+      const targetQuiz = quizzes.find((q) => q.id === quizId);
+      if (targetQuiz && (targetQuiz.status === QuizStatus.GENERATING || targetQuiz.status === QuizStatus.PENDING)) {
+        return;
+      }
 
       const titleToDisplay = quizTitle ? `"${quizTitle}"` : 'this quiz';
       await confirm({
@@ -205,9 +211,10 @@ export function useProjectQuizzes() {
   );
 
   const openTakeModal = useCallback(
-    (quizId: string) => {
+    (quizId: string, initialView?: 'take' | 'results') => {
+      const query = initialView ? `?view=${initialView}` : '';
       if (projectId) {
-        router.push(`/sessions/${projectId}/quizzes/${quizId}`);
+        router.push(`/sessions/${projectId}/quizzes/${quizId}${query}`);
       } else {
         setSelectedQuizIdForTaking(quizId);
         setIsTakeModalOpen(true);
@@ -253,6 +260,33 @@ export function useProjectQuizzes() {
     [projectId]
   );
 
+  const handleContinueQuiz = useCallback(
+    async (quizId: string) => {
+      if (!projectId) return;
+      setIsContinuingId(quizId);
+      try {
+        await projectDetailsApiService.continueProjectQuiz(projectId, quizId);
+        setQuizzes((prev) =>
+          prev.map((q) =>
+            q.id === quizId
+              ? { ...q, status: QuizStatus.GENERATING, error_message: null }
+              : q
+          )
+        );
+        setSelectedQuizForDetails((prev) =>
+          prev && prev.id === quizId
+            ? { ...prev, status: QuizStatus.GENERATING, error_message: null }
+            : prev
+        );
+      } catch (err: unknown) {
+        console.error('Error continuing quiz generation:', err);
+      } finally {
+        setIsContinuingId(null);
+      }
+    },
+    [projectId]
+  );
+
   return {
     project,
     quizzes,
@@ -266,6 +300,7 @@ export function useProjectQuizzes() {
     isTakeModalOpen,
     isDeletingId,
     isRetryingId,
+    isContinuingId,
     openCreateModal,
     closeCreateModal,
     openDetailsModal,
@@ -278,6 +313,7 @@ export function useProjectQuizzes() {
     closeTakeModal,
     handleDeleteQuiz,
     handleRetryQuiz,
+    handleContinueQuiz,
     handleQuizCreated,
     refetchQuizzes: () => fetchQuizzes(false),
   };

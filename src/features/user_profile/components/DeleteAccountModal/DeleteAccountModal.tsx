@@ -106,6 +106,7 @@ export const DeleteAccountModal: React.FC<DeleteAccountModalProps> = ({
                   onChange={(e) => onInputChange(e.target.value)}
                   className={styles.textInput}
                   placeholder="••••••••"
+                  maxLength={128}
                   autoFocus
                   required
                 />
@@ -124,6 +125,7 @@ export const DeleteAccountModal: React.FC<DeleteAccountModalProps> = ({
                   onChange={(e) => onInputChange(e.target.value)}
                   className={styles.textInput}
                   placeholder={userEmail}
+                  maxLength={100}
                   autoFocus
                   required
                 />

@@ -13,19 +13,23 @@ import {
   Loader2,
   AlertCircle,
   CheckCircle2,
+  Sparkles,
 } from 'lucide-react';
 import { QuizSummary, QuizStatus } from '@/core/interfaces/quiz.interface';
+import { useQuizGeneratingState } from '../../hooks/useQuizGeneratingState';
 import styles from './QuizCard.module.css';
 
 export interface QuizCardProps {
   quiz: QuizSummary;
-  onTakeQuiz: (quizId: string) => void;
+  onTakeQuiz: (quizId: string, initialView?: 'take' | 'results') => void;
   onViewDetails: (quiz: QuizSummary) => void;
   onExportPdf: (quiz: QuizSummary, withAnswers: boolean) => void;
   onDeleteQuiz: (quizId: string, quizTitle?: string) => void;
   onRetryQuiz?: (quizId: string) => void;
+  onContinueQuiz?: (quizId: string) => void;
   isDeleting?: boolean;
   isRetrying?: boolean;
+  isContinuing?: boolean;
 }
 
 export const QuizCard: React.FC<QuizCardProps> = ({
@@ -35,8 +39,10 @@ export const QuizCard: React.FC<QuizCardProps> = ({
   onExportPdf,
   onDeleteQuiz,
   onRetryQuiz,
+  onContinueQuiz,
   isDeleting = false,
   isRetrying = false,
+  isContinuing = false,
 }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement | null>(null);
@@ -50,18 +56,26 @@ export const QuizCard: React.FC<QuizCardProps> = ({
   const scorePct = typeof quiz.percentage === 'number' ? Math.round(quiz.percentage) : null;
   const totalQuestions = quiz.total_questions || quiz.max_questions;
 
+  const generatingState = useQuizGeneratingState(
+    isGenerating,
+    quiz.created_at,
+    totalQuestions
+  );
+
   // Close dropdown on click outside
   useEffect(() => {
-    const handleOutsideClick = (e: MouseEvent) => {
+    const handleOutsideClick = (e: MouseEvent | TouchEvent) => {
       if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
         setIsMenuOpen(false);
       }
     };
     if (isMenuOpen) {
       document.addEventListener('mousedown', handleOutsideClick);
+      document.addEventListener('touchstart', handleOutsideClick);
     }
     return () => {
       document.removeEventListener('mousedown', handleOutsideClick);
+      document.removeEventListener('touchstart', handleOutsideClick);
     };
   }, [isMenuOpen]);
 
@@ -82,13 +96,6 @@ export const QuizCard: React.FC<QuizCardProps> = ({
         </div>
 
         <div className={styles.rightActions}>
-          {isGenerating && (
-            <span className={styles.generatingBadge}>
-              <Loader2 size={11} className={styles.spinningIcon} />
-              <span>Generating</span>
-            </span>
-          )}
-
           {isCompleted && scorePct !== null && (
             <div className={styles.scoreTag} title={`Score: ${scorePct}%`}>
               <CheckCircle2 size={12} />
@@ -132,7 +139,7 @@ export const QuizCard: React.FC<QuizCardProps> = ({
                     className={styles.menuItem}
                     onClick={() => {
                       setIsMenuOpen(false);
-                      onTakeQuiz(quiz.id);
+                      onTakeQuiz(quiz.id, 'results');
                     }}
                   >
                     <Award size={14} className={styles.menuItemIcon} />
@@ -185,6 +192,22 @@ export const QuizCard: React.FC<QuizCardProps> = ({
                   </button>
                 )}
 
+                {/* 5b. Continue Generating (if ready but fewer questions generated) */}
+                {isReady && totalQuestions < quiz.max_questions && onContinueQuiz && (
+                  <button
+                    type="button"
+                    className={styles.menuItem}
+                    onClick={() => {
+                      setIsMenuOpen(false);
+                      onContinueQuiz(quiz.id);
+                    }}
+                    disabled={isContinuing}
+                  >
+                    <Sparkles size={14} className={styles.menuItemIcon} />
+                    <span>Continue Generating ({totalQuestions}/{quiz.max_questions})</span>
+                  </button>
+                )}
+
                 <div className={styles.menuDivider} />
 
                 {/* 6. Delete Quiz */}
@@ -192,10 +215,12 @@ export const QuizCard: React.FC<QuizCardProps> = ({
                   type="button"
                   className={`${styles.menuItem} ${styles.menuItemDanger}`}
                   onClick={() => {
+                    if (isGenerating) return;
                     setIsMenuOpen(false);
                     onDeleteQuiz(quiz.id, quiz.title);
                   }}
-                  disabled={isDeleting}
+                  disabled={isDeleting || isGenerating}
+                  title={isGenerating ? 'Cannot delete quiz while generating questions' : undefined}
                 >
                   <Trash2 size={14} className={styles.menuItemIconDanger} />
                   <span>Delete Quiz</span>
@@ -221,27 +246,63 @@ export const QuizCard: React.FC<QuizCardProps> = ({
       {/* Primary Action Button */}
       <div className={styles.cardFooter}>
         {isReady && isCompleted ? (
-          <button
-            type="button"
-            className={styles.primaryActionButton}
-            onClick={() => onTakeQuiz(quiz.id)}
-          >
-            <RotateCcw size={14} />
-            <span>Practice Again</span>
-          </button>
+          <div className={styles.actionButtonGroup}>
+            <button
+              type="button"
+              className={styles.primaryActionButton}
+              onClick={() => onTakeQuiz(quiz.id, 'take')}
+              title="Practice this quiz again from question 1"
+            >
+              <RotateCcw size={14} />
+              <span>Practice Again</span>
+            </button>
+            {totalQuestions < quiz.max_questions && onContinueQuiz && (
+              <button
+                type="button"
+                className={styles.continueActionButton}
+                onClick={() => onContinueQuiz(quiz.id)}
+                disabled={isContinuing}
+                title={`Generate the remaining ${quiz.max_questions - totalQuestions} questions`}
+              >
+                <Sparkles size={13} className={isContinuing ? styles.spinningIcon : ''} />
+                <span>{isContinuing ? 'Generating...' : 'Continue Generating'}</span>
+              </button>
+            )}
+          </div>
         ) : isReady ? (
-          <button
-            type="button"
-            className={styles.primaryActionButton}
-            onClick={() => onTakeQuiz(quiz.id)}
-          >
-            <Play size={14} fill="currentColor" />
-            <span>Start Practice Quiz</span>
-          </button>
+          <div className={styles.actionButtonGroup}>
+            <button
+              type="button"
+              className={styles.primaryActionButton}
+              onClick={() => onTakeQuiz(quiz.id)}
+            >
+              <Play size={14} fill="currentColor" />
+              <span>Start Practice Quiz</span>
+            </button>
+            {totalQuestions < quiz.max_questions && onContinueQuiz && (
+              <button
+                type="button"
+                className={styles.continueActionButton}
+                onClick={() => onContinueQuiz(quiz.id)}
+                disabled={isContinuing}
+                title={`Generate the remaining ${quiz.max_questions - totalQuestions} questions`}
+              >
+                <Sparkles size={13} className={isContinuing ? styles.spinningIcon : ''} />
+                <span>{isContinuing ? 'Generating...' : 'Continue Generating'}</span>
+              </button>
+            )}
+          </div>
         ) : isGenerating ? (
           <div className={styles.generatingState}>
-            <Loader2 size={14} className={styles.spinningIcon} />
-            <span>Synthesizing questions...</span>
+            <div className={styles.generatingProgressTrack}>
+              <div
+                className={`${styles.generatingProgressBar} ${styles[generatingState.progressClassKey]}`}
+              />
+            </div>
+            <div className={styles.generatingContent}>
+              <Loader2 size={13} className={styles.spinningIcon} />
+              <span className={styles.generatingMainText}>{generatingState.loaderText}</span>
+            </div>
           </div>
         ) : isFailed ? (
           <div className={styles.failedContainer}>

@@ -118,6 +118,7 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                   value={state.name}
                   onChange={(e) => actions.setName(e.target.value)}
                   placeholder="e.g. Calculus Midterm Study"
+                  maxLength={100}
                   required
                   autoFocus
                 />
@@ -133,6 +134,7 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                   value={state.subject}
                   onChange={(e) => actions.setSubject(e.target.value)}
                   placeholder="e.g. Mathematics, Biology, History"
+                  maxLength={100}
                   required
                 />
               </div>

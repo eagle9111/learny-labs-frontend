@@ -49,6 +49,7 @@ export const AdminLoginView: React.FC = () => {
                 value={email}
                 onChange={handleEmailChange}
                 placeholder="Email address"
+                maxLength={255}
                 required
                 autoComplete="email"
                 className={styles.input}
@@ -68,6 +69,7 @@ export const AdminLoginView: React.FC = () => {
                 value={password}
                 onChange={handlePasswordChange}
                 placeholder="Password"
+                maxLength={128}
                 required
                 autoComplete="current-password"
                 className={`${styles.input} ${styles.inputWithToggle}`}

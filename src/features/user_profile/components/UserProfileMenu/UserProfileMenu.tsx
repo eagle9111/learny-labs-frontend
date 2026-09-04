@@ -1,11 +1,12 @@
 import React from 'react';
 import { useRouter } from 'next/navigation';
-import { LogOut, ChevronDown, User as UserIcon, Building2, Users, BarChart2, ShieldCheck, FileText, Copy, Check, Bell } from 'lucide-react';
+import { LogOut, ChevronDown, User as UserIcon, Building2, Users, BarChart2, ShieldCheck, FileText, Copy, Check, Bell, LifeBuoy } from 'lucide-react';
 import Image from 'next/image';
 import learnyLabsLogo from '@/assets/logo/learny_labs_icon.png';
 import { DropdownMenu } from '@/core/shared/components/DropdownMenu/DropdownMenu';
 import { UserProfileModal } from '../UserProfileModal/UserProfileModal';
 import { OrganizationSettingsModal } from '../OrganizationSettingsModal/OrganizationSettingsModal';
+import { HelpReportsModal } from '../HelpReportsModal/HelpReportsModal';
 import { TokenArcAvatar, TokenBudgetHeaderCard } from '../TokenArcAvatar/TokenArcAvatar';
 import { useUserProfileMenu } from '../../hooks/useUserProfileMenu';
 import styles from './UserProfileMenu.module.css';
@@ -27,6 +28,9 @@ export const UserProfileMenu: React.FC = () => {
     isOrgModalOpen,
     openOrgModal,
     closeOrgModal,
+    isHelpModalOpen,
+    openHelpModal,
+    closeHelpModal,
     copiedId,
     handleCopyUserId,
     logoutUser,
@@ -192,6 +196,11 @@ export const UserProfileMenu: React.FC = () => {
               onClick: () => window.open('/terms', '_blank'),
             },
             {
+              label: 'Help & Reports',
+              icon: <LifeBuoy size={16} />,
+              onClick: openHelpModal,
+            },
+            {
               separator: true,
             },
             { 
@@ -217,6 +226,13 @@ export const UserProfileMenu: React.FC = () => {
           onClose={closeOrgModal}
         />
       )}
+
+      {/* Help & Reports Modal */}
+      <HelpReportsModal
+        isOpen={isHelpModalOpen}
+        onClose={closeHelpModal}
+        userEmail={email}
+      />
     </>
   );
 };

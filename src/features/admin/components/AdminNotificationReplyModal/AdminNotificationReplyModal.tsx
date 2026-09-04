@@ -215,6 +215,7 @@ export const AdminNotificationReplyModal: React.FC<AdminNotificationReplyModalPr
                 onChange={(e) => setReplyText(e.target.value)}
                 placeholder="Write an official response or instructions for the organization..."
                 className={styles.textarea}
+                maxLength={5000}
                 required
               />
             </div>

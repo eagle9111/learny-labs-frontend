@@ -1,5 +1,5 @@
 import { showAlert } from '@/core/shared/alert';
-import { clearCookie } from '@/core/utils/cookieUtils';
+import { clearCookie, setLoginCookie } from '@/core/utils/cookieUtils';
 import { userTokenStorage } from '@/core/utils/tokenStorage';
 
 export { showAlert };
@@ -234,7 +234,14 @@ const uploadRequestWithXHR = async <T,>(
         if (isRefreshing) {
           addRefreshSubscriber((success) => {
             if (success) {
-              uploadRequestWithXHR<T>(method, url, body, config, true).then(resolve, reject);
+              const freshToken = isAdmin
+                ? (typeof window !== 'undefined' ? localStorage.getItem('learny_admin_token') : null)
+                : userTokenStorage.get();
+              const nextConfig: AxiosRequestConfig = {
+                ...(config || {}),
+                headers: { ...(config?.headers || {}), ...(freshToken ? { Authorization: `Bearer ${freshToken}` } : {}) },
+              };
+              uploadRequestWithXHR<T>(method, url, body, nextConfig, true).then(resolve, reject);
             } else {
               reject(apiError);
             }
@@ -245,10 +252,34 @@ const uploadRequestWithXHR = async <T,>(
         isRefreshing = true;
         try {
           const refreshEndpoint = isAdmin ? '/admin/auth/refresh' : '/auth/refresh';
-          await postRequest(refreshEndpoint, {});
+          const userRefreshToken = userTokenStorage.getRefreshToken();
+          const refreshBody = isAdmin 
+            ? { refresh_token: (typeof window !== 'undefined' ? localStorage.getItem('learny_admin_refresh_token') : null) || undefined } 
+            : { refresh_token: userRefreshToken || undefined };
+          const refreshRes = await postRequest<{ access_token?: string; refresh_token?: string }>(refreshEndpoint, refreshBody);
+          if (isAdmin && refreshRes?.access_token) {
+            if (typeof window !== 'undefined') {
+              localStorage.setItem('learny_admin_token', refreshRes.access_token);
+              if (refreshRes.refresh_token) {
+                localStorage.setItem('learny_admin_refresh_token', refreshRes.refresh_token);
+              }
+            }
+            setLoginCookie('admin_logged_in');
+          } else if (!isAdmin && refreshRes?.access_token) {
+            userTokenStorage.set(refreshRes.access_token, refreshRes.refresh_token || userRefreshToken || undefined);
+            setLoginCookie('logged_in');
+          }
           onRefreshComplete(true);
           isRefreshing = false;
-          uploadRequestWithXHR<T>(method, url, body, config, true).then(resolve, reject);
+
+          const freshToken = isAdmin
+            ? (typeof window !== 'undefined' ? localStorage.getItem('learny_admin_token') : null)
+            : userTokenStorage.get();
+          const nextConfig: AxiosRequestConfig = {
+            ...(config || {}),
+            headers: { ...(config?.headers || {}), ...(freshToken ? { Authorization: `Bearer ${freshToken}` } : {}) },
+          };
+          uploadRequestWithXHR<T>(method, url, body, nextConfig, true).then(resolve, reject);
         } catch (refreshError) {
           onRefreshComplete(false);
           isRefreshing = false;
@@ -314,16 +345,17 @@ const request = async <T,>(
   // CSRF protection header
   headers.set('X-Requested-With', 'XMLHttpRequest');
 
-  // Attach user or admin auth Bearer token if not explicitly provided
+  // Attach user or admin auth Bearer token if not explicitly provided or on retry
   const isReqAdmin = url.startsWith('/admin') || url.includes('/admin/');
-  if (!headers.has('Authorization') && !headers.has('authorization')) {
+  const isRefreshEndpoint = url === '/auth/refresh' || url.endsWith('/auth/refresh') || url === '/admin/auth/refresh' || url.endsWith('/admin/auth/refresh');
+  if (!isRefreshEndpoint) {
     let token: string | null = null;
     if (isReqAdmin && typeof window !== 'undefined') {
       token = localStorage.getItem('learny_admin_token');
     } else {
       token = userTokenStorage.get();
     }
-    if (token) {
+    if (token && (!headers.has('Authorization') || isRetry)) {
       headers.set('Authorization', `Bearer ${token}`);
     }
   }
@@ -347,7 +379,14 @@ const request = async <T,>(
         return (await response.blob()) as unknown as T;
       }
       const text = await response.text();
-      return text ? (JSON.parse(text) as T) : ({} as T);
+      if (!text) {
+        return {} as T;
+      }
+      try {
+        return JSON.parse(text) as T;
+      } catch {
+        return text as unknown as T;
+      }
     }
 
     // Handle non-ok response status
@@ -383,7 +422,11 @@ const request = async <T,>(
         return new Promise<T>((resolve, reject) => {
           addRefreshSubscriber((success) => {
             if (success) {
-              resolve(request<T>(method, url, body, config, true));
+              const freshToken = isAdmin
+                ? (typeof window !== 'undefined' ? localStorage.getItem('learny_admin_token') : null)
+                : userTokenStorage.get();
+              const nextConfig = config ? { ...config, headers: { ...(config.headers || {}), ...(freshToken ? { Authorization: `Bearer ${freshToken}` } : {}) } } : undefined;
+              resolve(request<T>(method, url, body, nextConfig, true));
             } else {
               reject(apiError);
             }
@@ -394,9 +437,10 @@ const request = async <T,>(
       isRefreshing = true;
       try {
         const refreshEndpoint = isAdmin ? '/admin/auth/refresh' : '/auth/refresh';
+        const userRefreshToken = userTokenStorage.getRefreshToken();
         const refreshBody = isAdmin 
           ? { refresh_token: (typeof window !== 'undefined' ? localStorage.getItem('learny_admin_refresh_token') : null) || undefined } 
-          : { refresh_token: userTokenStorage.getRefreshToken() || undefined };
+          : { refresh_token: userRefreshToken || undefined };
         const refreshRes = await postRequest<{ access_token?: string; refresh_token?: string }>(refreshEndpoint, refreshBody);
         if (isAdmin && refreshRes?.access_token) {
           if (typeof window !== 'undefined') {
@@ -405,12 +449,19 @@ const request = async <T,>(
               localStorage.setItem('learny_admin_refresh_token', refreshRes.refresh_token);
             }
           }
+          setLoginCookie('admin_logged_in');
         } else if (!isAdmin && refreshRes?.access_token) {
-          userTokenStorage.set(refreshRes.access_token, refreshRes.refresh_token);
+          userTokenStorage.set(refreshRes.access_token, refreshRes.refresh_token || userRefreshToken || undefined);
+          setLoginCookie('logged_in');
         }
         onRefreshComplete(true);
         isRefreshing = false;
-        return request<T>(method, url, body, config, true);
+
+        const freshToken = isAdmin
+          ? (typeof window !== 'undefined' ? localStorage.getItem('learny_admin_token') : null)
+          : userTokenStorage.get();
+        const nextConfig = config ? { ...config, headers: { ...(config.headers || {}), ...(freshToken ? { Authorization: `Bearer ${freshToken}` } : {}) } } : undefined;
+        return request<T>(method, url, body, nextConfig, true);
       } catch (refreshError) {
         onRefreshComplete(false);
         isRefreshing = false;
@@ -520,12 +571,13 @@ export const postStreamRequest = async (url: string, data?: unknown, signal?: Ab
     }
 
     isRefreshing = true;
+    const userRefreshToken = userTokenStorage.getRefreshToken();
     try {
       const refreshRes = await postRequest<{ access_token?: string; refresh_token?: string }>('/auth/refresh', {
-        refresh_token: userTokenStorage.getRefreshToken(),
+        refresh_token: userRefreshToken || undefined,
       });
       if (refreshRes?.access_token) {
-        userTokenStorage.set(refreshRes.access_token, refreshRes.refresh_token);
+        userTokenStorage.set(refreshRes.access_token, refreshRes.refresh_token || userRefreshToken || undefined);
       }
       onRefreshComplete(true);
       isRefreshing = false;

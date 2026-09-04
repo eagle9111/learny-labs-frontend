@@ -1472,138 +1472,100 @@
   box-sizing: border-box;
 }
 
-/* Individual List Item Row */
+/* Individual List Item Row (Clean Enterprise SaaS) */
 .sessionListItem {
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding: 14px 18px;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 14px 20px;
   background: var(--color-surface-elevated, #ffffff);
   border: 1px solid var(--color-border-subtle, #e2e8f0);
-  border-radius: 14px;
+  border-radius: 12px;
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
   position: relative;
   width: 100%;
   box-sizing: border-box;
-  cursor: pointer;
 }
 
 .sessionListItem:hover {
   border-color: var(--color-border-strong, #cbd5e1);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.06);
-  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
 }
 
 .sessionListItemMenuOpen {
   z-index: 100 !important;
 }
 
-.sessionItemIconBox {
-  width: 44px;
-  height: 44px;
-  min-width: 44px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, rgba(37, 99, 235, 0.1) 0%, rgba(37, 99, 235, 0.03) 100%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--color-brand-primary, #2563eb);
-  border: 1px solid rgba(37, 99, 235, 0.12);
-  flex-shrink: 0;
-}
-
-.sessionItemIconBox[data-done="true"] {
-  background: linear-gradient(135deg, rgba(16, 185, 129, 0.1) 0%, rgba(16, 185, 129, 0.03) 100%);
-  color: #059669;
-  border-color: rgba(16, 185, 129, 0.15);
-}
-
-.sessionItemIcon {
-  color: inherit;
-}
-
-.sessionItemMain {
-  flex: 1;
-  min-width: 0;
+/* Left: Title, Date, Goal */
+.sessionItemLeft {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
 }
 
-.sessionItemHeaderRow {
+.sessionItemTitleRow {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 8px;
   min-width: 0;
 }
 
 .sessionItemTitle {
-  font-size: 1rem;
-  font-weight: 700;
+  font-size: 0.96rem;
+  font-weight: 600;
   color: var(--color-text-primary, #0f172a);
   margin: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   line-height: 1.3;
-  flex: 1;
-  min-width: 0;
 }
 
-.sessionItemMetaDate {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 0.74rem;
-  color: var(--color-text-secondary, #94a3b8);
-  white-space: nowrap;
-  flex-shrink: 0;
+.sessionItemDot {
+  color: #cbd5e1;
+  font-size: 0.85rem;
+  user-select: none;
 }
 
-.sessionItemGoalWrap {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  background: var(--color-surface-subtle, #f8fafc);
-  border: 1px solid var(--color-border-subtle, #f1f5f9);
-  border-radius: 6px;
-  padding: 3px 8px;
+.sessionItemDate {
   font-size: 0.76rem;
-  color: var(--color-text-secondary, #475569);
-  min-width: 0;
-  max-width: 100%;
-  box-sizing: border-box;
+  color: var(--color-text-secondary, #94a3b8);
+  font-weight: 500;
+  white-space: nowrap;
 }
 
-.sessionGoalIcon {
-  color: var(--color-brand-primary, #2563eb);
-  flex-shrink: 0;
-}
-
-.sessionGoalSnippet {
+.sessionItemGoal {
+  font-size: 0.82rem;
+  color: var(--color-text-secondary, #64748b);
+  line-height: 1.4;
+  margin: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  display: block;
-  min-width: 0;
+  max-width: 100%;
 }
 
-/* Simplified, Sleek Progress Bar Section */
-.sessionItemProgressSection {
+/* Right: Progress, Actions */
+.sessionItemRight {
   display: flex;
   align-items: center;
-  gap: 12px;
-  width: 100%;
-  margin-top: 2px;
-  min-width: 0;
+  gap: 20px;
+  flex-shrink: 0;
+}
+
+.sessionProgressSection {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
 .progressBarBg {
-  flex: 1;
-  max-width: 220px;
-  height: 6px;
+  width: 130px;
+  height: 5px;
   background: #f1f5f9;
   border-radius: 9999px;
   overflow: hidden;
@@ -1613,25 +1575,19 @@
 .progressBarFill {
   height: 100%;
   border-radius: 9999px;
-  background: linear-gradient(90deg, #3b82f6 0%, #2563eb 50%, #1d4ed8 100%);
-  box-shadow: 0 0 6px rgba(37, 99, 235, 0.35);
-  transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  background: #2563eb;
+  transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .progressBarFill[data-done="true"] {
-  background: linear-gradient(90deg, #10b981 0%, #059669 100%);
-  box-shadow: 0 0 6px rgba(16, 185, 129, 0.3);
+  background: #10b981;
 }
 
 .progressConsumed {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 0.75rem;
+  font-size: 0.76rem;
   font-weight: 600;
   color: var(--color-text-secondary, #64748b);
   white-space: nowrap;
-  flex-shrink: 0;
 }
 
 .sessionItemActions {
@@ -1641,67 +1597,56 @@
   flex-shrink: 0;
 }
 
-/* Premium Enter / Review Buttons */
+/* Premium Clean Action Buttons */
 .actionBtnEnter {
   background: var(--color-brand-primary, #0f172a);
   color: #ffffff;
   border: none;
-  height: 36px;
-  padding: 0 16px;
-  border-radius: 9999px;
-  font-size: 0.82rem;
-  font-weight: 700;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 5px;
   white-space: nowrap;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.15);
+  transition: all 0.15s ease;
 }
 
 .actionBtnEnter:hover:not(:disabled) {
   background: var(--color-brand-primary-hover, #1e293b);
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.22);
 }
 
 .actionBtnEnter:active:not(:disabled) {
-  transform: scale(0.97);
-}
-
-.actionBtnEnter .btnArrow {
-  transition: transform 0.2s ease;
-}
-
-.actionBtnEnter:hover:not(:disabled) .btnArrow {
-  transform: translateX(3px);
+  transform: scale(0.98);
 }
 
 .actionBtnEnter:disabled {
   background: #fee2e2;
   color: #ef4444;
   cursor: not-allowed;
-  box-shadow: none;
 }
 
 .actionBtnReview {
   background: var(--color-surface-subtle, #f8fafc);
   color: var(--color-text-primary, #0f172a);
-  border: 1.5px solid var(--color-border-subtle, #e2e8f0);
-  height: 36px;
-  padding: 0 16px;
-  border-radius: 9999px;
-  font-size: 0.82rem;
+  border: 1px solid var(--color-border-subtle, #e2e8f0);
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 8px;
+  font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 5px;
   white-space: nowrap;
-  transition: all 0.2s ease;
+  transition: all 0.15s ease;
 }
 
 .actionBtnReview:hover:not(:disabled) {
@@ -1711,7 +1656,7 @@
 }
 
 .actionBtnReview:active:not(:disabled) {
-  transform: scale(0.97);
+  transform: scale(0.98);
 }
 
 .tokenWarningBanner {
@@ -1776,30 +1721,24 @@
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    gap: 10px;
+    gap: 12px;
     width: 100%;
     max-width: 100%;
     box-sizing: border-box;
     overflow: visible;
-    /* Important: allow dropdown menu to display without clipping */
   }
 
-  .sessionItemIconBox {
-    display: none;
-    /* Hide icon box on mobile to give max space to text */
-  }
-
-  .sessionItemMain {
+  .sessionItemLeft {
     width: 100%;
     min-width: 0;
   }
 
-  .sessionItemHeaderRow {
+  .sessionItemTitleRow {
     width: 100%;
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: 6px;
+    min-width: 0;
   }
 
   .sessionItemTitle {
@@ -1808,41 +1747,70 @@
     min-width: 0;
   }
 
-  .sessionItemMetaDate {
-    display: none;
-    /* Hidden on mobile to avoid cramming */
+  .sessionItemGoal {
+    width: 100%;
+    min-width: 0;
   }
 
-  .sessionItemProgressSection {
+  .sessionItemRight {
     width: 100%;
     display: flex;
+    flex-direction: row;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    margin-top: 2px;
+    gap: 12px;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  .sessionProgressSection {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+    min-width: 0;
+    box-sizing: border-box;
   }
 
   .progressBarBg {
     flex: 1;
-    max-width: none;
+    min-width: 40px;
+    max-width: 120px;
+    height: 5px;
+  }
+
+  .progressConsumed {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--color-text-secondary, #64748b);
+    white-space: nowrap;
+    flex-shrink: 0;
   }
 
   .sessionItemActions {
-    width: 100%;
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    border-top: 1px solid var(--color-border-subtle, #f1f5f9);
-    padding-top: 10px;
-    margin-top: 2px;
+    gap: 6px;
+    flex-shrink: 0;
+    width: auto;
+    border-top: none;
+    padding-top: 0;
+    margin-top: 0;
+    min-width: 0;
   }
 
   .actionBtnEnter,
   .actionBtnReview {
-    flex: 1;
-    height: 38px;
+    flex: unset;
+    height: 32px;
+    padding: 0 14px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    border-radius: 8px;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
     justify-content: center;
-    border-radius: 9999px;
   }
 }
 
@@ -2857,6 +2825,15 @@
   color: var(--color-text-secondary, #6b7280);
 }
 
+.tutorLogoIcon {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  object-fit: contain;
+  flex-shrink: 0;
+  display: inline-block;
+}
+
 .bubbleTime {
   font-size: 0.7rem;
   font-weight: 400;
@@ -3353,6 +3330,8 @@
   display: flex;
   align-items: center;
   gap: 0.75rem;
+  min-width: 0;
+  flex: 1;
 }
 
 .mediaHeaderIconBadge {
@@ -3370,6 +3349,7 @@
 .mediaHeaderMeta {
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 
 .mediaHeaderHeading {
@@ -3378,12 +3358,16 @@
   color: var(--color-text-primary, #111827);
   letter-spacing: -0.015em;
   line-height: 1.2;
+  word-break: break-word;
+  overflow-wrap: anywhere;
 }
 
 .mediaHeaderSubtext {
   font-size: 0.78rem;
   color: var(--color-text-secondary, #6b7280);
   font-weight: 500;
+  word-break: break-word;
+  overflow-wrap: anywhere;
 }
 
 .mediaHeaderControlsSection {

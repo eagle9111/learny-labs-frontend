@@ -147,7 +147,7 @@ class ClassroomService {
   // =========================================================================
 
   public async sendUserText(text: string): Promise<void> {
-    const trimmed = text.trim();
+    const trimmed = text.trim().slice(0, 2000);
     if (!this.activeSessionId || !trimmed || this.isDestroyed) return;
 
     // 1. Atomic request sequence increment and abort of prior stream

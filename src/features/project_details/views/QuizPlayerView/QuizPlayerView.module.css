@@ -162,13 +162,21 @@
 .mainStage {
   flex: 1;
   overflow-y: auto;
-  padding: 3rem 1.5rem;
+  padding: 2.5rem 1.5rem;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
   box-sizing: border-box;
   background-color: var(--color-surface-base, #fcfcfc);
+}
+
+.mainStagePlayer {
+  flex: 1;
+}
+
+.mainStageResults {
+  flex: 1;
 }
 
 .stateContainer {
@@ -256,87 +264,6 @@
   }
 }
 
-.allAnsweredBanner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.9rem 1.25rem;
-  background: linear-gradient(135deg, #ecfdf5 0%, #ffffff 100%);
-  border: 1.5px solid #a7f3d0;
-  border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.08);
-  animation: bannerSlideDown 0.3s ease-out forwards;
-}
-
-@keyframes bannerSlideDown {
-  0% {
-    opacity: 0;
-    transform: translateY(-8px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.allAnsweredBannerLeft {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  min-width: 0;
-}
-
-.allAnsweredIcon {
-  color: #059669;
-  flex-shrink: 0;
-}
-
-.allAnsweredTextGroup {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-}
-
-.allAnsweredHeading {
-  font-size: 0.88rem;
-  font-weight: 700;
-  color: #065f46;
-}
-
-.allAnsweredSubheading {
-  font-size: 0.78rem;
-  color: #047857;
-}
-
-.bannerSubmitBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.55rem 1.15rem;
-  border-radius: 8px;
-  background: #059669;
-  border: 1px solid #047857;
-  color: #ffffff;
-  font-size: 0.82rem;
-  font-weight: 700;
-  cursor: pointer;
-  white-space: nowrap;
-  flex-shrink: 0;
-  transition: all 0.18s ease;
-  box-shadow: 0 2px 6px rgba(5, 150, 105, 0.25);
-}
-
-.bannerSubmitBtn:hover:not(:disabled) {
-  background: #047857;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(5, 150, 105, 0.35);
-}
-
-.bannerSubmitBtn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
 
 .questionMetaRow {
   display: flex;
@@ -437,21 +364,7 @@
 .optionCardSelected {
   background: #f0fdf4;
   border-color: #10b981;
-  box-shadow: 0 0 0 1px #10b981, 0 4px 12px rgba(16, 185, 129, 0.1);
-  transform: scale(1.008);
-  animation: optionSelectPop 0.22s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-}
-
-@keyframes optionSelectPop {
-  0% {
-    transform: scale(0.995);
-  }
-  50% {
-    transform: scale(1.015);
-  }
-  100% {
-    transform: scale(1.008);
-  }
+  box-shadow: 0 0 0 1px #10b981, 0 2px 8px rgba(16, 185, 129, 0.12);
 }
 
 .keycap {
@@ -528,6 +441,7 @@
   border-top: 1px solid var(--color-border-strong, #e5e7eb);
   background: var(--color-surface-elevated, #ffffff);
   padding: 0.85rem 1.75rem;
+  flex-shrink: 0;
 }
 
 .dockInner {
@@ -545,38 +459,65 @@
   gap: 0.6rem;
 }
 
-.resetAllBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.45rem 0.75rem;
-  border-radius: 8px;
-  background: transparent;
-  border: 1px solid var(--color-border-subtle, #e5e7eb);
-  color: var(--color-text-secondary, #6b7280);
-  font-size: 0.76rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-
-.resetAllBtn:hover {
-  background: #fee2e2;
-  border-color: #fca5a5;
-  color: #b91c1c;
-}
-
 .dockCenter {
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.dockAnsweredCount {
+.dockAnsweredCount,
+.dockFastTravelTriggerBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
   font-size: 0.8rem;
   font-weight: 600;
   color: var(--color-text-secondary, #6b7280);
+  background: #f8fafc;
+  border: 1px solid var(--color-border-subtle, #e2e8f0);
+  padding: 0.35rem 0.85rem;
+  border-radius: 9999px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
 }
+
+.dockFastTravelTriggerBtn:hover {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: var(--color-text-primary, #111827);
+  transform: translateY(-1px);
+}
+
+.fastTravelCompassIcon {
+  color: var(--color-text-secondary, #64748b);
+}
+
+.dockAnsweredComplete {
+  color: var(--color-text-primary, #0f172a);
+  background: var(--color-surface-subtle, #f1f5f9);
+  padding: 0.35rem 0.85rem;
+  border-radius: 9999px;
+  border: 1px solid var(--color-border-subtle, #e2e8f0);
+}
+
+.dockAnsweredComplete:hover {
+  background: #e2e8f0;
+  border-color: #cbd5e1;
+}
+
+.dockCompleteCheck {
+  color: var(--color-success, #10b981);
+}
+
+.answeredCountDesktop {
+  display: inline;
+}
+
+.answeredCountMobile {
+  display: none;
+}
+
 
 .dockRight {
   display: flex;
@@ -584,19 +525,215 @@
   gap: 0.75rem;
 }
 
-.navBtn {
+.btnLabelDesktop {
+  display: inline;
+}
+
+.confirmResetDangerBtn {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  padding: 0.55rem 1.05rem;
+  gap: 0.45rem;
+  padding: 0.55rem 1.15rem;
   border-radius: 8px;
-  background: transparent;
-  border: 1px solid var(--color-border-subtle, #e5e7eb);
-  color: var(--color-text-primary, #111827);
-  font-size: 0.84rem;
+  background: #dc2626;
+  border: 1px solid #dc2626;
+  color: #ffffff;
+  font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.15s ease;
+}
+
+.confirmResetDangerBtn:hover {
+  background: #b91c1c;
+  border-color: #b91c1c;
+}
+
+.sheetHandle {
+  display: none;
+}
+
+.fastTravelModalBox {
+  background: var(--color-surface-elevated, #ffffff);
+  border-radius: 16px;
+  padding: 1.5rem;
+  width: 92%;
+  max-width: 520px;
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  border: 1px solid var(--color-border-subtle, #e5e7eb);
+  box-sizing: border-box;
+}
+
+.fastTravelTitleGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.fastTravelHeadingRow {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.fastTravelHeaderIcon {
+  color: var(--color-brand-primary, #0f172a);
+}
+
+.fastTravelSubtitle {
+  font-size: 0.8rem;
+  color: var(--color-text-secondary, #64748b);
+  margin: 0;
+}
+
+.fastTravelControlsRow {
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.fastTravelGridContainer {
+  flex: 1;
+  min-height: 120px;
+  max-height: 320px;
+  overflow-y: auto;
+  padding: 0.35rem;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid #f1f5f9;
+}
+
+.fastTravelGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(42px, 1fr));
+  gap: 0.5rem;
+  padding: 0.25rem;
+}
+
+.fastTravelChip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  position: relative;
+  padding: 0;
+}
+
+.fastTravelChip:hover {
+  transform: scale(1.06);
+}
+
+.chipSolved {
+  background: #f0fdf4;
+  border: 1.5px solid #86efac;
+  color: #166534;
+}
+
+.chipSolved:hover {
+  background: #dcfce7;
+  border-color: #4ade80;
+}
+
+.chipUnsolved {
+  background: #ffffff;
+  border: 1.5px solid #e2e8f0;
+  color: #334155;
+}
+
+.chipUnsolved:hover {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+}
+
+.chipCurrent {
+  box-shadow: 0 0 0 2px var(--color-brand-primary, #0f172a);
+  border-color: var(--color-brand-primary, #0f172a) !important;
+  font-weight: 700;
+}
+
+.chipNumber {
+  line-height: 1;
+}
+
+.chipCheckIcon {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  color: #16a34a;
+}
+
+.fastTravelLegendRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  font-size: 0.74rem;
+  color: var(--color-text-secondary, #6b7280);
+  padding-top: 0.25rem;
+  border-top: 1px solid #f1f5f9;
+}
+
+.legendItem {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.legendDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.legendDotCurrent {
+  background: #ffffff;
+  border: 2px solid var(--color-brand-primary, #0f172a);
+}
+
+.legendDotSolved {
+  background: #f0fdf4;
+  border: 1.5px solid #86efac;
+}
+
+.legendDotUnsolved {
+  background: #ffffff;
+  border: 1.5px solid #e2e8f0;
+}
+
+.navBtn,
+.resetAllBtn,
+.nextBtn,
+.submitBtn {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  border-radius: 9px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  white-space: nowrap;
+  line-height: 1;
+  transition: all 0.15s ease;
+}
+
+.navBtn {
+  gap: 0.35rem;
+  padding: 0 1.05rem;
+  background: transparent;
+  border: 1px solid var(--color-border-subtle, #e5e7eb);
+  color: var(--color-text-primary, #111827);
+  cursor: pointer;
 }
 
 .navBtn:hover:not(:disabled) {
@@ -609,19 +746,28 @@
   cursor: not-allowed;
 }
 
+.resetAllBtn {
+  gap: 0.35rem;
+  padding: 0 0.85rem;
+  background: transparent;
+  border: 1px solid var(--color-border-subtle, #e5e7eb);
+  color: var(--color-text-secondary, #6b7280);
+  cursor: pointer;
+}
+
+.resetAllBtn:hover {
+  background: #fee2e2;
+  border-color: #fca5a5;
+  color: #b91c1c;
+}
+
 .nextBtn {
-  display: inline-flex;
-  align-items: center;
   gap: 0.45rem;
-  padding: 0.55rem 1.25rem;
-  border-radius: 8px;
+  padding: 0 1.25rem;
   background: var(--color-brand-primary, #111827);
   border: 1px solid var(--color-brand-primary, #111827);
   color: #ffffff;
-  font-size: 0.84rem;
-  font-weight: 600;
   cursor: pointer;
-  transition: all 0.15s ease;
 }
 
 .nextBtn:hover:not(:disabled) {
@@ -629,18 +775,12 @@
 }
 
 .submitBtn {
-  display: inline-flex;
-  align-items: center;
   gap: 0.45rem;
-  padding: 0.55rem 1.35rem;
-  border-radius: 8px;
+  padding: 0 1.35rem;
   background: var(--color-brand-primary, #111827);
   border: 1px solid var(--color-brand-primary, #111827);
   color: #ffffff;
-  font-size: 0.84rem;
-  font-weight: 600;
   cursor: pointer;
-  transition: all 0.15s ease;
 }
 
 .submitBtn:hover:not(:disabled) {
@@ -679,111 +819,93 @@
 .resultsHeroCard {
   background: var(--color-surface-elevated, #ffffff);
   border: 1px solid var(--color-border-strong, #e5e7eb);
-  border-radius: 16px;
-  padding: 1.75rem 2rem;
+  border-radius: 14px;
+  padding: 1.5rem 1.75rem;
   display: flex;
   flex-direction: column;
-  gap: 1.35rem;
+  gap: 1.25rem;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+}
+
+:global([data-theme='dark']) .resultsHeroCard {
+  background: #1e293b;
+  border-color: rgba(255, 255, 255, 0.08);
 }
 
 .resultsHeroHeaderRow {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
+  gap: 1rem;
 }
 
-.heroBadgeRow {
+.resultsHeroMeta {
   display: flex;
-  align-items: center;
-  gap: 0.5rem;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+  flex: 1;
 }
 
-.heroStatusPill {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.2rem 0.55rem;
-  border-radius: 6px;
-  font-size: 0.7rem;
+.resultsEyebrow {
+  font-size: 0.72rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
-  background: var(--color-brand-primary, #111827);
-  color: #ffffff;
+  letter-spacing: 0.05em;
+  color: var(--color-text-secondary, #6b7280);
 }
 
-.heroDifficultyPill {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.2rem 0.55rem;
-  border-radius: 6px;
-  font-size: 0.7rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  background: var(--color-brand-secondary, #f3f4f6);
-  border: 1px solid var(--color-border-strong, #e5e7eb);
-  color: var(--color-text-secondary, #4b5563);
+:global([data-theme='dark']) .resultsEyebrow {
+  color: #94a3b8;
 }
 
-.heroPctBadge {
-  font-size: 0.78rem;
+.resultsTitle {
+  font-size: 1.25rem;
   font-weight: 700;
   color: var(--color-text-primary, #111827);
-  background: var(--color-brand-secondary, #f3f4f6);
-  border: 1px solid var(--color-border-strong, #e5e7eb);
-  padding: 0.2rem 0.65rem;
-  border-radius: 9999px;
+  letter-spacing: -0.02em;
+  margin: 0;
+  line-height: 1.3;
 }
 
-.resultsScoreRow {
-  display: flex;
-  align-items: center;
-  gap: 1.25rem;
+:global([data-theme='dark']) .resultsTitle {
+  color: #f8fafc;
 }
 
-.resultsIconCircle {
-  width: 52px;
-  height: 52px;
-  border-radius: 12px;
-  background: var(--color-brand-primary, #111827);
-  color: #ffffff;
+.resultsScoreDisplay {
   display: flex;
-  align-items: center;
-  justify-content: center;
+  align-items: baseline;
+  gap: 0.25rem;
   flex-shrink: 0;
 }
 
-.heroScoreGroup {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-}
-
 .heroScoreValue {
-  font-size: 2.25rem;
+  font-size: 1.85rem;
   font-weight: 800;
   color: var(--color-text-primary, #111827);
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
   margin: 0;
   line-height: 1;
 }
 
+:global([data-theme='dark']) .heroScoreValue {
+  color: #f8fafc;
+}
+
 .heroScoreDenom {
-  font-size: 1.4rem;
+  font-size: 1.15rem;
   font-weight: 600;
   color: var(--color-text-secondary, #9ca3af);
 }
 
-.heroScoreLabel {
-  font-size: 0.86rem;
-  font-weight: 600;
-  color: var(--color-text-secondary, #6b7280);
+:global([data-theme='dark']) .heroScoreDenom {
+  color: #64748b;
 }
 
 /* 3-Column Metrics Grid */
 .heroStatsGrid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.75rem;
 }
 
@@ -857,19 +979,19 @@
 .filterPillGroup {
   display: flex;
   align-items: center;
-  gap: 0.3rem;
-  background: var(--color-surface-elevated, #ffffff);
-  border: 1px solid var(--color-border-strong, #e5e7eb);
-  padding: 0.2rem;
-  border-radius: 8px;
+  gap: 0.25rem;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  padding: 0.25rem;
+  border-radius: 9px;
 }
 
 .filterBtn {
-  padding: 0.35rem 0.75rem;
-  border-radius: 6px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--color-text-secondary, #64748b);
+  padding: 0.35rem 0.85rem;
+  border-radius: 7px;
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: #64748b;
   cursor: pointer;
   transition: all 0.15s ease;
   background: transparent;
@@ -877,12 +999,14 @@
 }
 
 .filterBtn:hover {
-  color: var(--color-text-primary, #111827);
+  color: #0f172a;
 }
 
 .filterBtnActive {
-  background: var(--color-brand-primary, #111827);
-  color: #ffffff;
+  background: #ffffff;
+  color: #0f172a;
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
 }
 
 .reviewList {
@@ -1197,4 +1321,486 @@
 
 .confirmExitButton:hover {
   background: #b91c1c;
+}
+
+.modalHeaderRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.modalCloseIconBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: transparent;
+  border: none;
+  color: var(--color-text-secondary, #6b7280);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.modalCloseIconBtn:hover {
+  background: #f3f4f6;
+  color: #111827;
+}
+
+:global([data-theme='dark']) .modalCloseIconBtn:hover {
+  background: #334155;
+  color: #f8fafc;
+}
+
+.confirmSubmitButton {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.55rem 0.85rem;
+  border-radius: 7px;
+  background: var(--color-brand-primary, #111827);
+  border: 1px solid var(--color-brand-primary, #111827);
+  color: #ffffff;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.confirmSubmitButton:hover:not(:disabled) {
+  background: #059669;
+  border-color: #059669;
+}
+
+.confirmSubmitButton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ================= RESPONSIVE DESIGN (MOBILE & TABLET) ================= */
+@media (max-width: 640px) {
+  .topAppBar {
+    padding: 0.65rem 1rem;
+    gap: 0.75rem;
+  }
+
+  .quizTitle {
+    font-size: 0.84rem;
+    max-width: 150px;
+  }
+
+  .appBarCenter {
+    max-width: 120px;
+  }
+
+  .mainStage {
+    padding: 1.15rem 0.85rem 5.5rem 0.85rem;
+  }
+
+  .questionCanvas {
+    gap: 0.85rem;
+  }
+
+  .questionCard {
+    padding: 1.15rem 1rem;
+  }
+
+  .questionText {
+    font-size: 0.95rem;
+  }
+
+  .optionCard {
+    padding: 0.75rem 0.85rem;
+    gap: 0.65rem;
+  }
+
+  /* Results Card Responsive */
+  .resultsCanvas {
+    gap: 1rem;
+  }
+
+  .resultsHeroCard {
+    padding: 1.1rem 0.95rem;
+    gap: 0.85rem;
+    border-radius: 12px;
+  }
+
+  .resultsHeroHeaderRow {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .resultsTitle {
+    font-size: 1.02rem;
+  }
+
+  .heroScoreValue {
+    font-size: 1.45rem;
+  }
+
+  .heroScoreDenom {
+    font-size: 0.95rem;
+  }
+
+  .heroStatsGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.4rem;
+  }
+
+  .heroStatBox {
+    padding: 0.6rem 0.35rem;
+    border-radius: 8px;
+    align-items: center;
+    text-align: center;
+  }
+
+  .heroStatLabel {
+    font-size: 0.62rem;
+    letter-spacing: 0.02em;
+  }
+
+  .heroStatValue {
+    font-size: 1.05rem;
+  }
+
+  .statSubTotal {
+    font-size: 0.7rem;
+  }
+
+  .reviewFilterRow {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.65rem;
+  }
+
+  .filterPillGroup {
+    width: 100%;
+    display: flex;
+    gap: 0.35rem;
+  }
+
+  .filterBtn {
+    flex: 1;
+    padding: 0.4rem 0.4rem;
+    font-size: 0.74rem;
+    text-align: center;
+    justify-content: center;
+  }
+
+  .reviewItem {
+    padding: 1rem 0.9rem;
+    border-radius: 12px;
+    gap: 0.75rem;
+  }
+
+  .reviewOptionCard {
+    padding: 0.65rem 0.75rem;
+    font-size: 0.82rem;
+  }
+
+  /* =========================================================================
+     MOBILE PRACTICE STUDIO: FIXED VIEWPORT - ONLY ANSWERS SCROLLABLE
+     ========================================================================= */
+  .fullscreenOverlay {
+    height: 100dvh;
+    max-height: 100dvh;
+    overflow: hidden;
+  }
+
+  .studioLayout {
+    height: 100dvh;
+    max-height: 100dvh;
+    overflow: hidden;
+  }
+
+  .topAppBar {
+    padding: 0.45rem 0.85rem;
+    gap: 0.5rem;
+    flex-shrink: 0;
+  }
+
+  .quizTitle {
+    font-size: 0.82rem;
+    max-width: 130px;
+  }
+
+  .appBarCenter {
+    max-width: 130px;
+    gap: 0.15rem;
+  }
+
+  .progressCounterText {
+    font-size: 0.68rem;
+  }
+
+  /* MAIN STAGE PLAYER: NO FULL PAGE SCROLL */
+  .mainStagePlayer {
+    flex: 1 1 0;
+    min-height: 0;
+    height: auto;
+    overflow: hidden;
+    padding: 0.65rem 0.85rem 0.4rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    box-sizing: border-box;
+  }
+
+  .mainStageResults {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1rem 0.85rem 3rem;
+  }
+
+  .questionCanvas {
+    flex: 1 1 0;
+    min-height: 0;
+    height: auto;
+    max-height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    width: 100%;
+    margin: 0;
+    padding: 2px;
+    box-sizing: border-box;
+  }
+
+  .questionMetaRow {
+    flex-shrink: 0;
+    font-size: 0.72rem;
+    margin-bottom: 0;
+  }
+
+  .questionCard {
+    flex-shrink: 0;
+    padding: 0.95rem 1.05rem;
+    border-radius: 12px;
+    border: 1.5px solid var(--color-border-strong, #e5e7eb);
+    background: var(--color-surface-elevated, #ffffff);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    box-sizing: border-box;
+    /* Clean natural card with all 4 borders visible - no inner scroll clipping */
+  }
+
+  .questionText {
+    font-size: 0.96rem;
+    line-height: 1.42;
+  }
+
+  /* ONLY ANSWERS ARE SCROLLABLE ON MOBILE WITH AMPLE PADDING TO PREVENT CLIPPING */
+  .optionsList {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    padding: 4px 6px 1rem 6px;
+    box-sizing: border-box;
+  }
+
+  .optionCard {
+    flex-shrink: 0;
+    padding: 0.85rem 1rem;
+    border-radius: 12px;
+    gap: 0.75rem;
+    min-height: 56px;
+    border: 1.5px solid var(--color-border-strong, #e5e7eb);
+    background: var(--color-surface-elevated, #ffffff);
+    box-sizing: border-box;
+    width: 100%;
+  }
+
+  .keycap {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+  }
+
+  .optionText {
+    font-size: 0.88rem;
+    line-height: 1.38;
+  }
+
+  .radioIndicator {
+    width: 18px;
+    height: 18px;
+  }
+
+  /* Bottom Dock Mobile: sleek single row with icon-only buttons */
+  .bottomDock {
+    flex-shrink: 0;
+    padding: 0.45rem 0.75rem calc(0.45rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .dockInner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    flex-direction: row;
+    gap: 0.35rem;
+  }
+
+  .btnLabelDesktop {
+    display: none; /* Previous, Reset, Next become pure logos */
+  }
+
+  .answeredCountDesktop {
+    display: none;
+  }
+
+  .answeredCountMobile {
+    display: inline;
+  }
+
+  .navBtn,
+  .resetAllBtn,
+  .nextBtn {
+    width: 40px;
+    min-width: 40px;
+    height: 40px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9px;
+    flex-shrink: 0;
+  }
+
+  .dockFastTravelTriggerBtn {
+    padding: 0.35rem 0.55rem;
+    font-size: 0.74rem;
+    gap: 0.3rem;
+  }
+
+  .submitBtn {
+    height: 40px;
+    border-radius: 9px;
+    padding: 0 0.85rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    flex-shrink: 0;
+  }
+
+  .dockLeft {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    flex-shrink: 0;
+  }
+
+  .dockCenter {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .dockRight {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    justify-content: flex-end;
+    flex-shrink: 0;
+  }
+
+  .dockAnsweredCount {
+    font-size: 0.74rem;
+    padding: 0.25rem 0.55rem;
+    border-radius: 9999px;
+    white-space: nowrap;
+  }
+
+  .dockResultsInner {
+    padding: 0;
+    gap: 0.5rem;
+    width: 100%;
+  }
+
+  .retakeBtn,
+  .doneBtn {
+    flex: 1;
+    justify-content: center;
+    padding: 0.6rem 0.75rem;
+    font-size: 0.82rem;
+    height: 40px;
+    border-radius: 9px;
+  }
+
+  .sheetOverlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .sheetHandle {
+    display: block;
+    width: 38px;
+    height: 4px;
+    border-radius: 9999px;
+    background: #cbd5e1;
+    margin: 0 auto 0.4rem auto;
+    flex-shrink: 0;
+  }
+
+  .fastTravelModalBox {
+    width: 100%;
+    max-width: 100%;
+    border-top-left-radius: 20px;
+    border-top-right-radius: 20px;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    border-bottom: none;
+    border-left: none;
+    border-right: none;
+    border-top: 1px solid var(--color-border-subtle, #e5e7eb);
+    padding: 0.65rem 1.15rem calc(1.15rem + env(safe-area-inset-bottom, 0px));
+    max-height: 80dvh;
+    gap: 0.85rem;
+    box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.12);
+    animation: sheetSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  @keyframes sheetSlideUp {
+    0% {
+      transform: translateY(100%);
+      opacity: 0.8;
+    }
+    100% {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  }
+
+  .fastTravelControlsRow {
+    width: 100%;
+  }
+
+  .fastTravelGrid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.45rem;
+  }
+
+  .fastTravelChip {
+    font-size: 0.82rem;
+    height: 44px;
+    aspect-ratio: auto;
+  }
 }

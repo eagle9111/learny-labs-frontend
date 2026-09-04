@@ -42,6 +42,7 @@ export const StudentLoginForm: React.FC<StudentLoginFormProps> = ({ onSuccess })
           onChange={(e) => setEmail(e.target.value)}
           className={styles.input}
           placeholder="name@example.com"
+          maxLength={255}
           required
           autoFocus
         />
@@ -56,6 +57,7 @@ export const StudentLoginForm: React.FC<StudentLoginFormProps> = ({ onSuccess })
             onChange={(e) => setPassword(e.target.value)}
             className={`${styles.input} ${styles.passwordInput}`}
             placeholder="••••••••"
+            maxLength={128}
             required
           />
           <button

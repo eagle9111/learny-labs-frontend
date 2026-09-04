@@ -102,7 +102,7 @@ export const NodeModal: React.FC<NodeModalProps> = ({ item, onClose }) => {
             <div className={styles.explanationTextModal}>
               <ReactMarkdown
                 remarkPlugins={[remarkGfm, remarkMath]}
-                rehypePlugins={[rehypeKatex]}
+                rehypePlugins={[[rehypeKatex, { throwOnError: false, strict: false, trust: true }]]}
                 components={{
                   table: ({node, ...props}) => <div className={styles.tableWrapper}><table className={styles.markdownTable} {...props} /></div>
                 }}

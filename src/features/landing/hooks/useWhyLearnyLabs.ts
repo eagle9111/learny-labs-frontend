@@ -17,10 +17,11 @@ export interface LanguageVoiceOption {
 
 export interface SubFeatureItem {
   id: string;
-  eyebrow: string;
+  eyebrow?: string;
   name: string;
   shortDescription: string;
   icon: 'mic' | 'brain' | 'download' | 'sparkles';
+  imageSrc: string;
 }
 
 export const DEFAULT_LANGUAGE_OPTIONS: Record<LanguageId, LanguageVoiceOption> = {
@@ -71,29 +72,37 @@ export const SUB_FEATURES: SubFeatureItem[] = [
     id: 'live-sessions',
     eyebrow: 'Live Tutoring',
     name: '1-Hour Live Sessions.',
-    shortDescription: 'Continuous real-time voice and blackboard tutoring for up to 60 minutes with persistent memory.',
+    shortDescription:
+      'Have real, back-and-forth study sessions for up to an hour. Your tutor talks with you, draws on a live board, and remembers everything you worked on.',
     icon: 'mic',
+    imageSrc: '/images/feat_live_session.jpg',
   },
   {
     id: 'diagnosis',
     eyebrow: 'Diagnostics',
     name: 'Weakness & Gap Diagnosis.',
-    shortDescription: 'AI pinpoints hesitation patterns across topics and dynamically adapts to turn concept gaps into mastery.',
+    shortDescription:
+      'Spots exactly where you get stuck or confused, then explains things from a fresh angle until it finally clicks — with zero judgment.',
     icon: 'brain',
+    imageSrc: '/images/feat_diagnosis.jpg',
   },
   {
     id: 'exports',
     eyebrow: 'Memory & Sync',
     name: 'Full Auto-Save & Exports.',
-    shortDescription: 'Every math derivation, transcript, and generated quiz is automatically saved and exportable.',
+    shortDescription:
+      'Never lose a breakthrough. All your board notes, step-by-step solutions, and practice quizzes are saved automatically to review or export anytime.',
     icon: 'download',
+    imageSrc: '/images/feat_auto_save.jpg',
   },
   {
     id: 'unbounded',
     eyebrow: 'Unbounded',
     name: 'Learn Any Subject.',
-    shortDescription: 'From advanced code and STEM to chess, humanities, and music — simply upload your custom syllabus.',
+    shortDescription:
+      'Whether it’s calculus, coding, history, or chess — just upload your slides, notes, or textbook, and your tutor is ready to teach your exact class.',
     icon: 'sparkles',
+    imageSrc: '/images/Learn Any Subject..jpeg',
   },
 ];
 

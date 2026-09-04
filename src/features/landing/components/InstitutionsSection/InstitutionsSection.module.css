@@ -36,21 +36,23 @@
 
 .title {
   font-family: var(--font-fraunces), var(--font-family-serif), Georgia, serif;
-  font-size: clamp(2.4rem, 4.5vw, 3.35rem);
+  font-size: clamp(2rem, 4.2vw, 3.35rem);
   font-weight: 700;
   letter-spacing: -0.035em;
   line-height: 1.12;
   color: #1d1d1f;
   margin: 0;
+  text-wrap: balance;
 }
 
 .subtitle {
   font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
-  font-size: 1.12rem;
+  font-size: clamp(0.95rem, 1.8vw, 1.12rem);
   color: #6e6e73;
   line-height: 1.55;
   margin: 0;
   max-width: 580px;
+  text-wrap: pretty;
 }
 
 .ctaRow {
@@ -383,11 +385,11 @@
   }
 
   .title {
-    font-size: 2.15rem;
+    font-size: clamp(1.65rem, 6.5vw, 2.15rem);
   }
 
   .subtitle {
-    font-size: 1rem;
+    font-size: clamp(0.88rem, 3.5vw, 1rem);
   }
 
   .registerBtn {

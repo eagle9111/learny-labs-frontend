@@ -3,7 +3,9 @@ import { authService } from '../services/auth.service';
 import axios from 'axios';
 import { extractErrorMessage } from '@/core/utils/errorUtils';
 
-export const useOrgLogin = (onSuccess: () => void) => {
+import { LoginResponse } from '../interfaces/auth.interface';
+
+export const useOrgLogin = (onSuccess: (data?: LoginResponse) => void) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -23,8 +25,8 @@ export const useOrgLogin = (onSuccess: () => void) => {
     setLoading(true);
 
     try {
-      await authService.loginWithJWT({ email, password });
-      onSuccess();
+      const res = await authService.loginWithJWT({ email, password });
+      onSuccess(res);
     } catch (err: unknown) {
       const detailMsg = extractErrorMessage(err, 'Invalid email or password');
       let status = 0;

@@ -22,6 +22,7 @@ import {
   submitQuizAnswers,
   deleteProjectQuiz,
   retryProjectQuiz,
+  continueProjectQuiz,
   fetchHardcoreQuizPool,
   submitHardcoreQuiz,
 } from '@/core/services/quiz.service';
@@ -121,6 +122,9 @@ export const projectDetailsApiService = {
   },
   retryProjectQuiz: async (projectId: string, quizId: string): Promise<QuizSummary> => {
     return await retryProjectQuiz(projectId, quizId);
+  },
+  continueProjectQuiz: async (projectId: string, quizId: string): Promise<QuizSummary> => {
+    return await continueProjectQuiz(projectId, quizId);
   },
   fetchHardcoreQuizPool: async (projectId: string, payload?: HardcoreQuizLaunchPayload): Promise<HardcoreQuizSessionResponse> => {
     return await fetchHardcoreQuizPool(projectId, payload);

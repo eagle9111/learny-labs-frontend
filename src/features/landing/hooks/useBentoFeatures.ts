@@ -6,6 +6,7 @@ export interface BentoCardFeature {
   detailedDescription: string;
   imageSrc?: string;
   accentColor: string;
+  tag: string;
 }
 
 export const BENTO_CARD_FEATURES: BentoCardFeature[] = [
@@ -13,30 +14,33 @@ export const BENTO_CARD_FEATURES: BentoCardFeature[] = [
     id: 'adaptive',
     type: 'image',
     title: 'Adaptive Learning',
-    caption: 'Personalized curriculum for your comprehension gaps',
+    caption: 'Personalized guidance for your tricky topics',
     detailedDescription:
-      'Pinpoints your learning bottlenecks in real time, adapting Socratic hints for faster conceptual mastery.',
+      'Spots where you get stuck in real time, offering helpful hints to guide you to the answer without giving it away.',
     imageSrc: '/images/adaptive.jpeg',
     accentColor: '#10b981',
+    tag: 'Adaptive AI',
   },
   {
     id: 'recording',
     type: 'record',
     title: 'Screen & Audio Recording',
-    caption: 'Live blackboard derivations and voice replays',
+    caption: 'Live board walkthroughs and voice replays',
     detailedDescription:
-      'Records every live chalkboard step, spoken explanation, and derivation with instant searchable transcripts.',
+      'Captures every spoken explanation and chalkboard step so you can replay and search any moment of your session.',
     accentColor: '#3b82f6',
+    tag: 'Live Capture',
   },
   {
     id: 'quizzes',
     type: 'image',
     title: 'Smart MCQ Quizzes',
-    caption: 'AI-generated active recall practice tests',
+    caption: 'Instant practice quizzes to test your recall',
     detailedDescription:
-      'Generates tailored active-recall quizzes from your study sessions with instant diagnostic scoring.',
+      'Creates quick practice quizzes straight from what you just learned, making sure key concepts stick before exam day.',
     imageSrc: '/images/mcq.jpeg',
     accentColor: '#8b5cf6',
+    tag: 'Active Recall',
   },
 ];
 

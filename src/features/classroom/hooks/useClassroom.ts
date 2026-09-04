@@ -209,6 +209,10 @@ export const useClassroom = (sessionId: string) => {
     }
   });
 
+  useEffect(() => {
+    audioRecorderService.setMuted(isMuted);
+  }, [isMuted]);
+
   const toggleMute = () => {
     setIsMuted((prev) => micMuteToolService.execute(prev));
   };
@@ -248,6 +252,7 @@ export const useClassroom = (sessionId: string) => {
 
     aiStateRef.current = AIState.THINKING;
     setAiState(AIState.THINKING);
+    setPipelineStepLabel('Learny Labs Tutor is thinking...');
 
     const userMsg: TranscriptMessage = {
       id: `user-${Date.now()}`,
@@ -267,6 +272,18 @@ export const useClassroom = (sessionId: string) => {
   // This ref is read by useClassroomLiveSession when final text is recorded
   const sendUserMessageRef = useRef(sendUserMessage);
   sendUserMessageRef.current = sendUserMessage;
+
+  const viewSessionReport = useCallback(() => {
+    classroomApiService.completeSession(sessionId).catch(console.error);
+    audioRecorderService.stop();
+    audioPlayerService.cleanup();
+    classroomService.cleanup();
+    if (projectId) {
+      router.push(`/sessions/${projectId}/reports?session_id=${sessionId}`);
+    } else {
+      router.push('/');
+    }
+  }, [projectId, router, sessionId]);
 
   const handleExitTokenLimit = useCallback(() => {
     audioRecorderService.stop();
@@ -324,6 +341,7 @@ export const useClassroom = (sessionId: string) => {
       addDocument,
       removeDocument,
       endSession,
+      viewSessionReport,
       handleExitTokenLimit,
       interruptAi,
       setAiState,

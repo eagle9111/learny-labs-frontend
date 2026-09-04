@@ -1,5 +1,5 @@
 import React, { useRef, useState, ChangeEvent, DragEvent } from 'react';
-import { UploadCloud, RefreshCw, Trash2, AlertCircle } from 'lucide-react';
+import { UploadCloud, X, AlertCircle } from 'lucide-react';
 import styles from './ImageUploader.module.css';
 
 interface ImageUploaderProps {
@@ -85,93 +85,66 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
   };
 
   return (
-    <div
-      className={`${styles.uploaderContainer} ${isDragging ? styles.dragging : ''}`}
-      onDragOver={handleDragOver}
-      onDragLeave={handleDragLeave}
-      onDrop={handleDrop}
-    >
-      <div className={styles.rowLayout}>
-        {/* 1:1 Aspect Ratio Square Dropzone / Avatar */}
+    <div className={styles.container}>
+      {preview ? (
+        /* Minimalist Compact Preview */
+        <div className={styles.previewCard}>
+          <div
+            className={styles.previewAvatarFrame}
+            onClick={() => fileInputRef.current?.click()}
+            title="Click to replace logo"
+            role="button"
+            tabIndex={0}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={preview} alt="Organization Logo" className={styles.previewImg} />
+          </div>
+
+          <div className={styles.previewMeta}>
+            <span className={styles.fileName} title={fileName || 'Institution Logo'}>
+              {fileName || 'Institution Logo'}
+            </span>
+          </div>
+
+          <button
+            type="button"
+            className={styles.removeBtn}
+            onClick={handleRemove}
+            aria-label="Remove logo"
+            title="Remove logo"
+          >
+            <X size={14} />
+          </button>
+        </div>
+      ) : (
+        /* Minimal Compact Dotted Dropzone */
         <div
-          className={`${styles.squareDropzone} ${preview ? styles.hasPreview : ''}`}
+          className={`${styles.dropzone} ${isDragging ? styles.dragging : ''}`}
+          onDragOver={handleDragOver}
+          onDragLeave={handleDragLeave}
+          onDrop={handleDrop}
           onClick={() => fileInputRef.current?.click()}
           role="button"
           tabIndex={0}
-          title={preview ? 'Click to change logo' : 'Click or drop logo here'}
         >
-          {preview ? (
-            <div className={styles.previewWrapper}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={preview} alt="Organization Logo" className={styles.previewImage} />
-              <div className={styles.previewOverlay}>
-                <RefreshCw size={15} className={styles.overlayIcon} />
-              </div>
-            </div>
-          ) : (
-            <div className={styles.emptySquare}>
-              <UploadCloud size={22} className={styles.uploadIcon} />
-              <span className={styles.squareRatioBadge}>1:1</span>
-            </div>
-          )}
+          <UploadCloud size={16} strokeWidth={2} className={styles.uploadIcon} />
+          <span className={styles.dropzoneText}>
+            <span className={styles.actionHighlight}>Upload logo</span> (PNG, JPG, max 5MB)
+          </span>
         </div>
-
-        {/* Information & Action Buttons */}
-        <div className={styles.detailsColumn}>
-          <div className={styles.detailsHeader}>
-            <span className={styles.detailsTitle} title={fileName || 'Institution Logo'}>
-              {preview ? (fileName || 'Organization Logo') : 'Upload Institution Logo'}
-            </span>
-            <span className={styles.detailsSubtitle}>
-              PNG, JPG, SVG, WebP &bull; Max 5MB
-            </span>
-          </div>
-
-          <div className={styles.actionButtonsRow}>
-            <button
-              type="button"
-              className={styles.chooseFileBtn}
-              onClick={() => fileInputRef.current?.click()}
-            >
-              {preview ? (
-                <>
-                  <RefreshCw size={12} />
-                  <span>Change</span>
-                </>
-              ) : (
-                <>
-                  <UploadCloud size={12} />
-                  <span>Choose Image</span>
-                </>
-              )}
-            </button>
-
-            {preview && (
-              <button
-                type="button"
-                className={styles.removeBtn}
-                onClick={handleRemove}
-                title="Remove selected logo"
-              >
-                <Trash2 size={12} />
-                <span>Remove</span>
-              </button>
-            )}
-          </div>
-        </div>
-      </div>
+      )}
 
       <input
         type="file"
         accept="image/png,image/jpeg,image/svg+xml,image/webp"
-        className={styles.fileInput}
+        className={styles.hiddenInput}
         ref={fileInputRef}
         onChange={onFileChange}
       />
 
       {error && (
-        <div className={styles.errorBanner}>
-          <AlertCircle size={13} />
+        <div className={styles.errorAlert}>
+          <AlertCircle size={14} className={styles.errorIcon} />
           <span>{error}</span>
         </div>
       )}

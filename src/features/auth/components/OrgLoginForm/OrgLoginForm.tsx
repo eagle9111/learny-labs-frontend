@@ -45,6 +45,7 @@ export const OrgLoginForm: React.FC<OrgLoginFormProps> = ({ onSuccess, onForgotP
           onChange={(e) => setEmail(e.target.value)}
           className={styles.input}
           placeholder="org@learny-labs.com"
+          maxLength={255}
           required
           autoFocus
         />
@@ -70,6 +71,7 @@ export const OrgLoginForm: React.FC<OrgLoginFormProps> = ({ onSuccess, onForgotP
             onChange={(e) => setPassword(e.target.value)}
             className={`${styles.input} ${styles.passwordInput}`}
             placeholder="••••••••"
+            maxLength={128}
             required
           />
           <button

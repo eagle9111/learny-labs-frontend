@@ -119,10 +119,11 @@ export const AdminSendMessageModal: React.FC<AdminSendMessageModalProps> = ({
                 <input
                   id="recipient-email-input"
                   type="email"
-                  placeholder="e.g. hassan@learny-labs.com or student@institution.edu"
+                  placeholder="e.g. user@learny-labs.com or student@institution.edu"
                   value={recipientEmail}
                   onChange={(e) => setRecipientEmail(e.target.value)}
                   className={styles.textInput}
+                  maxLength={255}
                   required
                 />
                 <span className={styles.fieldHint}>
@@ -143,6 +144,7 @@ export const AdminSendMessageModal: React.FC<AdminSendMessageModalProps> = ({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 className={styles.textInput}
+                maxLength={300}
                 required
               />
             </div>
@@ -158,6 +160,7 @@ export const AdminSendMessageModal: React.FC<AdminSendMessageModalProps> = ({
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 className={styles.textarea}
+                maxLength={5000}
                 required
               />
             </div>

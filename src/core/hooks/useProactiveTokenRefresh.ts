@@ -1,38 +1,64 @@
 import { useEffect, useRef } from 'react';
 import { postRequest } from '@/core/apis/api_helpers';
 import { userTokenStorage } from '@/core/utils/tokenStorage';
+import { setLoginCookie } from '@/core/utils/cookieUtils';
 import { useAuthStore } from '@/core/store/authStore';
 
 /**
- * Proactive Silent Token Refresh Hook (User Auth)
+ * Dynamic Proactive Silent Token Refresh Hook (User Auth)
  *
- * Runs a background interval that refreshes the user's access token
- * BEFORE it expires (default: every 12 minutes, well before the 15-minute expiry).
- * This prevents the user from being silently kicked out when idle.
+ * Reads the JWT `exp` timestamp dynamically and automatically schedules
+ * a silent token refresh before expiry (e.g. 20s before expiry for 1-minute tokens,
+ * or 14.5 mins for 15-minute tokens).
  *
- * The hook is self-cleaning: it clears the interval on unmount or when the user logs out.
+ * Prevents active or idle users from ever being kicked out.
  */
 
-const REFRESH_INTERVAL_MS = 12 * 60 * 1000; // 12 minutes
+function parseJwtExp(token: string | null): number | null {
+  if (!token) return null;
+  try {
+    const parts = token.split('.');
+    if (parts.length < 2) return null;
+    const base64Url = parts[1];
+    const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+    const jsonPayload = decodeURIComponent(
+      atob(base64)
+        .split('')
+        .map((c) => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+        .join('')
+    );
+    const parsed = JSON.parse(jsonPayload);
+    return typeof parsed.exp === 'number' ? parsed.exp : null;
+  } catch {
+    return null;
+  }
+}
 
 export const useProactiveTokenRefresh = (): void => {
   const user = useAuthStore((state) => state.user);
-  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isRefreshingRef = useRef<boolean>(false);
+  const failedAttemptsRef = useRef<number>(0);
 
   useEffect(() => {
-    // Only start the proactive refresh loop when a user is authenticated
     if (!user) {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
-        intervalRef.current = null;
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+        timeoutRef.current = null;
       }
+      failedAttemptsRef.current = 0;
       return;
     }
 
-    const silentRefresh = async () => {
+    const silentRefresh = async (): Promise<boolean> => {
+      if (isRefreshingRef.current) return false;
+      isRefreshingRef.current = true;
       try {
         const refreshToken = userTokenStorage.getRefreshToken();
-        if (!refreshToken) return;
+        if (!refreshToken) {
+          isRefreshingRef.current = false;
+          return false;
+        }
 
         const res = await postRequest<{
           access_token?: string;
@@ -41,20 +67,93 @@ export const useProactiveTokenRefresh = (): void => {
 
         if (res?.access_token) {
           userTokenStorage.set(res.access_token, res.refresh_token || refreshToken);
+          setLoginCookie('logged_in');
+          failedAttemptsRef.current = 0;
+          isRefreshingRef.current = false;
+          return true;
         }
-      } catch {
-        // Silently fail — the reactive 401 handler will catch real expiry
-        // and redirect to login if the refresh token itself is expired
+        isRefreshingRef.current = false;
+        return false;
+      } catch (err: unknown) {
+        failedAttemptsRef.current += 1;
+        isRefreshingRef.current = false;
+        return false;
       }
     };
 
-    // Refresh periodically every REFRESH_INTERVAL_MS (12 minutes)
-    intervalRef.current = setInterval(silentRefresh, REFRESH_INTERVAL_MS);
+    const scheduleNextRefresh = () => {
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+        timeoutRef.current = null;
+      }
+
+      // If we failed 3+ times in a row, back off for 2 minutes to prevent rate limiting
+      if (failedAttemptsRef.current >= 3) {
+        timeoutRef.current = setTimeout(async () => {
+          failedAttemptsRef.current = 0;
+          await silentRefresh();
+          scheduleNextRefresh();
+        }, 120000);
+        return;
+      }
+
+      const token = userTokenStorage.get();
+      const exp = parseJwtExp(token);
+      let delayMs = 12 * 60 * 1000; // default fallback 12 mins
+
+      if (exp) {
+        const expiresInMs = exp * 1000 - Date.now();
+        if (expiresInMs > 25000) {
+          delayMs = expiresInMs - 20000;
+        } else if (expiresInMs > 0) {
+          delayMs = Math.max(5000, expiresInMs - 5000);
+        } else {
+          // Already expired — back off to at least 30s to avoid hammering backend
+          delayMs = 30000;
+        }
+      }
+
+      timeoutRef.current = setTimeout(async () => {
+        await silentRefresh();
+        scheduleNextRefresh();
+      }, delayMs);
+    };
+
+    const checkAndRefreshIfNeeded = async () => {
+      if (failedAttemptsRef.current >= 3) return;
+      const token = userTokenStorage.get();
+      const exp = parseJwtExp(token);
+      if (exp) {
+        const expiresInMs = exp * 1000 - Date.now();
+        // If expired or expiring within 30 seconds, refresh immediately
+        if (expiresInMs < 30000) {
+          await silentRefresh();
+        }
+      }
+      scheduleNextRefresh();
+    };
+
+    const handleVisibilityOrFocus = () => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
+        checkAndRefreshIfNeeded();
+      }
+    };
+
+    scheduleNextRefresh();
+
+    if (typeof window !== 'undefined') {
+      window.addEventListener('focus', handleVisibilityOrFocus);
+      document.addEventListener('visibilitychange', handleVisibilityOrFocus);
+    }
 
     return () => {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
-        intervalRef.current = null;
+      if (timeoutRef.current) {
+        clearTimeout(timeoutRef.current);
+        timeoutRef.current = null;
+      }
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('focus', handleVisibilityOrFocus);
+        document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
       }
     };
   }, [user]);

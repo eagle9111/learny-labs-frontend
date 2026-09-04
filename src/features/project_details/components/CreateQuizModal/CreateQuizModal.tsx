@@ -226,6 +226,7 @@ export const CreateQuizModal: React.FC<CreateQuizModalProps> = ({
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="e.g. Physics Optics Chapter 2"
+                    maxLength={120}
                     className={`${styles.textInput} ${
                       formErrors.name ? styles.inputError : ''
                     }`}

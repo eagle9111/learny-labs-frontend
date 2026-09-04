@@ -12,6 +12,13 @@ export enum QuizStatus {
   FAILED = 'failed',
 }
 
+export enum QuizGeneratingStage {
+  GENERATING = 'generating',
+  HERE_WE_GO = 'here_we_go',
+  LITTLE_REMAIN = 'little_remain',
+  ALMOST_READY = 'almost_ready',
+}
+
 export enum QuizDataSourceType {
   SESSIONS = 'sessions',
   DOCUMENTS = 'documents',

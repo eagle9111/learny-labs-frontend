@@ -58,6 +58,7 @@ export const AdminOrgRejectModal: React.FC<AdminOrgRejectModalProps> = ({
                 onChange={(e) => setReason(e.target.value)}
                 placeholder="e.g. Incomplete institutional documentation or duplicate domain name."
                 className={styles.textarea}
+                maxLength={1000}
               />
               <span className={styles.helperText}>
                 An email explaining this status will be automatically dispatched to {organization.verification_email}.

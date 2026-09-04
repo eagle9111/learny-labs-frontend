@@ -27,6 +27,7 @@ export const ForgotPasswordForm: React.FC<ForgotPasswordFormProps> = ({ onBackTo
           onChange={(e) => setEmail(e.target.value)}
           className={styles.input}
           placeholder="org@learny-labs.com or recovery@example.com"
+          maxLength={255}
           required
           autoFocus
         />

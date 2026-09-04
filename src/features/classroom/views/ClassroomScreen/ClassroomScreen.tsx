@@ -32,7 +32,10 @@ export const ClassroomScreen: React.FC<ClassroomScreenProps> = ({ sessionId }) =
 
       {/* Session Completed Popup Modal */}
       {state.isCompleted && (
-        <SessionCompletedModal onReturn={actions.endSession} />
+        <SessionCompletedModal
+          onReturn={actions.endSession}
+          onViewReport={actions.viewSessionReport}
+        />
       )}
 
       {/* Classroom AI Help & Guide Modal */}
@@ -136,6 +139,8 @@ export const ClassroomScreen: React.FC<ClassroomScreenProps> = ({ sessionId }) =
         transcripts={state.transcripts}
         onSendUserMessage={actions.sendUserMessage}
         isCompleted={state.isCompleted}
+        aiState={state.aiState}
+        pipelineStepLabel={state.pipelineStepLabel}
       />
 
       {/* Study Materials Drawer Overlay */}

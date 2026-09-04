@@ -81,6 +81,16 @@ export const retryProjectQuiz = async (
   );
 };
 
+export const continueProjectQuiz = async (
+  projectId: string,
+  quizId: string
+): Promise<QuizSummary> => {
+  return postRequest<QuizSummary, Record<string, never>>(
+    `/projects/${projectId}/quizzes/${quizId}/continue`,
+    {}
+  );
+};
+
 export const fetchHardcoreQuizPool = async (
   projectId: string,
   payload: HardcoreQuizLaunchPayload = { max_questions: 50 }

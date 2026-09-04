@@ -1,100 +1,131 @@
 .formContainer {
   display: flex;
   flex-direction: column;
-  gap: 1.1rem;
+  gap: 1.25rem;
   width: 100%;
   margin: 0 auto;
-  font-family: var(--font-inter), system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font-family-sans, var(--font-inter), sans-serif);
+  box-sizing: border-box;
 }
 
-/* Stepper Component for Org Registration */
+/* ==========================================================================
+   Enterprise Stepper Header
+   ========================================================================== */
 .stepperContainer {
   display: flex;
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  padding: 0.25rem 0 1rem 0;
+  padding: 0.5rem 0 1.25rem 0;
   margin-bottom: 0.5rem;
-  border-bottom: 1px solid #f4f4f5;
+  border-bottom: 1px solid var(--color-border-hairline, #e2e8f0);
 }
 
 .stepNode {
   display: flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.6rem;
   background: none;
   border: none;
   cursor: pointer;
-  padding: 0;
-  transition: opacity 0.15s ease;
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--radius-sm, 8px);
+  transition: all var(--transition-fast, 150ms);
+  text-align: left;
+}
+
+.stepNode:hover {
+  background-color: var(--color-surface-subtle, #f8fafc);
 }
 
 .stepCircle {
-  width: 24px;
-  height: 24px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: #f4f4f5;
-  border: 1px solid #e4e4e7;
-  color: #71717a;
-  font-size: 0.6875rem;
+  background-color: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  color: #64748b;
+  font-size: 0.75rem;
   font-weight: 600;
-  transition: all 0.15s ease;
+  flex-shrink: 0;
+  transition: all var(--transition-fast, 150ms);
+}
+
+.stepTextCol {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
 }
 
 .stepTitle {
-  font-size: 0.8125rem;
-  font-weight: 500;
-  color: #71717a;
-  transition: color 0.15s ease;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #64748b;
+  line-height: 1.2;
+  transition: color var(--transition-fast, 150ms);
+}
+
+.stepSubtitle {
+  font-size: 0.72rem;
+  color: #94a3b8;
+  line-height: 1.2;
 }
 
 .stepNodeActive .stepCircle {
-  background-color: #09090b;
-  border-color: #09090b;
+  background-color: var(--color-accent, #0f172a);
+  border-color: var(--color-accent, #0f172a);
   color: #ffffff;
+  box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.1);
 }
 
 .stepNodeActive .stepTitle {
-  color: #09090b;
-  font-weight: 600;
+  color: var(--color-accent, #0f172a);
+  font-weight: 700;
+}
+
+.stepNodeActive .stepSubtitle {
+  color: #64748b;
 }
 
 .stepNodeCompleted .stepCircle {
-  background-color: #09090b;
-  border-color: #09090b;
-  color: #ffffff;
+  background-color: #ecfdf5;
+  border-color: #10b981;
+  color: #059669;
 }
 
 .stepNodeCompleted .stepTitle {
-  color: #09090b;
+  color: #0f172a;
 }
 
 .stepConnector {
   flex: 1;
-  height: 1px;
-  background-color: #e4e4e7;
+  height: 1.5px;
+  background-color: #e2e8f0;
   margin: 0 0.5rem;
+  transition: background-color var(--transition-fast, 150ms);
 }
 
 .stepConnectorActive {
-  background-color: #09090b;
+  background-color: var(--color-accent, #0f172a);
 }
 
-/* Step Panel Animations */
+/* ==========================================================================
+   Step Panel & Layouts
+   ========================================================================== */
 .stepPanel {
   display: flex;
   flex-direction: column;
-  gap: 1.1rem;
-  animation: stepFadeIn 0.15s ease-out;
+  gap: 1.25rem;
+  animation: stepFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @keyframes stepFadeIn {
   from {
     opacity: 0;
-    transform: translateY(2px);
+    transform: translateY(4px);
   }
   to {
     opacity: 1;
@@ -102,67 +133,278 @@
   }
 }
 
-.stepHeader {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.15rem;
-  text-align: left;
-  margin-bottom: 0.15rem;
+.twoColRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  width: 100%;
 }
 
-.stepHeading {
-  font-size: 1rem;
+.inputGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  text-align: left;
+  width: 100%;
+}
+
+.inputGroup label {
+  font-size: 0.84rem;
   font-weight: 600;
-  color: #09090b;
-  letter-spacing: -0.01em;
-}
-
-.stepSubheading {
-  font-size: 0.8125rem;
-  color: #71717a;
-  line-height: 1.4;
-}
-
-/* Summary Card */
-.summaryCard {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  padding: 0.875rem 1rem;
-  background-color: #fafafa;
-  border: 1px solid #e4e4e7;
-  border-radius: 6px;
-  text-align: left;
-}
-
-.summaryRow {
+  color: var(--color-text-primary, #0f172a);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 0.8125rem;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.labelHint {
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--color-text-secondary, #64748b);
+}
+
+.input {
+  width: 100%;
+  height: 44px;
+  padding: 0 0.85rem;
+  border-radius: var(--radius-sm, 8px);
+  border: 1px solid #cbd5e1;
+  background-color: #ffffff;
+  color: var(--color-text-primary, #0f172a);
+  font-size: 0.88rem;
+  font-family: inherit;
+  transition: border-color var(--transition-fast, 150ms), box-shadow var(--transition-fast, 150ms);
+  box-sizing: border-box;
+}
+
+.input::placeholder {
+  color: #94a3b8;
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--color-accent, #0f172a);
+  box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.12);
+}
+
+.inputWithIcon {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.fieldLeadingIcon {
+  position: absolute;
+  left: 0.85rem;
+  color: #94a3b8;
+  pointer-events: none;
+}
+
+.inputPrefixed {
+  padding-left: 2.35rem;
+}
+
+/* Slug Input */
+.slugInputContainer {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+}
+
+.slugInput {
+  flex: 1;
+  border-radius: var(--radius-sm, 8px) 0 0 var(--radius-sm, 8px);
+  border-right: none;
+}
+
+.slugDomain {
+  display: flex;
+  align-items: center;
+  padding: 0 0.85rem;
+  background-color: var(--color-surface-subtle, #f8fafc);
+  border: 1px solid #cbd5e1;
+  border-left: none;
+  border-radius: 0 var(--radius-sm, 8px) var(--radius-sm, 8px) 0;
+  color: #475569;
+  font-size: 0.84rem;
+  font-weight: 600;
+  user-select: none;
+}
+
+.portalPreviewText {
+  font-size: 0.78rem;
+  color: #64748b;
+  margin-top: 0.2rem;
+}
+
+.portalPreviewText strong {
+  color: var(--color-accent, #0f172a);
+}
+
+/* Email with Send Code Action */
+.emailWithAction {
+  display: flex;
+  gap: 0.5rem;
+  align-items: stretch;
+  width: 100%;
+}
+
+.emailWithAction .input {
+  flex: 1;
+  min-width: 0;
+}
+
+.sendCodeBtn {
+  padding: 0 1rem;
+  height: 44px;
+  border-radius: var(--radius-sm, 8px);
+  border: 1px solid var(--color-accent, #0f172a);
+  background-color: var(--color-accent, #0f172a);
+  color: #ffffff;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all var(--transition-fast, 150ms);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  flex-shrink: 0;
+}
+
+.sendCodeBtn:hover:not(:disabled) {
+  background-color: #1e293b;
+  border-color: #1e293b;
+}
+
+.sendCodeBtn:disabled {
+  background-color: #f1f5f9;
+  border-color: #e2e8f0;
+  color: #94a3b8;
+  cursor: not-allowed;
+}
+
+.codeInput {
+  font-family: var(--font-family-mono, 'JetBrains Mono', monospace);
+  font-size: 1.1rem;
+  letter-spacing: 0.35em;
+  font-weight: 700;
+  text-align: center;
+}
+
+.hintText {
+  font-size: 0.78rem;
+  color: #64748b;
+  margin-top: 0.2rem;
+}
+
+/* Password Toggle */
+.passwordWrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.passwordInput {
+  padding-right: 2.5rem;
+}
+
+.passwordToggleBtn {
+  position: absolute;
+  right: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: none;
+  padding: 2px;
+  color: #94a3b8;
+  cursor: pointer;
+  transition: color var(--transition-fast, 150ms);
+}
+
+.passwordToggleBtn:hover {
+  color: #0f172a;
+}
+
+/* ==========================================================================
+   Enterprise Summary Review Card (Step 3)
+   ========================================================================== */
+.summaryCard {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.15rem 1.25rem;
+  background-color: #ffffff;
+  border: 1px solid var(--color-border-hairline, #e2e8f0);
+  border-radius: var(--radius-md, 12px);
+  box-shadow: var(--shadow-resting, 0 1px 3px rgba(0, 0, 0, 0.04));
+  text-align: left;
+}
+
+.summaryHeader {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--color-accent, #0f172a);
+  border-bottom: 1px solid #f1f5f9;
+  padding-bottom: 0.5rem;
+}
+
+.summaryIcon {
+  color: #059669;
+}
+
+.summaryGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.85rem;
+}
+
+.summaryItem {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
 }
 
 .summaryLabel {
-  font-weight: 400;
-  color: #71717a;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #64748b;
 }
 
 .summaryValue {
-  font-weight: 500;
-  color: #09090b;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #0f172a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-/* Navigation Actions */
+/* ==========================================================================
+   Navigation Actions & Buttons
+   ========================================================================== */
 .stepActions {
-  margin-top: 0.35rem;
+  margin-top: 0.5rem;
   width: 100%;
 }
 
 .navRow {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
+  gap: 0.75rem;
   margin-top: 0.5rem;
   width: 100%;
 }
@@ -178,23 +420,23 @@
   align-items: center;
   justify-content: center;
   gap: 0.35rem;
-  padding: 0 1rem;
-  height: 42px;
-  border-radius: 6px;
-  border: 1px solid #e4e4e7;
+  padding: 0 1.25rem;
+  height: 44px;
+  border-radius: var(--radius-sm, 8px);
+  border: 1px solid #cbd5e1;
   background-color: #ffffff;
-  color: #09090b;
-  font-weight: 500;
-  font-size: 0.875rem;
+  color: #0f172a;
+  font-weight: 600;
+  font-size: 0.88rem;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: all var(--transition-fast, 150ms);
   flex-shrink: 0;
   white-space: nowrap;
 }
 
 .backStepButton:hover:not(:disabled) {
-  background-color: #f4f4f5;
-  border-color: #d4d4d8;
+  background-color: #f8fafc;
+  border-color: #94a3b8;
 }
 
 .backStepButton:disabled {
@@ -202,161 +444,73 @@
   cursor: not-allowed;
 }
 
-.twoColRow {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.75rem;
-}
-
-.inputGroup {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  text-align: left;
+.submitButton {
   width: 100%;
-}
-
-.inputGroup label {
-  font-size: 0.8125rem;
-  font-weight: 500;
-  color: #09090b;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.labelHint {
-  font-size: 0.75rem;
-  font-weight: 400;
-  color: #71717a;
-}
-
-.forgotPasswordLink {
-  background: none;
+  height: 44px;
+  padding: 0 1.25rem;
+  border-radius: var(--radius-sm, 8px);
   border: none;
-  padding: 0;
-  font-size: 0.78rem;
-  font-weight: 400;
-  color: #71717a;
-  cursor: pointer;
-  transition: color 0.15s ease;
-}
-
-.forgotPasswordLink:hover {
-  color: #09090b;
-  text-decoration: underline;
-}
-
-.input {
-  width: 100%;
-  height: 40px;
-  padding: 0 0.75rem;
-  border-radius: 6px;
-  border: 1px solid #e4e4e7;
-  background-color: #ffffff;
-  color: #09090b;
-  font-size: 0.875rem;
+  background-color: var(--color-accent, #0f172a);
+  color: #ffffff;
   font-family: inherit;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
-  box-sizing: border-box;
-}
-
-.input::placeholder {
-  color: #a1a1aa;
-}
-
-.input:focus {
-  outline: none;
-  border-color: #09090b;
-  box-shadow: 0 0 0 1px #09090b;
-}
-
-.inputError {
-  border-color: #ef4444 !important;
-}
-
-.inputError:focus {
-  box-shadow: 0 0 0 1px #ef4444 !important;
-}
-
-/* Password Input with Show/Hide Eye Toggle */
-.passwordWrapper {
-  position: relative;
-  display: flex;
-  align-items: center;
-  width: 100%;
-}
-
-.passwordInput {
-  padding-right: 2.25rem;
-}
-
-.passwordToggleBtn {
-  position: absolute;
-  right: 0.6rem;
-  top: 50%;
-  transform: translateY(-50%);
-  display: flex;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: background-color var(--transition-fast, 150ms), transform var(--transition-fast, 150ms);
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: none;
-  border: none;
-  padding: 2px;
-  color: #a1a1aa;
-  cursor: pointer;
-  transition: color 0.15s ease;
+  gap: 0.45rem;
+  white-space: nowrap;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
 }
 
-.passwordToggleBtn:hover {
-  color: #09090b;
+.submitButton:hover:not(:disabled) {
+  background-color: #1e293b;
+  transform: translateY(-1px);
 }
 
-.cleanNote {
-  font-size: 0.8125rem;
-  color: #71717a;
-  line-height: 1.45;
-  text-align: left;
-  margin: 0;
+.submitButton:disabled {
+  background-color: #94a3b8;
+  color: #ffffff;
+  cursor: not-allowed;
+  opacity: 0.7;
 }
 
-/* In-Form Error Alert Banner */
+/* In-Form Error & Success Banners */
 .errorBanner {
   display: flex;
   align-items: center;
-  gap: 0.45rem;
-  padding: 0.55rem 0.75rem;
-  border-radius: 6px;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-sm, 8px);
   background-color: #fef2f2;
   border: 1px solid #fee2e2;
   color: #dc2626;
-  font-size: 0.8125rem;
-  font-weight: 400;
+  font-size: 0.84rem;
+  font-weight: 500;
   text-align: left;
-  line-height: 1.4;
 }
 
 .errorIcon {
-  width: 15px;
-  height: 15px;
+  width: 16px;
+  height: 16px;
   flex-shrink: 0;
   color: #dc2626;
 }
 
-/* In-Form Success Alert Banner */
 .successBanner {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 0.5rem;
-  padding: 0.65rem 0.85rem;
-  border-radius: 6px;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-sm, 8px);
   background-color: #ecfdf5;
-  border: 1px solid #a7f3d0;
-  color: #065f46;
-  font-size: 0.8125rem;
-  font-weight: 400;
+  border: 1px solid #d1fae5;
+  color: #059669;
+  font-size: 0.84rem;
+  font-weight: 500;
   text-align: left;
-  line-height: 1.45;
-  word-break: break-word;
 }
 
 .successIcon {
@@ -364,158 +518,6 @@
   height: 16px;
   flex-shrink: 0;
   color: #059669;
-  margin-top: 1px;
-}
-
-.codeInput {
-  font-family: var(--font-mono, monospace);
-  font-size: 1.1rem;
-  letter-spacing: 0.18em;
-  font-weight: 600;
-  color: #09090b;
-}
-
-.hintText {
-  font-size: 0.75rem;
-  color: #71717a;
-  line-height: 1.35;
-  margin-top: 0.15rem;
-  text-align: left;
-}
-
-.slugInputContainer {
-  display: flex;
-  align-items: stretch;
-  width: 100%;
-}
-
-.slugInput {
-  flex: 1;
-  border-radius: 6px 0 0 6px;
-  border-right: none;
-}
-
-.slugDomain {
-  display: flex;
-  align-items: center;
-  padding: 0 0.75rem;
-  background-color: #fafafa;
-  border: 1px solid #e4e4e7;
-  border-left: none;
-  border-radius: 0 6px 6px 0;
-  color: #71717a;
-  font-size: 0.8125rem;
-  font-weight: 500;
-  user-select: none;
-}
-
-.submitButton {
-  width: 100%;
-  height: 42px;
-  padding: 0 1.25rem;
-  border-radius: 6px;
-  border: none;
-  background-color: #09090b;
-  color: #ffffff;
-  font-family: inherit;
-  font-weight: 500;
-  font-size: 0.875rem;
-  cursor: pointer;
-  transition: background-color 0.15s ease;
-  margin-top: 0.25rem;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.45rem;
-  white-space: nowrap;
-}
-
-.submitButton:hover:not(:disabled) {
-  background-color: #27272a;
-}
-
-.submitButton:disabled {
-  background-color: #a1a1aa;
-  color: #ffffff;
-  cursor: not-allowed;
-  opacity: 0.7;
-}
-
-.spinner {
-  animation: spin 0.8s linear infinite;
-}
-
-@keyframes spin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-
-/* Verification Email & Code Actions */
-.emailWithAction {
-  display: flex;
-  gap: 0.5rem;
-  align-items: stretch;
-  width: 100%;
-}
-
-.emailWithAction .input {
-  flex: 1;
-  min-width: 0;
-}
-
-.sendCodeBtn {
-  padding: 0 0.875rem;
-  height: 40px;
-  border-radius: 6px;
-  border: none;
-  background-color: #09090b;
-  color: #ffffff;
-  font-size: 0.8125rem;
-  font-weight: 500;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background-color 0.15s ease;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.35rem;
-}
-
-.sendCodeBtn:hover:not(:disabled) {
-  background-color: #27272a;
-}
-
-.sendCodeBtn:disabled {
-  background-color: #e4e4e7;
-  color: #a1a1aa;
-  cursor: not-allowed;
-}
-
-.resendRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: 0.25rem;
-  font-size: 0.78rem;
-  color: #71717a;
-}
-
-.resendBtn {
-  background: none;
-  border: none;
-  padding: 0;
-  color: #09090b;
-  font-size: 0.78rem;
-  font-weight: 500;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  cursor: pointer;
-}
-
-.resendBtn:disabled {
-  color: #a1a1aa;
-  text-decoration: none;
-  cursor: not-allowed;
 }
 
 /* Submission Under Review View */
@@ -525,7 +527,7 @@
   align-items: center;
   text-align: center;
   gap: 1.25rem;
-  padding: 1.5rem 0.5rem 0.5rem 0.5rem;
+  padding: 2rem 1rem 1rem 1rem;
   animation: fadeIn 0.25s ease;
 }
 
@@ -548,7 +550,7 @@
 }
 
 .submittedTitle {
-  font-size: 1.35rem;
+  font-size: 1.4rem;
   font-weight: 700;
   color: #0f172a;
   margin: 0;
@@ -556,11 +558,11 @@
 }
 
 .submittedDescription {
-  font-size: 0.9rem;
+  font-size: 0.92rem;
   line-height: 1.55;
   color: #475569;
   margin: 0;
-  max-width: 380px;
+  max-width: 440px;
 }
 
 .submittedNotice {
@@ -571,7 +573,7 @@
   border: 1px solid #e2e8f0;
   border-radius: 10px;
   padding: 1rem 1.15rem;
-  font-size: 0.825rem;
+  font-size: 0.84rem;
   line-height: 1.5;
   color: #334155;
   text-align: left;
@@ -587,12 +589,12 @@
 
 .backToLoginBtn {
   width: 100%;
-  padding: 0.75rem 1.25rem;
+  padding: 0.8rem 1.25rem;
   background: #0f172a;
   color: #ffffff;
   border: none;
-  border-radius: 8px;
-  font-size: 0.875rem;
+  border-radius: var(--radius-sm, 8px);
+  font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;
   transition: background 0.15s ease;
@@ -601,4 +603,50 @@
 
 .backToLoginBtn:hover {
   background: #1e293b;
+}
+
+/* Responsive */
+@media (max-width: 600px) {
+  .twoColRow {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  .stepperContainer {
+    padding: 0.35rem 0 0.85rem 0;
+    margin-bottom: 0.5rem;
+    overflow-x: visible;
+  }
+
+  .stepNode {
+    padding: 0.2rem 0.25rem;
+    gap: 0.35rem;
+    flex-shrink: 1;
+    min-width: 0;
+  }
+
+  .stepCircle {
+    width: 24px;
+    height: 24px;
+    font-size: 0.7rem;
+    flex-shrink: 0;
+  }
+
+  .stepTitle {
+    font-size: 0.76rem;
+    white-space: nowrap;
+  }
+
+  .stepSubtitle {
+    display: none;
+  }
+
+  .stepConnector {
+    margin: 0 0.25rem;
+    min-width: 8px;
+  }
+
+  .summaryGrid {
+    grid-template-columns: 1fr;
+  }
 }

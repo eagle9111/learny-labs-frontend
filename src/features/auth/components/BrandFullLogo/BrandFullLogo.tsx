@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import fullLogoImg from '@/assets/logo/leary-labs-full-logo.png';
+import iconImg from '@/assets/logo/learny_labs_icon.png';
 import { useLandingNavigation } from '@/core/hooks/useLandingNavigation';
 import styles from './BrandFullLogo.module.css';
 
@@ -17,13 +17,14 @@ export const BrandFullLogo: React.FC<BrandFullLogoProps> = ({ href = '/' }) => {
   const content = (
     <div className={styles.innerLogoBox}>
       <Image
-        src={fullLogoImg}
-        alt="Learny Labs"
+        src={iconImg}
+        alt="Learny Labs Icon"
         className={styles.logoImg}
-        width={460}
-        height={130}
+        width={38}
+        height={38}
         priority
       />
+      <span className={styles.brandTitle}>Learny Labs</span>
     </div>
   );
 

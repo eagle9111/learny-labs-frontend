@@ -32,7 +32,6 @@ export const GoogleLoginForm: React.FC<GoogleLoginFormProps> = ({ onSuccess }) =
             theme="outline"
             text="continue_with"
             size="large"
-            width="380"
           />
         </div>
       </div>

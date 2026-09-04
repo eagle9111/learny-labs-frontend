@@ -23,3 +23,13 @@ export const clearCookie = (name: string): void => {
   // Also try without domain in case cookie was set without one
   document.cookie = `${name}=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax`;
 };
+
+/**
+ * Sets a persistent session indicator cookie (e.g. logged_in=true or admin_logged_in=true)
+ */
+export const setLoginCookie = (name: string = 'logged_in', maxAge: number = 2592000): void => {
+  if (typeof document === 'undefined') return;
+  const domain = getCookieDomain();
+  const domainPart = domain ? `; Domain=${domain}` : '';
+  document.cookie = `${name}=true; path=/${domainPart}; max-age=${maxAge}; SameSite=Lax`;
+};

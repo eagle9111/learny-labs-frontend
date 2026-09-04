@@ -115,6 +115,7 @@ export const OrgLimitRequestModal: React.FC<OrgLimitRequestModalProps> = ({
                 onChange={(e) => setJustificationMessage(e.target.value)}
                 placeholder="Explain why your institution needs additional student seats (e.g., upcoming semester intake, new department onboarding, classroom expansion)..."
                 className={styles.textarea}
+                maxLength={3000}
                 required
               />
               <span className={styles.fieldHint}>

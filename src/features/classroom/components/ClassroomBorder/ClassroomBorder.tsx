@@ -1,9 +1,15 @@
 import React from 'react';
 import Image from 'next/image';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
+import remarkMath from 'remark-math';
+import rehypeKatex from 'rehype-katex';
+import 'katex/dist/katex.min.css';
 import learnyLabsLogo from '@/assets/logo/learny_labs_icon.png';
 import { ClassroomBorderProps } from './interfaces/classroom-border.interface';
 import { AIState } from '../../interfaces/classroom.interface';
 import { useClassroomBorder } from './hooks/useClassroomBorder';
+import { Chip } from '@/core/shared/components/Chip/Chip';
 import styles from './ClassroomBorder.module.css';
 
 export const ClassroomBorder: React.FC<ClassroomBorderProps & { timeConsumedSeconds?: number, maxTimeMinutes?: number, isPaused?: boolean }> = ({ 
@@ -13,9 +19,7 @@ export const ClassroomBorder: React.FC<ClassroomBorderProps & { timeConsumedSeco
   maxTimeMinutes,
   aiState,
   status,
-  pingMs = 0,
   activeQuestion,
-  isAiSpeaking = false
 }) => {
   const { formattedDate, sessionInfo, timeDisplay, timeLabel } = useClassroomBorder(
     aiState || AIState.LISTENING,
@@ -23,23 +27,7 @@ export const ClassroomBorder: React.FC<ClassroomBorderProps & { timeConsumedSeco
     { gradeLevel, timeConsumedSeconds, maxTimeMinutes }
   );
 
-  const isSpeaking = isAiSpeaking || aiState === AIState.SPEAKING;
-
-  const pingQualityClass = pingMs <= 0 
-    ? styles.pingNeutral 
-    : pingMs < 120 
-    ? styles.pingGood 
-    : pingMs < 300 
-    ? styles.pingFair 
-    : styles.pingPoor;
-
-  const pingQualityLabel = pingMs <= 0 
-    ? (status === 'connected' ? 'Connected' : 'Connecting')
-    : `${pingMs}ms`;
-
-  const pingTooltip = pingMs <= 0 
-    ? 'Checking server connection latency...' 
-    : `Server latency: ${pingMs}ms (${pingMs < 120 ? 'Optimal server & internet response' : pingMs < 300 ? 'Moderate latency' : 'High latency / slow connection'})`;
+  const isLive = status === 'connected';
 
   return (
     <header className={styles.headerContainer} role="banner">
@@ -47,7 +35,7 @@ export const ClassroomBorder: React.FC<ClassroomBorderProps & { timeConsumedSeco
       <div className={styles.minimalHeader}>
         {/* Left side: Logo & Brand & Session Info */}
         <div className={styles.headerLeft}>
-          <Image src={learnyLabsLogo} alt="Learny Labs Logo" width={28} height={28} priority className={styles.logoImage} />
+          <Image src={learnyLabsLogo} alt="Learny Labs Logo" width={26} height={26} priority className={styles.logoImage} />
           <span className={styles.brandName}>Learny Labs</span>
           
           {sessionInfo && (
@@ -55,28 +43,24 @@ export const ClassroomBorder: React.FC<ClassroomBorderProps & { timeConsumedSeco
               <div className={styles.divider} />
               <span className={styles.sessionInfo}>
                 {sessionInfo}
-                {sessionName ? ` | ${sessionName}` : ''}
+                {sessionName ? ` • ${sessionName}` : ''}
               </span>
             </>
           )}
         </div>
 
-        {/* Right side: Ping Badge, Timer & Date */}
+        {/* Right side: Unified Status Chips & Metadata */}
         <div className={styles.headerRight}>
-          {/* Real-time Server Ping Badge */}
-          <div className={`${styles.pingBadge} ${pingQualityClass}`} title={pingTooltip}>
-            <span className={styles.pingDot} />
-            <span className={styles.pingText}>{pingQualityLabel}</span>
-          </div>
+          {/* Live Status Chip */}
+          <Chip variant="subtle" size="sm" dot>
+            {isLive ? 'Live' : 'Connecting'}
+          </Chip>
 
+          {/* Session Timer Chip */}
           {timeDisplay && (
-            <>
-              <div className={styles.divider} />
-              <span className={styles.timeCounter} aria-label={`Session timer: ${timeDisplay}`}>
-                <span className={styles.timeLabel}>{timeLabel}</span>
-                <span className={styles.timeDigits}>{timeDisplay}</span>
-              </span>
-            </>
+            <Chip variant="subtle" size="sm">
+              {timeLabel ? `${timeLabel} ` : ''}{timeDisplay}
+            </Chip>
           )}
 
           <span className={styles.dateDisplay}>
@@ -90,12 +74,21 @@ export const ClassroomBorder: React.FC<ClassroomBorderProps & { timeConsumedSeco
       {activeQuestion && activeQuestion.trim() && (
         <div className={styles.questionSubHeader}>
           <div className={styles.questionLeft}>
-            <span className={styles.questionBadge}>Question</span>
-            <span className={styles.questionText}>{activeQuestion}</span>
-          </div>
-          <div className={styles.questionRight}>
-            <span className={`${styles.statusDot} ${isSpeaking ? styles.statusDotPulse : ''}`} />
-            <span className={styles.statusText}>{isSpeaking ? 'AI Speaking' : 'Your Turn'}</span>
+            <span className={styles.questionMark}>Question</span>
+            <div className={styles.questionText}>
+              <ReactMarkdown
+                remarkPlugins={[remarkGfm, remarkMath]}
+                rehypePlugins={[[rehypeKatex, { throwOnError: false, strict: false, trust: true }]]}
+                components={{
+                  p: ({ children }) => <>{children}</>,
+                  strong: ({ children }) => <strong className={styles.questionStrong}>{children}</strong>,
+                  em: ({ children }) => <em className={styles.questionEm}>{children}</em>,
+                  code: ({ children }) => <code className={styles.questionCode}>{children}</code>,
+                }}
+              >
+                {activeQuestion}
+              </ReactMarkdown>
+            </div>
           </div>
         </div>
       )}

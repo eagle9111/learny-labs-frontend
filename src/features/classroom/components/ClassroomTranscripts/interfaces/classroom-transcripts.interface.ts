@@ -1,4 +1,4 @@
-import { TranscriptMessage } from '../../../interfaces/classroom.interface';
+import { TranscriptMessage, AIState } from '../../../interfaces/classroom.interface';
 
 export interface ClassroomTranscriptsProps {
   isOpen: boolean;
@@ -7,4 +7,6 @@ export interface ClassroomTranscriptsProps {
   transcripts: TranscriptMessage[];
   onSendUserMessage?: (text: string) => void;
   isCompleted?: boolean;
+  aiState?: AIState;
+  pipelineStepLabel?: string | null;
 }

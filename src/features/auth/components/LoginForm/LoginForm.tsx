@@ -46,7 +46,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onSuccess, onForgotPasswor
 
       <div className={styles.inputGroup}>
         <label htmlFor="login-email-input">
-          <span>Email Address for Student or Org</span>
+          <span>Student or Org Email</span>
         </label>
         <input
           id="login-email-input"
@@ -54,16 +54,18 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onSuccess, onForgotPasswor
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           className={styles.input}
-          placeholder="student@example.com or org@learny-labs.com"
+          placeholder="student@school.edu or org@learny-labs.com"
+          maxLength={255}
           required
           autoFocus
           autoComplete="email"
         />
+        <span className={styles.hintText}>Individual learners sign in with Google above.</span>
       </div>
 
       <div className={styles.inputGroup}>
         <label htmlFor="login-password-input">
-          <span>Password for Student or Org</span>
+          <span>Password</span>
           {onForgotPassword && (
             <button
               type="button"
@@ -82,6 +84,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onSuccess, onForgotPasswor
             onChange={(e) => setPassword(e.target.value)}
             className={`${styles.input} ${styles.passwordInput}`}
             placeholder="••••••••"
+            maxLength={128}
             required
             autoComplete="current-password"
           />
