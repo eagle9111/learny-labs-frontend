@@ -71,16 +71,16 @@ export const LandingNavbar: React.FC = () => {
         {/* Right Action CTAs (Desktop) */}
         <div className={styles.actionsDesktop}>
           {user ? (
-            <Link href={getWorkspaceUrl()} className={styles.ctaBtn}>
+            <Link href={getWorkspaceUrl()} prefetch={false} className={styles.ctaBtn}>
               <span>Go to Workspace</span>
               <ArrowRight size={14} className={styles.ctaIcon} />
             </Link>
           ) : (
             <>
-              <Link href="/login" className={styles.signInBtn}>
+              <Link href="/login" prefetch={false} className={styles.signInBtn}>
                 Log In
               </Link>
-              <Link href="/login" className={styles.ctaBtn}>
+              <Link href="/login" prefetch={false} className={styles.ctaBtn}>
                 <span>Get Started</span>
                 <ArrowRight size={14} className={styles.ctaIcon} />
               </Link>
