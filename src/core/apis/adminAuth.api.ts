@@ -5,7 +5,7 @@ import {
   AdminUser,
 } from '@/features/admin/interfaces/admin.interface';
 
-import { getCookie, setCookie, clearCookie } from '@/core/utils/cookieUtils';
+import { getCookie, setCookie, clearCookie, clearAllAuthCookies } from '@/core/utils/cookieUtils';
 
 const ADMIN_TOKEN_KEY = 'learny_admin_token';
 const ADMIN_REFRESH_TOKEN_KEY = 'learny_admin_refresh_token';
@@ -48,11 +48,19 @@ export const adminTokenStorage = {
 
   remove: (): void => {
     if (typeof window === 'undefined') return;
-    localStorage.removeItem(ADMIN_TOKEN_KEY);
-    localStorage.removeItem(ADMIN_REFRESH_TOKEN_KEY);
-    clearCookie(ADMIN_TOKEN_KEY);
-    clearCookie(ADMIN_REFRESH_TOKEN_KEY);
-    clearCookie('admin_logged_in');
+    const keysToRemove = [
+      ADMIN_TOKEN_KEY,
+      ADMIN_REFRESH_TOKEN_KEY,
+      'admin_access_token',
+      'admin_refresh_token',
+      'token',
+      'auth_token',
+    ];
+    keysToRemove.forEach((key) => {
+      localStorage.removeItem(key);
+      sessionStorage.removeItem(key);
+    });
+    clearAllAuthCookies();
   },
 };
 

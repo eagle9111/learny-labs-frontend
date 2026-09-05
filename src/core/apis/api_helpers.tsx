@@ -72,6 +72,15 @@ export class ApiError extends Error {
 
 let isRefreshing = false;
 let refreshSubscribers: ((success: boolean) => void)[] = [];
+let isLoggingOut = false;
+
+export const setLoggingOut = (status: boolean): void => {
+  isLoggingOut = status;
+};
+
+export const isUserLoggingOut = (): boolean => {
+  return isLoggingOut;
+};
 
 const onRefreshComplete = (success: boolean) => {
   refreshSubscribers.forEach((cb) => cb(success));
@@ -140,10 +149,6 @@ const getAuthRedirectUrl = (isAdmin = false): string => {
     }
     return '/admin/login';
   }
-  if (hostname.startsWith('workspace.') || hostname.startsWith('admin.')) {
-    const mainHost = hostname.replace(/^(workspace|admin)\./, '');
-    return `${window.location.protocol}//${mainHost}${port}/login`;
-  }
   return '/login';
 };
 
@@ -157,11 +162,12 @@ const isSilentAuthEndpoint = (url: string): boolean => {
   );
 };
 
-/** URLs that should NEVER trigger 401 token refresh (login, register, password recovery, verification) */
+/** URLs that should NEVER trigger 401 token refresh (login, register, logout, password recovery, verification) */
 const isAuthAttemptEndpoint = (url: string): boolean => {
   return (
     url.includes('/login') ||
     url.includes('/register') ||
+    url.includes('/logout') ||
     url.includes('/refresh') ||
     url.includes('/forgot-password') ||
     url.includes('/send-verification-code') ||
@@ -242,7 +248,7 @@ const uploadRequestWithXHR = async <T,>(
 
 
       // Handle 401 refresh token logic in upload request
-      if (responseStatus === 401 && !isRetry && !isAuthAttemptEndpoint(url)) {
+      if (responseStatus === 401 && !isRetry && !isUserLoggingOut() && !isAuthAttemptEndpoint(url)) {
         const isAdmin = url.startsWith('/admin') || url.includes('/admin/');
 
         if (isRefreshing) {
@@ -298,7 +304,7 @@ const uploadRequestWithXHR = async <T,>(
           onRefreshComplete(false);
           isRefreshing = false;
           clearCookie(isAdmin ? 'admin_logged_in' : 'logged_in');
-          if (typeof window !== 'undefined' && !isPublicPath(window.location.pathname)) {
+          if (typeof window !== 'undefined' && !isPublicPath(window.location.pathname) && !isUserLoggingOut()) {
             showAlert.error('Session expired. Please log in again.');
             window.location.href = getAuthRedirectUrl(isAdmin);
           }
@@ -307,7 +313,9 @@ const uploadRequestWithXHR = async <T,>(
         return;
       }
 
-      showAlert.error(errorMessage);
+      if (!isUserLoggingOut()) {
+        showAlert.error(errorMessage);
+      }
       reject(apiError);
     };
 
@@ -421,10 +429,11 @@ const request = async <T,>(
 
     const apiError = new ApiError(errorMessage, response.status, url, responseData);
 
-    // Refresh token logic on 401 (skip login, registration, and recovery endpoints)
+    // Refresh token logic on 401 (skip login, registration, recovery endpoints, or when logging out)
     if (
       response.status === 401 &&
       !isRetry &&
+      !isUserLoggingOut() &&
       !isAuthAttemptEndpoint(url)
     ) {
       const isAdmin = url.startsWith('/admin') || url.includes('/admin/');
@@ -486,7 +495,7 @@ const request = async <T,>(
           userTokenStorage.remove();
           clearCookie('logged_in');
         }
-        if (typeof window !== 'undefined' && !isPublicPath(window.location.pathname)) {
+        if (typeof window !== 'undefined' && !isPublicPath(window.location.pathname) && !isUserLoggingOut()) {
           const redirectUrl = getAuthRedirectUrl(isAdmin);
           showAlert.error('Session expired. Please log in again.');
           window.location.href = redirectUrl;
@@ -495,14 +504,15 @@ const request = async <T,>(
       }
     }
 
-    // Suppress global toast alerts for silent background auth endpoints or auth attempt endpoints on 401
+    // Suppress global toast alerts for silent background auth endpoints, auth attempt endpoints, or during logout on 401
     const isSilentAuthCheck =
       response.status === 401 &&
-      (isAuthAttemptEndpoint(url) ||
+      (isUserLoggingOut() ||
+        isAuthAttemptEndpoint(url) ||
         url === '/auth/token-budget' ||
         url.endsWith('/auth/token-budget'));
 
-    if (!isSilentAuthCheck) {
+    if (!isSilentAuthCheck && !isUserLoggingOut()) {
       showAlert.error(errorMessage);
     }
     throw apiError;
@@ -513,7 +523,7 @@ const request = async <T,>(
     }
     const errObj = error as { name?: string; message?: string };
     const isAborted = errObj?.name === 'AbortError';
-    if (!isAborted) {
+    if (!isAborted && !isUserLoggingOut()) {
       showAlert.error(errObj?.message || 'An unexpected error occurred.');
     }
     throw error;
@@ -591,7 +601,7 @@ export const postStreamRequest = async (url: string, data?: unknown, signal?: Ab
       isRefreshing = false;
       userTokenStorage.remove();
       clearCookie('logged_in');
-      if (typeof window !== 'undefined' && !isPublicPath(window.location.pathname)) {
+      if (typeof window !== 'undefined' && !isPublicPath(window.location.pathname) && !isUserLoggingOut()) {
         showAlert.error('Session expired. Please log in again.');
         window.location.href = getAuthRedirectUrl(false);
       }

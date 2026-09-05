@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useAuthStore } from '@/core/store/authStore';
 import { userTokenStorage } from '@/core/utils/tokenStorage';
-import { setLoginCookie, extractRootDomain } from '@/core/utils/cookieUtils';
+import { setLoginCookie, extractRootDomain, clearAllAuthCookies } from '@/core/utils/cookieUtils';
 import { LoginResponse } from '../interfaces/auth.interface';
 
 export type AuthMode = 'login' | 'register' | 'forgot';
@@ -14,32 +14,32 @@ export const useLoginScreen = () => {
 
   const handleSuccess = (loginData?: LoginResponse) => {
     if (typeof window === 'undefined') return;
+
     if (loginData?.access_token) {
       userTokenStorage.set(loginData.access_token, loginData.refresh_token || undefined);
       setLoginCookie('logged_in');
     }
+
     const hostname = window.location.hostname;
     const port = window.location.port ? `:${window.location.port}` : '';
-    const refreshToken = loginData?.refresh_token || userTokenStorage.getRefreshToken();
-    const syncParam = refreshToken ? `?auth_sync=${encodeURIComponent(refreshToken)}` : '';
 
     if (hostname.startsWith('workspace.')) {
       window.location.href = '/sessions';
       return;
     }
 
-    if (hostname.includes('localhost')) {
-      window.location.href = `${window.location.protocol}//workspace.localhost${port}/sessions${syncParam}`;
+    if (hostname === 'localhost' || hostname.endsWith('.localhost')) {
+      window.location.href = `${window.location.protocol}//workspace.localhost${port}/sessions`;
       return;
     }
 
     const rootDomain = extractRootDomain(hostname);
     if (rootDomain) {
-      window.location.href = `${window.location.protocol}//workspace.${rootDomain}${port}/sessions${syncParam}`;
+      window.location.href = `${window.location.protocol}//workspace.${rootDomain}${port}/sessions`;
       return;
     }
 
-    window.location.href = `/sessions${syncParam}`;
+    window.location.href = '/sessions';
   };
 
   const handleOpenEmailLogin = () => {
@@ -70,21 +70,25 @@ export const useLoginScreen = () => {
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const urlParams = new URLSearchParams(window.location.search);
-      if (urlParams.get('logged_out') === 'true') {
-        userTokenStorage.remove();
-        return;
+      if (urlParams.has('logged_out')) {
+        const url = new URL(window.location.href);
+        url.searchParams.delete('logged_out');
+        window.history.replaceState({}, '', url.pathname + (url.search ? url.search : ''));
       }
-      const hasToken = Boolean(userTokenStorage.get() || userTokenStorage.getRefreshToken());
-      if (user || hasToken) {
+
+      if (loading) return;
+
+      if (user) {
         handleSuccess();
         return;
       }
+
       if (urlParams.get('mode') === 'register') {
         setAuthMode('register');
         setIsEmailOpen(true);
       }
     }
-  }, [user]);
+  }, [user, loading]);
 
   return {
     authMode,

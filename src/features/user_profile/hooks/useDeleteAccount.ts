@@ -3,7 +3,7 @@ import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/core/store/authStore';
 import { authService } from '@/features/auth/services/auth.service';
 import { showAlert } from '@/core/shared/alert';
-import { clearCookie } from '@/core/utils/cookieUtils';
+import { clearCookie, getMainLoginUrl } from '@/core/utils/cookieUtils';
 import axios from 'axios';
 
 export const useDeleteAccount = () => {
@@ -53,7 +53,12 @@ export const useDeleteAccount = () => {
       clearCookie('logged_in');
       setUser(null);
       showAlert.success('Account permanently deleted.');
-      router.replace('/login');
+      const loginUrl = getMainLoginUrl();
+      if (loginUrl.startsWith('http://') || loginUrl.startsWith('https://')) {
+        window.location.href = loginUrl;
+      } else {
+        router.replace(loginUrl);
+      }
     } catch (err: unknown) {
       if (axios.isAxiosError(err)) {
         setError(err.response?.data?.detail || 'Failed to delete account.');

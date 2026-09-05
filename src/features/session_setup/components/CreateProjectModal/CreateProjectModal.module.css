@@ -44,6 +44,17 @@
   }
 }
 
+/* Grab handle for bottom sheet */
+.sheetGrabHandle {
+  display: none;
+  width: 40px;
+  height: 5px;
+  border-radius: 9999px;
+  background: var(--color-border-strong, #d1d5db);
+  margin: 10px auto 4px auto;
+  flex-shrink: 0;
+}
+
 /* Modal Header */
 .modalHeader {
   display: flex;
@@ -271,12 +282,98 @@
   visibility: hidden;
 }
 
-@media (max-width: 560px) {
+/* ==========================================================================
+   Mobile Bottom Sheet Presentation (max-width: 768px)
+   ========================================================================== */
+@media (max-width: 768px) {
+  .modalOverlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .modalCard {
+    width: 100%;
+    max-width: 100%;
+    max-height: 90vh;
+    max-height: 90dvh;
+    border-radius: 20px 20px 0 0;
+    border-bottom: none;
+    border-left: none;
+    border-right: none;
+    animation: projectSlideUpBottomSheet 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.15);
+    overflow: hidden;
+  }
+
+  @keyframes projectSlideUpBottomSheet {
+    from {
+      transform: translateY(100%);
+    }
+    to {
+      transform: translateY(0);
+    }
+  }
+
+  .sheetGrabHandle {
+    display: block;
+  }
+
+  .modalHeader {
+    padding: 10px 18px 12px 18px;
+    border-top-left-radius: 20px;
+    border-top-right-radius: 20px;
+  }
+
+  .modalTitle {
+    font-size: 1.05rem;
+  }
+
+  .stepsContainer {
+    padding: 10px 16px;
+  }
+
+  .modalForm {
+    max-height: calc(90dvh - 190px);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 16px 18px;
+  }
+
   .gridTwoColumns {
     grid-template-columns: 1fr;
+    gap: 12px;
   }
 
   .stepsContainer span {
     display: none;
+  }
+
+  .modalFooter {
+    padding: 12px 18px max(16px, env(safe-area-inset-bottom)) 18px;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+
+  .footerBtn {
+    min-height: 44px;
+    padding: 0 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .modalHeader {
+    padding: 8px 14px 10px 14px;
+  }
+
+  .modalTitle {
+    font-size: 1rem;
+  }
+
+  .modalForm {
+    padding: 14px;
+  }
+
+  .modalFooter {
+    padding: 10px 14px max(14px, env(safe-area-inset-bottom)) 14px;
   }
 }

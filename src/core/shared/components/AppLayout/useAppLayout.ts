@@ -46,7 +46,7 @@ export const useAppLayout = ({
   // On apex domain (localhost:3000 or learny-labs.com), '/' is the public marketing landing page.
   // On the workspace subdomain, '/' is rewritten to '/sessions' and is the workspace dashboard.
   const isLandingPage = !isWorkspace && pathname === '/';
-  const isLoginPage = pathname === '/login';
+  const isLoginPage = pathname === '/login' || Boolean(pathname?.startsWith('/login/'));
   const isLegalPage = pathname === '/privacy' || pathname === '/terms';
   const isClassroomPage = pathname?.startsWith('/classroom');
   const isAdminPage = pathname?.startsWith('/admin');
@@ -63,11 +63,11 @@ export const useAppLayout = ({
       '/notifications',
     ].some((prefix) => pathname?.startsWith(prefix));
 
-  // 404 routes, admin, and landing pages bypass the app layout completely to cover full page
+  // 404 routes, admin, landing, and login pages bypass the app layout completely to cover full page
   const isNotFoundRoute =
     !isKnownWorkspaceRoute && !isLoginPage && !isLegalPage && !isLandingPage && !isAdminPage;
 
-  const shouldBypassLayout = Boolean(isAdminPage || isLandingPage || isNotFoundRoute);
+  const shouldBypassLayout = Boolean(isAdminPage || isLandingPage || isLoginPage || isNotFoundRoute);
   const showSidebar =
     Boolean(user) && !isLoginPage && !isLegalPage && !isClassroomPage && !isNotFoundRoute;
 

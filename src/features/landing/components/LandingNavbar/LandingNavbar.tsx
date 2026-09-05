@@ -16,6 +16,7 @@ export const LandingNavbar: React.FC = () => {
     handleNavClick,
     user,
     getWorkspaceUrl,
+    getWorkspaceLoginUrl,
   } = useLandingNav();
 
   return (
@@ -71,19 +72,19 @@ export const LandingNavbar: React.FC = () => {
         {/* Right Action CTAs (Desktop) */}
         <div className={styles.actionsDesktop}>
           {user ? (
-            <Link href={getWorkspaceUrl()} prefetch={false} className={styles.ctaBtn}>
+            <a href={getWorkspaceUrl()} className={styles.ctaBtn}>
               <span>Go to Workspace</span>
               <ArrowRight size={14} className={styles.ctaIcon} />
-            </Link>
+            </a>
           ) : (
             <>
-              <Link href="/login" prefetch={false} className={styles.signInBtn}>
+              <a href={getWorkspaceLoginUrl()} className={styles.signInBtn} suppressHydrationWarning>
                 Log In
-              </Link>
-              <Link href="/login" prefetch={false} className={styles.ctaBtn}>
+              </a>
+              <a href={getWorkspaceLoginUrl('register')} className={styles.ctaBtn} suppressHydrationWarning>
                 <span>Get Started</span>
                 <ArrowRight size={14} className={styles.ctaIcon} />
-              </Link>
+              </a>
             </>
           )}
         </div>
@@ -143,31 +144,33 @@ export const LandingNavbar: React.FC = () => {
 
             <div className={styles.mobileActions}>
               {user ? (
-                <Link
+                <a
                   href={getWorkspaceUrl()}
                   className={styles.mobileCtaBtn}
                   onClick={closeMobileMenu}
                 >
                   <span>Go to Workspace</span>
                   <ArrowRight size={15} />
-                </Link>
+                </a>
               ) : (
                 <>
-                  <Link
-                    href="/login"
+                  <a
+                    href={getWorkspaceLoginUrl()}
                     className={styles.mobileSignInBtn}
                     onClick={closeMobileMenu}
+                    suppressHydrationWarning
                   >
                     Log In
-                  </Link>
-                  <Link
-                    href="/login"
+                  </a>
+                  <a
+                    href={getWorkspaceLoginUrl('register')}
                     className={styles.mobileCtaBtn}
                     onClick={closeMobileMenu}
+                    suppressHydrationWarning
                   >
                     <span>Get Started</span>
                     <ArrowRight size={15} />
-                  </Link>
+                  </a>
                 </>
               )}
             </div>

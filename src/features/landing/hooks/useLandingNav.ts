@@ -5,25 +5,16 @@ import { useAuthStore } from '@/core/store/authStore';
 import { extractRootDomain } from '@/core/utils/cookieUtils';
 
 export const useLandingNav = () => {
-  const [isVisible, setIsVisible] = useState(true);
+  const [isVisible] = useState(true);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
+    setIsMounted(true);
     const handleScroll = () => {
       const currentScrollY = window.scrollY;
-      const heroThreshold = Math.min(window.innerHeight * 0.72, 650);
-
-      setIsScrolled(currentScrollY > 80);
-
-      // Visible at top before hero full-screen expansion (<= 80px),
-      // Hidden while the hero image expands to full-screen (80px to heroThreshold),
-      // Reappears after the hero section (> heroThreshold).
-      if (currentScrollY <= 80 || currentScrollY > heroThreshold) {
-        setIsVisible(true);
-      } else {
-        setIsVisible(false);
-      }
+      setIsScrolled(currentScrollY > 20);
     };
 
     handleScroll();
@@ -42,9 +33,10 @@ export const useLandingNav = () => {
   }, []);
 
   const getWorkspaceUrl = useCallback(() => {
-    if (typeof window === 'undefined') return '/sessions';
+    if (!isMounted || typeof window === 'undefined') return '/sessions';
     const hostname = window.location.hostname;
     const port = window.location.port ? `:${window.location.port}` : '';
+
     if (hostname.startsWith('workspace.')) {
       return '/sessions';
     }
@@ -56,7 +48,27 @@ export const useLandingNav = () => {
       return `${window.location.protocol}//workspace.${rootDomain}${port}/sessions`;
     }
     return '/sessions';
-  }, []);
+  }, [isMounted]);
+
+  const getWorkspaceLoginUrl = useCallback((mode?: string) => {
+    const fallback = mode ? `/login?mode=${mode}` : '/login';
+    if (!isMounted || typeof window === 'undefined') return fallback;
+    const hostname = window.location.hostname;
+    const port = window.location.port ? `:${window.location.port}` : '';
+    const query = mode ? `?mode=${mode}` : '';
+
+    if (hostname.startsWith('workspace.')) {
+      return `/login${query}`;
+    }
+    if (hostname.includes('localhost')) {
+      return `${window.location.protocol}//workspace.localhost${port}/login${query}`;
+    }
+    const rootDomain = extractRootDomain(hostname);
+    if (rootDomain) {
+      return `${window.location.protocol}//workspace.${rootDomain}${port}/login${query}`;
+    }
+    return fallback;
+  }, [isMounted]);
 
   const handleNavClick = useCallback((e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
     if (href.startsWith('#')) {
@@ -82,5 +94,6 @@ export const useLandingNav = () => {
     handleNavClick,
     user,
     getWorkspaceUrl,
+    getWorkspaceLoginUrl,
   };
 };

@@ -614,7 +614,7 @@
 }
 
 /* ====== Mobile Bottom Sheet ====== */
-@media (max-width: 640px) {
+@media (max-width: 768px) {
   .modalOverlay {
     align-items: flex-end;
     padding: 0;

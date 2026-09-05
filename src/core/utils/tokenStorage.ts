@@ -1,4 +1,4 @@
-import { getCookie, setCookie, clearCookie } from './cookieUtils';
+import { getCookie, setCookie, clearCookie, clearAllAuthCookies } from './cookieUtils';
 
 const USER_TOKEN_KEY = 'learny_access_token';
 const USER_REFRESH_TOKEN_KEY = 'learny_refresh_token';
@@ -45,10 +45,20 @@ export const userTokenStorage = {
 
   remove: (): void => {
     if (typeof window === 'undefined') return;
-    localStorage.removeItem(USER_TOKEN_KEY);
-    localStorage.removeItem(USER_REFRESH_TOKEN_KEY);
-    clearCookie(USER_TOKEN_KEY);
-    clearCookie(USER_REFRESH_TOKEN_KEY);
-    clearCookie('logged_in');
+    const keysToRemove = [
+      USER_TOKEN_KEY,
+      USER_REFRESH_TOKEN_KEY,
+      'access_token',
+      'refresh_token',
+      'token',
+      'auth_token',
+      'token_type',
+    ];
+    keysToRemove.forEach((key) => {
+      localStorage.removeItem(key);
+      sessionStorage.removeItem(key);
+    });
+    clearAllAuthCookies();
   },
 };
+

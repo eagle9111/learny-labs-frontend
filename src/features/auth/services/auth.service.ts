@@ -76,6 +76,7 @@ export const authService = {
     return await postRequest<{ message: string }>('/auth/contact-support', data);
   },
   logout: async () => {
-    return await postRequest('/auth/logout', {});
+    const refreshToken = userTokenStorage.getRefreshToken();
+    return await postRequest('/auth/logout', { refresh_token: refreshToken || undefined });
   }
 };

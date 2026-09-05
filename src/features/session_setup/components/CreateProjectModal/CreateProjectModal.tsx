@@ -33,6 +33,9 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
         aria-modal="true"
         aria-labelledby="create-project-title"
       >
+        {/* Mobile Bottom Sheet Grab Handle */}
+        <div className={styles.sheetGrabHandle} />
+
         {/* Modal Header */}
         <div className={styles.modalHeader}>
           <h2 id="create-project-title" className={styles.modalTitle}>

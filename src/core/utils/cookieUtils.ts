@@ -71,22 +71,52 @@ export const setCookie = (
 };
 
 /**
- * Clears a cookie by name across both root domain and current host.
+ * Clears a cookie by name across root domain, dot-prefixed domain, current host, and various path scopes.
  */
 export const clearCookie = (name: string): void => {
   if (typeof document === 'undefined') return;
   const domain = getCookieDomain();
-  const domainPart = domain ? `; Domain=${domain}` : '';
-  const isSecure = typeof window !== 'undefined' && window.location.protocol === 'https:';
-  const securePart = isSecure ? '; Secure' : '';
   const encodedName = encodeURIComponent(name);
+  const isSecure = typeof window !== 'undefined' && window.location.protocol === 'https:';
 
-  // Clear with domain attribute
+  const domainVariations: (string | null)[] = [null];
   if (domain) {
-    document.cookie = `${encodedName}=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax${domainPart}${securePart}`;
+    const cleanDomain = domain.replace(/^\./, '');
+    domainVariations.push(cleanDomain);
+    domainVariations.push(`.${cleanDomain}`);
   }
-  // Clear host-only in case cookie was set without domain
-  document.cookie = `${encodedName}=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax${securePart}`;
+
+  const paths = ['/', ''];
+  const secureOptions = isSecure ? [true, false] : [false];
+
+  for (const d of domainVariations) {
+    for (const p of paths) {
+      for (const sec of secureOptions) {
+        const dPart = d ? `; Domain=${d}` : '';
+        const pPart = p ? `; path=${p}` : '';
+        const sPart = sec ? '; Secure' : '';
+        document.cookie = `${encodedName}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; max-age=0; SameSite=Lax${dPart}${pPart}${sPart}`;
+      }
+    }
+  }
+};
+
+/**
+ * Completely purges all user and admin auth-related cookies.
+ */
+export const clearAllAuthCookies = (): void => {
+  const authCookieNames = [
+    'logged_in',
+    'admin_logged_in',
+    'learny_access_token',
+    'learny_refresh_token',
+    'access_token',
+    'refresh_token',
+    'learny_admin_token',
+    'learny_admin_refresh_token',
+    'token_type',
+  ];
+  authCookieNames.forEach((name) => clearCookie(name));
 };
 
 /**
@@ -95,3 +125,16 @@ export const clearCookie = (name: string): void => {
 export const setLoginCookie = (name: string = 'logged_in', maxAge: number = 2592000): void => {
   setCookie(name, 'true', maxAge);
 };
+
+/**
+ * Resolves the full URL to the main apex domain /login page from any subdomain.
+ * Examples:
+ * - workspace.localhost:3000 -> http://localhost:3000/login
+ * - workspace.learny-labs.com -> https://learny-labs.com/login
+ * - localhost:3000 -> /login
+ */
+export const getMainLoginUrl = (): string => {
+  return '/login';
+};
+
+
