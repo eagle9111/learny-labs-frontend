@@ -1,17 +1,17 @@
 'use client';
 
-import React, { useMemo, useCallback } from 'react';
+import React, { useMemo, useCallback, useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import { useAuthStore } from '@/core/store/authStore';
+import { useNotificationStore } from '@/core/store/notificationStore';
 import {
   LayoutDashboard,
   MessageSquare,
-  Image,
+  Image as ImageIcon,
   Workflow,
   Atom,
   PieChart,
   Settings2,
-  Plus,
   ListChecks,
   Users,
   BarChart2,
@@ -43,6 +43,17 @@ export const useSideNav = ({
   const pathname = usePathname();
   const user = useAuthStore((state) => state.user);
   const { activeProject, openCreateProjectModal } = useActiveProject();
+  const unreadCount = useNotificationStore((state) => state.unreadCount);
+  const fetchUnreadCount = useNotificationStore((state) => state.fetchUnreadCount);
+
+  useEffect(() => {
+    if (!user) return;
+    fetchUnreadCount();
+    const interval = setInterval(() => {
+      fetchUnreadCount();
+    }, 60000);
+    return () => clearInterval(interval);
+  }, [user, fetchUnreadCount]);
 
   const handleLinkClick = useCallback(() => {
     if (onClose) {
@@ -76,7 +87,7 @@ export const useSideNav = ({
         id: 'nav-images',
         path: activeProject ? `${basePath}/media/images` : '/sessions',
         label: 'Images',
-        icon: <Image size={18} />,
+        icon: <ImageIcon size={18} />,
         isLocked: !hasProject,
       },
       {
@@ -107,13 +118,6 @@ export const useSideNav = ({
         icon: <PieChart size={18} />,
         isLocked: !hasProject,
       },
-      {
-        id: 'nav-settings',
-        path: activeProject ? `${basePath}/settings` : '/sessions',
-        label: 'Settings',
-        icon: <Settings2 size={18} />,
-        isLocked: !hasProject,
-      },
     ];
 
     if (isOrgOwner) {
@@ -139,17 +143,19 @@ export const useSideNav = ({
       path: '/notifications',
       label: 'Notifications',
       icon: <Bell size={18} />,
+      badgeCount: unreadCount,
     });
 
     projectItems.push({
-      id: 'create-project-prompt',
-      path: '#',
-      label: 'Create Project',
-      icon: <Plus size={18} />,
+      id: 'nav-settings',
+      path: activeProject ? `${basePath}/settings` : '/sessions',
+      label: 'Project Config',
+      icon: <Settings2 size={18} />,
+      isLocked: !hasProject,
     });
 
     return projectItems;
-  }, [activeProject, user]);
+  }, [activeProject, user, unreadCount]);
 
   const itemsToRender = topItems || defaultNavItems;
 

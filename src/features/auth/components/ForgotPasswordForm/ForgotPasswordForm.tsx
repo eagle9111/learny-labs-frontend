@@ -20,20 +20,17 @@ export const ForgotPasswordForm: React.FC<ForgotPasswordFormProps> = ({ onBackTo
   return (
     <form className={styles.formContainer} onSubmit={handleSubmit}>
       <div className={styles.inputGroup}>
-        <label>Organization Email or Recovery Email</label>
+        <label>Account Email</label>
         <input
           type="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           className={styles.input}
-          placeholder="org@learny-labs.com or recovery@example.com"
+          placeholder="you@example.com"
           maxLength={255}
           required
           autoFocus
         />
-        <span className={styles.hintText}>
-          Enter your login email or recovery address. A temporary password will be sent via Zoho Mail.
-        </span>
       </div>
 
       {error && (

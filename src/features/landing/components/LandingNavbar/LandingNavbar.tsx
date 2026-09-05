@@ -14,6 +14,8 @@ export const LandingNavbar: React.FC = () => {
     toggleMobileMenu,
     closeMobileMenu,
     handleNavClick,
+    user,
+    getWorkspaceUrl,
   } = useLandingNav();
 
   return (
@@ -68,13 +70,22 @@ export const LandingNavbar: React.FC = () => {
 
         {/* Right Action CTAs (Desktop) */}
         <div className={styles.actionsDesktop}>
-          <Link href="/login" className={styles.signInBtn}>
-            Log In
-          </Link>
-          <Link href="/login" className={styles.ctaBtn}>
-            <span>Get Started</span>
-            <ArrowRight size={14} className={styles.ctaIcon} />
-          </Link>
+          {user ? (
+            <Link href={getWorkspaceUrl()} className={styles.ctaBtn}>
+              <span>Go to Workspace</span>
+              <ArrowRight size={14} className={styles.ctaIcon} />
+            </Link>
+          ) : (
+            <>
+              <Link href="/login" className={styles.signInBtn}>
+                Log In
+              </Link>
+              <Link href="/login" className={styles.ctaBtn}>
+                <span>Get Started</span>
+                <ArrowRight size={14} className={styles.ctaIcon} />
+              </Link>
+            </>
+          )}
         </div>
 
         {/* Mobile Hamburger Toggle */}
@@ -131,21 +142,34 @@ export const LandingNavbar: React.FC = () => {
             </nav>
 
             <div className={styles.mobileActions}>
-              <Link
-                href="/login"
-                className={styles.mobileSignInBtn}
-                onClick={closeMobileMenu}
-              >
-                Log In
-              </Link>
-              <Link
-                href="/login"
-                className={styles.mobileCtaBtn}
-                onClick={closeMobileMenu}
-              >
-                <span>Get Started</span>
-                <ArrowRight size={15} />
-              </Link>
+              {user ? (
+                <Link
+                  href={getWorkspaceUrl()}
+                  className={styles.mobileCtaBtn}
+                  onClick={closeMobileMenu}
+                >
+                  <span>Go to Workspace</span>
+                  <ArrowRight size={15} />
+                </Link>
+              ) : (
+                <>
+                  <Link
+                    href="/login"
+                    className={styles.mobileSignInBtn}
+                    onClick={closeMobileMenu}
+                  >
+                    Log In
+                  </Link>
+                  <Link
+                    href="/login"
+                    className={styles.mobileCtaBtn}
+                    onClick={closeMobileMenu}
+                  >
+                    <span>Get Started</span>
+                    <ArrowRight size={15} />
+                  </Link>
+                </>
+              )}
             </div>
           </div>
         )}

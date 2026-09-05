@@ -180,10 +180,24 @@
 
   .leftColumn {
     position: static;
+    align-items: center;
+    text-align: center;
   }
 
   .title {
     font-size: 2.75rem;
+    text-align: center;
+  }
+
+  .subtitle {
+    text-align: center;
+    margin: 0 auto;
+  }
+
+  .ctaRow {
+    display: flex;
+    justify-content: center;
+    width: 100%;
   }
 }
 
@@ -192,12 +206,26 @@
     padding: 4rem 1.25rem 5.5rem 1.25rem;
   }
 
+  .leftColumn {
+    align-items: center;
+    text-align: center;
+  }
+
   .title {
     font-size: clamp(1.65rem, 6.5vw, 2.15rem);
+    text-align: center;
   }
 
   .subtitle {
     font-size: clamp(0.88rem, 3.5vw, 0.95rem);
+    text-align: center;
+    margin: 0 auto;
+  }
+
+  .ctaRow {
+    display: flex;
+    justify-content: center;
+    width: 100%;
   }
 
   .faqQuestionBtn {

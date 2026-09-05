@@ -1,7 +1,8 @@
 /**
  * Dynamic pricing calculation utility with gentle volume discounts for larger credit packages.
- * Base: 1 credit = 1 cent ($0.01).
- * Decreases slightly as credit tiers scale up.
+ * Base: 60 credits = $1.00 USD.
+ * 1 credit = 1 minute of live dashboard.
+ * 25 credits = 150 MCQ questions (6 MCQs per credit).
  */
 
 export interface DynamicPriceResult {
@@ -25,11 +26,11 @@ export function getVolumeDiscountPercent(credits: number): number {
 
 export function calculateDynamicPrice(credits: number): DynamicPriceResult {
   if (!credits || credits <= 0) {
-    return { price: 0, effectiveCentsPerCredit: 1, discountPercent: 0 };
+    return { price: 0, effectiveCentsPerCredit: 0, discountPercent: 0 };
   }
 
   const discountPercent = getVolumeDiscountPercent(credits);
-  const basePrice = credits * 0.01;
+  const basePrice = credits / 60;
   const price = Math.round(basePrice * (1 - discountPercent / 100) * 100) / 100;
   const effectiveCentsPerCredit = (price / credits) * 100;
 
@@ -39,3 +40,14 @@ export function calculateDynamicPrice(credits: number): DynamicPriceResult {
     discountPercent,
   };
 }
+
+export function calculateMcqCredits(questionCount: number): number {
+  if (!questionCount || questionCount <= 0) return 0;
+  return Math.ceil((questionCount * 25) / 150);
+}
+
+export function calculateDashboardCredits(minutes: number): number {
+  if (!minutes || minutes <= 0) return 0;
+  return Math.ceil(minutes);
+}
+

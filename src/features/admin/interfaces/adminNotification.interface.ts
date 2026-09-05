@@ -50,3 +50,27 @@ export interface AdminSendMessagePayload {
   recipient_email?: string | null;
   recipient_user_id?: string | null;
 }
+
+export interface AdminSentNotificationItem {
+  id: string;
+  title: string;
+  message: string;
+  is_broadcast: boolean;
+  recipient_user_id?: string | null;
+  recipient_email?: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AdminSentNotificationListResponse {
+  items: AdminSentNotificationItem[];
+  total: number;
+  page: number;
+  page_size: number;
+  total_pages: number;
+}
+
+export interface AdminUpdateSentNotificationPayload {
+  title: string;
+  message: string;
+}

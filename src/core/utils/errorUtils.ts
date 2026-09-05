@@ -26,37 +26,48 @@ export function extractErrorMessage(err: unknown, fallback = 'An unexpected erro
   }
 
   if (typeof err === 'object' && err !== null) {
-    // Axios error with response
-    const maybeAxios = err as {
+    const maybeObj = err as {
       response?: {
         data?: {
           detail?: unknown;
           message?: unknown;
         };
       };
+      data?: {
+        detail?: unknown;
+        message?: unknown;
+      };
       message?: unknown;
       detail?: unknown;
       msg?: unknown;
     };
 
-    if (maybeAxios.response?.data?.detail) {
-      return extractErrorMessage(maybeAxios.response.data.detail, fallback);
+    if (maybeObj.response?.data?.detail) {
+      return extractErrorMessage(maybeObj.response.data.detail, fallback);
     }
 
-    if (maybeAxios.response?.data?.message) {
-      return extractErrorMessage(maybeAxios.response.data.message, fallback);
+    if (maybeObj.data?.detail) {
+      return extractErrorMessage(maybeObj.data.detail, fallback);
     }
 
-    if (typeof maybeAxios.detail !== 'undefined') {
-      return extractErrorMessage(maybeAxios.detail, fallback);
+    if (maybeObj.response?.data?.message) {
+      return extractErrorMessage(maybeObj.response.data.message, fallback);
     }
 
-    if (typeof maybeAxios.msg === 'string') {
-      return maybeAxios.msg;
+    if (maybeObj.data?.message) {
+      return extractErrorMessage(maybeObj.data.message, fallback);
     }
 
-    if (typeof maybeAxios.message === 'string') {
-      return maybeAxios.message;
+    if (typeof maybeObj.detail !== 'undefined' && maybeObj.detail !== null) {
+      return extractErrorMessage(maybeObj.detail, fallback);
+    }
+
+    if (typeof maybeObj.msg === 'string' && maybeObj.msg) {
+      return maybeObj.msg;
+    }
+
+    if (typeof maybeObj.message === 'string' && maybeObj.message) {
+      return maybeObj.message;
     }
   }
 

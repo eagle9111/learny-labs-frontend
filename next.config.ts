@@ -11,6 +11,12 @@ const nextConfig: NextConfig = {
     'workspace.localhost',
     'localhost:3000',
     'localhost',
+    'workspace.lvh.me:3000',
+    'workspace.lvh.me',
+    'admin.lvh.me:3000',
+    'admin.lvh.me',
+    'lvh.me:3000',
+    'lvh.me',
   ],
 
   // Standard defensive security headers and Google popup support

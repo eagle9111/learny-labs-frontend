@@ -86,20 +86,35 @@ export const useAuthStore = create<AuthState>((set) => ({
         }
       }
 
+      // If accessToken is missing from this origin/tab, but session cookie exists, restore session via cookie
+      if (!accessToken && hasCookie) {
+        try {
+          const syncData = await authService.syncSession('');
+          if (syncData?.access_token) {
+            userTokenStorage.set(syncData.access_token, syncData.refresh_token || undefined);
+            setLoginCookie('logged_in');
+            set({ user: syncData.user, loading: false });
+            return;
+          }
+        } catch {
+          // Fall through to getCurrentUser
+        }
+      }
+
       const data = await authService.getCurrentUser();
       setLoginCookie('logged_in');
       set({ user: data, loading: false });
     } catch (error) {
-      // If direct fetch failed and we have a refreshToken, try refresh as fallback
-      if (refreshToken) {
+      // If direct fetch failed and we have a refreshToken OR session cookie, try refresh as fallback
+      if (refreshToken || hasCookie) {
         try {
-          const syncData = await authService.syncSession(refreshToken);
+          const syncData = await authService.syncSession(refreshToken || '');
           if (syncData?.access_token) {
-            userTokenStorage.set(syncData.access_token, syncData.refresh_token || refreshToken);
+            userTokenStorage.set(syncData.access_token, syncData.refresh_token || refreshToken || undefined);
             setLoginCookie('logged_in');
+            set({ user: syncData.user, loading: false });
+            return;
           }
-          set({ user: syncData.user, loading: false });
-          return;
         } catch {
           // Fallback refresh failed as well
         }

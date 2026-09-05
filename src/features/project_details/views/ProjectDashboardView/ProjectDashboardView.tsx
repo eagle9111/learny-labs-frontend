@@ -12,11 +12,7 @@ import {
   Lock,
   Calendar,
   Clock,
-  Target,
-  LayoutDashboard,
   Plus,
-  CheckCircle2,
-  ArrowRight,
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useProjectDetailsStore } from '../../store/projectDetailsStore';
@@ -98,12 +94,13 @@ export const ProjectDashboardView = () => {
     };
   }, [menuOpenId]);
 
+  const sessions = project?.sessions;
   const sortedSessions = React.useMemo(() => {
-    if (!project?.sessions) return [];
-    return [...project.sessions].sort(
+    if (!sessions) return [];
+    return [...sessions].sort(
       (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
     );
-  }, [project?.sessions]);
+  }, [sessions]);
 
   if (!project) return null;
 
@@ -230,8 +227,8 @@ export const ProjectDashboardView = () => {
               <div className={styles.sessionsCardBody}>
                 {sortedSessions.length === 0 ? (
                   <div className={styles.emptySessionsState}>
-                    <h4 className={styles.emptyStateTitle}>No sessions created yet</h4>
-                    <p className={styles.emptyStateText}>
+                    <h4 className={styles.emptySessionsTitle}>No sessions created yet</h4>
+                    <p className={styles.emptySessionsText}>
                       Start a focused tutoring session tailored to your study configuration.
                     </p>
                     <button
@@ -242,10 +239,10 @@ export const ProjectDashboardView = () => {
                         setIsNewSessionModalOpen(true);
                       }}
                       disabled={isLocked}
-                      className={`${styles.emptySessionsBtn} ${styles.emptyStateBtn}`}
+                      className={styles.emptySessionsBtn}
                       title={isLocked ? 'Daily token credit limit reached.' : 'Create First Session'}
                     >
-                      {isLocked ? <Lock size={16} /> : <Plus size={16} />}
+                      {isLocked ? <Lock size={15} /> : <Plus size={15} />}
                       <span>Create First Session</span>
                     </button>
                   </div>

@@ -1,13 +1,14 @@
 import { useState, useEffect } from 'react';
 import { useAuthStore } from '@/core/store/authStore';
 import { userTokenStorage } from '@/core/utils/tokenStorage';
-import { setLoginCookie } from '@/core/utils/cookieUtils';
+import { setLoginCookie, extractRootDomain } from '@/core/utils/cookieUtils';
 import { LoginResponse } from '../interfaces/auth.interface';
 
-export type AuthMode = 'login' | 'org_register' | 'forgot';
+export type AuthMode = 'login' | 'register' | 'forgot';
 
 export const useLoginScreen = () => {
   const [authMode, setAuthMode] = useState<AuthMode>('login');
+  const [isEmailOpen, setIsEmailOpen] = useState<boolean>(false);
   const user = useAuthStore((state) => state.user);
   const loading = useAuthStore((state) => state.loading);
 
@@ -22,15 +23,48 @@ export const useLoginScreen = () => {
     const refreshToken = loginData?.refresh_token || userTokenStorage.getRefreshToken();
     const syncParam = refreshToken ? `?auth_sync=${encodeURIComponent(refreshToken)}` : '';
 
-    if (hostname.includes('localhost') && !hostname.startsWith('workspace.')) {
+    if (hostname.startsWith('workspace.')) {
+      window.location.href = '/sessions';
+      return;
+    }
+
+    if (hostname.includes('localhost')) {
       window.location.href = `${window.location.protocol}//workspace.localhost${port}/sessions${syncParam}`;
       return;
     }
-    if (hostname.includes('learny-labs.com') && !hostname.startsWith('workspace.')) {
-      window.location.href = `https://workspace.learny-labs.com/sessions${syncParam}`;
+
+    const rootDomain = extractRootDomain(hostname);
+    if (rootDomain) {
+      window.location.href = `${window.location.protocol}//workspace.${rootDomain}${port}/sessions${syncParam}`;
       return;
     }
+
     window.location.href = `/sessions${syncParam}`;
+  };
+
+  const handleOpenEmailLogin = () => {
+    setAuthMode('login');
+    setIsEmailOpen(true);
+  };
+
+  const handleBackToOptions = () => {
+    setAuthMode('login');
+    setIsEmailOpen(false);
+  };
+
+  const handleSwitchToRegister = () => {
+    setAuthMode('register');
+    setIsEmailOpen(true);
+  };
+
+  const handleSwitchToLogin = () => {
+    setAuthMode('login');
+    setIsEmailOpen(true);
+  };
+
+  const handleSwitchToForgot = () => {
+    setAuthMode('forgot');
+    setIsEmailOpen(true);
   };
 
   useEffect(() => {
@@ -38,14 +72,30 @@ export const useLoginScreen = () => {
       const urlParams = new URLSearchParams(window.location.search);
       if (urlParams.get('logged_out') === 'true') {
         userTokenStorage.remove();
+        return;
+      }
+      const hasToken = Boolean(userTokenStorage.get() || userTokenStorage.getRefreshToken());
+      if (user || hasToken) {
+        handleSuccess();
+        return;
+      }
+      if (urlParams.get('mode') === 'register') {
+        setAuthMode('register');
+        setIsEmailOpen(true);
       }
     }
-  }, []);
-
+  }, [user]);
 
   return {
     authMode,
     setAuthMode,
+    isEmailOpen,
+    setIsEmailOpen,
     handleSuccess,
+    handleOpenEmailLogin,
+    handleBackToOptions,
+    handleSwitchToRegister,
+    handleSwitchToLogin,
+    handleSwitchToForgot,
   };
 };

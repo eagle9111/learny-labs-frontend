@@ -9,6 +9,7 @@ import {
   ChevronRight,
   GraduationCap,
   HelpCircle,
+  Coins,
   User as UserIcon,
 } from 'lucide-react';
 import { useAdminUsers } from '../../hooks/useAdminUsers';
@@ -160,6 +161,12 @@ export const AdminUserTable: React.FC = () => {
                         </span>
                         <span className={styles.activityBadge} title="Quizzes taken">
                           <HelpCircle size={12} /> {user.quizzes_count}
+                        </span>
+                        <span
+                          className={styles.tokenBadge}
+                          title={`Total Token Spend: ${(user.total_tokens_consumed || 0).toLocaleString()} (Today: ${(user.daily_tokens_consumed_today || 0).toLocaleString()})`}
+                        >
+                          <Coins size={12} /> {(user.total_tokens_consumed || 0).toLocaleString()}
                         </span>
                       </div>
                     </td>

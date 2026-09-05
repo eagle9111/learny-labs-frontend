@@ -13,7 +13,7 @@ export const useForgotPassword = () => {
     const cleanEmail = email.trim();
 
     if (!cleanEmail) {
-      setError('Please enter your organization login email or recovery email.');
+      setError('Please enter your email address.');
       return;
     }
 

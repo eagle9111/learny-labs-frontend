@@ -3,6 +3,7 @@
 import React from 'react';
 import { useAuthStore } from '@/core/store/authStore';
 import { useProjectStore } from '@/core/store/projectStore';
+import { useNotificationStore } from '@/core/store/notificationStore';
 import { ArrowLeft, Menu } from 'lucide-react';
 import { UserProfileMenu } from '@/features/user_profile/components/UserProfileMenu/UserProfileMenu';
 import { ProjectSelector } from '@/core/shared/components/ProjectSelector/ProjectSelector';
@@ -27,6 +28,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 }) => {
   const user = useAuthStore((state) => state.user);
   const toggleMobileNav = useProjectStore((state) => state.toggleMobileNav);
+  const unreadCount = useNotificationStore((state) => state.unreadCount);
 
   if (!user) return null;
 
@@ -60,7 +62,15 @@ export const Navbar: React.FC<NavbarProps> = ({
           onClick={handleMenuClick}
           aria-label="Open project navigation"
         >
-          <Menu size={22} />
+          <span className={styles.hamIconWrap}>
+            <Menu size={22} />
+            {unreadCount > 0 && (
+              <span
+                className={styles.hamBadge}
+                aria-label={`${unreadCount} unread notifications`}
+              />
+            )}
+          </span>
         </button>
 
         {/* Google Console-Style Project Selector */}

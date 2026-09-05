@@ -114,8 +114,22 @@ export const AdminUserDetailsModal: React.FC<AdminUserDetailsModalProps> = ({
                   <Coins size={16} />
                 </div>
                 <div className={styles.statDetails}>
-                  <span className={styles.statValue}>{user.daily_tokens_consumed_today}</span>
+                  <span className={styles.statValue}>
+                    {(user.daily_tokens_consumed_today || 0).toLocaleString()}
+                  </span>
                   <span className={styles.statLabel}>Tokens Today</span>
+                </div>
+              </div>
+
+              <div className={styles.statBox}>
+                <div className={`${styles.statIcon} ${styles.statIconZap}`}>
+                  <Zap size={16} />
+                </div>
+                <div className={styles.statDetails}>
+                  <span className={styles.statValue}>
+                    {(user.total_tokens_consumed || 0).toLocaleString()}
+                  </span>
+                  <span className={styles.statLabel}>Total Tokens Spent</span>
                 </div>
               </div>
             </div>

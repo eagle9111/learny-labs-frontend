@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { useAuthStore } from '@/core/store/authStore';
 import { userTokenStorage } from '@/core/utils/tokenStorage';
+import { extractRootDomain } from '@/core/utils/cookieUtils';
 
 export interface UseAuthGuardProps {
   isWorkspaceSubdomain?: boolean;
@@ -51,8 +52,7 @@ export const useAuthGuard = ({
     : protectedRoutePrefixes.some((prefix) => pathname?.startsWith(prefix));
 
   // Guest-only routes — only accessible when NOT authenticated
-  const guestOnlyRoutes = ['/login'];
-  const isGuestOnlyRoute = guestOnlyRoutes.includes(pathname);
+  const isGuestOnlyRoute = pathname === '/login' || pathname?.startsWith('/login/');
 
   // Admin routes have their own isolated AdminAuthGuard
   const isAdminRoute = pathname?.startsWith('/admin');
@@ -65,92 +65,56 @@ export const useAuthGuard = ({
     const refreshToken = userTokenStorage.getRefreshToken();
     const syncParam = refreshToken ? `?auth_sync=${encodeURIComponent(refreshToken)}` : '';
 
-    // 1. Localhost cross-subdomain redirect
-    if (hostname === 'localhost' || hostname.endsWith('.localhost')) {
-      if (!hostname.startsWith('workspace.')) {
-        window.location.href = `${window.location.protocol}//workspace.localhost${port}/sessions${syncParam}`;
-        return;
-      }
-    } 
-    // 2. Production cross-subdomain redirect (strict boundary match)
-    else if (hostname === 'learny-labs.com' || hostname.endsWith('.learny-labs.com')) {
-      if (!hostname.startsWith('workspace.')) {
-        window.location.href = `https://workspace.learny-labs.com/sessions${syncParam}`;
-        return;
-      }
+    if (hostname.startsWith('workspace.')) {
+      window.location.href = '/sessions';
+      return;
     }
 
-    // 3. Same-origin fallback: instantaneous Next.js client-side navigation
-    router.replace(`/sessions${syncParam}`);
+    if (hostname === 'localhost' || hostname.endsWith('.localhost')) {
+      window.location.href = `${window.location.protocol}//workspace.localhost${port}/sessions${syncParam}`;
+      return;
+    }
+
+    const rootDomain = extractRootDomain(hostname);
+    if (rootDomain) {
+      window.location.href = `${window.location.protocol}//workspace.${rootDomain}${port}/sessions${syncParam}`;
+      return;
+    }
+
+    window.location.href = `/sessions${syncParam}`;
   };
 
   useEffect(() => {
-    if (loading || isAdminRoute) return;
+    if (isAdminRoute) return;
 
     // 1. Authenticated user trying to access guest-only routes (e.g. /login) -> bounce to workspace
     if (isGuestOnlyRoute) {
-      if (user) {
-        if (typeof window !== 'undefined') {
-          const urlParams = new URLSearchParams(window.location.search);
-          const isBounceBack =
-            urlParams.get('from_workspace') === 'true' ||
-            urlParams.get('logged_out') === 'true' ||
-            sessionStorage.getItem('auth_redirect_attempt') === '1';
-
-          if (isBounceBack) {
-            // Break infinite redirect loop: clear stale apex session and stay on login
-            sessionStorage.removeItem('auth_redirect_attempt');
-            userTokenStorage.remove();
-            import('@/core/utils/cookieUtils').then(({ clearCookie }) => clearCookie('logged_in'));
-            useAuthStore.setState({ user: null, loading: false });
-            return;
-          }
-
-          // First legitimate redirect attempt
-          sessionStorage.setItem('auth_redirect_attempt', '1');
-          redirectToWorkspace();
-          return;
-        }
-      } else {
-        // Unauthenticated guest on login — clear redirect count
-        if (typeof window !== 'undefined') {
-          sessionStorage.removeItem('auth_redirect_attempt');
-        }
+      const hasToken = typeof window !== 'undefined' && Boolean(userTokenStorage.get() || userTokenStorage.getRefreshToken());
+      if (user || hasToken) {
+        redirectToWorkspace();
       }
       return;
     }
 
-    // 2. Clear redirect count when successfully accessing a protected or public route
-    if (typeof window !== 'undefined') {
-      sessionStorage.removeItem('auth_redirect_attempt');
-    }
+    if (loading) return;
 
-    // 3. Unauthenticated user trying to access protected routes -> bounce to apex /login
+    // 2. Unauthenticated user trying to access protected routes -> send to /login
     if (isProtectedRoute && !user && !isGuestOnlyRoute) {
-      if (typeof window !== 'undefined') {
-        const hostname = window.location.hostname;
-        const port = window.location.port ? `:${window.location.port}` : '';
-        if (hostname.startsWith('workspace.') || hostname.startsWith('admin.')) {
-          const mainHost = hostname.replace(/^(workspace|admin)\./, '');
-          const target = `${window.location.protocol}//${mainHost}${port}/login?from_workspace=true`;
-          window.location.href = target;
-          return;
-        }
-      }
       router.push('/login');
     }
   }, [user, loading, pathname, isGuestOnlyRoute, isProtectedRoute, isAdminRoute, router]);
 
   // Determine if the route should render:
   // - Admin routes: delegated to AdminAuthGuard
-  // - Guest-only routes (/login): ONLY render if auth check is complete AND user is NOT logged in
+  // - Guest-only routes (/login): ONLY render if auth check is complete, user is NOT logged in, and no valid token exists
   // - Protected routes (/sessions, etc.): ONLY render if auth check is complete AND user IS logged in
   // - All other routes (marketing, legal, 404s): render immediately
   let shouldRender = false;
   if (isAdminRoute) {
     shouldRender = true;
   } else if (isGuestOnlyRoute) {
-    shouldRender = !loading && !user;
+    const hasToken = typeof window !== 'undefined' && Boolean(userTokenStorage.get() || userTokenStorage.getRefreshToken());
+    shouldRender = !loading && !user && !hasToken;
   } else if (isProtectedRoute) {
     shouldRender = !loading && Boolean(user);
   } else {

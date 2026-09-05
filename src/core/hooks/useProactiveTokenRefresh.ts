@@ -39,6 +39,7 @@ export const useProactiveTokenRefresh = (): void => {
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isRefreshingRef = useRef<boolean>(false);
   const failedAttemptsRef = useRef<number>(0);
+  const isTerminatedRef = useRef<boolean>(false);
 
   useEffect(() => {
     if (!user) {
@@ -47,11 +48,14 @@ export const useProactiveTokenRefresh = (): void => {
         timeoutRef.current = null;
       }
       failedAttemptsRef.current = 0;
+      isTerminatedRef.current = false;
       return;
     }
 
+    isTerminatedRef.current = false;
+
     const silentRefresh = async (): Promise<boolean> => {
-      if (isRefreshingRef.current) return false;
+      if (isTerminatedRef.current || isRefreshingRef.current) return false;
       isRefreshingRef.current = true;
       try {
         const refreshToken = userTokenStorage.getRefreshToken();
@@ -77,11 +81,27 @@ export const useProactiveTokenRefresh = (): void => {
       } catch (err: unknown) {
         failedAttemptsRef.current += 1;
         isRefreshingRef.current = false;
+
+        const errObj = err as { status?: number; statusCode?: number; response?: { status?: number; data?: unknown }; message?: string };
+        const status = errObj?.status || errObj?.statusCode || errObj?.response?.status;
+        const msg = String(errObj?.message || JSON.stringify(errObj?.response?.data || '')).toLowerCase();
+
+        if (status === 401 || status === 403 || msg.includes('revoked') || msg.includes('invalid')) {
+          isTerminatedRef.current = true;
+          if (timeoutRef.current) {
+            clearTimeout(timeoutRef.current);
+            timeoutRef.current = null;
+          }
+          await useAuthStore.getState().logoutUser();
+          return false;
+        }
+
         return false;
       }
     };
 
     const scheduleNextRefresh = () => {
+      if (isTerminatedRef.current) return;
       if (timeoutRef.current) {
         clearTimeout(timeoutRef.current);
         timeoutRef.current = null;
@@ -90,6 +110,7 @@ export const useProactiveTokenRefresh = (): void => {
       // If we failed 3+ times in a row, back off for 2 minutes to prevent rate limiting
       if (failedAttemptsRef.current >= 3) {
         timeoutRef.current = setTimeout(async () => {
+          if (isTerminatedRef.current) return;
           failedAttemptsRef.current = 0;
           await silentRefresh();
           scheduleNextRefresh();
@@ -98,6 +119,8 @@ export const useProactiveTokenRefresh = (): void => {
       }
 
       const token = userTokenStorage.get();
+      if (!token) return;
+
       const exp = parseJwtExp(token);
       let delayMs = 12 * 60 * 1000; // default fallback 12 mins
 
@@ -114,13 +137,18 @@ export const useProactiveTokenRefresh = (): void => {
       }
 
       timeoutRef.current = setTimeout(async () => {
-        await silentRefresh();
-        scheduleNextRefresh();
+        if (isTerminatedRef.current) return;
+        const refreshed = await silentRefresh();
+        if (refreshed) {
+          scheduleNextRefresh();
+        } else if (!isTerminatedRef.current && failedAttemptsRef.current < 3) {
+          scheduleNextRefresh();
+        }
       }, delayMs);
     };
 
     const checkAndRefreshIfNeeded = async () => {
-      if (failedAttemptsRef.current >= 3) return;
+      if (isTerminatedRef.current || failedAttemptsRef.current >= 3) return;
       const token = userTokenStorage.get();
       const exp = parseJwtExp(token);
       if (exp) {
@@ -130,7 +158,9 @@ export const useProactiveTokenRefresh = (): void => {
           await silentRefresh();
         }
       }
-      scheduleNextRefresh();
+      if (!isTerminatedRef.current) {
+        scheduleNextRefresh();
+      }
     };
 
     const handleVisibilityOrFocus = () => {

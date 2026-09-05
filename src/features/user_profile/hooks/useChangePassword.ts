@@ -1,36 +1,68 @@
+'use client';
+
 import { useState } from 'react';
 import { authService } from '@/features/auth/services/auth.service';
-import axios from 'axios';
+import { accountSecurityService } from '../services/account_security.service';
+import { extractErrorMessage } from '@/core/utils/errorUtils';
+import { checkPasswordRules, PasswordValidationResult } from '@/core/utils/passwordValidation';
 
-export const useChangePassword = () => {
-  const [oldPassword, setOldPassword] = useState('');
-  const [newPassword, setNewPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [loading, setLoading] = useState(false);
+export interface UseChangePasswordOptions {
+  hasPassword?: boolean;
+  onSuccess?: () => void;
+}
+
+export const useChangePassword = (options?: UseChangePasswordOptions) => {
+  const [isOpen, setIsOpen] = useState<boolean>(false);
+  const [oldPassword, setOldPassword] = useState<string>('');
+  const [newPassword, setNewPassword] = useState<string>('');
+  const [confirmPassword, setConfirmPassword] = useState<string>('');
+  const [showOldPassword, setShowOldPassword] = useState<boolean>(false);
+  const [showNewPassword, setShowNewPassword] = useState<boolean>(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState<boolean>(false);
+  const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
-  const validate = () => {
-    if (!oldPassword || !newPassword || !confirmPassword) {
-      return 'All fields are required.';
+  const hasPassword = options?.hasPassword ?? true;
+  const passwordValidation: PasswordValidationResult = checkPasswordRules(newPassword);
+  const passwordsMatch = !confirmPassword || newPassword === confirmPassword;
+
+  const resetForm = () => {
+    setOldPassword('');
+    setNewPassword('');
+    setConfirmPassword('');
+    setShowOldPassword(false);
+    setShowNewPassword(false);
+    setShowConfirmPassword(false);
+    setError(null);
+    setSuccessMessage(null);
+  };
+
+  const handleOpen = () => {
+    resetForm();
+    setIsOpen(true);
+  };
+
+  const handleClose = () => {
+    resetForm();
+    setIsOpen(false);
+  };
+
+  const validate = (): string | null => {
+    if (hasPassword && !oldPassword.trim()) {
+      return 'Please enter your current password.';
+    }
+    if (!newPassword) {
+      return 'Please enter a new password.';
+    }
+    if (!confirmPassword) {
+      return 'Please confirm your new password.';
     }
     if (newPassword !== confirmPassword) {
       return 'New passwords do not match.';
     }
-    if (newPassword.length < 8) {
-      return 'New password must be at least 8 characters long.';
-    }
-    if (!/[A-Z]/.test(newPassword)) {
-      return 'New password must contain at least one uppercase letter.';
-    }
-    if (!/[a-z]/.test(newPassword)) {
-      return 'New password must contain at least one lowercase letter.';
-    }
-    if (!/[0-9]/.test(newPassword)) {
-      return 'New password must contain at least one number.';
-    }
-    if (!/[!@#$%^&*(),.?":{}|<>]/.test(newPassword)) {
-      return 'New password must contain at least one special character.';
+    if (!passwordValidation.isValid) {
+      return passwordValidation.errorMessage || 'New password does not meet security requirements.';
     }
     return null;
   };
@@ -48,37 +80,61 @@ export const useChangePassword = () => {
     setLoading(true);
 
     try {
-      const res = await authService.changePassword({
-        old_password: oldPassword,
-        new_password: newPassword,
-      });
-      setSuccessMessage(res.message || 'Password changed successfully.');
+      if (hasPassword) {
+        const res = await authService.changePassword({
+          old_password: oldPassword,
+          new_password: newPassword,
+        });
+        setSuccessMessage(res.message || 'Password changed successfully.');
+      } else {
+        const res = await accountSecurityService.setPassword({
+          new_password: newPassword,
+        });
+        setSuccessMessage(res.message || 'Password configured successfully.');
+      }
+
       setOldPassword('');
       setNewPassword('');
       setConfirmPassword('');
-    } catch (err: unknown) {
-      if (axios.isAxiosError(err)) {
-        setError(err.response?.data?.detail || 'Failed to change password');
-      } else if (err instanceof Error) {
-        setError(err.message);
-      } else {
-        setError('Failed to change password. Please try again.');
+      setShowOldPassword(false);
+      setShowNewPassword(false);
+      setShowConfirmPassword(false);
+
+      if (options?.onSuccess) {
+        options.onSuccess();
       }
+    } catch (err: unknown) {
+      setError(extractErrorMessage(err, 'Failed to update password. Please try again.'));
     } finally {
       setLoading(false);
     }
   };
 
   return {
+    isOpen,
+    setIsOpen,
+    handleOpen,
+    handleClose,
     oldPassword,
     setOldPassword,
     newPassword,
     setNewPassword,
     confirmPassword,
     setConfirmPassword,
+    showOldPassword,
+    setShowOldPassword,
+    showNewPassword,
+    setShowNewPassword,
+    showConfirmPassword,
+    setShowConfirmPassword,
+    passwordValidation,
+    passwordsMatch,
     loading,
     error,
+    setError,
     successMessage,
+    setSuccessMessage,
+    resetForm,
     handleChangePassword,
   };
 };

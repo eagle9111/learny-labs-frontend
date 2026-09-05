@@ -25,24 +25,22 @@ export const AuthInitializer = ({ children }: { children: React.ReactNode }) => 
 
     const urlParams = new URLSearchParams(window.location.search);
 
-    // 2. Check for explicit logged_out or from_workspace signals (e.g. from workspace bounce)
-    if (urlParams.get('logged_out') === 'true' || urlParams.get('from_workspace') === 'true') {
+    // 2. Check for explicit logged_out signal
+    if (urlParams.get('logged_out') === 'true') {
       sessionStorage.removeItem('auth_redirect_count');
+      urlParams.delete('logged_out');
+      const newSearch = urlParams.toString() ? `?${urlParams.toString()}` : '';
+      window.history.replaceState({}, document.title, `${window.location.pathname}${newSearch}`);
       userTokenStorage.remove();
       clearCookie('logged_in');
       useAuthStore.setState({ user: null, loading: false });
       return;
     }
 
-    // 3. On /login: If visited on workspace subdomain, bounce to apex login
-    if (pathname === '/login') {
-      const hostname = window.location.hostname;
-      const port = window.location.port ? `:${window.location.port}` : '';
-      if (hostname.startsWith('workspace.')) {
-        const mainHost = hostname.replace(/^workspace\./, '');
-        window.location.href = `${window.location.protocol}//${mainHost}${port}/login`;
-        return;
-      }
+    if (urlParams.get('from_workspace') === 'true') {
+      urlParams.delete('from_workspace');
+      const newSearch = urlParams.toString() ? `?${urlParams.toString()}` : '';
+      window.history.replaceState({}, document.title, `${window.location.pathname}${newSearch}`);
     }
 
     // 4. Check for cross-subdomain auth_sync token in URL (e.g. after login on apex domain)

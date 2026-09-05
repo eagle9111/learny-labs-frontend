@@ -9,6 +9,7 @@ import { AppLayout } from '@/core/shared/components/AppLayout/AppLayout';
 import { AlertContainer } from '@/core/shared/components/Alert/AlertContainer';
 import { ConfirmDialog } from '@/core/shared/components/ConfirmDialog/ConfirmDialog';
 import { JsonLd } from '@/core/seo/JsonLd';
+import { GoogleOAuthWrapper } from '@/features/auth/components/GoogleOAuthWrapper/GoogleOAuthWrapper';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -198,13 +199,15 @@ export default async function RootLayout({
         {isAdminSubdomain ? (
           children
         ) : (
-          <AuthInitializer>
-            <AuthGuard isWorkspaceSubdomain={isWorkspaceSubdomain}>
-              <AppLayout isWorkspaceSubdomain={isWorkspaceSubdomain}>
-                {children}
-              </AppLayout>
-            </AuthGuard>
-          </AuthInitializer>
+          <GoogleOAuthWrapper>
+            <AuthInitializer>
+              <AuthGuard isWorkspaceSubdomain={isWorkspaceSubdomain}>
+                <AppLayout isWorkspaceSubdomain={isWorkspaceSubdomain}>
+                  {children}
+                </AppLayout>
+              </AuthGuard>
+            </AuthInitializer>
+          </GoogleOAuthWrapper>
         )}
       </body>
     </html>

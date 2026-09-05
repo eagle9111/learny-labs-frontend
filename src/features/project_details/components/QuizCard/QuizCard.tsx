@@ -79,10 +79,17 @@ export const QuizCard: React.FC<QuizCardProps> = ({
     };
   }, [isMenuOpen]);
 
+  // Format curriculum (e.g. 'ib' -> 'IB', 'ap' -> 'AP')
+  const formattedCurriculum = React.useMemo(() => {
+    if (!quiz.curriculum) return null;
+    const curr = quiz.curriculum.trim();
+    return curr.length <= 5 ? curr.toUpperCase() : curr;
+  }, [quiz.curriculum]);
+
   const metaParts = [
     `${totalQuestions} Questions`,
     (quiz.language || 'English').toUpperCase(),
-    quiz.curriculum || null,
+    formattedCurriculum,
   ].filter(Boolean);
 
   return (

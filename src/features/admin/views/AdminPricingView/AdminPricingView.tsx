@@ -234,7 +234,13 @@ export const AdminPricingView: React.FC = () => {
                 {/* Value Estimates */}
                 <div className={styles.estimatesText}>
                   <span>
-                    {plan.session_time_estimate || `~${Math.floor((plan.credits * 60) / 90 / 60)}h Live`}
+                    {plan.session_time_estimate || (() => {
+                      const hrs = Math.floor(plan.credits / 60);
+                      const mins = plan.credits % 60;
+                      if (hrs === 0) return `~${mins}m Live`;
+                      if (mins === 0) return `~${hrs}h Live`;
+                      return `~${hrs}h ${mins}m Live`;
+                    })()}
                   </span>
                   <span className={styles.estimatesDot}>•</span>
                   <span>

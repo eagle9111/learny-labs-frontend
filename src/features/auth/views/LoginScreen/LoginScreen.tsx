@@ -1,13 +1,14 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { ArrowLeft } from 'lucide-react';
-import { BrandFullLogo } from '../../components/BrandFullLogo/BrandFullLogo';
+import iconImg from '@/assets/logo/learny_labs_icon.png';
 import { GoogleOAuthWrapper } from '../../components/GoogleOAuthWrapper/GoogleOAuthWrapper';
 import { GoogleLoginForm } from '../../components/GoogleLoginForm/GoogleLoginForm';
 import { LoginForm } from '../../components/LoginForm/LoginForm';
-import { OrgRegistrationForm } from '../../components/OrgRegistrationForm/OrgRegistrationForm';
+import { PersonalRegisterForm } from '../../components/PersonalRegisterForm/PersonalRegisterForm';
 import { ForgotPasswordForm } from '../../components/ForgotPasswordForm/ForgotPasswordForm';
 import { useLoginScreen } from '../../hooks/useLoginScreen';
 import { useLandingNavigation } from '@/core/hooks/useLandingNavigation';
@@ -16,180 +17,199 @@ import styles from './LoginScreen.module.css';
 export const LoginScreen: React.FC = () => {
   const {
     authMode,
-    setAuthMode,
+    isEmailOpen,
     handleSuccess,
+    handleOpenEmailLogin,
+    handleBackToOptions,
+    handleSwitchToRegister,
+    handleSwitchToLogin,
+    handleSwitchToForgot,
   } = useLoginScreen();
 
   const { navigateToHome } = useLandingNavigation();
 
-  const [orgLogoFile, setOrgLogoFile] = useState<File | null>(null);
-
-  const isWide = authMode === 'org_register';
-
   return (
     <GoogleOAuthWrapper>
-      <div className={styles.pageLayout}>
-        {/* Sleek Integrated Back Navigation */}
-        <div className={`${styles.topBar} ${isWide ? styles.topBarWide : ''}`}>
-          <Link
-            href="/"
-            onClick={navigateToHome}
-            className={styles.backBtn}
-            aria-label="Back to home"
-            title="Back to home"
-          >
-            <ArrowLeft size={14} strokeWidth={2.2} />
-            <span>Back to home</span>
-          </Link>
+      <div className={styles.pageContainer}>
+        {/* 1. Full Uncropped Background Watermark */}
+        <div className={styles.watermarkLayer} aria-hidden="true">
+          <span className={styles.watermarkText}>LEARNY LABS</span>
         </div>
 
-        <main className={`${styles.mainStage} ${isWide ? styles.mainStageWide : ''}`}>
-          <div className={styles.authCard}>
-            {/* Brand Logo */}
-            <div className={styles.logoContainer}>
-              <BrandFullLogo />
+        {/* 2. Main 2-Column Split Stage */}
+        <main className={styles.mainSplitLayout}>
+          {/* Left Column: Clean Editorial Brand Statement */}
+          <section className={styles.showcaseColumn}>
+            <div className={styles.backBtnRow}>
+              <Link
+                href="/"
+                onClick={navigateToHome}
+                className={styles.backBtn}
+                aria-label="Back to home"
+              >
+                <ArrowLeft size={14} strokeWidth={2.2} />
+                <span>Back to home</span>
+              </Link>
             </div>
 
-            {/* Heading */}
-            <div className={styles.headingSection}>
-              <h1 className={styles.mainTitle}>
-                {authMode === 'login'
-                  ? 'Welcome to Learny Labs'
-                  : authMode === 'org_register'
-                  ? 'Register Organization'
-                  : 'Reset Password'}
+            <div className={styles.showcaseHeadingGroup}>
+              <h1 className={styles.showcaseTitle}>
+                The tutor built around how your mind works.
               </h1>
-              {authMode === 'login' ? (
-                <p className={styles.subTitle}>
-                  Your intelligent AI tutor &amp; smart blackboard. Continue with Google to open your study workspace.
-                </p>
-              ) : (
-                /* Subtitle for non-login modes (commented out for this release)
-                <p className={styles.subTitle}>
-                  {authMode === 'org_register'
-                    ? 'Register your institution, school, or enterprise'
-                    : 'Enter your email to receive a password recovery code'}
-                </p>
-                */
-                null
-              )}
-            </div>
-
-            {/* Form Content */}
-            <div className={styles.formWrapper}>
-              {authMode === 'login' && (
-                <>
-                  <GoogleLoginForm onSuccess={handleSuccess} />
-
-                  {/* Student & Org password login and registration (commented out for this release)
-                  <div className={styles.divider}>
-                    <span className={styles.dividerText}>or student &amp; org login</span>
-                  </div>
-
-                  <LoginForm
-                    onSuccess={handleSuccess}
-                    onForgotPassword={() => setAuthMode('forgot')}
-                  />
-
-                  <div className={styles.switchSection}>
-                    <p className={styles.switchNote}>
-                      Need an institutional account?
-                      <button
-                        type="button"
-                        className={styles.actionLink}
-                        onClick={() => setAuthMode('org_register')}
-                      >
-                        Register organization
-                      </button>
-                    </p>
-                  </div>
-                  */}
-                </>
-              )}
-
-              {/* Organization Registration Form (commented out for this release)
-              {authMode === 'org_register' && (
-                <>
-                  <OrgRegistrationForm
-                    onSuccess={() => setAuthMode('login')}
-                    logoFile={orgLogoFile}
-                    onLogoSelected={setOrgLogoFile}
-                  />
-
-                  <div className={styles.divider}>
-                    <span className={styles.dividerText}>or</span>
-                  </div>
-
-                  <div className={styles.switchSection}>
-                    <p className={styles.switchNote}>
-                      Already registered?
-                      <button
-                        type="button"
-                        className={styles.actionLink}
-                        onClick={() => setAuthMode('login')}
-                      >
-                        Sign in
-                      </button>
-                    </p>
-                  </div>
-                </>
-              )}
-              */}
-
-              {/* Forgot Password Form (commented out for this release)
-              {authMode === 'forgot' && (
-                <>
-                  <ForgotPasswordForm onBackToLogin={() => setAuthMode('login')} />
-
-                  <div className={styles.divider}>
-                    <span className={styles.dividerText}>or</span>
-                  </div>
-
-                  <div className={styles.switchSection}>
-                    <p className={styles.switchNote}>
-                      Remember your password?
-                      <button
-                        type="button"
-                        className={styles.actionLink}
-                        onClick={() => setAuthMode('login')}
-                      >
-                        Sign in
-                      </button>
-                    </p>
-                  </div>
-                </>
-              )}
-              */}
-            </div>
-
-            {/* Trust Badges */}
-            <div className={styles.trustBadges}>
-              <span className={styles.trustItem}>✓ 1-click access</span>
-              <span className={styles.trustDot}>•</span>
-              <span className={styles.trustItem}>✓ Secure Google OAuth</span>
-            </div>
-
-            {/* Card Legal Footer */}
-            <div className={styles.cardFooter}>
-              <p className={styles.legalNotice}>
-                By signing in, you agree to our{' '}
-                <Link href="/terms" className={styles.legalLink} target="_blank">
-                  Terms of Service
-                </Link>{' '}
-                and{' '}
-                <Link href="/privacy" className={styles.legalLink} target="_blank">
-                  Privacy Policy
-                </Link>
-                .
+              <p className={styles.showcaseDescription}>
+                Experience real-time Socratic voice dialogue, interactive blackboard proofs, and diagnostic quizzes tailored to your personal mastery pace.
               </p>
             </div>
-          </div>
+          </section>
+
+          {/* Right Column: Floating Auth Card */}
+          <section className={styles.authColumn}>
+            <div className={styles.authCard}>
+              {/* Heading */}
+              <div className={styles.cardHeader}>
+
+                <h2 className={styles.cardTitle}>
+                  {authMode === 'login' && !isEmailOpen && 'Welcome to Learny Labs'}
+                  {authMode === 'login' && isEmailOpen && 'Sign In'}
+                  {authMode === 'register' && 'Create Account'}
+                  {authMode === 'forgot' && 'Reset Password'}
+                </h2>
+              </div>
+
+              {/* Form Content Stage */}
+              <div className={styles.formWrapper}>
+                {/* 1. Main Choice Stage: Google and Learny Labs buttons (Identical size & White styling) */}
+                {authMode === 'login' && !isEmailOpen && (
+                  <div className={styles.mainActionsContainer}>
+                    <GoogleLoginForm onSuccess={handleSuccess} />
+
+                    <button
+                      type="button"
+                      className={styles.learnyLabsBtn}
+                      onClick={handleOpenEmailLogin}
+                    >
+                      <div className={styles.learnyLabsIconWrap}>
+                        <Image
+                          src={iconImg}
+                          alt="Learny Labs"
+                          width={18}
+                          height={18}
+                        />
+                      </div>
+                      <span className={styles.learnyLabsBtnText}>Continue with Learny Labs</span>
+                    </button>
+
+                    <div className={styles.secondarySwitchLinks}>
+                      <p className={styles.switchPromptText}>
+                        <span>Don&rsquo;t have an account?</span>
+                        <button
+                          type="button"
+                          className={styles.switchActionLink}
+                          onClick={handleSwitchToRegister}
+                        >
+                          Create account
+                        </button>
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {/* 2. Expanded Email Login Form */}
+                {authMode === 'login' && isEmailOpen && (
+                  <>
+                    <div className={styles.subModeNavRow}>
+                      <button
+                        type="button"
+                        className={styles.subModeBackBtn}
+                        onClick={handleBackToOptions}
+                      >
+                        <ArrowLeft size={14} />
+                        <span>All sign in options</span>
+                      </button>
+                    </div>
+
+                    <LoginForm
+                      onSuccess={handleSuccess}
+                      onForgotPassword={handleSwitchToForgot}
+                    />
+
+                    <div className={styles.secondarySwitchLinks}>
+                      <p className={styles.switchPromptText}>
+                        <span>Don&rsquo;t have an account?</span>
+                        <button
+                          type="button"
+                          className={styles.switchActionLink}
+                          onClick={handleSwitchToRegister}
+                        >
+                          Create account
+                        </button>
+                      </p>
+                    </div>
+                  </>
+                )}
+
+                {/* 3. Personal User Registration Form (Email + Verification Code) */}
+                {authMode === 'register' && (
+                  <>
+                    <div className={styles.subModeNavRow}>
+                      <button
+                        type="button"
+                        className={styles.subModeBackBtn}
+                        onClick={handleBackToOptions}
+                      >
+                        <ArrowLeft size={14} />
+                        <span>All sign in options</span>
+                      </button>
+                    </div>
+
+                    <PersonalRegisterForm
+                      onSuccess={handleSuccess}
+                      onSwitchToLogin={handleSwitchToLogin}
+                    />
+                  </>
+                )}
+
+                {/* 4. Forgot Password Form */}
+                {authMode === 'forgot' && (
+                  <>
+                    <div className={styles.subModeNavRow}>
+                      <button
+                        type="button"
+                        className={styles.subModeBackBtn}
+                        onClick={handleSwitchToLogin}
+                      >
+                        <ArrowLeft size={14} />
+                        <span>Back to sign in</span>
+                      </button>
+                    </div>
+
+                    <ForgotPasswordForm onBackToLogin={handleSwitchToLogin} />
+                  </>
+                )}
+              </div>
+
+              {/* Card Legal Footer */}
+              <div className={styles.cardLegalFooter}>
+                <p className={styles.legalText}>
+                  By signing in, you agree to our{' '}
+                  <Link href="/terms" className={styles.legalLink} target="_blank">
+                    Terms of Service
+                  </Link>{' '}
+                  and{' '}
+                  <Link href="/privacy" className={styles.legalLink} target="_blank">
+                    Privacy Policy
+                  </Link>
+                  .
+                </p>
+              </div>
+            </div>
+          </section>
         </main>
 
         {/* Minimalist Bottom Footer */}
-        <footer className={styles.bottomFooter}>
-          <p className={styles.footerCopyright}>
-            © 2026 Learny Labs. All rights reserved.
+        <footer className={styles.pageFooter}>
+          <p className={styles.copyrightText}>
+            &copy; 2026 Learny Labs. All rights reserved.
           </p>
         </footer>
       </div>

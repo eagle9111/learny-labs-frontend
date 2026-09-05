@@ -32,6 +32,9 @@ export const useNotFound = (): UseNotFoundReturn => {
     if (hostname === 'localhost' || hostname.endsWith('.localhost')) {
       return `${window.location.protocol}//workspace.localhost${port}/sessions`;
     }
+    if (hostname === 'lvh.me' || hostname.endsWith('.lvh.me')) {
+      return `${window.location.protocol}//workspace.lvh.me${port}/sessions`;
+    }
     if (hostname === 'learny-labs.com' || hostname.endsWith('.learny-labs.com')) {
       return 'https://workspace.learny-labs.com/sessions';
     }

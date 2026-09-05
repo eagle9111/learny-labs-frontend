@@ -33,6 +33,9 @@ function parseJwtExp(token: string | null): number | null {
 export const useAdminProactiveTokenRefresh = (): void => {
   const adminUser = useAdminAuthStore((state) => state.adminUser);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isRefreshingRef = useRef<boolean>(false);
+  const failedAttemptsRef = useRef<number>(0);
+  const isTerminatedRef = useRef<boolean>(false);
 
   useEffect(() => {
     if (!adminUser) {
@@ -40,33 +43,83 @@ export const useAdminProactiveTokenRefresh = (): void => {
         clearTimeout(timeoutRef.current);
         timeoutRef.current = null;
       }
+      failedAttemptsRef.current = 0;
+      isTerminatedRef.current = false;
       return;
     }
 
-    const silentRefresh = async () => {
+    isTerminatedRef.current = false;
+
+    const silentRefresh = async (): Promise<boolean> => {
+      if (isTerminatedRef.current || isRefreshingRef.current) return false;
+      isRefreshingRef.current = true;
+
       try {
+        const refreshToken = adminTokenStorage.getRefreshToken();
+        if (!refreshToken) {
+          isRefreshingRef.current = false;
+          return false;
+        }
+
         const res = await postRequest<{
           access_token?: string;
           refresh_token?: string;
         }>('/admin/auth/refresh', {
-          refresh_token: adminTokenStorage.getRefreshToken() || undefined,
+          refresh_token: refreshToken,
         });
 
         if (res?.access_token) {
-          adminTokenStorage.set(res.access_token, res.refresh_token);
+          adminTokenStorage.set(res.access_token, res.refresh_token || refreshToken);
+          failedAttemptsRef.current = 0;
+          isRefreshingRef.current = false;
+          return true;
         }
-      } catch {
-        // Silently fail — the reactive 401 handler will catch real expiry
+        isRefreshingRef.current = false;
+        return false;
+      } catch (err: unknown) {
+        isRefreshingRef.current = false;
+        failedAttemptsRef.current += 1;
+
+        const errObj = err as { status?: number; statusCode?: number; response?: { status?: number; data?: unknown }; message?: string };
+        const status = errObj?.status || errObj?.statusCode || errObj?.response?.status;
+        const msg = String(errObj?.message || JSON.stringify(errObj?.response?.data || '')).toLowerCase();
+
+        // If the refresh token is revoked or unauthorized (401/403), stop retrying and log out immediately!
+        if (status === 401 || status === 403 || msg.includes('revoked') || msg.includes('invalid')) {
+          isTerminatedRef.current = true;
+          if (timeoutRef.current) {
+            clearTimeout(timeoutRef.current);
+            timeoutRef.current = null;
+          }
+          await useAdminAuthStore.getState().logoutAdmin();
+          return false;
+        }
+
+        return false;
       }
     };
 
     const scheduleNextRefresh = () => {
+      if (isTerminatedRef.current) return;
       if (timeoutRef.current) {
         clearTimeout(timeoutRef.current);
         timeoutRef.current = null;
       }
 
+      // If we failed 3+ times in a row, back off for 2 minutes to prevent rate limiting
+      if (failedAttemptsRef.current >= 3) {
+        timeoutRef.current = setTimeout(async () => {
+          if (isTerminatedRef.current) return;
+          failedAttemptsRef.current = 0;
+          await silentRefresh();
+          scheduleNextRefresh();
+        }, 120000);
+        return;
+      }
+
       const token = adminTokenStorage.get();
+      if (!token) return;
+
       const exp = parseJwtExp(token);
       let delayMs = 12 * 60 * 1000; // default fallback 12 mins
 
@@ -74,18 +127,27 @@ export const useAdminProactiveTokenRefresh = (): void => {
         const expiresInMs = exp * 1000 - Date.now();
         if (expiresInMs > 25000) {
           delayMs = expiresInMs - 20000;
+        } else if (expiresInMs > 0) {
+          delayMs = Math.max(5000, expiresInMs - 5000);
         } else {
-          delayMs = Math.max(3000, expiresInMs - 5000);
+          // Token is already expired — back off to 30s to avoid hammering backend
+          delayMs = 30000;
         }
       }
 
       timeoutRef.current = setTimeout(async () => {
-        await silentRefresh();
-        scheduleNextRefresh();
+        if (isTerminatedRef.current) return;
+        const refreshed = await silentRefresh();
+        if (refreshed) {
+          scheduleNextRefresh();
+        } else if (!isTerminatedRef.current && failedAttemptsRef.current < 3) {
+          scheduleNextRefresh();
+        }
       }, delayMs);
     };
 
     const checkAndRefreshIfNeeded = async () => {
+      if (isTerminatedRef.current || failedAttemptsRef.current >= 3) return;
       const token = adminTokenStorage.get();
       const exp = parseJwtExp(token);
       if (exp) {
@@ -94,7 +156,9 @@ export const useAdminProactiveTokenRefresh = (): void => {
           await silentRefresh();
         }
       }
-      scheduleNextRefresh();
+      if (!isTerminatedRef.current) {
+        scheduleNextRefresh();
+      }
     };
 
     const handleVisibilityOrFocus = () => {

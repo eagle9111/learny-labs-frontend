@@ -63,9 +63,9 @@ const AdminPricingForm: React.FC<InnerFormProps> = ({
   const customSessionTime = initialData?.session_time_estimate || '';
   const customMcq = initialData?.mcq_estimate || '';
 
-  // Live estimates calculation (1 Credit = 1¢, $0.90 = 1h live session, 25¢ = 150 MCQs)
+  // Live estimates calculation (60 Credits = $1.00, 1 Credit = 1 min live session, 25 Credits = 150 MCQs)
   const computedEstimates = useMemo(() => {
-    const totalMinutes = Math.round(((credits || 0) * 60) / 90);
+    const totalMinutes = credits || 0;
     const hours = Math.floor(totalMinutes / 60);
     const mins = totalMinutes % 60;
     let sessionTime = '';
@@ -236,7 +236,7 @@ const AdminPricingForm: React.FC<InnerFormProps> = ({
                     </span>
                   </>
                 ) : (
-                  '1 Credit = 1¢ ($0.01) • 100 Credits = $1.00'
+                  '60 Credits = $1.00 (1 Credit ≈ 1.67¢)'
                 )}
               </span>
             </div>
@@ -244,7 +244,7 @@ const AdminPricingForm: React.FC<InnerFormProps> = ({
             {/* Live Auto Estimates Box */}
             <div className={styles.estimatesComputedBox}>
               <div className={styles.estimatesHeader}>
-                <span>Computed Estimates ($0.90 = 1h live session, 25¢ = 150 MCQs)</span>
+                <span>Computed Estimates (1 credit = 1 min live dashboard, 25 credits = 150 MCQs)</span>
               </div>
               <div className={styles.estimatesRow}>
                 <div className={styles.computedPill}>

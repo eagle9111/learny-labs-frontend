@@ -16,6 +16,7 @@ export interface SideNavItem {
   sectionTitle?: string;
   children?: SideNavItem[];
   isLocked?: boolean;
+  badgeCount?: number;
 }
 
 export interface SideNavProps {
@@ -101,6 +102,11 @@ export const SideNav: React.FC<SideNavProps> = ({
         >
           {item.icon}
           <span className={styles.sideNavText}>{item.label}</span>
+          {typeof item.badgeCount === 'number' && item.badgeCount > 0 && (
+            <span className={styles.unreadBadge}>
+              {item.badgeCount > 99 ? '99+' : item.badgeCount}
+            </span>
+          )}
         </Link>
       </React.Fragment>
     );

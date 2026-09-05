@@ -1,11 +1,12 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { X, Loader2, BookOpen, UserCircle, AlertTriangle, Trash2 } from 'lucide-react';
+import { X, Loader2, BookOpen, UserCircle, AlertTriangle, Trash2, ShieldCheck } from 'lucide-react';
 import { useLearningProfile } from '../../hooks/useLearningProfile';
 import { usePersonaProfile } from '../../hooks/usePersonaProfile';
 import { useDeleteAccount } from '../../hooks/useDeleteAccount';
 import { DeleteAccountModal } from '../DeleteAccountModal/DeleteAccountModal';
+import { AccountSecurityTab } from '../AccountSecurityTab/AccountSecurityTab';
 import styles from './UserProfileModal.module.css';
 
 interface UserProfileModalProps {
@@ -13,10 +14,10 @@ interface UserProfileModalProps {
   onClose: () => void;
 }
 
-type TabType = 'learning' | 'persona' | 'danger';
+type TabType = 'account' | 'learning' | 'persona' | 'danger';
 
 export const UserProfileModal: React.FC<UserProfileModalProps> = ({ isOpen, onClose }) => {
-  const [activeTab, setActiveTab] = useState<TabType>('learning');
+  const [activeTab, setActiveTab] = useState<TabType>('account');
   
   const { 
     profile: learningProfile, 
@@ -77,11 +78,15 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({ isOpen, onCl
     return str.replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
   };
 
+  const getConfidenceLevel = (confidence: number): number => {
+    return Math.min(100, Math.max(0, Math.round(confidence / 5) * 5));
+  };
+
   const renderLearningProfile = () => {
     if (isLearningLoading) {
       return (
         <div className={styles.loading}>
-          <Loader2 className={`animate-spin ${styles.spinner}`} size={32} />
+          <Loader2 className={`animate-spin ${styles.spinner}`} size={28} />
           <p>Loading Learning Profile...</p>
         </div>
       );
@@ -131,7 +136,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({ isOpen, onCl
     if (isPersonaLoading) {
       return (
         <div className={styles.loading}>
-          <Loader2 className={`animate-spin ${styles.spinner}`} size={32} />
+          <Loader2 className={`animate-spin ${styles.spinner}`} size={28} />
           <p>Loading Persona Profile...</p>
         </div>
       );
@@ -147,20 +152,22 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({ isOpen, onCl
 
     if (!personaProfile) return null;
 
+    const confidenceLevel = getConfidenceLevel(personaProfile.understanding_confidence);
+
     return (
       <>
         <div className={styles.understandingMeter}>
           <div className={styles.meterHeader}>
             <div className={styles.meterLabel}>
               <BookOpen size={16} />
-              AI Understanding Rate
+              <span>AI Understanding Rate</span>
             </div>
             <div className={styles.meterValue}>{personaProfile.understanding_confidence}%</div>
           </div>
           <div className={styles.meterTrack}>
             <div 
               className={styles.meterFill} 
-              style={{ width: `${personaProfile.understanding_confidence}%` }} 
+              data-level={confidenceLevel}
             />
           </div>
         </div>
@@ -202,7 +209,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({ isOpen, onCl
           <div className={styles.dangerCardHeader}>
             <div className={styles.dangerTitleGroup}>
               <div className={styles.dangerIconBox}>
-                <Trash2 size={16} />
+                <Trash2 size={18} />
               </div>
               <div className={styles.dangerTextCol}>
                 <h4 className={styles.dangerCardTitle}>Delete Personal Account</h4>
@@ -234,54 +241,100 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({ isOpen, onCl
           aria-modal="true"
           aria-labelledby="profile-modal-title"
         >
-          <div className={styles.header}>
-            <h3 id="profile-modal-title" className={styles.headerTitle}>User Profile & Settings</h3>
-            <button className={styles.closeButton} onClick={onClose} aria-label="Close modal">
-              <X size={20} />
-            </button>
-          </div>
+          {/* Modal Sidebar Navigation */}
+          <aside className={styles.sidebar}>
+            <div className={styles.sidebarHeader}>
+              <h3 id="profile-modal-title" className={styles.sidebarTitle}>Settings</h3>
+              <button
+                type="button"
+                className={styles.mobileCloseButton}
+                onClick={onClose}
+                aria-label="Close settings"
+              >
+                <X size={18} />
+              </button>
+            </div>
 
-          <div className={styles.tabs}>
-            <button 
-              className={`${styles.tab} ${activeTab === 'learning' ? styles.tabActive : ''}`}
-              onClick={() => setActiveTab('learning')}
-            >
-              <div className={styles.tabLabel}>
+            <nav className={styles.sidebarNav}>
+              <button 
+                type="button"
+                className={`${styles.navItem} ${activeTab === 'account' ? styles.navItemActive : ''}`}
+                onClick={() => setActiveTab('account')}
+              >
+                <ShieldCheck size={16} />
+                <span>Account & Security</span>
+              </button>
+              <button 
+                type="button"
+                className={`${styles.navItem} ${activeTab === 'learning' ? styles.navItemActive : ''}`}
+                onClick={() => setActiveTab('learning')}
+              >
                 <BookOpen size={16} />
                 <span>Learning Profile</span>
-              </div>
-            </button>
-            <button 
-              className={`${styles.tab} ${activeTab === 'persona' ? styles.tabActive : ''}`}
-              onClick={() => setActiveTab('persona')}
-            >
-              <div className={styles.tabLabel}>
+              </button>
+              <button 
+                type="button"
+                className={`${styles.navItem} ${activeTab === 'persona' ? styles.navItemActive : ''}`}
+                onClick={() => setActiveTab('persona')}
+              >
                 <UserCircle size={16} />
                 <span>Persona Profile</span>
-              </div>
-            </button>
-            {!isStudent && (
-              <button 
-                className={`${styles.tab} ${activeTab === 'danger' ? styles.tabDangerActive : ''}`}
-                onClick={() => setActiveTab('danger')}
-              >
-                <div className={styles.tabLabel}>
+              </button>
+              {!isStudent && (
+                <button 
+                  type="button"
+                  className={`${styles.navItem} ${styles.navItemDanger} ${styles.mobileDangerItem} ${activeTab === 'danger' ? styles.navItemDangerActive : ''}`}
+                  onClick={() => setActiveTab('danger')}
+                >
                   <AlertTriangle size={15} />
                   <span>Danger Zone</span>
-                </div>
-              </button>
-            )}
-          </div>
+                </button>
+              )}
+            </nav>
 
-          <div className={styles.content}>
-            {activeTab === 'learning'
-              ? renderLearningProfile()
-              : activeTab === 'persona'
-              ? renderPersonaProfile()
-              : !isStudent
-              ? renderDangerZone()
-              : renderLearningProfile()}
-          </div>
+            {!isStudent && (
+              <div className={styles.sidebarFooter}>
+                <button 
+                  type="button"
+                  className={`${styles.navItem} ${styles.navItemDanger} ${activeTab === 'danger' ? styles.navItemDangerActive : ''}`}
+                  onClick={() => setActiveTab('danger')}
+                >
+                  <AlertTriangle size={15} />
+                  <span>Danger Zone</span>
+                </button>
+              </div>
+            )}
+          </aside>
+
+          {/* Modal Main Content Panel */}
+          <main className={styles.mainPanel}>
+            <div className={styles.panelHeader}>
+              <div className={styles.panelHeaderInfo}>
+                <h4 className={styles.panelTitle}>
+                  {activeTab === 'account' && 'Account & Security'}
+                  {activeTab === 'learning' && 'Learning Profile'}
+                  {activeTab === 'persona' && 'Persona Profile'}
+                  {activeTab === 'danger' && 'Danger Zone'}
+                </h4>
+                <p className={styles.panelSubtitle}>
+                  {activeTab === 'account' && 'Manage your login credentials, provider link, and account authentication.'}
+                  {activeTab === 'learning' && 'Your AI diagnostic learning style, strengths, and pacing preferences.'}
+                  {activeTab === 'persona' && 'AI tutor communication style, motivation, and interaction behavior.'}
+                  {activeTab === 'danger' && 'Irreversible actions regarding your account and stored data.'}
+                </p>
+              </div>
+              <button className={styles.desktopCloseButton} onClick={onClose} aria-label="Close modal">
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className={styles.panelContent}>
+              {activeTab === 'account' && <AccountSecurityTab />}
+              {activeTab === 'learning' && renderLearningProfile()}
+              {activeTab === 'persona' && renderPersonaProfile()}
+              {activeTab === 'danger' && !isStudent && renderDangerZone()}
+            </div>
+          </main>
         </div>
       </div>
 

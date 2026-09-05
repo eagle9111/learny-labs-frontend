@@ -61,6 +61,8 @@ export interface AdminUserListItem {
   owned_organization_name: string | null;
   sessions_count: number;
   quizzes_count: number;
+  daily_tokens_consumed_today?: number;
+  total_tokens_consumed?: number;
 }
 
 export interface AdminUserListResponse {
@@ -88,6 +90,7 @@ export interface AdminUserDetails {
   projects_count: number;
   quizzes_count: number;
   daily_tokens_consumed_today: number;
+  total_tokens_consumed: number;
   learning_style: string | null;
   preferred_pace: string | null;
   teaching_approach: string | null;

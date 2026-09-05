@@ -7,6 +7,7 @@ import {
   User,
   JWTLoginRequest,
   OrgRegistrationRequest,
+  PersonalRegistrationRequest,
   SendVerificationCodeResponse,
   ForgotPasswordRequest,
   ChangePasswordRequest
@@ -23,6 +24,14 @@ export const authService = {
   },
   loginWithJWT: async (data: JWTLoginRequest) => {
     const res = await postRequest<LoginResponse>('/auth/jwt/login', data);
+    if (res?.access_token) {
+      userTokenStorage.set(res.access_token, res.refresh_token || undefined);
+      setLoginCookie('logged_in');
+    }
+    return res;
+  },
+  registerPersonal: async (data: PersonalRegistrationRequest) => {
+    const res = await postRequest<LoginResponse>('/auth/jwt/register/personal', data);
     if (res?.access_token) {
       userTokenStorage.set(res.access_token, res.refresh_token || undefined);
       setLoginCookie('logged_in');

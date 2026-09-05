@@ -7,7 +7,7 @@ export type { FAQItem };
 export { FAQ_ITEMS };
 
 export const useFAQ = () => {
-  const [openId, setOpenId] = useState<string | null>('faq_1');
+  const [openId, setOpenId] = useState<string | null>(null);
 
   const toggleFAQ = (id: string) => {
     setOpenId((prev) => (prev === id ? null : id));

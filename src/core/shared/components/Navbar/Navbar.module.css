@@ -48,6 +48,42 @@
   color: var(--color-text-primary, #111827);
 }
 
+.hamIconWrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hamBadge {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 9px;
+  height: 9px;
+  background-color: #ef4444;
+  border-radius: 50%;
+  border: 2px solid #ffffff;
+  pointer-events: none;
+  box-shadow: 0 0 4px rgba(239, 68, 68, 0.6);
+  animation: pulseDot 2s infinite ease-in-out;
+}
+
+:global([data-theme='dark']) .hamBadge {
+  border-color: #0f172a;
+}
+
+@keyframes pulseDot {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.15);
+    opacity: 0.9;
+  }
+}
+
 @media (min-width: 769px) {
 
   .menuToggleBtn {

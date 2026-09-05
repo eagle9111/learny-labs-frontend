@@ -50,6 +50,13 @@ export interface OrgRegistrationRequest {
   website_url?: string;
 }
 
+export interface PersonalRegistrationRequest {
+  full_name: string;
+  email: string;
+  verification_code: string;
+  password: string;
+}
+
 export interface SendVerificationCodeResponse {
   message: string;
   cooldown_seconds: number;

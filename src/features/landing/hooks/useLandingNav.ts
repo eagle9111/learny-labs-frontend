@@ -1,6 +1,8 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
+import { useAuthStore } from '@/core/store/authStore';
+import { extractRootDomain } from '@/core/utils/cookieUtils';
 
 export const useLandingNav = () => {
   const [isVisible, setIsVisible] = useState(true);
@@ -33,6 +35,8 @@ export const useLandingNav = () => {
     setIsMobileMenuOpen((prev) => !prev);
   }, []);
 
+  const user = useAuthStore((state) => state.user);
+
   const closeMobileMenu = useCallback(() => {
     setIsMobileMenuOpen(false);
   }, []);
@@ -41,11 +45,15 @@ export const useLandingNav = () => {
     if (typeof window === 'undefined') return '/sessions';
     const hostname = window.location.hostname;
     const port = window.location.port ? `:${window.location.port}` : '';
-    if (hostname.includes('localhost') && !hostname.startsWith('workspace.')) {
+    if (hostname.startsWith('workspace.')) {
+      return '/sessions';
+    }
+    if (hostname.includes('localhost')) {
       return `${window.location.protocol}//workspace.localhost${port}/sessions`;
     }
-    if (hostname.includes('learny-labs.com') && !hostname.startsWith('workspace.')) {
-      return 'https://workspace.learny-labs.com/sessions';
+    const rootDomain = extractRootDomain(hostname);
+    if (rootDomain) {
+      return `${window.location.protocol}//workspace.${rootDomain}${port}/sessions`;
     }
     return '/sessions';
   }, []);
@@ -72,5 +80,7 @@ export const useLandingNav = () => {
     toggleMobileMenu,
     closeMobileMenu,
     handleNavClick,
+    user,
+    getWorkspaceUrl,
   };
 };

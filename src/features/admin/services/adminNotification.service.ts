@@ -7,6 +7,9 @@ import {
   AdminNotificationListResponse,
   AdminNotificationReplyRequest,
   AdminSendMessagePayload,
+  AdminSentNotificationItem,
+  AdminSentNotificationListResponse,
+  AdminUpdateSentNotificationPayload,
 } from '@/features/admin/interfaces/adminNotification.interface';
 import { NotificationStatus } from '@/core/enums/notification.enum';
 
@@ -47,5 +50,20 @@ export const adminNotificationService = {
     data: AdminSendMessagePayload
   ): Promise<{ message: string; notification_id: string }> => {
     return await adminNotificationApi.sendMessage(data);
+  },
+
+  fetchSentNotifications: async (params?: {
+    search?: string;
+    page?: number;
+    page_size?: number;
+  }): Promise<AdminSentNotificationListResponse> => {
+    return await adminNotificationApi.getSentNotifications(params);
+  },
+
+  updateSentNotification: async (
+    notificationId: string,
+    data: AdminUpdateSentNotificationPayload
+  ): Promise<AdminSentNotificationItem> => {
+    return await adminNotificationApi.updateSentNotification(notificationId, data);
   },
 };

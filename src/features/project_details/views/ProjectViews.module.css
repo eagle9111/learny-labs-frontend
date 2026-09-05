@@ -1119,36 +1119,30 @@
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 3rem 1.5rem;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(248, 250, 252, 0.85) 100%);
-  border: 1.5px dashed var(--color-border-subtle, #e2e8f0);
-  border-radius: 18px;
-  margin: 0.5rem 0;
-  transition: all 0.25s ease;
+  padding: 2.25rem 1.5rem;
+  background: var(--color-surface-elevated, #ffffff);
+  border: 1px dashed var(--color-border-subtle, #e2e8f0);
+  border-radius: 14px;
+  margin: 0.25rem 0;
+  transition: all 0.2s ease;
   box-sizing: border-box;
 }
 
-.emptyStateIconBadge {
-  width: 58px;
-  height: 58px;
-  border-radius: 16px;
-  background: linear-gradient(135deg, rgba(37, 99, 235, 0.12) 0%, rgba(99, 102, 241, 0.06) 100%);
-  border: 1px solid rgba(37, 99, 235, 0.15);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--color-brand-primary, #2563eb);
-  box-shadow: 0 8px 20px -4px rgba(37, 99, 235, 0.14);
-  margin-bottom: 0.85rem;
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+.emptySessionsTitle {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--color-text-primary, #0f172a);
+  margin: 0;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
 }
 
-.emptySessionsState:hover .emptyStateIconBadge {
-  transform: scale(1.05) rotate(2deg);
-}
-
-.emptyStateIcon {
-  color: var(--color-brand-primary, #2563eb);
+.emptySessionsText {
+  font-size: 0.875rem;
+  color: var(--color-text-secondary, #64748b);
+  max-width: 460px;
+  line-height: 1.5;
+  margin: 0.5rem 0 1.25rem 0;
 }
 
 .emptyStateTitle {
@@ -1174,20 +1168,21 @@
   gap: 8px;
   background: var(--color-brand-primary, #0f172a);
   color: #ffffff;
-  padding: 10px 22px;
-  border-radius: 12px;
-  font-size: 0.88rem;
+  padding: 0.55rem 1.25rem;
+  border-radius: 10px;
+  font-size: 0.84rem;
   font-weight: 600;
-  border: none;
+  border: 1px solid #0f172a;
   cursor: pointer;
-  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.16);
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+  transition: all 0.15s ease;
 }
 
 .emptySessionsBtn:hover:not(:disabled) {
   background: #1e293b;
-  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.24);
-  transform: translateY(-1.5px);
+  border-color: #1e293b;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
+  transform: translateY(-1px);
 }
 
 .emptySessionsBtn:active:not(:disabled) {

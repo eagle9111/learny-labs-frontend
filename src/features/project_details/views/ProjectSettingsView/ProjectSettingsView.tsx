@@ -51,7 +51,7 @@ export const ProjectSettingsView = () => {
               <Settings2 size={18} />
             </div>
             <div className={styles.mediaHeaderMeta}>
-              <h3 className={styles.mediaHeaderHeading}>Project Settings</h3>
+              <h3 className={styles.mediaHeaderHeading}>Project Config</h3>
               <span className={styles.mediaHeaderSubtext}>
                 Configure project options, AI tutor persona & voice defaults
               </span>

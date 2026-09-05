@@ -5,6 +5,9 @@ import {
   AdminNotificationListResponse,
   AdminNotificationReplyRequest,
   AdminSendMessagePayload,
+  AdminSentNotificationItem,
+  AdminSentNotificationListResponse,
+  AdminUpdateSentNotificationPayload,
 } from '@/features/admin/interfaces/adminNotification.interface';
 import {
   AdminNotificationStatusFilter,
@@ -92,6 +95,37 @@ export const adminNotificationApi = {
     const config = token ? { headers: { Authorization: `Bearer ${token}` } } : undefined;
     return await postRequest<{ message: string; notification_id: string }>(
       '/admin/notifications/send',
+      data,
+      config
+    );
+  },
+
+  getSentNotifications: async (params?: {
+    search?: string;
+    page?: number;
+    page_size?: number;
+  }): Promise<AdminSentNotificationListResponse> => {
+    const token = adminTokenStorage.get();
+    const config = token ? { headers: { Authorization: `Bearer ${token}` } } : undefined;
+
+    const query = new URLSearchParams();
+    if (params?.search) query.set('search', params.search);
+    if (params?.page) query.set('page', String(params.page));
+    if (params?.page_size) query.set('page_size', String(params.page_size));
+
+    const queryString = query.toString();
+    const url = `/admin/notifications/sent${queryString ? `?${queryString}` : ''}`;
+    return await getRequest<AdminSentNotificationListResponse>(url, config);
+  },
+
+  updateSentNotification: async (
+    notificationId: string,
+    data: AdminUpdateSentNotificationPayload
+  ): Promise<AdminSentNotificationItem> => {
+    const token = adminTokenStorage.get();
+    const config = token ? { headers: { Authorization: `Bearer ${token}` } } : undefined;
+    return await patchRequest<AdminSentNotificationItem>(
+      `/admin/notifications/sent/${notificationId}`,
       data,
       config
     );

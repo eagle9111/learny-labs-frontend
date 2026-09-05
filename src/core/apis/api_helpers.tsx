@@ -157,6 +157,20 @@ const isSilentAuthEndpoint = (url: string): boolean => {
   );
 };
 
+/** URLs that should NEVER trigger 401 token refresh (login, register, password recovery, verification) */
+const isAuthAttemptEndpoint = (url: string): boolean => {
+  return (
+    url.includes('/login') ||
+    url.includes('/register') ||
+    url.includes('/refresh') ||
+    url.includes('/forgot-password') ||
+    url.includes('/send-verification-code') ||
+    url.includes('/verify-email') ||
+    url.includes('/change-password') ||
+    isSilentAuthEndpoint(url)
+  );
+};
+
 const uploadRequestWithXHR = async <T,>(
   method: string,
   url: string,
@@ -228,7 +242,7 @@ const uploadRequestWithXHR = async <T,>(
 
 
       // Handle 401 refresh token logic in upload request
-      if (responseStatus === 401 && !isRetry && url !== '/auth/refresh' && !url.endsWith('/auth/refresh') && url !== '/admin/auth/refresh' && !url.endsWith('/admin/auth/refresh')) {
+      if (responseStatus === 401 && !isRetry && !isAuthAttemptEndpoint(url)) {
         const isAdmin = url.startsWith('/admin') || url.includes('/admin/');
 
         if (isRefreshing) {
@@ -407,14 +421,11 @@ const request = async <T,>(
 
     const apiError = new ApiError(errorMessage, response.status, url, responseData);
 
-    // Refresh token logic on 401
+    // Refresh token logic on 401 (skip login, registration, and recovery endpoints)
     if (
       response.status === 401 &&
       !isRetry &&
-      url !== '/auth/refresh' &&
-      !url.endsWith('/auth/refresh') &&
-      url !== '/admin/auth/refresh' &&
-      !url.endsWith('/admin/auth/refresh')
+      !isAuthAttemptEndpoint(url)
     ) {
       const isAdmin = url.startsWith('/admin') || url.includes('/admin/');
 
@@ -484,17 +495,10 @@ const request = async <T,>(
       }
     }
 
-    // Suppress global toast alerts for silent background auth endpoints on 401
+    // Suppress global toast alerts for silent background auth endpoints or auth attempt endpoints on 401
     const isSilentAuthCheck =
       response.status === 401 &&
-      (url === '/auth/refresh' ||
-        url.endsWith('/auth/refresh') ||
-        url === '/auth/me' ||
-        url.endsWith('/auth/me') ||
-        url === '/admin/auth/me' ||
-        url.endsWith('/admin/auth/me') ||
-        url === '/admin/auth/refresh' ||
-        url.endsWith('/admin/auth/refresh') ||
+      (isAuthAttemptEndpoint(url) ||
         url === '/auth/token-budget' ||
         url.endsWith('/auth/token-budget'));
 
@@ -557,7 +561,7 @@ export const postStreamRequest = async (url: string, data?: unknown, signal?: Ab
     signal,
   });
 
-  if (response.status === 401 && !isRetry && url !== '/auth/refresh' && !url.endsWith('/auth/refresh')) {
+  if (response.status === 401 && !isRetry && !isAuthAttemptEndpoint(url)) {
     if (isRefreshing) {
       return new Promise<Response>((resolve, reject) => {
         addRefreshSubscriber((success) => {
