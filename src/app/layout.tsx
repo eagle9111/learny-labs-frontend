@@ -9,6 +9,7 @@ import { AppLayout } from '@/core/shared/components/AppLayout/AppLayout';
 import { AlertContainer } from '@/core/shared/components/Alert/AlertContainer';
 import { ConfirmDialog } from '@/core/shared/components/ConfirmDialog/ConfirmDialog';
 import { JsonLd } from '@/core/seo/JsonLd';
+import { GoogleAnalytics } from '@/core/analytics/GoogleAnalytics';
 import { GoogleOAuthWrapper } from '@/features/auth/components/GoogleOAuthWrapper/GoogleOAuthWrapper';
 
 const inter = Inter({
@@ -192,6 +193,7 @@ export default async function RootLayout({
     >
       <head>
         <JsonLd />
+        <GoogleAnalytics />
       </head>
       <body className={inter.className}>
         <AlertContainer />
