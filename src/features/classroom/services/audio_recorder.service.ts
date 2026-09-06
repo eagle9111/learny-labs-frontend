@@ -80,9 +80,8 @@ export class AudioRecorderService {
   private sttWatchdogTimer: ReturnType<typeof setInterval> | null = null;
   private restartTimeout: ReturnType<typeof setTimeout> | null = null;
 
-  // STT Buffer Management & Multi-Sentence Accumulator
+  // STT Buffer Management & Speech Tracking
   private lastSpokenText: string = '';
-  private turnCommittedPrefix: string = '';
   private speechSilenceTimer: ReturnType<typeof setTimeout> | null = null;
   private isAiSpeaking: boolean = false;
   private recentAiSpokenTexts: string[] = [];
@@ -319,7 +318,6 @@ export class AudioRecorderService {
 
   private clearSttBuffers(): void {
     this.lastSpokenText = '';
-    this.turnCommittedPrefix = '';
     this.whisperTurnFloat32Chunks = [];
     this.isTurnFinalizing = false;
     if (this.speechSilenceTimer) {
@@ -468,6 +466,10 @@ export class AudioRecorderService {
 
   private startSttWatchdog(): void {
     this.stopSttWatchdog();
+    // On mobile devices, never run periodic watchdog polling because Android fires a system microphone chime on start()
+    if (this.isMobileDevice()) {
+      return;
+    }
     this.sttWatchdogTimer = setInterval(() => {
       if (this.isRecording && !this.isMuted && !this.isSystemPaused && !this.isAiSpeaking && !this.aiSpeakingCooldownTimer) {
         if (!this.isRecognitionActive && !this.isRecognitionStarting) {
@@ -563,12 +565,8 @@ export class AudioRecorderService {
           }
         }
 
-        const instanceText = `${finalTranscript} ${interimTranscript}`.trim();
-        if (!instanceText) return;
-
-        const currentSessionText = this.turnCommittedPrefix
-          ? `${this.turnCommittedPrefix} ${instanceText}`.trim()
-          : instanceText;
+        const currentSessionText = `${finalTranscript} ${interimTranscript}`.trim();
+        if (!currentSessionText) return;
 
         // CRITICAL: Filter out speaker echo (TTS picked up by microphone)
         if (this.isEchoOfAi(currentSessionText)) {
@@ -598,6 +596,7 @@ export class AudioRecorderService {
       recognition.onerror = (e: SpeechRecognitionErrorEvent) => {
         this.isRecognitionStarting = false;
         if (e.error === 'no-speech') {
+          // Normal silence timeout on mobile/desktop
           return;
         }
         if (e.error === 'aborted') {
@@ -607,20 +606,27 @@ export class AudioRecorderService {
 
         console.warn('[WebSpeech] Speech recognition error event:', e.error);
         this.isRecognitionActive = false;
-        this.scheduleSpeechRecognitionRestart(300);
+        // On mobile, avoid error restart loops that cause phone chime beeps
+        if (!this.isMobileDevice()) {
+          this.scheduleSpeechRecognitionRestart(300);
+        }
       };
 
       recognition.onend = () => {
         this.isRecognitionStarting = false;
         this.isRecognitionActive = false;
 
-        // Retain current speech accumulation across recognition restarts
+        // If there is spoken text that hasn't been finalized yet, finalize it now
         if (this.lastSpokenText && this.lastSpokenText.trim()) {
-          this.turnCommittedPrefix = this.lastSpokenText.trim();
+          this.triggerTurnComplete();
         }
 
         if (this.isRecording && !this.isMuted && !this.isSystemPaused && (!this.isAiSpeaking || this.vadInterruptionEnabled)) {
-          this.scheduleSpeechRecognitionRestart(50);
+          // On mobile, do NOT aggressively restart in 50ms to prevent Android microphone tone beeping loops.
+          // Recognition will cleanly restart via silent Web Audio VAD when user speaks next.
+          if (!this.isMobileDevice()) {
+            this.scheduleSpeechRecognitionRestart(150);
+          }
         }
       };
 
@@ -751,6 +757,19 @@ registerProcessor('recorder-worklet', RecorderWorklet);
             this.notifySpeechState(true);
             this.currentlySpeaking = true;
             hasSpokenInTurn = true;
+
+            // On mobile, trigger native speech recognition seamlessly when real voice is detected
+            if (
+              this.isMobileDevice() &&
+              !this.isRecognitionActive &&
+              !this.isRecognitionStarting &&
+              !this.isAiSpeaking &&
+              !this.aiSpeakingCooldownTimer &&
+              !this.isMuted &&
+              this.isRecording
+            ) {
+              this.initSpeechRecognition(this.lastLanguageCode);
+            }
           }
           this.silenceChunksCount = 0;
         } else {

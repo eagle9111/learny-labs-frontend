@@ -26,7 +26,7 @@ export const useScreenRecorder = () => {
   const toggleRecording = useCallback(async () => {
     if (!screenRecorderService.isSupported()) {
       if (typeof window !== 'undefined') {
-        alert('Screen recording is supported on desktop browsers only.');
+        alert('Media recording is not supported on this browser.');
       }
       return;
     }

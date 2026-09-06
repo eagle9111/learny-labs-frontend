@@ -327,3 +327,32 @@
     display: none;
   }
 }
+
+@media (orientation: landscape) and (max-height: 550px) {
+  .minimalHeader {
+    height: 38px !important;
+    padding: 0 max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px)) !important;
+    gap: 8px !important;
+  }
+
+  .questionSubHeader {
+    padding: 3px max(16px, env(safe-area-inset-right, 0px)) 3px max(16px, env(safe-area-inset-left, 0px)) !important;
+    gap: 8px !important;
+  }
+
+  .questionText {
+    font-size: 0.8rem !important;
+    line-height: 1.3em !important;
+    max-height: calc(1.3em * 2) !important;
+  }
+
+  .questionMark {
+    font-size: 0.65rem !important;
+    padding-right: 4px !important;
+  }
+
+  .dateDisplay,
+  .sessionInfo {
+    display: none !important;
+  }
+}

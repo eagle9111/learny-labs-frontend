@@ -153,4 +153,44 @@ describe('Hardcore Classroom & Pedagogical Frontend Test Suite', () => {
       unsubscribe();
     });
   });
+
+  // ── 5. FULL-WIDTH BOARD LAYOUT & RESPONSIVENESS TESTS ─────────────────────
+  describe('Full-Width Board Layout & Grid Span Calibration', () => {
+    it('always assigns full capacity to all board items across desktop, tablet, and mobile', async () => {
+      const { boardGridService } = await import('../board_grid.service');
+      const items = [
+        {
+          id: 'item-1',
+          content: 'Pointers in C++',
+          contentType: 'text' as const,
+          priority: 'high' as const,
+          timestamp: new Date().toISOString(),
+          gridSpan: 4
+        },
+        {
+          id: 'item-2',
+          content: 'Memory Address Analogy',
+          contentType: 'text' as const,
+          priority: 'medium' as const,
+          timestamp: new Date().toISOString(),
+          gridSpan: 4
+        }
+      ];
+
+      // On Desktop (>= 1024px)
+      const desktopCalibrated = boardGridService.recalibrateGridSpans(items, 1200);
+      expect(desktopCalibrated[0].gridSpan).toBe(12);
+      expect(desktopCalibrated[1].gridSpan).toBe(12);
+
+      // On Tablet (640px - 1023px)
+      const tabletCalibrated = boardGridService.recalibrateGridSpans(items, 768);
+      expect(tabletCalibrated[0].gridSpan).toBe(8);
+      expect(tabletCalibrated[1].gridSpan).toBe(8);
+
+      // On Mobile (< 640px)
+      const mobileCalibrated = boardGridService.recalibrateGridSpans(items, 390);
+      expect(mobileCalibrated[0].gridSpan).toBe(4);
+      expect(mobileCalibrated[1].gridSpan).toBe(4);
+    });
+  });
 });

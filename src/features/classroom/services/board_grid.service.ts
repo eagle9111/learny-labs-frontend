@@ -21,64 +21,18 @@ export class BoardGridService {
    * Smart Lego Algorithm: Re-computes grid spans for ALL active items
    * so they fill 100% of the board rows dynamically before scrolling.
    */
+  /**
+   * Recalibrate Grid Spans: All active educational cards take full width
+   * of the whiteboard canvas for maximal legibility on desktop, tablet, and mobile.
+   */
   public recalibrateGridSpans(items: BoardGridItem[], screenWidth: number): BoardGridItem[] {
     if (!items || items.length === 0) return [];
 
     const maxCapacity = this.getMaxGridCapacity(screenWidth);
-    const count = items.length;
-
-    // Mobile fallback: All items take full width
-    if (maxCapacity <= 4) {
-      return items.map((item) => ({ ...item, gridSpan: maxCapacity }));
-    }
-
-    // 1 Item: Fills 100% of the board width
-    if (count === 1) {
-      return items.map((item) => ({ ...item, gridSpan: maxCapacity }));
-    }
-
-    // 2 Items: Split row 50% / 50% (e.g. 6 & 6 on 12-col grid)
-    if (count === 2) {
-      const span = maxCapacity / 2;
-      return items.map((item) => ({ ...item, gridSpan: span }));
-    }
-
-    // 3 Items: Split row 33% / 33% / 33% (e.g. 4 & 4 & 4 on 12-col grid)
-    if (count === 3) {
-      const span = Math.floor(maxCapacity / 3);
-      return items.map((item) => ({ ...item, gridSpan: span }));
-    }
-
-    // 4 Items: 2x2 grid (e.g. 6 & 6 on top row, 6 & 6 on bottom row)
-    if (count === 4) {
-      const span = maxCapacity / 2;
-      return items.map((item) => ({ ...item, gridSpan: span }));
-    }
-
-    // 5+ Items: Content-aware smart lego algorithm
-    return items.map((item) => {
-      const isVisual = [
-        'drawing',
-        'graph',
-        'image',
-        'mermaid_diagram',
-        'json_table',
-        'json_chart'
-      ].includes(item.contentType);
-
-      let span = maxCapacity / 3; // default 4 on 12-col grid
-
-      if (isVisual) {
-        span = maxCapacity / 2; // 6 on 12-col grid
-      } else if (item.content.length > 200) {
-        span = maxCapacity / 2;
-      }
-
-      return {
-        ...item,
-        gridSpan: Math.min(Math.max(2, Math.round(span)), maxCapacity)
-      };
-    });
+    return items.map((item) => ({
+      ...item,
+      gridSpan: maxCapacity
+    }));
   }
 
   /**

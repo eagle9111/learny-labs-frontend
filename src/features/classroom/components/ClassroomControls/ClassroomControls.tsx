@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { Mic, MicOff, Volume2, VolumeX, BookOpen, MessageSquareText, PhoneOff, Hand, X, Sparkles, Video, VideoOff } from 'lucide-react';
+import { Mic, MicOff, Volume2, VolumeX, BookOpen, MessageSquareText, PhoneOff, Hand, X, Sparkles, Video, VideoOff, Maximize, Minimize } from 'lucide-react';
 import { ClassroomControlsProps } from './interfaces/classroom-controls.interface';
 import { useClassroomControls } from './hooks/useClassroomControls';
+import { useFullscreen } from '../../hooks/useFullscreen';
 import styles from './ClassroomControls.module.css';
 
 export const ClassroomControls: React.FC<ClassroomControlsProps> = ({
@@ -42,6 +43,8 @@ export const ClassroomControls: React.FC<ClassroomControlsProps> = ({
     handleSheetTouchMove,
     handleSheetTouchEnd
   } = useClassroomControls(isMuted, isAiMuted, isSpeechSupported, onSendUserMessage);
+
+  const { isFullscreen, isSupported: isFullscreenSupported, toggleFullscreen } = useFullscreen();
 
   const isSpeechActive = !isMuted && isSpeechSupported && isUserSpeaking;
 
@@ -155,6 +158,23 @@ export const ClassroomControls: React.FC<ClassroomControlsProps> = ({
           </div>
         )}
 
+        {/* Fullscreen Toggle */}
+        {isFullscreenSupported && (
+          <div className={styles.btnWrapper}>
+            <button
+              className={`${styles.floatingBtn} ${isFullscreen ? styles.activeBtn : ''}`}
+              onClick={toggleFullscreen}
+              aria-label={isFullscreen ? 'Exit Full Screen' : 'Enter Full Screen'}
+              title={isFullscreen ? 'Exit Full Screen' : 'Full Screen'}
+            >
+              {isFullscreen ? <Minimize size={20} /> : <Maximize size={20} />}
+            </button>
+            <span className={styles.tooltip}>
+              {isFullscreen ? 'Exit Full Screen' : 'Full Screen'}
+            </span>
+          </div>
+        )}
+
         {/* End Call */}
         <div className={styles.btnWrapper}>
           <button
@@ -217,7 +237,19 @@ export const ClassroomControls: React.FC<ClassroomControlsProps> = ({
             </button>
           )}
 
-          {/* 4. End Call */}
+          {/* 4. Fullscreen (One-tap on Mobile) */}
+          {isFullscreenSupported && (
+            <button
+              className={`${styles.quickBtn} ${isFullscreen ? styles.quickBtnActive : ''}`}
+              onClick={toggleFullscreen}
+              aria-label={isFullscreen ? 'Exit Full Screen' : 'Full Screen'}
+              title={isFullscreen ? 'Exit Full Screen' : 'Full Screen'}
+            >
+              {isFullscreen ? <Minimize size={20} /> : <Maximize size={20} />}
+            </button>
+          )}
+
+          {/* 5. End Call */}
           <button
             className={`${styles.quickBtn} ${styles.quickBtnEnd}`}
             onClick={onSessionEnd}
@@ -339,7 +371,22 @@ export const ClassroomControls: React.FC<ClassroomControlsProps> = ({
                 </button>
               )}
 
-              {/* 7. Interrupt AI */}
+              {/* 7. Fullscreen Mode */}
+              {isFullscreenSupported && (
+                <button
+                  className={`${styles.gridItem} ${isFullscreen ? styles.gridItemActive : ''}`}
+                  onClick={() => handleGridAction(toggleFullscreen)}
+                >
+                  <div className={styles.gridItemIcon}>
+                    {isFullscreen ? <Minimize size={20} /> : <Maximize size={20} />}
+                  </div>
+                  <span className={styles.gridItemLabel}>
+                    {isFullscreen ? 'Exit Full' : 'Full Screen'}
+                  </span>
+                </button>
+              )}
+
+              {/* 8. Interrupt AI */}
               <button
                 className={`${styles.gridItem} ${styles.gridItemInterrupt}`}
                 onClick={() => handleGridAction(onInterruptAi)}

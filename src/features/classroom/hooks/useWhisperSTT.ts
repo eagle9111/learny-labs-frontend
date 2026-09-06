@@ -34,9 +34,13 @@ export const useWhisperSTT = (): UseWhisperSTTReturn => {
     whisperSTTService.checkIsModelCached().then((cached) => {
       if (isMounted) {
         setIsCached(cached);
+        const isMobile = typeof navigator !== 'undefined' && (/android|iphone|ipad|ipod|mobile/i.test(navigator.userAgent) || window.innerWidth < 768);
+        const hasNative = typeof window !== 'undefined' && ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window);
         if (cached && whisperSTTService.getStatus() === WhisperModelStatus.UNLOADED) {
-          // If already cached on disk, initialize the worker silently in the background
-          whisperSTTService.initModel().catch(() => {});
+          // If native speech recognition is present on mobile, don't spin up the 40MB WASM worker
+          if (!isMobile || !hasNative) {
+            whisperSTTService.initModel().catch(() => {});
+          }
         }
       }
     });
