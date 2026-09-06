@@ -5,6 +5,39 @@ export type AudioDataCallback = (pcmData: ArrayBuffer) => void;
 export type SpeechStateCallback = (isSpeaking: boolean) => void;
 export type InterimTranscriptCallback = (text: string) => void;
 
+export interface SecureContextStatus {
+  isSecure: boolean;
+  isLocalhost: boolean;
+  protocol: string;
+  origin: string;
+  hasMediaDevices: boolean;
+  hasGetUserMedia: boolean;
+  errorHelp?: string;
+}
+
+interface LegacyNavigator {
+  getUserMedia?: (
+    constraints: MediaStreamConstraints,
+    successCallback: (stream: MediaStream) => void,
+    errorCallback: (error: unknown) => void
+  ) => void;
+  webkitGetUserMedia?: (
+    constraints: MediaStreamConstraints,
+    successCallback: (stream: MediaStream) => void,
+    errorCallback: (error: unknown) => void
+  ) => void;
+  mozGetUserMedia?: (
+    constraints: MediaStreamConstraints,
+    successCallback: (stream: MediaStream) => void,
+    errorCallback: (error: unknown) => void
+  ) => void;
+  msGetUserMedia?: (
+    constraints: MediaStreamConstraints,
+    successCallback: (stream: MediaStream) => void,
+    errorCallback: (error: unknown) => void
+  ) => void;
+}
+
 interface SpeechRecognitionErrorEvent extends Event {
   error: string;
   message?: string;
@@ -50,6 +83,7 @@ export class AudioRecorderService {
   private mediaStream: MediaStream | null = null;
   private audioContext: AudioContext | null = null;
   private audioWorkletNode: AudioWorkletNode | null = null;
+  private scriptProcessorNode: ScriptProcessorNode | null = null;
   private mediaStreamSource: MediaStreamAudioSourceNode | null = null;
   private speechRecognition: SpeechRecognitionInstance | null = null;
   private isRecording: boolean = false;
@@ -239,16 +273,100 @@ export class AudioRecorderService {
 
   constructor() {
     if (typeof window !== 'undefined') {
-      const unlockAudioContext = () => {
-        if (this.audioContext && this.audioContext.state === 'suspended') {
-          this.audioContext.resume().catch(() => {});
-        }
+      const unlockAudio = () => {
+        this.unlockAudioContext();
       };
-      window.addEventListener('pointerdown', unlockAudioContext, { passive: true });
-      window.addEventListener('click', unlockAudioContext, { passive: true });
-      window.addEventListener('touchstart', unlockAudioContext, { passive: true });
-      window.addEventListener('keydown', unlockAudioContext, { passive: true });
+      window.addEventListener('pointerdown', unlockAudio, { passive: true });
+      window.addEventListener('click', unlockAudio, { passive: true });
+      window.addEventListener('touchstart', unlockAudio, { passive: true });
+      window.addEventListener('touchend', unlockAudio, { passive: true });
+      window.addEventListener('keydown', unlockAudio, { passive: true });
     }
+  }
+
+  /**
+   * Industry-standard Web Audio Unlocker (critical for iOS Safari & mobile Chrome).
+   * Primes and resumes AudioContext synchronously during a direct user touch/click gesture.
+   */
+  public unlockAudioContext(): void {
+    if (typeof window === 'undefined') return;
+    try {
+      const AudioContextClass =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      if (!AudioContextClass) return;
+
+      if (!this.audioContext || this.audioContext.state === 'closed') {
+        this.audioContext = new AudioContextClass();
+      }
+
+      if (this.audioContext.state === 'suspended') {
+        this.audioContext.resume().catch((err) => {
+          console.warn('[AudioRecorder] AudioContext resume failed on gesture:', err);
+        });
+      }
+
+      // Play a short silent buffer to force iOS audio routing activation
+      const buffer = this.audioContext.createBuffer(1, 1, 22050);
+      const source = this.audioContext.createBufferSource();
+      source.buffer = buffer;
+      source.connect(this.audioContext.destination);
+      source.start(0);
+    } catch {
+      // Safe catch for unlock
+    }
+  }
+
+  /**
+   * Diagnostic inspector for Secure Context (HTTPS vs HTTP) and MediaDevices support.
+   */
+  public getSecureContextStatus(): SecureContextStatus {
+    if (typeof window === 'undefined') {
+      return {
+        isSecure: false,
+        isLocalhost: false,
+        protocol: '',
+        origin: '',
+        hasMediaDevices: false,
+        hasGetUserMedia: false,
+      };
+    }
+
+    const hostname = window.location.hostname;
+    const isLocalhost = Boolean(
+      hostname === 'localhost' ||
+      hostname === '127.0.0.1' ||
+      hostname === '[::1]'
+    );
+
+    const isSecure = Boolean(window.isSecureContext || window.location.protocol === 'https:' || isLocalhost);
+    const hasMediaDevices = Boolean(typeof navigator !== 'undefined' && navigator.mediaDevices);
+    const legacyNav = (typeof navigator !== 'undefined' ? (navigator as unknown as LegacyNavigator) : {}) as LegacyNavigator;
+    const hasGetUserMedia = Boolean(
+      (typeof navigator !== 'undefined' && navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === 'function') ||
+      typeof legacyNav.getUserMedia === 'function' ||
+      typeof legacyNav.webkitGetUserMedia === 'function' ||
+      typeof legacyNav.mozGetUserMedia === 'function' ||
+      typeof legacyNav.msGetUserMedia === 'function'
+    );
+
+    let errorHelp: string | undefined = undefined;
+    if (!isSecure && !isLocalhost) {
+      errorHelp =
+        `Insecure HTTP Context: Mobile browsers block microphone on HTTP (${window.location.origin}). ` +
+        `Workaround for Chrome on Android: Enable chrome://flags/#unsafely-treat-insecure-origin-as-secure for "${window.location.origin}" and relaunch. ` +
+        `Or run dev server with HTTPS (npx next dev --experimental-https) or use ngrok.`;
+    }
+
+    return {
+      isSecure,
+      isLocalhost,
+      protocol: window.location.protocol,
+      origin: window.location.origin,
+      hasMediaDevices,
+      hasGetUserMedia,
+      errorHelp,
+    };
   }
 
   // --- Public API: Speech State ---
@@ -271,6 +389,11 @@ export class AudioRecorderService {
   private isMobileDevice(): boolean {
     if (typeof navigator === 'undefined') return false;
     return /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  }
+
+  private isIosDevice(): boolean {
+    if (typeof navigator === 'undefined') return false;
+    return /iPhone|iPad|iPod/i.test(navigator.userAgent);
   }
 
   private hasNativeSpeechRecognition(): boolean {
@@ -563,13 +686,16 @@ export class AudioRecorderService {
 
     try {
       const recognition = new SpeechRecognitionClass();
-      recognition.continuous = true;
+      // On iOS Safari, continuous = true is known to cause immediate crashes or premature aborts.
+      // Setting continuous to false on iOS and re-arming on onend provides rock-solid reliability.
+      recognition.continuous = !this.isIosDevice();
       recognition.interimResults = true;
       recognition.lang = languageCode;
 
       recognition.onstart = () => {
         this.isRecognitionStarting = false;
         this.isRecognitionActive = true;
+        console.log(`[WebSpeech] Native recognition started successfully (${languageCode}, continuous=${recognition.continuous})`);
       };
 
       recognition.onresult = (event: SpeechRecognitionEvent) => {
@@ -628,6 +754,14 @@ export class AudioRecorderService {
 
       recognition.onerror = (e: SpeechRecognitionErrorEvent) => {
         this.isRecognitionStarting = false;
+        console.error('[WebSpeech][ERROR EVENT]:', {
+          error: e.error,
+          message: e.message,
+          isMobile: this.isMobileDevice(),
+          isIos: this.isIosDevice(),
+          isSecureContext: typeof window !== 'undefined' ? window.isSecureContext : false,
+        });
+
         if (e.error === 'no-speech') {
           // Normal silence timeout on mobile/desktop
           return;
@@ -636,13 +770,15 @@ export class AudioRecorderService {
           this.isRecognitionActive = false;
           return;
         }
-
-        console.warn('[WebSpeech] Speech recognition error event:', e.error);
-        this.isRecognitionActive = false;
-        // On mobile, avoid error restart loops that cause phone chime beeps
-        if (!this.isMobileDevice()) {
-          this.scheduleSpeechRecognitionRestart(300);
+        if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+          this.isRecognitionActive = false;
+          this.setMicPermissionNeeded(true);
+          return;
         }
+
+        this.isRecognitionActive = false;
+        // On mobile, schedule restart with slightly longer delay so we don't spam audio subsystem
+        this.scheduleSpeechRecognitionRestart(this.isMobileDevice() ? 500 : 300);
       };
 
       recognition.onend = () => {
@@ -655,11 +791,8 @@ export class AudioRecorderService {
         }
 
         if (this.isRecording && !this.isMuted && !this.isSystemPaused && (!this.isAiSpeaking || this.vadInterruptionEnabled)) {
-          // On mobile, do NOT aggressively restart in 50ms to prevent Android microphone tone beeping loops.
-          // Recognition will cleanly restart via silent Web Audio VAD when user speaks next.
-          if (!this.isMobileDevice()) {
-            this.scheduleSpeechRecognitionRestart(150);
-          }
+          // Both desktop and mobile need re-arming when an utterance finishes
+          this.scheduleSpeechRecognitionRestart(this.isIosDevice() ? 250 : 150);
         }
       };
 
@@ -668,8 +801,14 @@ export class AudioRecorderService {
     } catch (err) {
       this.isRecognitionStarting = false;
       this.isRecognitionActive = false;
-      console.warn('[WebSpeech] Could not start speech recognition, retrying in 350ms:', err);
-      this.scheduleSpeechRecognitionRestart(350);
+      const errObj = err instanceof Error ? err : new Error(String(err));
+      console.error('[WebSpeech][START_EXCEPTION] Could not start speech recognition:', {
+        name: errObj.name,
+        message: errObj.message,
+        isIos: this.isIosDevice(),
+        isMobile: this.isMobileDevice(),
+      });
+      this.scheduleSpeechRecognitionRestart(400);
     }
   }
 
@@ -846,6 +985,7 @@ registerProcessor('recorder-worklet', RecorderWorklet);
         } catch {}
       } else if (this.audioContext.createScriptProcessor) {
         const scriptNode = this.audioContext.createScriptProcessor(4096, 1, 1);
+        this.scriptProcessorNode = scriptNode;
         scriptNode.onaudioprocess = (e) => {
           const channelData = e.inputBuffer.getChannelData(0);
           handleAudioSamples(new Float32Array(channelData), false);
@@ -856,17 +996,114 @@ registerProcessor('recorder-worklet', RecorderWorklet);
     }
   }
 
-  public async requestPermissionAndStart(): Promise<boolean> {
-    try {
-      const audioConstraints = {
-        echoCancellation: true,
-        noiseSuppression: true,
-        autoGainControl: true,
-      };
+  /**
+   * Robust multi-tier microphone stream acquirer with mobile & insecure-context error resilience.
+   */
+  private async getMediaStreamWithFallback(): Promise<MediaStream> {
+    const status = this.getSecureContextStatus();
 
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: audioConstraints }).catch(async () => {
-        return navigator.mediaDevices.getUserMedia({ audio: true });
-      });
+    if (!status.isSecure && !status.isLocalhost) {
+      console.error(
+        `[AudioRecorder][CRITICAL SECURE CONTEXT ERROR]:\n` +
+        `========================================================================\n` +
+        `Mobile browsers (iOS Safari & Android Chrome) block getUserMedia on unencrypted HTTP.\n` +
+        `Current URL: ${status.origin}\n` +
+        `isSecureContext: ${typeof window !== 'undefined' ? window.isSecureContext : false}\n` +
+        `------------------------------------------------------------------------\n` +
+        `TESTING FIXES FOR LOCAL NETWORK IP:\n` +
+        `Option 1 (Android Chrome Flag):\n` +
+        `  1. Open Chrome on Android and navigate to: chrome://flags/#unsafely-treat-insecure-origin-as-secure\n` +
+        `  2. Enter: ${status.origin}\n` +
+        `  3. Set dropdown to "Enabled" and tap "Relaunch"\n` +
+        `Option 2 (Next.js HTTPS):\n` +
+        `  Run dev server with HTTPS: npm run dev -- --experimental-https\n` +
+        `Option 3 (HTTPS Tunnel):\n` +
+        `  Run: npx localtunnel --port 3000  OR  ngrok http 3000\n` +
+        `========================================================================`
+      );
+    }
+
+    const constraintTiers: MediaStreamConstraints[] = [
+      {
+        audio: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true,
+        },
+      },
+      {
+        audio: {
+          echoCancellation: true,
+        },
+      },
+      {
+        audio: true,
+      },
+    ];
+
+    let lastError: Error | null = null;
+
+    // 1. Try modern navigator.mediaDevices.getUserMedia
+    if (typeof navigator !== 'undefined' && navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === 'function') {
+      for (const constraints of constraintTiers) {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia(constraints);
+          if (stream && stream.getAudioTracks().length > 0) {
+            console.log('[AudioRecorder] Microphone stream acquired successfully with constraints:', constraints);
+            return stream;
+          }
+        } catch (err) {
+          const errorObj = err instanceof Error ? err : new Error(String(err));
+          lastError = errorObj;
+          console.error('[AudioRecorder][MEDIA_DEVICE_ERROR] getUserMedia attempt failed:', {
+            constraints,
+            errorName: errorObj.name,
+            errorMessage: errorObj.message,
+            isSecureContext: typeof window !== 'undefined' ? window.isSecureContext : false,
+            userAgent: typeof navigator !== 'undefined' ? navigator.userAgent : '',
+          });
+        }
+      }
+    }
+
+    // 2. Try legacy navigator.getUserMedia fallbacks
+    const legacyNav = (typeof navigator !== 'undefined' ? (navigator as unknown as LegacyNavigator) : {}) as LegacyNavigator;
+    const legacyMethod = legacyNav.getUserMedia || legacyNav.webkitGetUserMedia || legacyNav.mozGetUserMedia || legacyNav.msGetUserMedia;
+    if (legacyMethod) {
+      for (const constraints of constraintTiers) {
+        try {
+          const stream = await new Promise<MediaStream>((resolve, reject) => {
+            legacyMethod.call(navigator, constraints, resolve, reject);
+          });
+          if (stream && stream.getAudioTracks().length > 0) {
+            console.log('[AudioRecorder] Microphone acquired via legacy getUserMedia');
+            return stream;
+          }
+        } catch (err) {
+          const errorObj = err instanceof Error ? err : new Error(String(err));
+          lastError = errorObj;
+          console.error('[AudioRecorder][LEGACY_MEDIA_ERROR]', errorObj);
+        }
+      }
+    }
+
+    const fatalMessage = lastError?.message || (
+      !status.isSecure && !status.isLocalhost
+        ? `Insecure Context (${status.origin}): Mobile browser blocked microphone access. Enable chrome://flags/#unsafely-treat-insecure-origin-as-secure or use HTTPS.`
+        : 'Microphone stream could not be obtained (permission denied or no audio device).'
+    );
+
+    const fatalError = new Error(fatalMessage);
+    fatalError.name = lastError?.name || (status.isSecure ? 'NotFoundError' : 'SecurityError');
+    throw fatalError;
+  }
+
+  public async requestPermissionAndStart(): Promise<boolean> {
+    console.log('[AudioRecorder] requestPermissionAndStart triggered by direct user gesture');
+    this.unlockAudioContext();
+
+    try {
+      const stream = await this.getMediaStreamWithFallback();
 
       if (stream) {
         this.mediaStream = stream;
@@ -882,7 +1119,14 @@ registerProcessor('recorder-worklet', RecorderWorklet);
         return true;
       }
     } catch (err) {
-      console.warn('[AudioRecorder] Direct mic permission request failed:', err);
+      const errorObj = err instanceof Error ? err : new Error(String(err));
+      console.error('[AudioRecorder][FATAL MIC PERMISSION ERROR]:', {
+        name: errorObj.name,
+        message: errorObj.message,
+        isSecureContext: typeof window !== 'undefined' ? window.isSecureContext : false,
+        origin: typeof window !== 'undefined' ? window.location.origin : '',
+        userAgent: typeof navigator !== 'undefined' ? navigator.userAgent : '',
+      });
       this.setMicPermissionNeeded(true);
       return false;
     }
@@ -905,18 +1149,26 @@ registerProcessor('recorder-worklet', RecorderWorklet);
     this.lastLanguageCode = languageCode;
 
     try {
-      const audioConstraints = {
-        echoCancellation: true,
-        noiseSuppression: true,
-        autoGainControl: true,
-      };
-      this.mediaStream = await navigator.mediaDevices.getUserMedia({ audio: audioConstraints }).catch(async (primaryErr) => {
-        console.warn('[AudioRecorder] Enhanced audio constraints failed, falling back to basic audio:', primaryErr);
-        return navigator.mediaDevices.getUserMedia({ audio: true });
-      }).catch((micErr) => {
-        console.warn('[AudioRecorder] Microphone access not available or denied:', micErr);
-        return null;
-      });
+      const hasLiveStream = Boolean(
+        this.mediaStream &&
+        this.mediaStream.getAudioTracks().some((t) => t.readyState === 'live')
+      );
+
+      if (!hasLiveStream) {
+        try {
+          this.mediaStream = await this.getMediaStreamWithFallback();
+        } catch (streamErr) {
+          const errObj = streamErr instanceof Error ? streamErr : new Error(String(streamErr));
+          console.warn('[AudioRecorder] Background mic request failed (expected on mobile without prior gesture):', {
+            name: errObj.name,
+            message: errObj.message,
+          });
+          // Show "Tap to enable microphone" banner so user can grant via explicit tap
+          this.setMicPermissionNeeded(true);
+          this.isRecording = false;
+          return;
+        }
+      }
 
       if (!this.isStarting) return;
 
@@ -935,7 +1187,14 @@ registerProcessor('recorder-worklet', RecorderWorklet);
       this.initSpeechRecognition(languageCode);
       this.startSttWatchdog();
     } catch (err) {
-      console.warn('[AudioRecorder] Initialization warning:', err);
+      const errObj = err instanceof Error ? err : new Error(String(err));
+      console.error('[AudioRecorder][START_ERROR]:', {
+        name: errObj.name,
+        message: errObj.message,
+        isSecureContext: typeof window !== 'undefined' ? window.isSecureContext : false,
+        origin: typeof window !== 'undefined' ? window.location.origin : '',
+      });
+      this.setMicPermissionNeeded(true);
     } finally {
       this.isStarting = false;
     }
@@ -1068,6 +1327,14 @@ registerProcessor('recorder-worklet', RecorderWorklet);
         this.audioWorkletNode.port.onmessage = null;
       } catch {}
       this.audioWorkletNode = null;
+    }
+
+    if (this.scriptProcessorNode) {
+      try {
+        this.scriptProcessorNode.disconnect();
+        this.scriptProcessorNode.onaudioprocess = null;
+      } catch {}
+      this.scriptProcessorNode = null;
     }
 
     if (this.mediaStreamSource) {

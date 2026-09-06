@@ -14,34 +14,48 @@ import { SessionCompletedModal } from '../../components/SessionCompletedModal/Se
 import { TokenLimitModal } from '../../components/TokenLimitModal/TokenLimitModal';
 import { ClassroomHelpModal } from '../../components/ClassroomHelpModal/ClassroomHelpModal';
 import { SessionFileDropzone } from '@/features/session_setup/components/SessionFileDropzone/SessionFileDropzone';
+import { audioRecorderService } from '../../services/audio_recorder.service';
 import styles from './ClassroomScreen.module.css';
+
+interface FullscreenDocumentElement extends HTMLElement {
+  webkitRequestFullscreen?: () => Promise<void> | void;
+}
 
 export const ClassroomScreen: React.FC<ClassroomScreenProps> = ({ sessionId }) => {
   const { state, actions } = useClassroom(sessionId);
   const { isRecording, recordingTimeDisplay, toggleRecording, isSupported: isScreenRecordSupported } = useScreenRecorder();
 
   React.useEffect(() => {
-    const handleFirstTouch = () => {
-      if (typeof window !== 'undefined' && /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
-        const docEl = document.documentElement as any;
-        if (!document.fullscreenElement) {
-          if (docEl.requestFullscreen) {
-            docEl.requestFullscreen().catch(() => {});
-          } else if (docEl.webkitRequestFullscreen) {
-            docEl.webkitRequestFullscreen();
-          }
+    const handleActivation = () => {
+      // Prime and unlock Web Audio context on first user touch/click (critical for iOS Safari)
+      audioRecorderService.unlockAudioContext();
+
+      if (typeof window === 'undefined' || !/Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) return;
+      
+      const docEl = document.documentElement as FullscreenDocumentElement;
+      if (!document.fullscreenElement) {
+        if (docEl.requestFullscreen) {
+          docEl.requestFullscreen().then(() => {
+            document.removeEventListener('click', handleActivation);
+            document.removeEventListener('touchend', handleActivation);
+          }).catch(() => {});
+        } else if (docEl.webkitRequestFullscreen) {
+          docEl.webkitRequestFullscreen();
+          document.removeEventListener('click', handleActivation);
+          document.removeEventListener('touchend', handleActivation);
         }
+      } else {
+        document.removeEventListener('click', handleActivation);
+        document.removeEventListener('touchend', handleActivation);
       }
-      document.removeEventListener('touchstart', handleFirstTouch);
-      document.removeEventListener('click', handleFirstTouch);
     };
 
-    document.addEventListener('touchstart', handleFirstTouch);
-    document.addEventListener('click', handleFirstTouch);
+    document.addEventListener('click', handleActivation);
+    document.addEventListener('touchend', handleActivation);
 
     return () => {
-      document.removeEventListener('touchstart', handleFirstTouch);
-      document.removeEventListener('click', handleFirstTouch);
+      document.removeEventListener('click', handleActivation);
+      document.removeEventListener('touchend', handleActivation);
     };
   }, []);
 

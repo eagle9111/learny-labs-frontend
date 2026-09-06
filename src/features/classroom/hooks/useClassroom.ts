@@ -258,7 +258,20 @@ export const useClassroom = (sessionId: string) => {
       if (granted) {
         setIsMuted(false);
       } else {
-        alert("Microphone access was denied. Please allow microphone permissions in your browser/device settings to speak.");
+        const secureStatus = audioRecorderService.getSecureContextStatus();
+        if (!secureStatus.isSecure && !secureStatus.isLocalhost) {
+          alert(
+            `Microphone Blocked: Insecure HTTP Context on Mobile.\n\n` +
+            `Mobile browsers (iOS Safari & Android Chrome) strictly block microphone access on HTTP (${secureStatus.origin}).\n\n` +
+            `Testing Fix for Chrome on Android:\n` +
+            `1. Open chrome://flags/#unsafely-treat-insecure-origin-as-secure\n` +
+            `2. Add "${secureStatus.origin}" and set to Enabled\n` +
+            `3. Relaunch Chrome\n\n` +
+            `Or run your dev server with HTTPS (e.g. npm run dev -- --experimental-https or ngrok).`
+          );
+        } else {
+          alert("Microphone access was denied or not found. Please check your browser microphone permissions in settings.");
+        }
       }
       return;
     }
@@ -270,6 +283,19 @@ export const useClassroom = (sessionId: string) => {
     const granted = await audioRecorderService.requestPermissionAndStart();
     if (granted) {
       setIsMuted(false);
+    } else {
+      const secureStatus = audioRecorderService.getSecureContextStatus();
+      if (!secureStatus.isSecure && !secureStatus.isLocalhost) {
+        alert(
+          `Microphone Blocked: Insecure HTTP Context on Mobile.\n\n` +
+          `Mobile browsers (iOS Safari & Android Chrome) strictly block microphone access on HTTP (${secureStatus.origin}).\n\n` +
+          `Testing Fix for Chrome on Android:\n` +
+          `1. Open chrome://flags/#unsafely-treat-insecure-origin-as-secure\n` +
+          `2. Add "${secureStatus.origin}" and set to Enabled\n` +
+          `3. Relaunch Chrome\n\n` +
+          `Or run your dev server with HTTPS (e.g. npm run dev -- --experimental-https or ngrok).`
+        );
+      }
     }
     return granted;
   };

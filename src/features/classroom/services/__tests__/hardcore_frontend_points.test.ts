@@ -152,6 +152,20 @@ describe('Hardcore Classroom & Pedagogical Frontend Test Suite', () => {
 
       unsubscribe();
     });
+
+    it('accurately reports Secure Context diagnostic status for mobile testing', () => {
+      const status = audioRecorderService.getSecureContextStatus();
+      expect(typeof status.isSecure).toBe('boolean');
+      expect(typeof status.isLocalhost).toBe('boolean');
+      expect(typeof status.hasMediaDevices).toBe('boolean');
+      expect(typeof status.hasGetUserMedia).toBe('boolean');
+    });
+
+    it('safely unlocks AudioContext without throwing', () => {
+      expect(() => {
+        audioRecorderService.unlockAudioContext();
+      }).not.toThrow();
+    });
   });
 
   // ── 5. FULL-WIDTH BOARD LAYOUT & RESPONSIVENESS TESTS ─────────────────────
