@@ -1,10 +1,13 @@
 .displayContainer {
-  position: absolute;
-  inset: 0;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
+  align-items: stretch;
+  justify-content: flex-start;
   padding: 0;
   box-sizing: border-box;
   color: #1a1a1a;
@@ -26,7 +29,7 @@
     linear-gradient(to bottom, rgba(0, 0, 0, 0.05) 1px, transparent 1px);
   background-size: 24px 24px;
   border-radius: 0;
-  padding: 1.5rem 2.5rem 6.5rem 2.5rem;
+  padding: 1.25rem 2rem 0.5rem 2rem;
   border: none;
   box-shadow: none;
   display: flex;
@@ -51,12 +54,17 @@
   width: 100%;
   min-height: 0;
   overflow-y: auto;
-  padding: 0.25rem 0.5rem 120px 0.5rem;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  overscroll-behavior-y: contain;
+  padding: 0.25rem 0.5rem 100px 0.5rem;
   display: flex;
   flex-direction: column;
   gap: var(--space-4, 16px);
   scrollbar-width: thin;
   scrollbar-color: rgba(0, 0, 0, 0.15) transparent;
+  position: relative;
 }
 
 .explanationText {
@@ -486,30 +494,9 @@
 }
 
 @media (max-width: 640px) {
-  .displayContainer {
-    padding: 3.5rem 0.75rem 6.5rem 0.75rem;
-  }
-
-  .boardCard {
-    padding: 1rem 1.1rem;
-    border-radius: 16px;
-  }
-
-  .boardGridContainer {
-    grid-template-columns: 1fr;
-    /* Mobile single column */
-    gap: 0.85rem;
-    padding-bottom: 100px;
-  }
-
-  .gridItemCard {
-    grid-column: span 1 !important;
-    padding: 1rem;
-  }
-
   .explanationText {
-    font-size: 1rem;
-    line-height: 1.6;
+    font-size: 0.98rem;
+    line-height: 1.58;
   }
 
   .graphSvg {
@@ -1185,6 +1172,9 @@
 /* Mobile Full-Bleed & Full-Width Responsive Overhaul */
 @media (max-width: 768px) {
   .displayContainer {
+    position: relative !important;
+    width: 100% !important;
+    height: 100% !important;
     padding: 0 !important;
   }
 
@@ -1194,15 +1184,22 @@
     height: 100% !important;
     max-height: 100% !important;
     border-radius: 0 !important;
-    padding: 0.75rem 0.75rem 6.5rem 0.75rem !important;
+    padding: 0.5rem 0.5rem 0 0.5rem !important;
     border: none !important;
     box-shadow: none !important;
+  }
+
+  .boardBody {
+    padding: 0.25rem 0.25rem calc(88px + env(safe-area-inset-bottom, 16px)) 0.25rem !important;
+    -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-y !important;
+    overscroll-behavior-y: contain !important;
   }
 
   .boardGridContainer {
     grid-template-columns: 1fr !important;
     gap: 0.75rem !important;
-    padding: 0 !important;
+    padding: 0 0 16px 0 !important;
   }
 
   .gridSpan1,
@@ -1210,12 +1207,57 @@
   .gridSpan3,
   .gridSpan4,
   .gridSpan6,
-  .gridSpan12 {
+  .gridSpan8,
+  .gridSpan12,
+  .gridSpan16 {
     grid-column: span 1 / -1 !important;
   }
 
   .gridItemCard {
     padding: 1rem !important;
     border-radius: 14px !important;
+    contain: content;
+    touch-action: pan-y;
   }
+}
+
+.bottomAnchor {
+  width: 100%;
+  height: 1px;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.scrollToBottomBtn {
+  position: absolute;
+  bottom: calc(80px + env(safe-area-inset-bottom, 14px));
+  right: 18px;
+  z-index: 90;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  background: rgba(15, 23, 42, 0.9);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 9999px;
+  font-family: var(--font-family-sans, sans-serif);
+  font-size: 0.78rem;
+  font-weight: 600;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  animation: appleCardEntrance 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+  transition: transform 150ms ease, opacity 150ms ease;
+  touch-action: manipulation;
+}
+
+.scrollToBottomBtn:hover {
+  transform: translateY(-2px);
+  background: rgba(15, 23, 42, 0.98);
+}
+
+.scrollToBottomBtn:active {
+  transform: translateY(0) scale(0.96);
 }

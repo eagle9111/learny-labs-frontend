@@ -141,6 +141,28 @@ button, [role="button"] {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/* Instant tactile press feedback on iOS Safari & mobile devices */
+button:active:not(:disabled),
+[role="button"]:active:not([aria-disabled="true"]),
+a[role="button"]:active {
+  transform: scale(0.975);
+  opacity: 0.88;
+  transition: transform 60ms cubic-bezier(0.16, 1, 0.3, 1), opacity 60ms ease;
+}
+
+/* Eliminate sticky hover artifacts on iOS touch screens */
+@media (hover: none) and (pointer: coarse) {
+  button:hover:not(:active):not(:focus-visible),
+  [role="button"]:hover:not(:active):not(:focus-visible) {
+    transform: none;
+  }
 }
 
 input, textarea, select {

@@ -28,10 +28,17 @@ export const ProjectDetailsLayoutView: React.FC<ProjectDetailsLayoutProps> = ({ 
   const project = useProjectDetailsStore((s) => s.project);
   const isDocsSidebarOpen = useProjectDetailsStore((s) => s.isDocsSidebarOpen);
   const documents = useProjectDetailsStore((s) => s.documents);
+  const fetchDocuments = useProjectDetailsStore((s) => s.fetchDocuments);
 
   const setIsDocsSidebarOpen = useProjectDetailsStore((s) => s.setIsDocsSidebarOpen);
   const addDocument = useProjectDetailsStore((s) => s.addDocument);
   const removeDocument = useProjectDetailsStore((s) => s.removeDocument);
+
+  React.useEffect(() => {
+    if (project?.id) {
+      fetchDocuments(project.id);
+    }
+  }, [project?.id, fetchDocuments]);
 
   const isNewSessionModalOpen = useProjectDetailsStore((s) => s.isNewSessionModalOpen);
   const setIsNewSessionModalOpen = useProjectDetailsStore((s) => s.setIsNewSessionModalOpen);
@@ -47,7 +54,10 @@ export const ProjectDetailsLayoutView: React.FC<ProjectDetailsLayoutProps> = ({ 
   const isAnyQuizGenerating = useProjectDetailsStore((s) => s.isAnyQuizGenerating);
   const triggerQuizRefresh = useProjectDetailsStore((s) => s.triggerQuizRefresh);
 
-  const handleToggleDocs = () => {
+  const handleToggleDocs = async () => {
+    if (!isDocsSidebarOpen && project?.id) {
+      await fetchDocuments(project.id);
+    }
     setIsDocsSidebarOpen(!isDocsSidebarOpen);
   };
 
@@ -144,7 +154,12 @@ export const ProjectDetailsLayoutView: React.FC<ProjectDetailsLayoutProps> = ({ 
             <div className={styles.docsSidebarContent}>
               <SessionFileDropzone
                 documents={documents}
-                addDocument={addDocument}
+                addDocument={async (doc) => {
+                  addDocument(doc);
+                  if (project?.id) {
+                    await fetchDocuments(project.id);
+                  }
+                }}
                 removeDocument={(index: number) => {
                   const doc = documents[index];
                   if (doc && doc.id) {

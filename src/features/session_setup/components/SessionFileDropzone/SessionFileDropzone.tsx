@@ -20,16 +20,15 @@ export const SessionFileDropzone: React.FC<SessionFileDropzoneProps> = ({
   
   return (
     <div className={styles.formGroup}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+      <div className={styles.headerRow}>
         <label className={styles.label}>Study Materials</label>
         <InfoTooltip content="Supported formats: Images (PNG/JPG up to 3MB), Documents (PDF/CSV/MD/TXT/DOCX up to 10MB). Max 50MB total." />
       </div>
       <div 
-        className={styles.fileDropZone}
+        className={`${styles.fileDropZone} ${state.isUploading ? styles.fileDropZoneUploading : ''}`}
         onClick={actions.openFileDialog}
         onDragOver={actions.allowDragDrop}
         onDrop={actions.uploadDroppedFiles}
-        style={{ opacity: state.isUploading ? 0.6 : 1, pointerEvents: state.isUploading ? 'none' : 'auto' }}
       >
         <div className={styles.fileIconWrapper}>
           <UploadCloud size={24} className={styles.fileIcon} />
@@ -43,7 +42,7 @@ export const SessionFileDropzone: React.FC<SessionFileDropzoneProps> = ({
           multiple
           ref={state.fileInputRef}
           onChange={actions.uploadSelectedFiles}
-          style={{ display: 'none' }}
+          className={styles.hiddenInput}
         />
       </div>
 
@@ -57,8 +56,8 @@ export const SessionFileDropzone: React.FC<SessionFileDropzoneProps> = ({
         </div>
         <div className={styles.progressBar}>
           <div 
-            className={styles.progressFill} 
-            style={{ width: `${state.progressPercent}%`, background: state.progressPercent > 90 ? 'var(--color-error)' : 'var(--color-brand-primary)' }} 
+            className={`${styles.progressFill} ${state.progressPercent > 90 ? styles.progressFillDanger : ''}`} 
+            style={{ width: `${state.progressPercent}%` }} 
           />
         </div>
       </div>
@@ -68,7 +67,7 @@ export const SessionFileDropzone: React.FC<SessionFileDropzoneProps> = ({
           <div className={styles.fileCategory}>
             <h4 className={styles.categoryTitle}>Uploading...</h4>
             <div className={styles.categoryItems}>
-              {Object.entries(state.uploadingFiles).map(([filename, data]: [string, any]) => (
+              {Object.entries(state.uploadingFiles).map(([filename, data]: [string, { progress: number; timeLeft: number | null }]) => (
                 <div key={filename} className={styles.activeUploadItem}>
                   <div className={styles.fileInfo}>
                     <div className={styles.fileTypeIcon}>
@@ -92,7 +91,7 @@ export const SessionFileDropzone: React.FC<SessionFileDropzoneProps> = ({
       )}
 
       {documents.length > 0 && (
-        <div style={{ marginTop: '1rem', marginBottom: '1rem' }}>
+        <div className={styles.searchWrapper}>
           <SearchInput 
             value={searchQuery} 
             onChange={setSearchQuery} 
@@ -105,46 +104,55 @@ export const SessionFileDropzone: React.FC<SessionFileDropzoneProps> = ({
         <div className={styles.fileList}>
           {Object.entries(state.groupedFiles).map(([category, items]) => {
             // Use global SearchService to instantly filter files by nested filename
-            const finalItems = SearchService.filterItems<GroupedFileItem>(items, searchQuery, ['doc.filename']); 
+            const finalItems = SearchService.filterItems<GroupedFileItem>(items, searchQuery, ['doc.filename', 'doc.name', 'doc.file_name']); 
 
             if (finalItems.length === 0) return null;
             return (
               <div key={category} className={styles.fileCategory}>
                 <h4 className={styles.categoryTitle}>{category.charAt(0).toUpperCase() + category.slice(1)}s</h4>
                 <div className={styles.categoryItems}>
-                  {finalItems.map(({ doc, originalIndex }) => (
-                    <div key={originalIndex} className={styles.fileItem}>
-                      <div className={styles.fileInfo}>
-                        <div className={styles.fileTypeIcon}>
-                          {category === 'image' && <ImageIcon size={20} />}
-                          {category === 'document' && <FileText size={20} />}
-                          {category === 'other' && <FileText size={20} />}
+                  {finalItems.map(({ doc, originalIndex }) => {
+                    const displayName = (doc as any)?.filename || (doc as any)?.name || (doc as any)?.file_name || 'Document';
+                    const displaySizeBytes = Number((doc as any)?.size_bytes || (doc as any)?.size || 0);
+                    return (
+                      <div key={originalIndex} className={styles.fileItem}>
+                        <div className={styles.fileInfo}>
+                          <div className={styles.fileTypeIcon}>
+                            {category === 'image' && <ImageIcon size={20} />}
+                            {category === 'document' && <FileText size={20} />}
+                            {category === 'other' && <FileText size={20} />}
+                          </div>
+                          <div className={styles.fileDetails}>
+                            <span 
+                              className={styles.fileName} 
+                              onClick={(e) => { e.stopPropagation(); actions.previewDocument(doc); }}
+                            >
+                              {displayName}
+                            </span>
+                            <span className={styles.fileSize}>{(displaySizeBytes / 1024 / 1024).toFixed(2)} MB</span>
+                          </div>
                         </div>
-                        <div className={styles.fileDetails}>
-                          <span className={styles.fileName} onClick={(e) => { e.stopPropagation(); actions.previewDocument(doc); }}>{doc.filename}</span>
-                          <span className={styles.fileSize}>{(doc.size_bytes / 1024 / 1024).toFixed(2)} MB</span>
+                        <div className={styles.fileActions}>
+                          <button
+                            type="button"
+                            className={styles.actionBtn}
+                            onClick={(e) => { e.stopPropagation(); actions.previewDocument(doc); }}
+                            title="Preview File"
+                          >
+                            <Eye size={18} />
+                          </button>
+                          <button
+                            type="button"
+                            className={`${styles.actionBtn} ${styles.deleteBtn}`}
+                            onClick={(e) => actions.confirmAndRemoveDocument(e, originalIndex)}
+                            title="Remove File"
+                          >
+                            <Trash2 size={18} />
+                          </button>
                         </div>
                       </div>
-                      <div className={styles.fileActions}>
-                        <button
-                          type="button"
-                          className={styles.actionBtn}
-                          onClick={(e) => { e.stopPropagation(); actions.previewDocument(doc); }}
-                          title="Preview File"
-                        >
-                          <Eye size={18} />
-                        </button>
-                        <button
-                          type="button"
-                          className={`${styles.actionBtn} ${styles.deleteBtn}`}
-                          onClick={(e) => actions.confirmAndRemoveDocument(e, originalIndex)}
-                          title="Remove File"
-                        >
-                          <Trash2 size={18} />
-                        </button>
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             );

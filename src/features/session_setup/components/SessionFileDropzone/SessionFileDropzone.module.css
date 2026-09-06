@@ -275,3 +275,27 @@
   color: var(--color-error, #dc2626);
   border-color: rgba(220, 38, 38, 0.3);
 }
+
+.headerRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fileDropZoneUploading {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.hiddenInput {
+  display: none;
+}
+
+.progressFillDanger {
+  background: var(--color-error, #dc2626) !important;
+}
+
+.searchWrapper {
+  margin-top: 1rem;
+  margin-bottom: 1rem;
+}

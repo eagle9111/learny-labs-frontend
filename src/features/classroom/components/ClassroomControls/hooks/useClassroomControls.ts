@@ -40,6 +40,13 @@ export const useClassroomControls = (
 
   // Quick bar touch swipe handlers (Swipe UP to open)
   const handleQuickBarTouchStart = useCallback((e: TouchEvent<HTMLDivElement>) => {
+    // If touch target is a button or interactive child, never capture it as a swipe gesture
+    const target = e.target as HTMLElement | null;
+    if (target && target.closest('button, [role="button"], a, input')) {
+      barTouchStartYRef.current = null;
+      isSwipingRef.current = false;
+      return;
+    }
     barTouchStartYRef.current = e.touches[0].clientY;
     isSwipingRef.current = false;
   }, []);
@@ -68,6 +75,12 @@ export const useClassroomControls = (
 
   // Grid sheet touch swipe handlers (Swipe DOWN to close)
   const handleSheetTouchStart = useCallback((e: TouchEvent<HTMLDivElement>) => {
+    const target = e.target as HTMLElement | null;
+    if (target && target.closest('button, [role="button"], a, input')) {
+      sheetTouchStartYRef.current = null;
+      isSwipingRef.current = false;
+      return;
+    }
     sheetTouchStartYRef.current = e.touches[0].clientY;
     isSwipingRef.current = false;
   }, []);

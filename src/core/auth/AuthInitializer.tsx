@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 import { useAuthStore } from '@/core/store/authStore';
 import { useProactiveTokenRefresh } from '@/core/hooks/useProactiveTokenRefresh';
+import { useIosTouchFeedback } from '@/core/hooks/useIosTouchFeedback';
 import { userTokenStorage } from '@/core/utils/tokenStorage';
 import { clearAllAuthCookies } from '@/core/utils/cookieUtils';
 
@@ -14,6 +15,9 @@ export const AuthInitializer = ({ children }: { children: React.ReactNode }) => 
 
   // Root-level proactive silent token refresh
   useProactiveTokenRefresh();
+
+  // Root-level iOS Safari instant tap & :active feedback enabler
+  useIosTouchFeedback();
 
   useEffect(() => {
     // Strip any stale legacy logged_out query parameter cleanly

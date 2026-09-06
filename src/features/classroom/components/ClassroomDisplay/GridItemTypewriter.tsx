@@ -10,6 +10,7 @@ import styles from './ClassroomDisplay.module.css';
 
 interface GridItemTypewriterProps {
   text: string;
+  onProgress?: () => void;
 }
 
 // Detect and convert AI's unwanted JSON output in text blocks to Markdown
@@ -43,15 +44,28 @@ const preprocessText = (rawText: string): string => {
   return rawText;
 };
 
-export const GridItemTypewriter: React.FC<GridItemTypewriterProps> = ({ text }) => {
+export const GridItemTypewriter: React.FC<GridItemTypewriterProps> = ({ text, onProgress }) => {
   const preprocessedText = React.useMemo(() => preprocessText(text), [text]);
-  const { formattedContent, isTyping } = useTypewriter(preprocessedText);
+  const { formattedContent, isTyping } = useTypewriter(preprocessedText, onProgress);
+
+  // Fast-path: Only load heavy KaTeX AST transforms when math symbols are actually present
+  const hasMath = React.useMemo(() => {
+    return formattedContent.includes('$') || formattedContent.includes('\\');
+  }, [formattedContent]);
+
+  const remarkPlugins: React.ComponentProps<typeof ReactMarkdown>['remarkPlugins'] = React.useMemo(() => {
+    return hasMath ? [remarkGfm, remarkMath] : [remarkGfm];
+  }, [hasMath]);
+
+  const rehypePlugins: React.ComponentProps<typeof ReactMarkdown>['rehypePlugins'] = React.useMemo(() => {
+    return hasMath ? [[rehypeKatex, { throwOnError: false, strict: false, trust: true }]] : [];
+  }, [hasMath]);
 
   return (
     <div className={styles.explanationText}>
       <ReactMarkdown
-        remarkPlugins={[remarkGfm, remarkMath]}
-        rehypePlugins={[[rehypeKatex, { throwOnError: false, strict: false, trust: true }]]}
+        remarkPlugins={remarkPlugins}
+        rehypePlugins={rehypePlugins}
         components={{
           table: ({ node, ...props }) => (
             <div className={styles.tableWrapper}>

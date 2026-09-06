@@ -1,4 +1,4 @@
-import { Project, TutorPersona, TutorLanguage, PriorKnowledgeLevel } from '@/core/interfaces/session.interface';
+import { Project, ProjectDocument, TutorPersona, TutorLanguage, PriorKnowledgeLevel } from '@/core/interfaces/session.interface';
 import { SessionOptions } from '@/core/interfaces/session-ui.interface';
 import { AnalyzerOptionsResponse } from '../services/project_details_api.service';
 import { VoiceOption } from '../services/voices_api.service';
@@ -70,9 +70,9 @@ export interface AnalyzerSlice {
 }
 
 export interface DocumentSlice {
-  documents: any[];
-  fetchDocuments: () => Promise<boolean>;
-  addDocument: (doc: any) => void;
+  documents: ProjectDocument[];
+  fetchDocuments: (projectId?: string) => Promise<boolean>;
+  addDocument: (doc: ProjectDocument) => void;
   removeDocument: (docId: string) => Promise<boolean>;
 }
 

@@ -8,19 +8,24 @@ export const createDocumentSlice: StateCreator<
   DocumentSlice
 > = (set, get) => ({
   documents: [],
-  fetchDocuments: async () => {
-    const { project } = get();
-    if (!project) return false;
+  fetchDocuments: async (projectId?: string) => {
+    const targetId = projectId || get().project?.id;
+    if (!targetId) return false;
     try {
-      const docs = await projectDetailsApiService.fetchProjectDocuments(project.id);
-      set({ documents: docs });
+      const docs = await projectDetailsApiService.fetchProjectDocuments(targetId);
+      set({ documents: Array.isArray(docs) ? docs : [] });
       return true;
     } catch {
       return false;
     }
   },
   addDocument: (doc) => {
-    set((state) => ({ documents: [...state.documents, doc] }));
+    if (!doc) return;
+    set((state) => {
+      const exists = state.documents.some((d) => d.id === doc.id);
+      if (exists) return state;
+      return { documents: [...state.documents, doc] };
+    });
   },
   removeDocument: async (docId) => {
     const { project, fetchDocuments } = get();

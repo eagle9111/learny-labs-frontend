@@ -9,7 +9,8 @@ export type GroupedFiles = Record<string, GroupedFileItem[]>;
 
 export class SessionFileService {
   public static calculateTotalSizeBytes(documents: any[]): number {
-    return documents.reduce((acc, doc) => acc + (doc.size_bytes || 0), 0);
+    if (!Array.isArray(documents)) return 0;
+    return documents.reduce((acc, doc) => acc + (doc?.size_bytes || doc?.size || 0), 0);
   }
 
   public static calculateTotalSizeMB(documents: any[]): number {
@@ -29,15 +30,17 @@ export class SessionFileService {
       other: [],
     };
 
+    if (!Array.isArray(documents)) return groupedFiles;
+
     documents.forEach((doc, index) => {
       let matched = false;
-      const filename = doc.filename || '';
+      const filename = doc?.filename || doc?.name || doc?.file_name || '';
       const ext = filename.split('.').pop()?.toLowerCase() || '';
 
-      if (['png', 'jpg', 'jpeg', 'gif'].includes(ext)) {
+      if (['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg'].includes(ext)) {
         groupedFiles.image.push({ doc, originalIndex: index });
         matched = true;
-      } else if (['pdf', 'txt', 'doc', 'docx', 'csv', 'md', 'json'].includes(ext)) {
+      } else if (['pdf', 'txt', 'doc', 'docx', 'csv', 'md', 'json', 'rtf', 'xlsx', 'pptx'].includes(ext)) {
         groupedFiles.document.push({ doc, originalIndex: index });
         matched = true;
       }

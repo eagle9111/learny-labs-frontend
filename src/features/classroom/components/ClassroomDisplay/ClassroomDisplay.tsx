@@ -1,4 +1,4 @@
-import { Maximize2 } from 'lucide-react';
+import { Maximize2, ChevronDown } from 'lucide-react';
 import appIcon from '@/assets/logo/learny_labs_icon.png';
 import { DrawingRenderer } from './DrawingRenderer';
 import { JsonTableRenderer } from '../JsonTableRenderer/JsonTableRenderer';
@@ -34,22 +34,19 @@ export const ClassroomDisplay: React.FC<ClassroomDisplayProps> = ({
     isSingleItem,
     isCompact,
     getSpanClass,
-    handlePointerDown,
-    handlePointerMove,
-    handlePointerUp,
-    getItemStyle
+    boardBodyRef,
+    bottomAnchorRef,
+    isUserScrolledUp,
+    scrollToBottom,
+    handleScroll,
+    handleTypewriterProgress
   } = useClassroomDisplay(gridItems);
 
   const hasContent = orderedItems.length > 0 || Boolean(activeQuestion && activeQuestion.trim().length > 0);
 
   return (
-    <div
-      className={styles.displayContainer}
-      onPointerMove={handlePointerMove}
-      onPointerUp={handlePointerUp}
-    >
+    <div className={styles.displayContainer}>
       {isCompleted ? (
-
         <div className={styles.pauseOverlay}>
           <div className={styles.pauseContent}>
             <h2>Session Completed</h2>
@@ -79,21 +76,19 @@ export const ClassroomDisplay: React.FC<ClassroomDisplayProps> = ({
       ) : hasContent ? (
         /* Multi-card Dynamic Grid View */
         <div className={styles.boardCard}>
-          <div className={styles.boardBody}>
+          <div ref={boardBodyRef} className={styles.boardBody} onScroll={handleScroll}>
             {orderedItems.length > 0 ? (
               <div className={`${styles.boardGridContainer} ${isSingleItem ? styles.singleItemGrid : ''} ${isCompact ? styles.compactGrid : ''}`}>
                 {orderedItems.map((item, idx) => {
-                  const itemStyle = getItemStyle(item.id);
                   const isFocused = idx === orderedItems.length - 1; // Most recent active item being discussed
                   const isMulti = orderedItems.length > 1;
 
                   return (
                     <div
                       key={item.id}
-                      className={`${styles.gridItemCard} ${styles.draggableCard} ${getSpanClass(item.gridSpan, styles)} ${
+                      className={`${styles.gridItemCard} ${getSpanClass(item.gridSpan, styles)} ${
                         isMulti && isFocused ? styles.focusedCard : isMulti ? styles.referenceCard : ''
                       }`}
-                      style={itemStyle}
                     >
                       <div className={styles.cardActionHeader}>
                         <div className={styles.cardHeaderLeft}>
@@ -150,11 +145,15 @@ export const ClassroomDisplay: React.FC<ClassroomDisplayProps> = ({
                           <CodeNodeRenderer content={item.content} mode="compact" />
                         </div>
                       ) : (
-                        <GridItemTypewriter text={item.content} />
+                        <GridItemTypewriter
+                          text={item.content}
+                          onProgress={isFocused ? handleTypewriterProgress : undefined}
+                        />
                       )}
                     </div>
                   );
                 })}
+                <div ref={bottomAnchorRef} className={styles.bottomAnchor} />
               </div>
             ) : (
               <div className={styles.emptyBoardState}>
@@ -165,6 +164,19 @@ export const ClassroomDisplay: React.FC<ClassroomDisplayProps> = ({
               </div>
             )}
           </div>
+
+          {/* Floating Jump to Latest Button on Mobile when Scrolled Up */}
+          {isUserScrolledUp && (
+            <button
+              type="button"
+              className={styles.scrollToBottomBtn}
+              onClick={() => scrollToBottom(true)}
+              aria-label="Scroll to latest board content"
+            >
+              <ChevronDown size={15} />
+              <span>Latest notes</span>
+            </button>
+          )}
         </div>
       ) : null}
 

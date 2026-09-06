@@ -16,6 +16,7 @@ export const useProjectLayoutFetch = () => {
   const project = useProjectDetailsStore((state) => state.project);
   const setProject = useProjectDetailsStore((state) => state.setProject);
   const fetchOptions = useProjectDetailsStore((state) => state.fetchOptions);
+  const fetchDocuments = useProjectDetailsStore((state) => state.fetchDocuments);
   const storeProjects = useProjectStore((state) => state.projects);
   const [loading, setLoading] = useState(true);
 
@@ -36,6 +37,7 @@ export const useProjectLayoutFetch = () => {
     );
 
     if (isCurrentProjectMatch) {
+      fetchDocuments(project.id);
       setLoading(false);
       return;
     }
@@ -53,6 +55,7 @@ export const useProjectLayoutFetch = () => {
         .fetchProject(idOrSlug)
         .then((projectData) => {
           setProject(projectData);
+          fetchDocuments(projectData.id);
           setLoading(false);
         })
         .catch((err) => {
@@ -75,6 +78,7 @@ export const useProjectLayoutFetch = () => {
         })
         .then((fullProject) => {
           setProject(fullProject);
+          fetchDocuments(fullProject.id);
           setLoading(false);
         })
         .catch((err) => {
@@ -87,7 +91,7 @@ export const useProjectLayoutFetch = () => {
           }
         });
     }
-  }, [idOrSlug, user, authLoading, router, setProject, fetchOptions, project]);
+  }, [idOrSlug, user, authLoading, router, setProject, fetchOptions, fetchDocuments, project]);
 
   return {
     project,

@@ -110,7 +110,10 @@ export const useSessionFileDropzone = (
   };
 
   const previewDocument = (doc: any) => {
-    window.open(doc.file_path, '_blank');
+    const targetUrl = doc?.file_path || doc?.url || doc?.secure_url;
+    if (targetUrl) {
+      window.open(targetUrl, '_blank');
+    }
   };
 
   const openFileDialog = () => {
