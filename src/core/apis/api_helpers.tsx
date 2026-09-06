@@ -232,6 +232,9 @@ const uploadRequestWithXHR = async <T,>(
 
     // CSRF protection header
     xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+    
+    // Ngrok free tier bypass header
+    xhr.setRequestHeader('ngrok-skip-browser-warning', '69420');
 
     // Attach user or admin auth Bearer token if not explicitly provided
     const isXhrAdmin = url.startsWith('/admin') || url.includes('/admin/');
@@ -398,6 +401,9 @@ const request = async <T,>(
 
   // CSRF protection header
   headers.set('X-Requested-With', 'XMLHttpRequest');
+  
+  // Ngrok free tier bypass header
+  headers.set('ngrok-skip-browser-warning', '69420');
 
   // Attach user or admin auth Bearer token if not explicitly provided or on retry
   const isReqAdmin = url.startsWith('/admin') || url.includes('/admin/');
