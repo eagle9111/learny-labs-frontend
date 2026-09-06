@@ -13,10 +13,12 @@ export const extractRootDomain = (hostname: string): string => {
   if (!hostname) return '';
   const cleanHost = hostname.split(':')[0].toLowerCase();
 
-  // Browsers reject Domain=localhost or Domain=127.0.0.1
+  // Browsers reject Domain=localhost, Domain=127.0.0.1, or public suffixes like vercel.app
   if (
     cleanHost === 'localhost' ||
     cleanHost.endsWith('.localhost') ||
+    cleanHost.endsWith('.vercel.app') ||
+    cleanHost.includes('ngrok') ||
     /^(\d{1,3}\.){3}\d{1,3}$/.test(cleanHost) ||
     cleanHost === '[::1]'
   ) {

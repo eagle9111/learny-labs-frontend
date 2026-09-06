@@ -62,9 +62,8 @@ export const useAuthGuard = ({
       return;
     }
 
-    const rootDomain = extractRootDomain(hostname);
-    if (rootDomain) {
-      window.location.href = appendConsentParam(`${window.location.protocol}//workspace.${rootDomain}${port}/sessions`);
+    if (hostname.endsWith('learny-labs.com')) {
+      window.location.href = appendConsentParam(`${window.location.protocol}//workspace.learny-labs.com${port}/sessions`);
       return;
     }
 

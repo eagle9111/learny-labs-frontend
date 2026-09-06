@@ -5,12 +5,15 @@ import { adminTokenStorage } from '@/core/apis/adminAuth.api';
 
 describe('Cross-Subdomain Cookie & Token Storage', () => {
   describe('extractRootDomain', () => {
-    it('returns empty string for localhost and IP addresses', () => {
+    it('returns empty string for localhost, IP addresses, Vercel and ngrok', () => {
       expect(extractRootDomain('localhost')).toBe('');
       expect(extractRootDomain('localhost:3000')).toBe('');
       expect(extractRootDomain('workspace.localhost:3000')).toBe('');
       expect(extractRootDomain('127.0.0.1:8000')).toBe('');
       expect(extractRootDomain('192.168.1.10')).toBe('');
+      expect(extractRootDomain('learnylabs.vercel.app')).toBe('');
+      expect(extractRootDomain('preview-branch.vercel.app')).toBe('');
+      expect(extractRootDomain('abc-123.ngrok-free.app')).toBe('');
     });
 
     it('extracts lvh.me for local development', () => {

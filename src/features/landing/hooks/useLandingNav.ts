@@ -43,9 +43,8 @@ export const useLandingNav = () => {
     if (hostname.includes('localhost')) {
       return appendConsentParam(`${window.location.protocol}//workspace.localhost${port}/sessions`);
     }
-    const rootDomain = extractRootDomain(hostname);
-    if (rootDomain) {
-      return appendConsentParam(`${window.location.protocol}//workspace.${rootDomain}${port}/sessions`);
+    if (hostname.endsWith('learny-labs.com')) {
+      return appendConsentParam(`${window.location.protocol}//workspace.learny-labs.com${port}/sessions`);
     }
     return '/sessions';
   }, [isMounted]);
@@ -63,9 +62,8 @@ export const useLandingNav = () => {
     if (hostname.includes('localhost')) {
       return appendConsentParam(`${window.location.protocol}//workspace.localhost${port}/login${query}`);
     }
-    const rootDomain = extractRootDomain(hostname);
-    if (rootDomain) {
-      return appendConsentParam(`${window.location.protocol}//workspace.${rootDomain}${port}/login${query}`);
+    if (hostname.endsWith('learny-labs.com')) {
+      return appendConsentParam(`${window.location.protocol}//workspace.learny-labs.com${port}/login${query}`);
     }
     return fallback;
   }, [isMounted]);

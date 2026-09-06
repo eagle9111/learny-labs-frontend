@@ -9,6 +9,17 @@ function resolveHost(currentHost: string, targetSub?: string): string {
   return targetSub ? `${targetSub}.${cleanBaseHost}` : cleanBaseHost;
 }
 
+function supportsSubdomains(hostname: string): boolean {
+  const cleanHost = hostname.split(':')[0].toLowerCase();
+  return (
+    cleanHost === 'learny-labs.com' ||
+    cleanHost.endsWith('.learny-labs.com') ||
+    cleanHost === 'localhost' ||
+    cleanHost.endsWith('.localhost') ||
+    cleanHost.endsWith('.lvh.me')
+  );
+}
+
 function isAllowedOrigin(origin: string): boolean {
   if (!origin) return false;
   try {
@@ -16,6 +27,8 @@ function isAllowedOrigin(origin: string): boolean {
     return (
       hostname === 'learny-labs.com' ||
       hostname.endsWith('.learny-labs.com') ||
+      hostname.endsWith('.vercel.app') ||
+      hostname.includes('ngrok') ||
       hostname === 'localhost' ||
       hostname.endsWith('.localhost') ||
       hostname.endsWith('.lvh.me')
@@ -50,6 +63,12 @@ export function proxy(request: NextRequest) {
   const hostname = request.headers.get('host') || '';
   const url = request.nextUrl.clone();
   const { pathname } = url;
+
+  // Single-domain deployments (e.g. Vercel *.vercel.app, ngrok, preview deploys) do NOT have nested subdomains.
+  // Never redirect to workspace.* or admin.* on these environments.
+  if (!supportsSubdomains(hostname)) {
+    return withCors(NextResponse.next(), origin);
+  }
 
   const isAdminSubdomain = hostname.startsWith('admin.') || hostname.startsWith('admin:');
   const isWorkspaceSubdomain = hostname.startsWith('workspace.') || hostname.startsWith('workspace:');
