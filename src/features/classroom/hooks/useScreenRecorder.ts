@@ -31,6 +31,14 @@ export const useScreenRecorder = () => {
       return;
     }
 
+    const isMobile = typeof navigator !== 'undefined' && /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    if (isMobile) {
+      if (typeof window !== 'undefined') {
+        alert('Screen recording from the browser is only supported on desktops.\nFor your phone, please use your device\'s built-in manual screen recorder.');
+      }
+      return;
+    }
+
     if (isRecording) {
       screenRecorderService.stopRecording();
       setIsRecording(false);

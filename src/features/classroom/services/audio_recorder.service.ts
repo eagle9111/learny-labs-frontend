@@ -274,6 +274,7 @@ export class AudioRecorderService {
 
   private hasNativeSpeechRecognition(): boolean {
     if (typeof window === 'undefined') return false;
+    if (this.isMobileDevice()) return false; // Force Whisper STT on mobile due to iOS restrictions & Android beeps
     const win = window as unknown as {
       SpeechRecognition?: unknown;
       webkitSpeechRecognition?: unknown;
@@ -466,10 +467,6 @@ export class AudioRecorderService {
 
   private startSttWatchdog(): void {
     this.stopSttWatchdog();
-    // On mobile devices, never run periodic watchdog polling because Android fires a system microphone chime on start()
-    if (this.isMobileDevice()) {
-      return;
-    }
     this.sttWatchdogTimer = setInterval(() => {
       if (this.isRecording && !this.isMuted && !this.isSystemPaused && !this.isAiSpeaking && !this.aiSpeakingCooldownTimer) {
         if (!this.isRecognitionActive && !this.isRecognitionStarting) {
@@ -758,18 +755,8 @@ registerProcessor('recorder-worklet', RecorderWorklet);
             this.currentlySpeaking = true;
             hasSpokenInTurn = true;
 
-            // On mobile, trigger native speech recognition seamlessly when real voice is detected
-            if (
-              this.isMobileDevice() &&
-              !this.isRecognitionActive &&
-              !this.isRecognitionStarting &&
-              !this.isAiSpeaking &&
-              !this.aiSpeakingCooldownTimer &&
-              !this.isMuted &&
-              this.isRecording
-            ) {
-              this.initSpeechRecognition(this.lastLanguageCode);
-            }
+            // Native speech recognition is handled by watchdog on desktop.
+            // On mobile, Whisper STT will automatically process audio chunks.
           }
           this.silenceChunksCount = 0;
         } else {

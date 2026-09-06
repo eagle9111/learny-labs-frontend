@@ -80,6 +80,8 @@ export const GridItemTypewriter: React.FC<GridItemTypewriterProps> = ({ text, on
           ol: ({ node, ...props }) => <ol className={styles.markdownOl} {...props} />,
           li: ({ node, ...props }) => <li className={styles.markdownLi} {...props} />,
           strong: ({ node, ...props }) => <strong className={styles.markdownStrong} {...props} />,
+          pre: ({ node, ...props }) => <pre className={styles.markdownPre} {...props} />,
+          code: ({ node, ...props }) => <code className={styles.markdownCode} {...props} />,
           img: ({ node, src, alt, ...props }) => {
             const srcStr = typeof src === 'string' ? src : '';
             const finalSrc = srcStr.startsWith('/') ? formatApiUrl(srcStr) : srcStr;

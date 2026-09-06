@@ -149,19 +149,7 @@ class WhisperSTTService {
     if (this.status === WhisperModelStatus.READY) return;
     if (this.isInitializing && this.initPromise) return this.initPromise;
 
-    if (
-      typeof navigator !== 'undefined' &&
-      (/android|iphone|ipad|ipod|mobile/i.test(navigator.userAgent) ||
-        (typeof window !== 'undefined' && window.innerWidth < 768))
-    ) {
-      const hasNative =
-        typeof window !== 'undefined' &&
-        ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window);
-      if (hasNative) {
-        console.log('[WhisperSTT] Native WebSpeech active on mobile. Skipping WASM worker.');
-        return;
-      }
-    }
+
 
     this.isInitializing = true;
     this.status = WhisperModelStatus.DOWNLOADING;

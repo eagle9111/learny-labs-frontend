@@ -217,7 +217,17 @@ export const ClassroomControls: React.FC<ClassroomControlsProps> = ({
             {isMuted || !isSpeechSupported ? <MicOff size={22} /> : <Mic size={22} />}
           </button>
 
-          {/* 2. Transcripts */}
+          {/* 2. AI Voice */}
+          <button
+            className={`${styles.quickBtn} ${isAiMuted ? styles.quickBtnMuted : ''}`}
+            onClick={onAiVoiceMuteToggle}
+            disabled={isCompleted}
+            aria-label={aiVoiceTooltipText}
+          >
+            {isAiMuted ? <VolumeX size={22} /> : <Volume2 size={22} />}
+          </button>
+
+          {/* 3. Transcripts */}
           <button
             className={`${styles.quickBtn} ${isTranscriptOpen ? styles.quickBtnActive : ''}`}
             onClick={onTranscriptPanelToggle}
@@ -226,28 +236,15 @@ export const ClassroomControls: React.FC<ClassroomControlsProps> = ({
             <MessageSquareText size={22} />
           </button>
 
-          {/* 3. Screen Record */}
-          {onScreenRecordToggle && (
-            <button
-              className={`${styles.quickBtn} ${isRecording ? styles.quickBtnMuted : ''}`}
-              onClick={onScreenRecordToggle}
-              aria-label="Record Screen"
-            >
-              {isRecording ? <VideoOff size={22} /> : <Video size={22} />}
-            </button>
-          )}
-
-          {/* 4. Fullscreen (One-tap on Mobile) */}
-          {isFullscreenSupported && (
-            <button
-              className={`${styles.quickBtn} ${isFullscreen ? styles.quickBtnActive : ''}`}
-              onClick={toggleFullscreen}
-              aria-label={isFullscreen ? 'Exit Full Screen' : 'Full Screen'}
-              title={isFullscreen ? 'Exit Full Screen' : 'Full Screen'}
-            >
-              {isFullscreen ? <Minimize size={20} /> : <Maximize size={20} />}
-            </button>
-          )}
+          {/* 4. Study Materials */}
+          <button
+            className={`${styles.quickBtn} ${isDocsOpen ? styles.quickBtnActive : ''}`}
+            onClick={onStudyMaterialsToggle}
+            disabled={isCompleted}
+            aria-label="Toggle Study Materials"
+          >
+            <BookOpen size={22} />
+          </button>
 
           {/* 5. End Call */}
           <button
