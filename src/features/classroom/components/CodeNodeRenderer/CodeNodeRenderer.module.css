@@ -293,6 +293,13 @@
   .container {
     min-height: 220px;
   }
+  .splitLayout {
+    flex-direction: column;
+  }
+  .splitPane:first-child {
+    border-right: none;
+    border-bottom: 1px solid #e2e8f0;
+  }
   .lineNumbersGutter {
     width: 28px;
     padding: 6px 4px;

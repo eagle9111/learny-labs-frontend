@@ -155,8 +155,8 @@ describe('Hardcore Classroom & Pedagogical Frontend Test Suite', () => {
   });
 
   // ── 5. FULL-WIDTH BOARD LAYOUT & RESPONSIVENESS TESTS ─────────────────────
-  describe('Full-Width Board Layout & Grid Span Calibration', () => {
-    it('always assigns full capacity to all board items across desktop, tablet, and mobile', async () => {
+  describe('Responsive Board Layout & Grid Span Calibration', () => {
+    it('assigns half capacity for side-by-side layout on desktop, and full capacity on mobile', async () => {
       const { boardGridService } = await import('../board_grid.service');
       const items = [
         {
@@ -177,10 +177,10 @@ describe('Hardcore Classroom & Pedagogical Frontend Test Suite', () => {
         }
       ];
 
-      // On Desktop (>= 1024px)
+      // On Desktop (>= 1024px) - 16 columns total, 2 items should split it 8 and 8
       const desktopCalibrated = boardGridService.recalibrateGridSpans(items, 1200);
-      expect(desktopCalibrated[0].gridSpan).toBe(12);
-      expect(desktopCalibrated[1].gridSpan).toBe(12);
+      expect(desktopCalibrated[0].gridSpan).toBe(8);
+      expect(desktopCalibrated[1].gridSpan).toBe(8);
 
       // On Tablet (640px - 1023px)
       const tabletCalibrated = boardGridService.recalibrateGridSpans(items, 768);

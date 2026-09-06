@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { authService } from '../services/auth.service';
-import axios from 'axios';
 import { extractErrorMessage } from '@/core/utils/errorUtils';
 
 import { LoginResponse } from '../interfaces/auth.interface';
@@ -36,8 +35,8 @@ export const useUnifiedLogin = (onSuccess: (data?: LoginResponse) => void) => {
       const detailMsg = extractErrorMessage(err, 'Invalid email or password');
       let status = 0;
 
-      if (axios.isAxiosError(err)) {
-        status = err.response?.status || 0;
+      if (err && typeof err === 'object' && 'status' in err) {
+        status = (err as { status: number }).status;
       }
 
       setError(detailMsg);
@@ -46,6 +45,7 @@ export const useUnifiedLogin = (onSuccess: (data?: LoginResponse) => void) => {
         status === 403 ||
         lower.includes('disabled') ||
         lower.includes('deactivated') ||
+        lower.includes('capacity') ||
         lower.includes('pending administrator approval') ||
         lower.includes('blocked')
       ) {

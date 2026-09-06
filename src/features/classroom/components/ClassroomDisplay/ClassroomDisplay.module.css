@@ -358,8 +358,8 @@
 /* Dynamic Screen Grid Layout: Full-Width Card Feed */
 .boardGridContainer {
   width: 100% !important;
-  display: flex !important;
-  flex-direction: column !important;
+  display: grid !important;
+  grid-template-columns: repeat(16, 1fr) !important;
   gap: 1.25rem !important;
   padding: 0.5rem 0;
   box-sizing: border-box;
@@ -449,22 +449,18 @@
   flex-direction: column;
 }
 
-.gridSpan1,
-.gridSpan2,
-.gridSpan3,
-.gridSpan4,
-.gridSpan6,
-.gridSpan8,
-.gridSpan12,
-.gridSpan16 {
-  width: 100% !important;
-  max-width: 100% !important;
-  box-sizing: border-box !important;
-}
+.gridSpan1 { grid-column: span 1; width: 100% !important; max-width: 100% !important; box-sizing: border-box !important; }
+.gridSpan2 { grid-column: span 2; width: 100% !important; max-width: 100% !important; box-sizing: border-box !important; }
+.gridSpan3 { grid-column: span 3; width: 100% !important; max-width: 100% !important; box-sizing: border-box !important; }
+.gridSpan4 { grid-column: span 4; width: 100% !important; max-width: 100% !important; box-sizing: border-box !important; }
+.gridSpan6 { grid-column: span 6; width: 100% !important; max-width: 100% !important; box-sizing: border-box !important; }
+.gridSpan8 { grid-column: span 8; width: 100% !important; max-width: 100% !important; box-sizing: border-box !important; }
+.gridSpan12 { grid-column: span 12; width: 100% !important; max-width: 100% !important; box-sizing: border-box !important; }
+.gridSpan16 { grid-column: span 16; width: 100% !important; max-width: 100% !important; box-sizing: border-box !important; }
 
 /* Single Item Layout Modifier: Full-width prominent focal item */
 .singleItemGrid {
-  display: flex;
+  display: flex !important;
   justify-content: center;
   align-items: stretch;
   width: 100%;
@@ -1276,6 +1272,21 @@
     border-radius: 14px !important;
     contain: content;
     touch-action: pan-y;
+  }
+
+  /* Make NodeModal and SimulationModal full screen on mobile */
+  .nodeModalOverlay,
+  .simulationModalOverlay {
+    padding: 0 !important;
+  }
+
+  .nodeModalContainer,
+  .simulationModalContainer {
+    max-width: 100vw !important;
+    max-height: 100vh !important;
+    height: 100vh !important;
+    border-radius: 0 !important;
+    border: none !important;
   }
 }
 

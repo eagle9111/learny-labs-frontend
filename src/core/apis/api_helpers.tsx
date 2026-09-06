@@ -542,14 +542,10 @@ const request = async <T,>(
       }
     }
 
-    // Suppress global toast alerts for silent background endpoints, auth attempt endpoints, or during logout on 401
-    const isSilentAuthCheck =
-      response.status === 401 &&
-      (isUserLoggingOut() ||
-        isAuthAttemptEndpoint(url) ||
-        isSilentBackgroundEndpoint(url));
+    // Suppress global toast alerts for silent background endpoints, auth attempt endpoints, or during logout
+    const isSilentAuthCheck = isUserLoggingOut() || isAuthAttemptEndpoint(url) || isSilentBackgroundEndpoint(url);
 
-    if (!isSilentAuthCheck && !isUserLoggingOut() && !isSilentBackgroundEndpoint(url)) {
+    if (!isSilentAuthCheck) {
       showAlert.error(sanitizeUserErrorMessage(errorMessage));
     }
     throw apiError;
@@ -560,8 +556,8 @@ const request = async <T,>(
     }
     const errObj = error as { name?: string; message?: string };
     const isAborted = errObj?.name === 'AbortError';
-    const isSilent = isSilentBackgroundEndpoint(url);
-    if (!isAborted && !isSilent && !isUserLoggingOut()) {
+    const isSilentAuthCheck = isUserLoggingOut() || isAuthAttemptEndpoint(url) || isSilentBackgroundEndpoint(url);
+    if (!isAborted && !isSilentAuthCheck) {
       showAlert.error(sanitizeUserErrorMessage(errObj?.message));
     }
     throw error;

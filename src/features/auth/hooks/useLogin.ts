@@ -26,18 +26,26 @@ export const useLogin = ({ onSuccess }: UseLoginOptions) => {
       const res = await authService.loginWithGoogle(token);
       onSuccess(res);
     } catch (error: unknown) {
-      const errorObj = error as { response?: { status?: number } };
-      const status = errorObj?.response?.status;
+      const errorObj = error as { status?: number; response?: { status?: number } };
+      const status = errorObj?.status || errorObj?.response?.status;
       const errorMsg = extractErrorMessage(error, 'Google authentication failed.');
       
-      if (status === 403 || errorMsg.toLowerCase().includes('disabled') || errorMsg.toLowerCase().includes('deactivated') || errorMsg.toLowerCase().includes('blocked')) {
+      const lower = errorMsg.toLowerCase();
+      if (
+        status === 403 ||
+        lower.includes('disabled') ||
+        lower.includes('deactivated') ||
+        lower.includes('capacity') ||
+        lower.includes('blocked')
+      ) {
         setBlockedState({
           isBlocked: true,
           message: errorMsg,
           isStudent: false,
         });
+      } else {
+        showAlert.error(errorMsg);
       }
-      showAlert.error(errorMsg);
     }
   };
 

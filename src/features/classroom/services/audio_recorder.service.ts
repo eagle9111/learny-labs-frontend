@@ -41,8 +41,8 @@ interface SpeechRecognitionInstance {
 const TURN_SILENCE_MS = 1000;
 // Minimum character length to accept a final turn
 const MIN_TURN_LENGTH = 2;
-// VAD amplitude threshold for detecting speech (lowered to catch soft word endings and consonants)
-const VAD_THRESHOLD = 0.008;
+// VAD amplitude threshold for detecting speech (bumped to 0.02 to avoid mobile background noise lock)
+const VAD_THRESHOLD = 0.02;
 // Number of silent chunks before declaring silence (~1000ms hangover)
 const VAD_HANGOVER_CHUNKS = 12;
 
@@ -87,6 +87,7 @@ export class AudioRecorderService {
   private recentAiSpokenTexts: string[] = [];
   private aiSpeakingCooldownTimer: ReturnType<typeof setTimeout> | null = null;
   private isWhisperProcessing: boolean = false;
+  private lastInterimProcessTime: number = 0;
 
   // Microphone Permission Tracking
   private micPermissionListeners: Set<(needed: boolean) => void> = new Set();
@@ -368,6 +369,38 @@ export class AudioRecorderService {
       }
     } catch (err) {
       console.warn('[AudioRecorder] Whisper transcription warning:', err);
+    } finally {
+      this.isWhisperProcessing = false;
+    }
+  }
+
+  private async triggerWhisperInterim(): Promise<void> {
+    if (this.whisperTurnFloat32Chunks.length === 0 || this.isAiSpeaking || this.isMuted) return;
+    
+    // Copy current chunks to process without clearing the main buffer
+    const chunks = [...this.whisperTurnFloat32Chunks];
+    let totalLength = 0;
+    for (const c of chunks) totalLength += c.length;
+    if (totalLength < 1600) return;
+
+    const merged = new Float32Array(totalLength);
+    let offset = 0;
+    for (const c of chunks) {
+      merged.set(c, offset);
+      offset += c.length;
+    }
+
+    this.isWhisperProcessing = true;
+    try {
+      const text = await whisperSTTService.transcribe(merged, this.lastLanguageCode);
+      const cleaned = text.trim();
+      if (cleaned.length >= MIN_TURN_LENGTH && !this.isEchoOfAi(cleaned)) {
+        if (this.onInterimTranscript) {
+          this.onInterimTranscript(cleaned);
+        }
+      }
+    } catch (err) {
+      console.warn('[AudioRecorder] Interim whisper error:', err);
     } finally {
       this.isWhisperProcessing = false;
     }
@@ -783,6 +816,13 @@ registerProcessor('recorder-worklet', RecorderWorklet);
           const downsampled = this.downsampleBuffer(inputBuffer, this.audioContext?.sampleRate || 44100, 16000);
           if (!this.hasNativeSpeechRecognition() && whisperSTTService.isReady() && (hasSpokenInTurn || this.currentlySpeaking)) {
             this.whisperTurnFloat32Chunks.push(downsampled);
+            
+            // Generate progressive interim results for Whisper every ~1.5 seconds of active speech
+            const now = Date.now();
+            if (this.currentlySpeaking && !this.isWhisperProcessing && (now - this.lastInterimProcessTime > 1500) && this.whisperTurnFloat32Chunks.length > 10) {
+              this.lastInterimProcessTime = now;
+              this.triggerWhisperInterim();
+            }
           }
           const pcm16Buffer = this.floatTo16BitPCM(downsampled);
           this.recordedChunks.push(pcm16Buffer);
@@ -796,10 +836,11 @@ registerProcessor('recorder-worklet', RecorderWorklet);
         };
         this.mediaStreamSource.connect(this.audioWorkletNode);
 
-        // WebKit iOS requirement: connect worklet to destination (muted) so WebKit engine keeps the audio pipeline running
+        // WebKit iOS requirement: connect source and worklet to destination (muted) so WebKit engine keeps the audio pipeline running
         try {
           const dummyGain = this.audioContext.createGain();
           dummyGain.gain.value = 0;
+          this.mediaStreamSource.connect(dummyGain);
           this.audioWorkletNode.connect(dummyGain);
           dummyGain.connect(this.audioContext.destination);
         } catch {}

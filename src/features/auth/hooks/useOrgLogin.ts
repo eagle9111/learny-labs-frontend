@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { authService } from '../services/auth.service';
-import axios from 'axios';
 import { extractErrorMessage } from '@/core/utils/errorUtils';
 
 import { LoginResponse } from '../interfaces/auth.interface';
@@ -31,17 +30,19 @@ export const useOrgLogin = (onSuccess: (data?: LoginResponse) => void) => {
       const detailMsg = extractErrorMessage(err, 'Invalid email or password');
       let status = 0;
 
-      if (axios.isAxiosError(err)) {
-        status = err.response?.status || 0;
+      if (err && typeof err === 'object' && 'status' in err) {
+        status = (err as { status: number }).status;
       }
 
       setError(detailMsg);
+      const lower = detailMsg.toLowerCase();
       if (
         status === 403 ||
-        detailMsg.toLowerCase().includes('disabled') ||
-        detailMsg.toLowerCase().includes('deactivated') ||
-        detailMsg.toLowerCase().includes('pending approval') ||
-        detailMsg.toLowerCase().includes('blocked')
+        lower.includes('disabled') ||
+        lower.includes('deactivated') ||
+        lower.includes('capacity') ||
+        lower.includes('pending approval') ||
+        lower.includes('blocked')
       ) {
         setIsBlocked(true);
       }

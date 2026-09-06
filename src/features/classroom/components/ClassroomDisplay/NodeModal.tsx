@@ -16,6 +16,7 @@ import { SimulationRenderer } from '../SimulationRenderer/SimulationRenderer';
 import { CodeNodeRenderer } from '../CodeNodeRenderer/CodeNodeRenderer';
 import { TextFormattingService } from '@/core/services/text_formatting.service';
 import { resolveBoardImageUrl } from '../../utils/boardImageUtils';
+import { formatApiUrl } from '@/core/apis/api_helpers';
 import styles from './ClassroomDisplay.module.css';
 
 interface NodeModalProps {
@@ -114,7 +115,26 @@ export const NodeModal: React.FC<NodeModalProps> = ({ item, onClose }) => {
                 remarkPlugins={[remarkGfm, remarkMath]}
                 rehypePlugins={[[rehypeKatex, { throwOnError: false, strict: false, trust: true }]]}
                 components={{
-                  table: ({node, ...props}) => <div className={styles.tableWrapper}><table className={styles.markdownTable} {...props} /></div>
+                  table: ({ node, ...props }) => (
+                    <div className={styles.tableWrapper}>
+                      <table className={styles.markdownTable} {...props} />
+                    </div>
+                  ),
+                  h1: ({ node, ...props }) => <h1 className={styles.markdownH1} {...props} />,
+                  h2: ({ node, ...props }) => <h2 className={styles.markdownH2} {...props} />,
+                  h3: ({ node, ...props }) => <h3 className={styles.markdownH3} {...props} />,
+                  p: ({ node, ...props }) => <p className={styles.markdownP} {...props} />,
+                  ul: ({ node, ...props }) => <ul className={styles.markdownUl} {...props} />,
+                  ol: ({ node, ...props }) => <ol className={styles.markdownOl} {...props} />,
+                  li: ({ node, ...props }) => <li className={styles.markdownLi} {...props} />,
+                  strong: ({ node, ...props }) => <strong className={styles.markdownStrong} {...props} />,
+                  pre: ({ node, className, ...props }) => <pre className={`${styles.markdownPre} ${className || ''}`.trim()} {...props} />,
+                  code: ({ node, className, ...props }) => <code className={`${styles.markdownCode} ${className || ''}`.trim()} {...props} />,
+                  img: ({ node, src, alt, ...props }) => {
+                    const srcStr = typeof src === 'string' ? src : '';
+                    const finalSrc = srcStr.startsWith('/') ? formatApiUrl(srcStr) : srcStr;
+                    return <img src={finalSrc} alt={alt || 'Visual Reference'} className={styles.boardImage} {...props} />;
+                  }
                 }}
               >
                 {TextFormattingService.formatForBoard(item.content)}
