@@ -30,7 +30,18 @@ export const useBoardGrid = () => {
     height?: string,
     id?: string
   ) => {
-    if (!content || !content.trim()) return;
+    if (!content || typeof content !== 'string') return;
+    const cleanContent = content.trim();
+    if (
+      !cleanContent ||
+      cleanContent.toLowerCase() === 'null' ||
+      cleanContent.toLowerCase() === 'undefined' ||
+      cleanContent.toLowerCase() === 'none' ||
+      cleanContent === '{}' ||
+      cleanContent === '[]'
+    ) {
+      return;
+    }
 
     setGridItems((prevItems) => {
       const itemId = id || `grid-item-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`;

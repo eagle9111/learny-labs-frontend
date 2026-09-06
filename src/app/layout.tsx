@@ -11,6 +11,7 @@ import { ConfirmDialog } from '@/core/shared/components/ConfirmDialog/ConfirmDia
 import { JsonLd } from '@/core/seo/JsonLd';
 import { GoogleAnalytics } from '@/core/analytics/GoogleAnalytics';
 import { GoogleOAuthWrapper } from '@/features/auth/components/GoogleOAuthWrapper/GoogleOAuthWrapper';
+import { CookieConsentContainer } from '@/core/shared/components/CookieConsentBanner/CookieConsentContainer';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -199,6 +200,7 @@ export default async function RootLayout({
       <body className={inter.className}>
         <AlertContainer />
         <ConfirmDialog />
+        <CookieConsentContainer />
         {isAdminSubdomain ? (
           children
         ) : (

@@ -17,8 +17,10 @@ export const ClassroomBorder: React.FC<ClassroomBorderProps & { timeConsumedSeco
   gradeLevel,
   timeConsumedSeconds,
   maxTimeMinutes,
+  isPaused,
   aiState,
   status,
+  pingMs,
   activeQuestion,
 }) => {
   const { formattedDate, sessionInfo, timeDisplay, timeLabel } = useClassroomBorder(
@@ -43,7 +45,7 @@ export const ClassroomBorder: React.FC<ClassroomBorderProps & { timeConsumedSeco
               <div className={styles.divider} />
               <span className={styles.sessionInfo}>
                 {sessionInfo}
-                {sessionName ? ` • ${sessionName}` : ''}
+                {sessionName && !['null', 'undefined', 'none'].includes(sessionName.trim().toLowerCase()) ? ` • ${sessionName.trim()}` : ''}
               </span>
             </>
           )}
@@ -51,9 +53,9 @@ export const ClassroomBorder: React.FC<ClassroomBorderProps & { timeConsumedSeco
 
         {/* Right side: Unified Status Chips & Metadata */}
         <div className={styles.headerRight}>
-          {/* Live Status Chip */}
+          {/* Live Ping / Paused Status Chip */}
           <Chip variant="subtle" size="sm" dot>
-            {isLive ? 'Live' : 'Connecting'}
+            {isPaused ? 'Paused' : isLive ? (pingMs && pingMs > 0 ? `${pingMs}ms` : 'Connected') : 'Connecting'}
           </Chip>
 
           {/* Session Timer Chip */}
@@ -71,7 +73,7 @@ export const ClassroomBorder: React.FC<ClassroomBorderProps & { timeConsumedSeco
       </div>
 
       {/* Integrated Question Sub-Header Bar */}
-      {activeQuestion && activeQuestion.trim() && (
+      {activeQuestion && activeQuestion.trim() && !['null', 'undefined', 'none'].includes(activeQuestion.trim().toLowerCase()) && (
         <div className={styles.questionSubHeader}>
           <div className={styles.questionLeft}>
             <span className={styles.questionMark}>Question</span>

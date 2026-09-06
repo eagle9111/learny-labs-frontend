@@ -37,14 +37,14 @@ interface SpeechRecognitionInstance {
   abort: () => void;
 }
 
-// Ultra-responsive silence timeout (ms) after speech ends to finalize user turn
-const TURN_SILENCE_MS = 400;
+// Natural human silence timeout (ms) after speech ends to finalize user turn without premature cutoff
+const TURN_SILENCE_MS = 1000;
 // Minimum character length to accept a final turn
 const MIN_TURN_LENGTH = 2;
-// VAD amplitude threshold for detecting speech
-const VAD_THRESHOLD = 0.015;
-// Number of silent chunks before declaring silence (~450ms hangover)
-const VAD_HANGOVER_CHUNKS = 5;
+// VAD amplitude threshold for detecting speech (lowered to catch soft word endings and consonants)
+const VAD_THRESHOLD = 0.008;
+// Number of silent chunks before declaring silence (~1000ms hangover)
+const VAD_HANGOVER_CHUNKS = 12;
 
 export class AudioRecorderService {
   private mediaStream: MediaStream | null = null;
@@ -264,14 +264,24 @@ export class AudioRecorderService {
     }
   }
 
-  public isSpeechSupported(): boolean {
+  private isMobileDevice(): boolean {
+    if (typeof navigator === 'undefined') return false;
+    return /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  }
+
+  private hasNativeSpeechRecognition(): boolean {
     if (typeof window === 'undefined') return false;
-    if (whisperSTTService.isReady()) return true;
     const win = window as unknown as {
       SpeechRecognition?: unknown;
       webkitSpeechRecognition?: unknown;
     };
     return !!(win.SpeechRecognition || win.webkitSpeechRecognition);
+  }
+
+  public isSpeechSupported(): boolean {
+    if (typeof window === 'undefined') return false;
+    if (whisperSTTService.isReady()) return true;
+    return this.hasNativeSpeechRecognition();
   }
 
   // --- Worklet Gate ---
@@ -306,7 +316,7 @@ export class AudioRecorderService {
 
     let totalLength = 0;
     for (const c of chunks) totalLength += c.length;
-    if (totalLength < 4800) return;
+    if (totalLength < 1600) return;
 
     const merged = new Float32Array(totalLength);
     let offset = 0;
@@ -320,12 +330,16 @@ export class AudioRecorderService {
       const text = await whisperSTTService.transcribe(merged, this.lastLanguageCode);
       const cleaned = text.trim();
       if (cleaned.length >= MIN_TURN_LENGTH && !this.isMuted && !this.isAiSpeaking && !this.aiSpeakingCooldownTimer && !this.isEchoOfAi(cleaned)) {
-        if (cleaned.length > this.lastSpokenText.length) {
-          this.lastSpokenText = cleaned;
-          if (this.onInterimTranscript) {
-            this.onInterimTranscript(cleaned);
-          }
+        this.lastSpokenText = cleaned;
+        if (this.onInterimTranscript) {
+          this.onInterimTranscript(cleaned);
         }
+
+        // Schedule turn completion once silence is confirmed
+        if (this.speechSilenceTimer) clearTimeout(this.speechSilenceTimer);
+        this.speechSilenceTimer = setTimeout(() => {
+          this.triggerTurnComplete();
+        }, TURN_SILENCE_MS);
       }
     } catch (err) {
       console.warn('[AudioRecorder] Whisper transcription warning:', err);
@@ -454,9 +468,10 @@ export class AudioRecorderService {
       return;
     }
 
-    // If Whisper is active, it processes audio directly from the microphone stream.
-    // Avoid starting WebSpeech concurrently to prevent audio hardware conflicts on iOS WebKit.
-    if (whisperSTTService.isReady()) {
+    // Native WebSpeech provides zero-latency, hardware-accelerated, word-by-word streaming
+    // interim results as the user speaks. If the browser lacks native speech recognition,
+    // we fallback to on-device Whisper STT.
+    if (!this.hasNativeSpeechRecognition()) {
       this.isRecognitionStarting = false;
       this.isRecognitionActive = false;
       return;
@@ -751,7 +766,7 @@ registerProcessor('recorder-worklet', RecorderWorklet);
                 if (hasSpokenInTurn) {
                   hasSpokenInTurn = false;
                   this.silenceChunksCount = 0;
-                  if (whisperSTTService.isReady()) {
+                  if (!this.hasNativeSpeechRecognition() && whisperSTTService.isReady()) {
                     this.processWhisperSpeechTurn();
                   }
                 }
@@ -760,7 +775,7 @@ registerProcessor('recorder-worklet', RecorderWorklet);
 
             if (!isGated && this.silenceChunksCount < VAD_HANGOVER_CHUNKS) {
               const downsampled = this.downsampleBuffer(inputBuffer, this.audioContext?.sampleRate || 44100, 16000);
-              if (whisperSTTService.isReady() && (hasSpokenInTurn || this.currentlySpeaking)) {
+              if (!this.hasNativeSpeechRecognition() && whisperSTTService.isReady() && (hasSpokenInTurn || this.currentlySpeaking)) {
                 this.whisperTurnFloat32Chunks.push(downsampled);
               }
               const pcm16Buffer = this.floatTo16BitPCM(downsampled);

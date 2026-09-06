@@ -314,4 +314,55 @@ export class TextFormattingService {
 
     return s;
   }
+
+  /**
+   * Cleans text for Text-to-Speech (TTS), stripping Markdown, LaTeX symbols,
+   * file extensions, URLs, and fixing glued punctuation so speech synthesizers
+   * (like Piper or browser Web Speech API) don't speak technical punctuation aloud
+   * (e.g., reading "dot", "asterisk", "slash", etc.).
+   */
+  public static cleanForSpeech(text: string): string {
+    if (!text) return '';
+    let s = text;
+    // 1. Remove XML/HTML and tool tags
+    s = s.replace(/<[^>]+>/g, ' ');
+    // 2. Remove board tags
+    s = s.replace(/\[BOARD(?:\s+ADD|\s+RESTORE)?\][\s\S]*?\[\/BOARD(?:\s+ADD|\s+RESTORE)?\]/gi, ' ');
+    s = s.replace(/\[\/?BOARD(?:\s+ADD|\s+RESTORE)?\]/gi, ' ');
+    // 3. Remove bare URLs
+    s = s.replace(/https?:\/\/\S+|www\.\S+/g, ' ');
+    // 4. Remove image links ![alt](url) -> ""
+    s = s.replace(/!\[([^\]]*)\]\([^)]+\)/g, ' ');
+    // 5. Replace markdown links [text](url) -> text
+    s = s.replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
+    // 6. Strip file extensions
+    s = s.replace(/\.(png|jpg|jpeg|gif|webp|svg|pdf|txt|md|json|py|js|ts|tsx|html|css|mp3|wav|mp4)\b/gi, '');
+    // 7. Convert ellipses to natural pause
+    s = s.replace(/\.{2,}/g, ', ');
+    // 8. Fix glued sentence boundaries and punctuation
+    s = s.replace(/([a-zA-Z\u0600-\u06FF])\.([a-zA-Z\u0600-\u06FF])/g, '$1. $2');
+    s = s.replace(/([a-zA-Z\u0600-\u06FF])!([a-zA-Z\u0600-\u06FF])/g, '$1! $2');
+    s = s.replace(/([a-zA-Z\u0600-\u06FF])\?([a-zA-Z\u0600-\u06FF])/g, '$1? $2');
+    s = s.replace(/([a-zA-Z\u0600-\u06FF]),([a-zA-Z\u0600-\u06FF])/g, '$1, $2');
+    s = s.replace(/(\d+)\.([a-zA-Z\u0600-\u06FF])/g, '$1. $2');
+    // 9. Slashes
+    s = s.replace(/\band\/or\b/gi, 'and or');
+    s = s.replace(/(?<=[a-zA-Z])\s*\/\s*(?=[a-zA-Z])/g, ' or ');
+    // 10. Bullets and dashes
+    s = s.replace(/[\u2022\u2023\u25E6\u2043\u2219\u00B7\u25AA\u25AB\u25CF\u25CB\u25A0\u25A1]/g, ' ');
+    s = s.replace(/^\s*[-*+]\s+/gm, '');
+    s = s.replace(/\s*[—–]\s*|\s*--+\s*/g, ', ');
+    s = s.replace(/^#+\s+/gm, '');
+    // 11. Markdown symbols
+    s = s.replace(/[*_`~#$\\]/g, ' ');
+    s = s.replace(/[{}[\]()]/g, ' ');
+    // 12. Trailing colons
+    s = s.replace(/(?<=\w):(?=\s)/g, ',');
+    // 13. Punctuation spacing and stray dots
+    s = s.replace(/\s+([,.:;!?])/g, '$1');
+    s = s.replace(/(?<=\s)\.(?=\s|$)/g, '');
+    s = s.replace(/^\s*\.\s*/, '');
+    s = s.replace(/\s+/g, ' ').trim();
+    return s;
+  }
 }

@@ -79,8 +79,20 @@ export const ClassroomScreen: React.FC<ClassroomScreenProps> = ({ sessionId }) =
         />
       )}
 
+      {/* ── Real-Time Live Speech Caption Pill (Word-by-Word Streaming Feedback) ── */}
+      {Boolean(state.interimTranscript) && !state.isCompleted && !state.isPaused && (
+        <div className={styles.liveSpeechPill}>
+          <div className={styles.speechSoundWave}>
+            <span className={styles.speechWaveBar1} />
+            <span className={styles.speechWaveBar2} />
+            <span className={styles.speechWaveBar3} />
+          </div>
+          <span className={styles.liveSpeechText}>&ldquo;{state.interimTranscript}&rdquo;</span>
+        </div>
+      )}
+
       {/* ── ElevenLabs-Style Clean Floating Thinking Status Pill ── */}
-      {state.aiState === AIState.THINKING && !state.isCompleted && !state.isPaused && (
+      {state.aiState === AIState.THINKING && !state.isCompleted && !state.isPaused && !state.interimTranscript && (
         <div className={styles.thinkingPill}>
           <div className={styles.thinkingSoundWave}>
             <span className={styles.thinkingWaveBar1} />

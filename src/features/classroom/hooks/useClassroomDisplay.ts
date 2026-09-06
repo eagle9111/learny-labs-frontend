@@ -1,15 +1,49 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { BoardGridItem } from '../interfaces/board-grid.interface';
+
+const isValidBoardItem = (item: BoardGridItem): boolean => {
+  if (!item) return false;
+  if (!item.content || typeof item.content !== 'string') return false;
+  const trimmed = item.content.trim().toLowerCase();
+  if (
+    !trimmed ||
+    trimmed === 'null' ||
+    trimmed === 'undefined' ||
+    trimmed === 'none' ||
+    trimmed === '{}' ||
+    trimmed === '[]' ||
+    trimmed === '""' ||
+    trimmed === "''"
+  ) {
+    return false;
+  }
+  return true;
+};
 
 export const useClassroomDisplay = (gridItems: BoardGridItem[] = []) => {
   const [activeModalItem, setActiveModalItem] = useState<BoardGridItem | null>(null);
-  const [orderedItems, setOrderedItems] = useState<BoardGridItem[]>(gridItems);
+  const [failedItemIds, setFailedItemIds] = useState<Set<string>>(new Set());
   const [isUserScrolledUp, setIsUserScrolledUp] = useState<boolean>(false);
 
   const boardBodyRef = useRef<HTMLDivElement | null>(null);
   const bottomAnchorRef = useRef<HTMLDivElement | null>(null);
   const isUserScrolledUpRef = useRef<boolean>(false);
   const lastAutoScrollTimeRef = useRef<number>(0);
+
+  const markItemFailed = useCallback((itemId: string) => {
+    setFailedItemIds((prev) => {
+      if (prev.has(itemId)) return prev;
+      const next = new Set(prev);
+      next.add(itemId);
+      return next;
+    });
+  }, []);
+
+  const orderedItems = useMemo(() => {
+    return (gridItems || []).filter(
+      (item) => isValidBoardItem(item) && !failedItemIds.has(item.id)
+    );
+  }, [gridItems, failedItemIds]);
 
   // Keep ref in sync to avoid stale closures in throttled callbacks
   useEffect(() => {
@@ -53,7 +87,6 @@ export const useClassroomDisplay = (gridItems: BoardGridItem[] = []) => {
   }, []);
 
   useEffect(() => {
-    setOrderedItems(gridItems);
     // Auto-scroll when new items arrive if user is not looking at older items
     if (!isUserScrolledUpRef.current) {
       const timer = setTimeout(() => {
@@ -61,7 +94,7 @@ export const useClassroomDisplay = (gridItems: BoardGridItem[] = []) => {
       }, 60);
       return () => clearTimeout(timer);
     }
-  }, [gridItems, scrollToBottom]);
+  }, [orderedItems, scrollToBottom]);
 
   const getSpanClass = (span: number, styles: Record<string, string>) => {
     switch (span) {
@@ -91,6 +124,7 @@ export const useClassroomDisplay = (gridItems: BoardGridItem[] = []) => {
     isUserScrolledUp,
     scrollToBottom,
     handleScroll,
-    handleTypewriterProgress
+    handleTypewriterProgress,
+    markItemFailed
   };
 };

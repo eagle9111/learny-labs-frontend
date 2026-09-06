@@ -11,6 +11,31 @@ export const GoogleAnalytics: React.FC = () => {
   return (
     <>
       <Script
+        id="google-consent-mode-init"
+        strategy="beforeInteractive"
+        dangerouslySetInnerHTML={{
+          __html: `
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            
+            gtag('consent', 'default', {
+              'analytics_storage': 'denied',
+              'ad_storage': 'denied',
+              'wait_for_update': 500
+            });
+
+            try {
+              if (localStorage.getItem('learny_cookie_consent') === 'accepted') {
+                gtag('consent', 'update', {
+                  'analytics_storage': 'granted',
+                  'ad_storage': 'granted'
+                });
+              }
+            } catch (e) {}
+          `,
+        }}
+      />
+      <Script
         strategy="afterInteractive"
         src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}
       />
@@ -19,8 +44,6 @@ export const GoogleAnalytics: React.FC = () => {
         strategy="afterInteractive"
         dangerouslySetInnerHTML={{
           __html: `
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
             gtag('js', new Date());
             gtag('config', '${gaId}', {
               page_path: window.location.pathname,

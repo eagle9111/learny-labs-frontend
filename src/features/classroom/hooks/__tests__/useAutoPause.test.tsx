@@ -17,6 +17,7 @@ vi.mock('../../services/classroom.service', () => ({
 vi.mock('../../services/audio_recorder.service', () => ({
   audioRecorderService: {
     stop: vi.fn(),
+    subscribeSpeechState: vi.fn().mockReturnValue(() => {}),
   },
 }));
 

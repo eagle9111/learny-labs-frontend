@@ -177,6 +177,36 @@ const isAuthAttemptEndpoint = (url: string): boolean => {
   );
 };
 
+/**
+ * Background polling endpoints that should silently swallow 401 and network errors
+ * instead of showing alert toasts to the user.
+ */
+const SILENT_BACKGROUND_ENDPOINTS: ReadonlySet<string> = new Set([
+  '/auth/token-budget',
+  '/auth/notifications/unread-count',
+  '/auth/refresh',
+  '/admin/auth/refresh',
+]);
+
+export const isSilentBackgroundEndpoint = (url: string): boolean =>
+  Array.from(SILENT_BACKGROUND_ENDPOINTS).some(
+    (endpoint) => url === endpoint || url.endsWith(endpoint)
+  );
+
+export const isRawNetworkError = (message?: string): boolean => {
+  if (!message) return false;
+  return /failed to fetch|network\s*error|load failed|net::err|econnrefused|err_connection|networkrequestfailed/i.test(message);
+};
+
+export const sanitizeUserErrorMessage = (message?: string): string => {
+  if (!message) return 'An unexpected error occurred. Please try again.';
+  if (isRawNetworkError(message)) {
+    return 'Unable to reach the server. Please check your internet connection and try again.';
+  }
+  return message;
+};
+
+
 const uploadRequestWithXHR = async <T,>(
   method: string,
   url: string,
@@ -313,15 +343,17 @@ const uploadRequestWithXHR = async <T,>(
         return;
       }
 
-      if (!isUserLoggingOut()) {
-        showAlert.error(errorMessage);
+      if (!isUserLoggingOut() && !isSilentBackgroundEndpoint(url)) {
+        showAlert.error(sanitizeUserErrorMessage(errorMessage));
       }
       reject(apiError);
     };
 
     xhr.onerror = () => {
-      const error = new Error('Network Error');
-      showAlert.error(error.message);
+      const error = new Error('Unable to reach the server. Please check your internet connection and try again.');
+      if (!isSilentBackgroundEndpoint(url) && !isUserLoggingOut()) {
+        showAlert.error(error.message);
+      }
       reject(error);
     };
 
@@ -504,16 +536,15 @@ const request = async <T,>(
       }
     }
 
-    // Suppress global toast alerts for silent background auth endpoints, auth attempt endpoints, or during logout on 401
+    // Suppress global toast alerts for silent background endpoints, auth attempt endpoints, or during logout on 401
     const isSilentAuthCheck =
       response.status === 401 &&
       (isUserLoggingOut() ||
         isAuthAttemptEndpoint(url) ||
-        url === '/auth/token-budget' ||
-        url.endsWith('/auth/token-budget'));
+        isSilentBackgroundEndpoint(url));
 
-    if (!isSilentAuthCheck && !isUserLoggingOut()) {
-      showAlert.error(errorMessage);
+    if (!isSilentAuthCheck && !isUserLoggingOut() && !isSilentBackgroundEndpoint(url)) {
+      showAlert.error(sanitizeUserErrorMessage(errorMessage));
     }
     throw apiError;
 
@@ -523,8 +554,9 @@ const request = async <T,>(
     }
     const errObj = error as { name?: string; message?: string };
     const isAborted = errObj?.name === 'AbortError';
-    if (!isAborted && !isUserLoggingOut()) {
-      showAlert.error(errObj?.message || 'An unexpected error occurred.');
+    const isSilent = isSilentBackgroundEndpoint(url);
+    if (!isAborted && !isSilent && !isUserLoggingOut()) {
+      showAlert.error(sanitizeUserErrorMessage(errObj?.message));
     }
     throw error;
   }
@@ -563,13 +595,27 @@ export const postStreamRequest = async (url: string, data?: unknown, signal?: Ab
     headers.set('Authorization', `Bearer ${token}`);
   }
 
-  const response = await fetch(fullUrl, {
-    method: 'POST',
-    headers,
-    body: data ? JSON.stringify(data) : undefined,
-    credentials: 'include',
-    signal,
-  });
+  let response: Response;
+  try {
+    response = await fetch(fullUrl, {
+      method: 'POST',
+      headers,
+      body: data ? JSON.stringify(data) : undefined,
+      credentials: 'include',
+      signal,
+    });
+  } catch (err: unknown) {
+    if (err instanceof Error && err.name === 'AbortError') {
+      throw err;
+    }
+    const rawMsg = err instanceof Error ? err.message : String(err);
+    const cleanMsg = isRawNetworkError(rawMsg)
+      ? 'Connection to AI Tutor temporarily interrupted. Please check your internet connection and try again.'
+      : rawMsg;
+    const streamErr = new Error(cleanMsg) as Error & { isNetworkError?: boolean };
+    streamErr.isNetworkError = isRawNetworkError(rawMsg);
+    throw streamErr;
+  }
 
   if (response.status === 401 && !isRetry && !isAuthAttemptEndpoint(url)) {
     if (isRefreshing) {

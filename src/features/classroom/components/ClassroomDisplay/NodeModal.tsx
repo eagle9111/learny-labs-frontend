@@ -31,6 +31,10 @@ export const NodeModal: React.FC<NodeModalProps> = ({ item, onClose }) => {
   }, []);
 
   if (!item || !mounted) return null;
+  const rawContent = (item.content || '').trim();
+  if (!rawContent || ['null', 'undefined', 'none', '{}', '[]'].includes(rawContent.toLowerCase())) {
+    return null;
+  }
 
   if (item.contentType === 'simulation') {
     return createPortal(
@@ -84,9 +88,15 @@ export const NodeModal: React.FC<NodeModalProps> = ({ item, onClose }) => {
                 src={resolveBoardImageUrl(item.content)}
                 alt={item.title || 'Educational Image'}
                 className={styles.boardImageModal}
+                referrerPolicy="no-referrer"
+                onError={onClose}
               />
-              {item.title && <div className={styles.imageTitle}>{item.title}</div>}
-              {item.description && <div className={styles.imageDescription}>{item.description}</div>}
+              {item.title && !['null', 'undefined', 'none'].includes(item.title.trim().toLowerCase()) && (
+                <div className={styles.imageTitle}>{item.title}</div>
+              )}
+              {item.description && !['null', 'undefined', 'none'].includes(item.description.trim().toLowerCase()) && (
+                <div className={styles.imageDescription}>{item.description}</div>
+              )}
             </div>
           ) : item.contentType === 'drawing' || item.contentType === 'graph' ? (
             <DrawingRenderer content={item.content} />

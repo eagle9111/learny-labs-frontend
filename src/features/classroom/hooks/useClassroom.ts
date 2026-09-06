@@ -98,6 +98,8 @@ export const useClassroom = (sessionId: string) => {
     setStatus('completed');
   }, []);
 
+  const [sessionPaused, setSessionPaused] = useState<boolean>(false);
+
   const {
     documents,
     maxTimeMinutes,
@@ -119,6 +121,7 @@ export const useClassroom = (sessionId: string) => {
     sessionId,
     aiState,
     status,
+    isPaused: sessionPaused,
     onMaxTimeReached: handleTimeLimitReached
   });
 
@@ -133,7 +136,8 @@ export const useClassroom = (sessionId: string) => {
     isCompleted,
     transcripts,
     pingTimeoutSeconds,
-    sessionTimeoutSeconds
+    sessionTimeoutSeconds,
+    onPauseChange: setSessionPaused
   });
 
   const endSession = useCallback(() => {
@@ -315,6 +319,9 @@ export const useClassroom = (sessionId: string) => {
     }
   }, [projectId, router]);
 
+  const interimMessage = transcripts.find((t) => t.id === 'user-interim' || t.isInterim);
+  const interimTranscript = interimMessage?.text?.trim() || '';
+
   return {
     state: {
       aiState,
@@ -325,6 +332,7 @@ export const useClassroom = (sessionId: string) => {
       isTranscriptOpen,
       isHelpOpen,
       transcripts,
+      interimTranscript,
       gridItems,
       activeQuestion,
       isAiSpeaking,

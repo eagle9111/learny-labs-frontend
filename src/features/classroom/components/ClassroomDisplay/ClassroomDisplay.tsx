@@ -39,10 +39,11 @@ export const ClassroomDisplay: React.FC<ClassroomDisplayProps> = ({
     isUserScrolledUp,
     scrollToBottom,
     handleScroll,
-    handleTypewriterProgress
+    handleTypewriterProgress,
+    markItemFailed
   } = useClassroomDisplay(gridItems);
 
-  const hasContent = orderedItems.length > 0 || Boolean(activeQuestion && activeQuestion.trim().length > 0);
+  const hasContent = orderedItems.length > 0 || Boolean(activeQuestion && activeQuestion.trim().length > 0 && !['null', 'undefined', 'none'].includes(activeQuestion.trim().toLowerCase()));
 
   return (
     <div className={styles.displayContainer}>
@@ -119,12 +120,17 @@ export const ClassroomDisplay: React.FC<ClassroomDisplayProps> = ({
                             alt={item.title || 'Educational Image'}
                             className={styles.boardImage}
                             loading="lazy"
-                            onError={(e) => {
-                              (e.target as HTMLImageElement).classList.add(styles.imageHidden);
+                            referrerPolicy="no-referrer"
+                            onError={() => {
+                              markItemFailed(item.id);
                             }}
                           />
-                          {item.title && <div className={styles.imageTitle}>{item.title}</div>}
-                          {item.description && <div className={styles.imageDescription}>{item.description}</div>}
+                          {item.title && !['null', 'undefined', 'none'].includes(item.title.trim().toLowerCase()) && (
+                            <div className={styles.imageTitle}>{item.title}</div>
+                          )}
+                          {item.description && !['null', 'undefined', 'none'].includes(item.description.trim().toLowerCase()) && (
+                            <div className={styles.imageDescription}>{item.description}</div>
+                          )}
                         </div>
                       ) : item.contentType === 'drawing' || item.contentType === 'graph' ? (
                         <DrawingRenderer content={item.content} />

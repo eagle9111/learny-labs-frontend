@@ -35,4 +35,22 @@ describe('TextFormattingService', () => {
 
     expect(display).toBe('Step 1: Calculate moles\nStep 2: Check balance\nStep 3: Conclude');
   });
+
+  it('cleans markdown, file extensions, and glued punctuation for TTS speech', () => {
+    const raw = 'The image is displayed for you.Let me refresh image.png on your board.I have put it back';
+    const clean = TextFormattingService.cleanForSpeech(raw);
+
+    expect(clean).toBe('The image is displayed for you. Let me refresh image on your board. I have put it back');
+    expect(clean).not.toContain('.png');
+    expect(clean).not.toContain('you.Let');
+  });
+
+  it('cleans bold, lists, ellipses, and slashes for speech', () => {
+    const raw = '**Great!** Look at this... and/or that.';
+    const clean = TextFormattingService.cleanForSpeech(raw);
+
+    expect(clean).toBe('Great! Look at this, and or that.');
+    expect(clean).not.toContain('**');
+    expect(clean).not.toContain('...');
+  });
 });

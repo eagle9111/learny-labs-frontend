@@ -72,8 +72,8 @@ class ClassroomService {
   private isPingInFlight: boolean = false;
   private isDestroyed: boolean = false;
 
-  // Stream Watchdog: 30 seconds of silence triggers timeout abort
-  private readonly STREAM_INACTIVITY_TIMEOUT_MS = 30000;
+  // Stream Watchdog: 90 seconds of silence triggers timeout abort
+  private readonly STREAM_INACTIVITY_TIMEOUT_MS = 90000;
   private readonly BASE_PING_INTERVAL_MS = 8000;
 
   // =========================================================================
@@ -249,10 +249,16 @@ class ClassroomService {
         return;
       }
 
-      const message = err instanceof Error ? err.message : 'AI connection interrupted.';
+      const rawMessage = err instanceof Error ? err.message : 'AI connection interrupted.';
       console.error('[ClassroomService] Stream chat error:', err);
+
+      const isNetworkErr = /failed to fetch|network\s*error|load failed|net::err|econnrefused/i.test(rawMessage);
+      const userMessage = isNetworkErr
+        ? 'Connection to AI Tutor temporarily interrupted. Please check your internet connection and try again.'
+        : rawMessage;
+
       showAlert.error('Connection error with AI Tutor.');
-      this.emitSystemError(message);
+      this.emitSystemError(userMessage);
     } finally {
       if (watchdogTimer) clearTimeout(watchdogTimer);
 

@@ -11,10 +11,17 @@ interface UseClassroomTimerProps {
   sessionId: string;
   aiState: AIState;
   status: ConnectionStatus;
+  isPaused?: boolean;
   onMaxTimeReached: () => void;
 }
 
-export const useClassroomTimer = ({ sessionId, aiState, status, onMaxTimeReached }: UseClassroomTimerProps) => {
+export const useClassroomTimer = ({
+  sessionId,
+  aiState,
+  status,
+  isPaused = false,
+  onMaxTimeReached
+}: UseClassroomTimerProps) => {
   const [documents, setDocuments] = useState<ProjectDocument[]>([]);
   const [maxTimeMinutes, setMaxTimeMinutes] = useState<number>(15);
   const [timeConsumedSeconds, setTimeConsumedSeconds] = useState<number>(0);
@@ -72,7 +79,7 @@ export const useClassroomTimer = ({ sessionId, aiState, status, onMaxTimeReached
           if (sessionData.name) setSessionName(sessionData.name);
           if (sessionData.max_time_minutes) setMaxTimeMinutes(sessionData.max_time_minutes);
           if (sessionData.time_consumed_minutes !== undefined) {
-            const consumedSec = sessionData.time_consumed_minutes * 60;
+            const consumedSec = Math.floor(sessionData.time_consumed_minutes * 60);
             setTimeConsumedSeconds(consumedSec);
             lastSyncedMinutesRef.current = sessionData.time_consumed_minutes;
             if (sessionData.max_time_minutes && sessionData.time_consumed_minutes >= sessionData.max_time_minutes) {
@@ -133,42 +140,72 @@ export const useClassroomTimer = ({ sessionId, aiState, status, onMaxTimeReached
     timeConsumedSecondsRef.current = timeConsumedSeconds;
   }, [timeConsumedSeconds]);
 
-  // Sync un-persisted minutes on exit / unmount
+  // Sync consumed minutes to backend DB helper
+  const syncConsumedTimeToDb = (seconds: number) => {
+    const minutes = parseFloat((seconds / 60).toFixed(2));
+    if (minutes > lastSyncedMinutesRef.current && sessionId) {
+      lastSyncedMinutesRef.current = minutes;
+      classroomApiService.updateSession(sessionId, { time_consumed_minutes: minutes }).catch((err) => {
+        console.warn('[ClassroomTimer] Failed to persist consumed time:', err);
+      });
+    }
+  };
+
+  // Immediate sync when session is paused (e.g., auto-pause on inactivity timeout)
+  useEffect(() => {
+    if (isPaused && timeConsumedSecondsRef.current > 0) {
+      syncConsumedTimeToDb(timeConsumedSecondsRef.current);
+    }
+  }, [isPaused]);
+
+  // Sync un-persisted time on exit / unmount
   useEffect(() => {
     return () => {
-      const finalMinutes = Math.floor(timeConsumedSecondsRef.current / 60);
-      if (finalMinutes > lastSyncedMinutesRef.current && lastSyncedMinutesRef.current >= 0) {
-        classroomApiService.updateSession(sessionId, { time_consumed_minutes: finalMinutes }).catch(() => {});
-      }
+      syncConsumedTimeToDb(timeConsumedSecondsRef.current);
     };
   }, [sessionId]);
 
-  // Session Time Tracker & Database Persistence (ONLY ticks when status === 'connected' and silent < 30s)
+  // Sync on tab close or page navigation using keepalive fetch
+  useEffect(() => {
+    const handleBeforeUnload = () => {
+      const seconds = timeConsumedSecondsRef.current;
+      const minutes = parseFloat((seconds / 60).toFixed(2));
+      if (minutes > lastSyncedMinutesRef.current && sessionId) {
+        lastSyncedMinutesRef.current = minutes;
+        try {
+          const token = localStorage.getItem('access_token');
+          const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api/v1';
+          fetch(`${apiUrl}/sessions/${sessionId}`, {
+            method: 'PATCH',
+            headers: {
+              'Content-Type': 'application/json',
+              ...(token ? { Authorization: `Bearer ${token}` } : {})
+            },
+            body: JSON.stringify({ time_consumed_minutes: minutes }),
+            keepalive: true
+          }).catch(() => {});
+        } catch {}
+      }
+    };
+
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => {
+      window.removeEventListener('beforeunload', handleBeforeUnload);
+    };
+  }, [sessionId]);
+
+  // Session Time Tracker & Database Persistence
+  // Ticks when session is connected, loaded, not completed, not in setup, and NOT paused.
   useEffect(() => {
     let interval: NodeJS.Timeout;
-    if (!isCompleted && isLoaded && status === 'connected' && aiState !== AIState.SETUP) {
+    if (!isCompleted && isLoaded && status === 'connected' && aiState !== AIState.SETUP && !isPaused) {
       interval = setInterval(() => {
-        // Keep activity timestamp fresh while active speech or playback occurs
-        if (isUserSpeakingRef.current || isAiSpeakingRef.current) {
-          lastActiveTimestampRef.current = Date.now();
-        }
-
-        const silentDurationMs = Date.now() - lastActiveTimestampRef.current;
-        const isSilentOver30s = silentDurationMs >= 30000;
-
-        // Skip incrementing time calculation if completely silent for > 30 seconds or disconnected
-        if (isSilentOver30s) {
-          return;
-        }
-
         setTimeConsumedSeconds((prev) => {
           const next = prev + 1;
-          const newMinutes = Math.floor(next / 60);
 
-          // Sync consumed time to database when full minute increments
-          if (newMinutes > lastSyncedMinutesRef.current) {
-            lastSyncedMinutesRef.current = newMinutes;
-            classroomApiService.updateSession(sessionId, { time_consumed_minutes: newMinutes }).catch(() => {});
+          // Sync consumed time to database every 10 seconds or on full minute increments
+          if (next % 10 === 0) {
+            syncConsumedTimeToDb(next);
           }
           return next;
         });
@@ -177,7 +214,7 @@ export const useClassroomTimer = ({ sessionId, aiState, status, onMaxTimeReached
     return () => {
       if (interval) clearInterval(interval);
     };
-  }, [aiState, sessionId, isCompleted, isLoaded, status]);
+  }, [aiState, sessionId, isCompleted, isLoaded, status, isPaused]);
 
   // Handle Max Time Expiration
   useEffect(() => {

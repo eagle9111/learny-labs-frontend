@@ -3,6 +3,7 @@ import { AIState, ConnectionStatus, TranscriptMessage } from '../interfaces/clas
 import { classroomService } from '../services/classroom.service';
 import { audioRecorderService } from '../services/audio_recorder.service';
 import { audioPlayerService } from '../services/audio_player.service';
+import { TextFormattingService } from '@/core/services/text_formatting.service';
 
 interface UseClassroomLiveSessionProps {
   sessionId: string;
@@ -172,11 +173,12 @@ export const useClassroomLiveSession = ({
     });
 
     const unsubscribeAudioFallback = classroomService.subscribeAudioFallback((text) => {
-      if (!text) return;
-      audioRecorderService.recordAiSpokenText(text);
+      const cleanSpeech = TextFormattingService.cleanForSpeech(text);
+      if (!cleanSpeech) return;
+      audioRecorderService.recordAiSpokenText(cleanSpeech);
       
-      console.log(`[TTS] Using Web Speech API (Local Fallback) for: "${text.substring(0, 30)}..."`);
-      const utterance = new SpeechSynthesisUtterance(text);
+      console.log(`[TTS] Using Web Speech API (Local Fallback) for: "${cleanSpeech.substring(0, 30)}..."`);
+      const utterance = new SpeechSynthesisUtterance(cleanSpeech);
       if (sessionLanguageCode) {
         utterance.lang = sessionLanguageCode;
       }

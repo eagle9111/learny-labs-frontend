@@ -58,25 +58,30 @@ export const PersonalizationSection: React.FC<PersonalizationSectionProps> = ({
   const PING_MAX = 300;
   const SESSION_MIN = 100;
   const SESSION_MAX = 900;
+  const DEFAULT_PING_TIMEOUT = 60;
+  const DEFAULT_SESSION_TIMEOUT = 300;
 
-  const numPing =
-    editedPingTimeout === '' || editedPingTimeout === null || editedPingTimeout === undefined
-      ? NaN
-      : Number(editedPingTimeout);
-  const numSession =
-    editedSessionTimeout === '' || editedSessionTimeout === null || editedSessionTimeout === undefined
-      ? NaN
-      : Number(editedSessionTimeout);
+  const isEmptyPing =
+    editedPingTimeout === '' || editedPingTimeout === null || editedPingTimeout === undefined;
+  const isEmptySession =
+    editedSessionTimeout === '' || editedSessionTimeout === null || editedSessionTimeout === undefined;
+
+  const numPing = isEmptyPing ? NaN : Number(editedPingTimeout);
+  const numSession = isEmptySession ? NaN : Number(editedSessionTimeout);
 
   const pingError =
-    Number.isNaN(numPing) || numPing < PING_MIN || numPing > PING_MAX
+    isEmptyPing
+      ? null
+      : Number.isNaN(numPing) || numPing < PING_MIN || numPing > PING_MAX
       ? `Must be ${PING_MIN}–${PING_MAX}s`
       : !Number.isNaN(numSession) && numPing >= numSession
       ? `Must be less than session timeout (< ${numSession}s)`
       : null;
 
   const sessionError =
-    Number.isNaN(numSession) || numSession < SESSION_MIN || numSession > SESSION_MAX
+    isEmptySession
+      ? null
+      : Number.isNaN(numSession) || numSession < SESSION_MIN || numSession > SESSION_MAX
       ? `Must be ${SESSION_MIN}–${SESSION_MAX}s`
       : !Number.isNaN(numPing) && numSession <= numPing
       ? `Must be greater than ping timeout (> ${numPing}s)`
@@ -135,12 +140,16 @@ export const PersonalizationSection: React.FC<PersonalizationSectionProps> = ({
                   <input
                     type="number"
                     value={editedPingTimeout}
+                    placeholder={`e.g. ${DEFAULT_PING_TIMEOUT} (${PING_MIN}–${PING_MAX}s)`}
                     onChange={(e) => {
                       const val = e.target.value;
                       setEditedPingTimeout(val === '' ? '' : parseInt(val, 10));
                     }}
                     onBlur={() => {
-                      if (!pingError && Number(editedPingTimeout) !== project.ping_timeout_seconds) {
+                      if (editedPingTimeout === '' || pingError) {
+                        setEditedPingTimeout(DEFAULT_PING_TIMEOUT);
+                        setTimeout(() => handleSaveInternal(), 0);
+                      } else if (Number(editedPingTimeout) !== project.ping_timeout_seconds) {
                         handleSaveInternal();
                       }
                     }}
@@ -169,12 +178,16 @@ export const PersonalizationSection: React.FC<PersonalizationSectionProps> = ({
                   <input
                     type="number"
                     value={editedSessionTimeout}
+                    placeholder={`e.g. ${DEFAULT_SESSION_TIMEOUT} (${SESSION_MIN}–${SESSION_MAX}s)`}
                     onChange={(e) => {
                       const val = e.target.value;
                       setEditedSessionTimeout(val === '' ? '' : parseInt(val, 10));
                     }}
                     onBlur={() => {
-                      if (!sessionError && Number(editedSessionTimeout) !== project.session_timeout_seconds) {
+                      if (editedSessionTimeout === '' || sessionError) {
+                        setEditedSessionTimeout(DEFAULT_SESSION_TIMEOUT);
+                        setTimeout(() => handleSaveInternal(), 0);
+                      } else if (Number(editedSessionTimeout) !== project.session_timeout_seconds) {
                         handleSaveInternal();
                       }
                     }}
