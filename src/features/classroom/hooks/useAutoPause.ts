@@ -283,12 +283,20 @@ export const useAutoPause = ({
     window.addEventListener('keydown', handleUserActivity, { passive: true });
     window.addEventListener('touchstart', handleUserActivity, { passive: true });
 
+    const handleVisibilityChange = () => {
+      if (document.hidden && !isPausedRef.current && !isCompletedRef.current) {
+        triggerPause();
+      }
+    };
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
     return () => {
       window.removeEventListener('pointerdown', handleUserActivity);
       window.removeEventListener('keydown', handleUserActivity);
       window.removeEventListener('touchstart', handleUserActivity);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
-  }, [isCompleted, isPaused, resetUserActivity]);
+  }, [isCompleted, isPaused, resetUserActivity, triggerPause]);
 
   // React to new USER transcript messages
   const lastTranscriptIdRef = useRef<string | null>(null);

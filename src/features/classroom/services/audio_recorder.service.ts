@@ -282,6 +282,10 @@ export class AudioRecorderService {
     return !!(win.SpeechRecognition || win.webkitSpeechRecognition);
   }
 
+  public getHasNativeSpeechRecognition(): boolean {
+    return this.hasNativeSpeechRecognition();
+  }
+
   public subscribeMicPermissionState(listener: (needed: boolean) => void): () => void {
     this.micPermissionListeners.add(listener);
     listener(this.micPermissionNeeded);
@@ -303,8 +307,7 @@ export class AudioRecorderService {
 
   public isSpeechSupported(): boolean {
     if (typeof window === 'undefined') return false;
-    if (whisperSTTService.isReady()) return true;
-    return this.hasNativeSpeechRecognition();
+    return true; // We always support speech (either native or Whisper)
   }
 
   // --- Worklet Gate ---

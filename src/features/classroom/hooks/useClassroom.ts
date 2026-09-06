@@ -248,13 +248,21 @@ export const useClassroom = (sessionId: string) => {
   }, [isMuted]);
 
   const toggleMute = async () => {
-    if (micPermissionNeeded) {
+    if (!audioRecorderService.getHasNativeSpeechRecognition() && !whisperSTT.isReady) {
+      whisperSTT.openModal();
+      return;
+    }
+
+    if (micPermissionNeeded || !audioRecorderService.getIsRecording()) {
       const granted = await audioRecorderService.requestPermissionAndStart();
       if (granted) {
         setIsMuted(false);
-        return;
+      } else {
+        alert("Microphone access was denied. Please allow microphone permissions in your browser/device settings to speak.");
       }
+      return;
     }
+
     setIsMuted((prev) => micMuteToolService.execute(prev));
   };
 

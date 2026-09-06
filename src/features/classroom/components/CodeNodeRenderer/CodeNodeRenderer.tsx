@@ -88,14 +88,16 @@ export const CodeNodeRenderer: React.FC<CodeNodeRendererProps> = ({
 
         {/* Essential Actions: Run, Reset, Copy */}
         <div className={styles.actions}>
-          <button
-            className={`${styles.actionBtn} ${styles.runBtn} ${isRunning ? styles.runningPulse : ''}`}
-            onClick={handleRun}
-            title="Run / Re-render"
-          >
-            <Play size={12} />
-            <span>Run</span>
-          </button>
+          {isWebLang && (
+            <button
+              className={`${styles.actionBtn} ${styles.runBtn} ${isRunning ? styles.runningPulse : ''}`}
+              onClick={handleRun}
+              title="Run / Re-render"
+            >
+              <Play size={12} />
+              <span>Run</span>
+            </button>
+          )}
 
           {isModified && (
             <button
