@@ -137,4 +137,21 @@ export const getMainLoginUrl = (): string => {
   return '/login';
 };
 
+export const COOKIE_CONSENT_KEY = 'learny_cookie_consent';
 
+/**
+ * Appends the current cookie consent status as a query parameter when navigating
+ * across domains/subdomains (especially critical on localhost where browsers prohibit
+ * domain cookies, ensuring consent choice never re-appears).
+ */
+export const appendConsentParam = (url: string): string => {
+  if (typeof window === 'undefined') return url;
+  try {
+    const consent = getCookie(COOKIE_CONSENT_KEY) || localStorage.getItem(COOKIE_CONSENT_KEY);
+    if (consent && (consent === 'accepted' || consent === 'declined')) {
+      const separator = url.includes('?') ? '&' : '?';
+      return `${url}${separator}consent=${encodeURIComponent(consent)}`;
+    }
+  } catch {}
+  return url;
+};

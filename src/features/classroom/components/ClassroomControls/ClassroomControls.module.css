@@ -5,8 +5,48 @@
   transform: translateX(-50%);
   z-index: 100;
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
   pointer-events: none;
+}
+
+.micPermissionBanner {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background: #0f172a;
+  color: #ffffff;
+  border-radius: 9999px;
+  font-family: var(--font-family-sans, sans-serif);
+  font-size: 0.82rem;
+  font-weight: 600;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  cursor: pointer;
+  pointer-events: auto;
+  animation: pulseMic 2s infinite ease-in-out;
+  transition: transform 150ms ease;
+  white-space: nowrap;
+}
+
+.micPermissionBanner:hover {
+  transform: scale(1.03);
+  background: #1e293b;
+}
+
+.micPermissionBanner:active {
+  transform: scale(0.97);
+}
+
+@keyframes pulseMic {
+  0%, 100% {
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.25);
+  }
+  50% {
+    box-shadow: 0 4px 20px rgba(59, 130, 246, 0.5);
+  }
 }
 
 /* ====================================================

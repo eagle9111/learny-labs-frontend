@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useAuthStore } from '@/core/store/authStore';
 import { userTokenStorage } from '@/core/utils/tokenStorage';
-import { setLoginCookie, extractRootDomain, clearAllAuthCookies } from '@/core/utils/cookieUtils';
+import { setLoginCookie, extractRootDomain, clearAllAuthCookies, appendConsentParam } from '@/core/utils/cookieUtils';
 import { LoginResponse } from '../interfaces/auth.interface';
 
 export type AuthMode = 'login' | 'register' | 'forgot';
@@ -29,13 +29,13 @@ export const useLoginScreen = () => {
     }
 
     if (hostname === 'localhost' || hostname.endsWith('.localhost')) {
-      window.location.href = `${window.location.protocol}//workspace.localhost${port}/sessions`;
+      window.location.href = appendConsentParam(`${window.location.protocol}//workspace.localhost${port}/sessions`);
       return;
     }
 
     const rootDomain = extractRootDomain(hostname);
     if (rootDomain) {
-      window.location.href = `${window.location.protocol}//workspace.${rootDomain}${port}/sessions`;
+      window.location.href = appendConsentParam(`${window.location.protocol}//workspace.${rootDomain}${port}/sessions`);
       return;
     }
 

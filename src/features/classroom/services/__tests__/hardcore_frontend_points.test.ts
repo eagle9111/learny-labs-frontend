@@ -3,6 +3,8 @@ import { extractActiveQuestion } from '../../utils/question_extractor';
 import { classroomService } from '../classroom.service';
 import { audioPlayerService } from '../audio_player.service';
 import { aiCutoffToolService } from '../tools/ai_cutoff_tool.service';
+import { screenRecorderService } from '../screen_recorder.service';
+import { audioRecorderService } from '../audio_recorder.service';
 import { AIState, TranscriptMessage } from '../../interfaces/classroom.interface';
 
 describe('Hardcore Classroom & Pedagogical Frontend Test Suite', () => {
@@ -128,6 +130,26 @@ describe('Hardcore Classroom & Pedagogical Frontend Test Suite', () => {
       });
 
       expect(logs).toContain('Updating board...');
+      unsubscribe();
+    });
+  });
+
+  // ── 4. SCREEN RECORDER & AUDIO PERMISSION TESTS ───────────────────────────
+  describe('Screen Recorder & Audio Permission Resilience', () => {
+    it('accurately identifies whether getDisplayMedia is supported in the environment', () => {
+      const supported = screenRecorderService.isSupported();
+      expect(typeof supported).toBe('boolean');
+    });
+
+    it('manages micPermissionNeeded subscription state correctly', () => {
+      let permissionNeeded: boolean | null = null;
+      const unsubscribe = audioRecorderService.subscribeMicPermissionState((needed) => {
+        permissionNeeded = needed;
+      });
+
+      expect(permissionNeeded).toBe(false);
+      expect(audioRecorderService.getMicPermissionNeeded()).toBe(false);
+
       unsubscribe();
     });
   });

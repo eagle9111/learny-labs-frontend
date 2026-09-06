@@ -48,4 +48,34 @@ describe('useCookieConsent hook', () => {
     expect(result.current.isBannerOpen).toBe(false);
     expect(localStorage.getItem(COOKIE_CONSENT_STORAGE_KEY)).toBe(CookieConsentStatus.DECLINED);
   });
+
+  it('initializes from cross-domain cookie if localStorage is empty (simulating new subdomain)', () => {
+    document.cookie = `${COOKIE_CONSENT_STORAGE_KEY}=${CookieConsentStatus.ACCEPTED}; path=/`;
+
+    const { result } = renderHook(() => useCookieConsent());
+
+    expect(result.current.status).toBe(CookieConsentStatus.ACCEPTED);
+    expect(result.current.isBannerOpen).toBe(false);
+    expect(localStorage.getItem(COOKIE_CONSENT_STORAGE_KEY)).toBe(CookieConsentStatus.ACCEPTED);
+  });
+
+  it('initializes from URL query parameter, syncs to cookie and localStorage, and cleans URL', () => {
+    const replaceStateSpy = vi.spyOn(window.history, 'replaceState');
+    Object.defineProperty(window, 'location', {
+      writable: true,
+      value: {
+        ...window.location,
+        pathname: '/sessions',
+        search: '?consent=declined&tab=history',
+        hash: '',
+      },
+    });
+
+    const { result } = renderHook(() => useCookieConsent());
+
+    expect(result.current.status).toBe(CookieConsentStatus.DECLINED);
+    expect(result.current.isBannerOpen).toBe(false);
+    expect(localStorage.getItem(COOKIE_CONSENT_STORAGE_KEY)).toBe(CookieConsentStatus.DECLINED);
+    expect(replaceStateSpy).toHaveBeenCalledWith({}, '', '/sessions?tab=history');
+  });
 });

@@ -18,7 +18,7 @@ import styles from './ClassroomScreen.module.css';
 
 export const ClassroomScreen: React.FC<ClassroomScreenProps> = ({ sessionId }) => {
   const { state, actions } = useClassroom(sessionId);
-  const { isRecording, recordingTimeDisplay, toggleRecording } = useScreenRecorder();
+  const { isRecording, recordingTimeDisplay, toggleRecording, isSupported: isScreenRecordSupported } = useScreenRecorder();
 
   return (
     <div className={styles.container}>
@@ -140,7 +140,10 @@ export const ClassroomScreen: React.FC<ClassroomScreenProps> = ({ sessionId }) =
         isRecording={isRecording}
         recordingTimeDisplay={recordingTimeDisplay}
         onScreenRecordToggle={toggleRecording}
+        isScreenRecordSupported={isScreenRecordSupported}
         isUserSpeaking={state.isUserSpeaking}
+        micPermissionNeeded={state.micPermissionNeeded}
+        onRequestMicPermission={actions.requestMicPermission}
       />
 
       {/* Live Transcripts Floating Panel (Bottom-Right) */}

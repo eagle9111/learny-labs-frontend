@@ -17,5 +17,8 @@ export interface ClassroomControlsProps {
   isRecording?: boolean;
   recordingTimeDisplay?: string;
   onScreenRecordToggle?: () => void;
+  isScreenRecordSupported?: boolean;
   isUserSpeaking?: boolean;
+  micPermissionNeeded?: boolean;
+  onRequestMicPermission?: () => void;
 }

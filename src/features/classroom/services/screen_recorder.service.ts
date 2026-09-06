@@ -14,11 +14,23 @@ export class ScreenRecorderService {
   private isRecordingState: boolean = false;
   private onStopCallback: (() => void) | null = null;
 
+  public isSupported(): boolean {
+    return (
+      typeof window !== 'undefined' &&
+      typeof navigator !== 'undefined' &&
+      !!navigator.mediaDevices &&
+      typeof navigator.mediaDevices.getDisplayMedia === 'function'
+    );
+  }
+
   public getIsRecording(): boolean {
     return this.isRecordingState;
   }
 
   public async startRecording(onStop?: () => void): Promise<boolean> {
+    if (!this.isSupported()) {
+      return false;
+    }
     if (this.isRecordingState) return true;
 
     try {

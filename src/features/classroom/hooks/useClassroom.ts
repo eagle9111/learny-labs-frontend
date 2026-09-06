@@ -67,6 +67,17 @@ export const useClassroom = (sessionId: string) => {
     };
   }, []);
 
+  const [micPermissionNeeded, setMicPermissionNeeded] = useState<boolean>(false);
+
+  useEffect(() => {
+    const unsubscribe = audioRecorderService.subscribeMicPermissionState((needed) => {
+      setMicPermissionNeeded(needed);
+    });
+    return () => {
+      unsubscribe();
+    };
+  }, []);
+
   const [pipelineStepLabel, setPipelineStepLabel] = useState<string | null>(null);
 
   useEffect(() => {
@@ -236,8 +247,23 @@ export const useClassroom = (sessionId: string) => {
     audioRecorderService.setMuted(isMuted);
   }, [isMuted]);
 
-  const toggleMute = () => {
+  const toggleMute = async () => {
+    if (micPermissionNeeded) {
+      const granted = await audioRecorderService.requestPermissionAndStart();
+      if (granted) {
+        setIsMuted(false);
+        return;
+      }
+    }
     setIsMuted((prev) => micMuteToolService.execute(prev));
+  };
+
+  const requestMicPermission = async () => {
+    const granted = await audioRecorderService.requestPermissionAndStart();
+    if (granted) {
+      setIsMuted(false);
+    }
+    return granted;
   };
 
   const toggleAiMute = () => {
@@ -351,6 +377,7 @@ export const useClassroom = (sessionId: string) => {
       idleWarningTime,
       isSpeechSupported: audioRecorderService.isSpeechSupported(),
       isUserSpeaking,
+      micPermissionNeeded,
       isWhisperModalOpen: whisperSTT.isModalOpen,
       whisperStatus: whisperSTT.status,
       whisperProgress: whisperSTT.progress,
@@ -359,6 +386,7 @@ export const useClassroom = (sessionId: string) => {
     },
     actions: {
       toggleMute,
+      requestMicPermission,
       toggleAiMute,
       toggleDocs,
       toggleTranscript,

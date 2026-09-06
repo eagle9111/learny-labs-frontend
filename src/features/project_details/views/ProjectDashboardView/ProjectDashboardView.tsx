@@ -61,7 +61,14 @@ export const ProjectDashboardView = () => {
     }
 
     const isCached = await whisperSTTService.checkIsModelCached();
-    if (isCached && whisperSTT.isReady) {
+    const hasNativeSpeech =
+      typeof window !== 'undefined' &&
+      ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window);
+
+    if (hasNativeSpeech || isCached) {
+      if (isCached && !whisperSTT.isReady) {
+        whisperSTTService.initModel().catch(() => {});
+      }
       router.push(`/classroom/${sessionId}`);
     } else {
       setPendingSessionId(sessionId);

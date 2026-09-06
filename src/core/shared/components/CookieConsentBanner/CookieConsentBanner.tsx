@@ -1,5 +1,5 @@
 import React from 'react';
-import { ChevronDown, ChevronUp, Lock, ShieldCheck } from 'lucide-react';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import styles from './CookieConsentBanner.module.css';
 
 export interface CookieConsentBannerProps {
@@ -35,14 +35,7 @@ export const CookieConsentBanner: React.FC<CookieConsentBannerProps> = ({
         <div className={styles.mainRow}>
           <div className={styles.infoColumn}>
             <div className={styles.headerRow}>
-              <span className={styles.iconBadge} role="img" aria-label="Cookie">
-                🍪
-              </span>
               <h3 className={styles.title}>Cookie & Privacy Choices</h3>
-              <span className={styles.badgePill}>
-                <span className={styles.greenDot} />
-                Strictly Necessary Active
-              </span>
             </div>
             <p className={styles.description}>
               We use essential cookies to maintain secure sessions, safeguard your account, and cache AI voice models for fast classroom performance. With your permission, we also use Google Analytics to measure learning progress and improve our interactive tools.
@@ -86,17 +79,12 @@ export const CookieConsentBanner: React.FC<CookieConsentBannerProps> = ({
               <div className={styles.cookieCard}>
                 <div>
                   <div className={styles.cardHeader}>
-                    <ShieldCheck size={16} color="#059669" />
                     <span className={styles.cardTitle}>Strictly Necessary Cookies</span>
                   </div>
                   <p className={styles.cardDesc}>
                     Required for authentication tokens, workspace security, and classroom model caching. These cannot be disabled.
                   </p>
                 </div>
-                <span className={styles.lockedPill}>
-                  <Lock size={12} className={styles.lockIcon} />
-                  Always Active
-                </span>
               </div>
 
               {/* Analytics Card */}

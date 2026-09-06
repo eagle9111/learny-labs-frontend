@@ -23,7 +23,10 @@ export const ClassroomControls: React.FC<ClassroomControlsProps> = ({
   isRecording = false,
   recordingTimeDisplay = '0:00',
   onScreenRecordToggle,
-  isUserSpeaking = false
+  isScreenRecordSupported = true,
+  isUserSpeaking = false,
+  micPermissionNeeded = false,
+  onRequestMicPermission
 }) => {
   const {
     micTooltipText,
@@ -44,6 +47,19 @@ export const ClassroomControls: React.FC<ClassroomControlsProps> = ({
 
   return (
     <div className={styles.controlsContainer}>
+      {/* Tap to Enable Microphone Banner (Direct User Gesture for Mobile/Desktop) */}
+      {micPermissionNeeded && (
+        <button
+          className={styles.micPermissionBanner}
+          onClick={onRequestMicPermission || onMicMuteToggle}
+          type="button"
+          aria-label="Microphone permission required. Tap to enable."
+        >
+          <Mic size={16} />
+          <span>Tap to enable microphone</span>
+        </button>
+      )}
+
       {/* 1. Desktop Floating Dock */}
       <div className={styles.floatingBar}>
         {/* Mic */}

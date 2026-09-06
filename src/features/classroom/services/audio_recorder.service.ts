@@ -89,6 +89,10 @@ export class AudioRecorderService {
   private aiSpeakingCooldownTimer: ReturnType<typeof setTimeout> | null = null;
   private isWhisperProcessing: boolean = false;
 
+  // Microphone Permission Tracking
+  private micPermissionListeners: Set<(needed: boolean) => void> = new Set();
+  private micPermissionNeeded: boolean = false;
+
   // VAD Interruption Configuration
   private vadInterruptionEnabled: boolean = true;
   private onVadInterrupt: (() => void) | null = null;
@@ -276,6 +280,25 @@ export class AudioRecorderService {
       webkitSpeechRecognition?: unknown;
     };
     return !!(win.SpeechRecognition || win.webkitSpeechRecognition);
+  }
+
+  public subscribeMicPermissionState(listener: (needed: boolean) => void): () => void {
+    this.micPermissionListeners.add(listener);
+    listener(this.micPermissionNeeded);
+    return () => {
+      this.micPermissionListeners.delete(listener);
+    };
+  }
+
+  public getMicPermissionNeeded(): boolean {
+    return this.micPermissionNeeded;
+  }
+
+  private setMicPermissionNeeded(needed: boolean): void {
+    if (this.micPermissionNeeded !== needed) {
+      this.micPermissionNeeded = needed;
+      this.micPermissionListeners.forEach((fn) => fn(needed));
+    }
   }
 
   public isSpeechSupported(): boolean {
@@ -611,46 +634,20 @@ export class AudioRecorderService {
     }
   }
 
-  // --- Main Start ---
+  private async setupAudioNodesWithStream(stream: MediaStream): Promise<void> {
+    const AudioContextClass =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
 
-  public async start(
-    onAudioData: AudioDataCallback,
-    onInterimTranscript?: InterimTranscriptCallback,
-    onTurnComplete?: (finalText: string) => void,
-    languageCode: string = 'en-US'
-  ): Promise<void> {
-    if (this.isRecording || this.isStarting) return;
-    this.isStarting = true;
-    this.onAudioData = onAudioData;
-    if (onInterimTranscript) this.onInterimTranscript = onInterimTranscript;
-    if (onTurnComplete) this.onTurnComplete = onTurnComplete;
-    this.lastLanguageCode = languageCode;
+    if (!this.audioContext || this.audioContext.state === 'closed') {
+      this.audioContext = new AudioContextClass();
+    }
 
-    try {
-      const audioConstraints = {
-        echoCancellation: true,
-        noiseSuppression: true,
-        autoGainControl: true,
-      };
-      this.mediaStream = await navigator.mediaDevices.getUserMedia({ audio: audioConstraints }).catch(async (primaryErr) => {
-        console.warn('[AudioRecorder] Enhanced audio constraints failed, falling back to basic audio:', primaryErr);
-        return navigator.mediaDevices.getUserMedia({ audio: true });
-      }).catch((micErr) => {
-        console.warn('[AudioRecorder] Microphone access not available or denied:', micErr);
-        return null;
-      });
+    if (this.audioContext.state === 'suspended') {
+      await this.audioContext.resume().catch(() => {});
+    }
 
-      if (!this.isStarting) return;
-
-      if (this.mediaStream) {
-        const AudioContextClass = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-        this.audioContext = new AudioContextClass();
-
-        if (this.audioContext.state === 'suspended') {
-          this.audioContext.resume().catch(() => {});
-        }
-
-        const WORKLET_CODE = `
+    const WORKLET_CODE = `
 class RecorderWorklet extends AudioWorkletProcessor {
   constructor() {
     super();
@@ -682,132 +679,205 @@ class RecorderWorklet extends AudioWorkletProcessor {
 registerProcessor('recorder-worklet', RecorderWorklet);
 `;
 
-        let workletRegistered = false;
-        try {
-          const blob = new Blob([WORKLET_CODE], { type: 'application/javascript' });
-          const blobUrl = URL.createObjectURL(blob);
-          try {
-            if (this.audioContext && this.audioContext.audioWorklet) {
-              await this.audioContext.audioWorklet.addModule(blobUrl);
-              workletRegistered = true;
-            }
-          } finally {
-            setTimeout(() => {
-              try {
-                URL.revokeObjectURL(blobUrl);
-              } catch {}
-            }, 5000);
-          }
-        } catch (blobErr) {
-          try {
-            if (this.audioContext && this.audioContext.audioWorklet) {
-              await this.audioContext.audioWorklet.addModule('/worklets/recorder.worklet.js');
-              workletRegistered = true;
-            }
-          } catch (staticErr) {
-            console.warn('[AudioRecorder] Worklet loading failed:', blobErr, staticErr);
-          }
+    let workletRegistered = false;
+    try {
+      const blob = new Blob([WORKLET_CODE], { type: 'application/javascript' });
+      const blobUrl = URL.createObjectURL(blob);
+      try {
+        if (this.audioContext && this.audioContext.audioWorklet) {
+          await this.audioContext.audioWorklet.addModule(blobUrl);
+          workletRegistered = true;
         }
+      } finally {
+        setTimeout(() => {
+          try {
+            URL.revokeObjectURL(blobUrl);
+          } catch {}
+        }, 5000);
+      }
+    } catch (blobErr) {
+      try {
+        if (this.audioContext && this.audioContext.audioWorklet) {
+          await this.audioContext.audioWorklet.addModule('/worklets/recorder.worklet.js');
+          workletRegistered = true;
+        }
+      } catch (staticErr) {
+        console.warn('[AudioRecorder] Worklet loading failed:', blobErr, staticErr);
+      }
+    }
 
-        if (this.isStarting && this.audioContext && this.audioContext.state !== 'closed') {
-          this.mediaStreamSource = this.audioContext.createMediaStreamSource(this.mediaStream);
-          
-          if (workletRegistered) {
-            try {
-              this.audioWorkletNode = new AudioWorkletNode(this.audioContext, 'recorder-worklet');
-            } catch (e) {
-              console.warn('[AudioRecorder] Could not create AudioWorkletNode:', e);
-              this.audioWorkletNode = null;
-            }
-          }
+    if (this.audioContext && this.audioContext.state !== 'closed') {
+      this.mediaStreamSource = this.audioContext.createMediaStreamSource(stream);
 
-          let hasSpokenInTurn = false;
-
-          const handleAudioSamples = (inputBuffer: Float32Array, isGated: boolean) => {
-            if (!this.isRecording || this.isMuted || this.isSystemPaused || !this.onAudioData) return;
-
-            let maxAmplitude = 0;
-            for (let i = 0; i < inputBuffer.length; i++) {
-              const abs = Math.abs(inputBuffer[i]);
-              if (abs > maxAmplitude) maxAmplitude = abs;
-            }
-
-            // VAD Interruption Check while AI is speaking
-            if (this.isAiSpeaking) {
-              if (this.vadInterruptionEnabled && maxAmplitude > 0.12) {
-                this.vadInterruptStreak++;
-                if (this.vadInterruptStreak >= 5) {
-                  this.vadInterruptStreak = 0;
-                  this.triggerVadInterruption();
-                }
-              } else {
-                this.vadInterruptStreak = 0;
-              }
-              return;
-            }
-
-            if (this.aiSpeakingCooldownTimer) return;
-
-            if (!isGated && maxAmplitude > VAD_THRESHOLD) {
-              this.speechChunksCount++;
-              if (this.speechChunksCount >= 2) {
-                this.notifySpeechState(true);
-                this.currentlySpeaking = true;
-                hasSpokenInTurn = true;
-              }
-              this.silenceChunksCount = 0;
-            } else {
-              this.speechChunksCount = 0;
-              this.silenceChunksCount++;
-              if (this.silenceChunksCount >= VAD_HANGOVER_CHUNKS) {
-                this.notifySpeechState(false);
-                this.currentlySpeaking = false;
-
-                if (hasSpokenInTurn) {
-                  hasSpokenInTurn = false;
-                  this.silenceChunksCount = 0;
-                  if (!this.hasNativeSpeechRecognition() && whisperSTTService.isReady()) {
-                    this.processWhisperSpeechTurn();
-                  }
-                }
-              }
-            }
-
-            if (!isGated && this.silenceChunksCount < VAD_HANGOVER_CHUNKS) {
-              const downsampled = this.downsampleBuffer(inputBuffer, this.audioContext?.sampleRate || 44100, 16000);
-              if (!this.hasNativeSpeechRecognition() && whisperSTTService.isReady() && (hasSpokenInTurn || this.currentlySpeaking)) {
-                this.whisperTurnFloat32Chunks.push(downsampled);
-              }
-              const pcm16Buffer = this.floatTo16BitPCM(downsampled);
-              this.recordedChunks.push(pcm16Buffer);
-              this.onAudioData(pcm16Buffer);
-            }
-          };
-
-          if (this.audioWorkletNode) {
-            this.audioWorkletNode.port.onmessage = (event: MessageEvent<{ samples: Float32Array; gated: boolean }>) => {
-              handleAudioSamples(event.data.samples, event.data.gated);
-            };
-            this.mediaStreamSource.connect(this.audioWorkletNode);
-
-            // WebKit iOS requirement: connect worklet to destination (muted) so WebKit engine keeps the audio pipeline running
-            try {
-              const dummyGain = this.audioContext.createGain();
-              dummyGain.gain.value = 0;
-              this.audioWorkletNode.connect(dummyGain);
-              dummyGain.connect(this.audioContext.destination);
-            } catch {}
-          } else if (this.audioContext.createScriptProcessor) {
-            const scriptNode = this.audioContext.createScriptProcessor(4096, 1, 1);
-            scriptNode.onaudioprocess = (e) => {
-              const channelData = e.inputBuffer.getChannelData(0);
-              handleAudioSamples(new Float32Array(channelData), false);
-            };
-            this.mediaStreamSource.connect(scriptNode);
-            scriptNode.connect(this.audioContext.destination);
-          }
+      if (workletRegistered) {
+        try {
+          this.audioWorkletNode = new AudioWorkletNode(this.audioContext, 'recorder-worklet');
+        } catch (e) {
+          console.warn('[AudioRecorder] Could not create AudioWorkletNode:', e);
+          this.audioWorkletNode = null;
         }
       }
+
+      let hasSpokenInTurn = false;
+
+      const handleAudioSamples = (inputBuffer: Float32Array, isGated: boolean) => {
+        if (!this.isRecording || this.isMuted || this.isSystemPaused || !this.onAudioData) return;
+
+        let maxAmplitude = 0;
+        for (let i = 0; i < inputBuffer.length; i++) {
+          const abs = Math.abs(inputBuffer[i]);
+          if (abs > maxAmplitude) maxAmplitude = abs;
+        }
+
+        // VAD Interruption Check while AI is speaking
+        if (this.isAiSpeaking) {
+          if (this.vadInterruptionEnabled && maxAmplitude > 0.12) {
+            this.vadInterruptStreak++;
+            if (this.vadInterruptStreak >= 5) {
+              this.vadInterruptStreak = 0;
+              this.triggerVadInterruption();
+            }
+          } else {
+            this.vadInterruptStreak = 0;
+          }
+          return;
+        }
+
+        if (this.aiSpeakingCooldownTimer) return;
+
+        if (!isGated && maxAmplitude > VAD_THRESHOLD) {
+          this.speechChunksCount++;
+          if (this.speechChunksCount >= 2) {
+            this.notifySpeechState(true);
+            this.currentlySpeaking = true;
+            hasSpokenInTurn = true;
+          }
+          this.silenceChunksCount = 0;
+        } else {
+          this.speechChunksCount = 0;
+          this.silenceChunksCount++;
+          if (this.silenceChunksCount >= VAD_HANGOVER_CHUNKS) {
+            this.notifySpeechState(false);
+            this.currentlySpeaking = false;
+
+            if (hasSpokenInTurn) {
+              hasSpokenInTurn = false;
+              this.silenceChunksCount = 0;
+              if (!this.hasNativeSpeechRecognition() && whisperSTTService.isReady()) {
+                this.processWhisperSpeechTurn();
+              }
+            }
+          }
+        }
+
+        if (!isGated && this.silenceChunksCount < VAD_HANGOVER_CHUNKS) {
+          const downsampled = this.downsampleBuffer(inputBuffer, this.audioContext?.sampleRate || 44100, 16000);
+          if (!this.hasNativeSpeechRecognition() && whisperSTTService.isReady() && (hasSpokenInTurn || this.currentlySpeaking)) {
+            this.whisperTurnFloat32Chunks.push(downsampled);
+          }
+          const pcm16Buffer = this.floatTo16BitPCM(downsampled);
+          this.recordedChunks.push(pcm16Buffer);
+          this.onAudioData(pcm16Buffer);
+        }
+      };
+
+      if (this.audioWorkletNode) {
+        this.audioWorkletNode.port.onmessage = (event: MessageEvent<{ samples: Float32Array; gated: boolean }>) => {
+          handleAudioSamples(event.data.samples, event.data.gated);
+        };
+        this.mediaStreamSource.connect(this.audioWorkletNode);
+
+        // WebKit iOS requirement: connect worklet to destination (muted) so WebKit engine keeps the audio pipeline running
+        try {
+          const dummyGain = this.audioContext.createGain();
+          dummyGain.gain.value = 0;
+          this.audioWorkletNode.connect(dummyGain);
+          dummyGain.connect(this.audioContext.destination);
+        } catch {}
+      } else if (this.audioContext.createScriptProcessor) {
+        const scriptNode = this.audioContext.createScriptProcessor(4096, 1, 1);
+        scriptNode.onaudioprocess = (e) => {
+          const channelData = e.inputBuffer.getChannelData(0);
+          handleAudioSamples(new Float32Array(channelData), false);
+        };
+        this.mediaStreamSource.connect(scriptNode);
+        scriptNode.connect(this.audioContext.destination);
+      }
+    }
+  }
+
+  public async requestPermissionAndStart(): Promise<boolean> {
+    try {
+      const audioConstraints = {
+        echoCancellation: true,
+        noiseSuppression: true,
+        autoGainControl: true,
+      };
+
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: audioConstraints }).catch(async () => {
+        return navigator.mediaDevices.getUserMedia({ audio: true });
+      });
+
+      if (stream) {
+        this.mediaStream = stream;
+        this.setMicPermissionNeeded(false);
+        await this.setupAudioNodesWithStream(stream);
+
+        this.isRecording = true;
+        this.isMuted = false;
+        this.silenceChunksCount = 0;
+
+        this.initSpeechRecognition(this.lastLanguageCode);
+        this.startSttWatchdog();
+        return true;
+      }
+    } catch (err) {
+      console.warn('[AudioRecorder] Direct mic permission request failed:', err);
+      this.setMicPermissionNeeded(true);
+      return false;
+    }
+    return false;
+  }
+
+  // --- Main Start ---
+
+  public async start(
+    onAudioData: AudioDataCallback,
+    onInterimTranscript?: InterimTranscriptCallback,
+    onTurnComplete?: (finalText: string) => void,
+    languageCode: string = 'en-US'
+  ): Promise<void> {
+    if (this.isRecording || this.isStarting) return;
+    this.isStarting = true;
+    this.onAudioData = onAudioData;
+    if (onInterimTranscript) this.onInterimTranscript = onInterimTranscript;
+    if (onTurnComplete) this.onTurnComplete = onTurnComplete;
+    this.lastLanguageCode = languageCode;
+
+    try {
+      const audioConstraints = {
+        echoCancellation: true,
+        noiseSuppression: true,
+        autoGainControl: true,
+      };
+      this.mediaStream = await navigator.mediaDevices.getUserMedia({ audio: audioConstraints }).catch(async (primaryErr) => {
+        console.warn('[AudioRecorder] Enhanced audio constraints failed, falling back to basic audio:', primaryErr);
+        return navigator.mediaDevices.getUserMedia({ audio: true });
+      }).catch((micErr) => {
+        console.warn('[AudioRecorder] Microphone access not available or denied:', micErr);
+        return null;
+      });
+
+      if (!this.isStarting) return;
+
+      if (!this.mediaStream) {
+        this.setMicPermissionNeeded(true);
+        this.isRecording = false;
+        return;
+      }
+
+      this.setMicPermissionNeeded(false);
+      await this.setupAudioNodesWithStream(this.mediaStream);
 
       this.isRecording = true;
       this.silenceChunksCount = 0;
@@ -906,6 +976,7 @@ registerProcessor('recorder-worklet', RecorderWorklet);
   public stop(): void {
     this.isRecording = false;
     this.isStarting = false;
+    this.setMicPermissionNeeded(false);
     this.isRecognitionStarting = false;
     this.isRecognitionActive = false;
     this.onAudioData = null;

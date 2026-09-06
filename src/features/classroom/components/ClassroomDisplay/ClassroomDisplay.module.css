@@ -450,20 +450,21 @@
   grid-column: span 16;
 }
 
-/* Single Item Layout Modifier: Prominent focal item */
+/* Single Item Layout Modifier: Full-width prominent focal item */
 .singleItemGrid {
   display: flex;
   justify-content: center;
-  align-items: center;
+  align-items: stretch;
   width: 100%;
-  max-width: 820px;
+  max-width: 100%;
   margin: 0 auto;
 }
 
 .singleItemGrid .gridItemCard {
   width: 100%;
-  padding: 2.25rem 2.75rem;
-  border-radius: 24px;
+  max-width: 100%;
+  padding: 2rem 2.5rem;
+  border-radius: 20px;
 }
 
 .singleItemGrid .explanationText {
@@ -488,8 +489,33 @@
 
 @media (max-width: 1024px) {
   .boardGridContainer {
-    grid-template-columns: repeat(var(--grid-columns, 8), minmax(0, 1fr));
+    grid-template-columns: 1fr !important;
     gap: 1rem;
+  }
+
+  .gridSpan1,
+  .gridSpan2,
+  .gridSpan3,
+  .gridSpan4,
+  .gridSpan6,
+  .gridSpan8,
+  .gridSpan12,
+  .gridSpan16 {
+    grid-column: 1 / -1 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .singleItemGrid {
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+
+  .singleItemGrid .gridItemCard {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 1.5rem 1.25rem !important;
   }
 }
 
@@ -1200,6 +1226,7 @@
     grid-template-columns: 1fr !important;
     gap: 0.75rem !important;
     padding: 0 0 16px 0 !important;
+    width: 100% !important;
   }
 
   .gridSpan1,
@@ -1210,10 +1237,29 @@
   .gridSpan8,
   .gridSpan12,
   .gridSpan16 {
-    grid-column: span 1 / -1 !important;
+    grid-column: 1 / -1 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .singleItemGrid {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 0 !important;
+  }
+
+  .singleItemGrid .gridItemCard {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 1rem !important;
+    border-radius: 14px !important;
   }
 
   .gridItemCard {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
     padding: 1rem !important;
     border-radius: 14px !important;
     contain: content;

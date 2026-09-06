@@ -25,7 +25,12 @@ export const GoogleAnalytics: React.FC = () => {
             });
 
             try {
-              if (localStorage.getItem('learny_cookie_consent') === 'accepted') {
+              var m = document.cookie.match(/(?:^|; )learny_cookie_consent=([^;]*)/);
+              var consent = m ? decodeURIComponent(m[1]) : null;
+              if (!consent) {
+                consent = localStorage.getItem('learny_cookie_consent');
+              }
+              if (consent === 'accepted') {
                 gtag('consent', 'update', {
                   'analytics_storage': 'granted',
                   'ad_storage': 'granted'

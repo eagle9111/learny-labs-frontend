@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { useAuthStore } from '@/core/store/authStore';
-import { extractRootDomain } from '@/core/utils/cookieUtils';
+import { extractRootDomain, appendConsentParam } from '@/core/utils/cookieUtils';
 
 export const useLandingNav = () => {
   const [isVisible] = useState(true);
@@ -41,11 +41,11 @@ export const useLandingNav = () => {
       return '/sessions';
     }
     if (hostname.includes('localhost')) {
-      return `${window.location.protocol}//workspace.localhost${port}/sessions`;
+      return appendConsentParam(`${window.location.protocol}//workspace.localhost${port}/sessions`);
     }
     const rootDomain = extractRootDomain(hostname);
     if (rootDomain) {
-      return `${window.location.protocol}//workspace.${rootDomain}${port}/sessions`;
+      return appendConsentParam(`${window.location.protocol}//workspace.${rootDomain}${port}/sessions`);
     }
     return '/sessions';
   }, [isMounted]);
@@ -61,11 +61,11 @@ export const useLandingNav = () => {
       return `/login${query}`;
     }
     if (hostname.includes('localhost')) {
-      return `${window.location.protocol}//workspace.localhost${port}/login${query}`;
+      return appendConsentParam(`${window.location.protocol}//workspace.localhost${port}/login${query}`);
     }
     const rootDomain = extractRootDomain(hostname);
     if (rootDomain) {
-      return `${window.location.protocol}//workspace.${rootDomain}${port}/login${query}`;
+      return appendConsentParam(`${window.location.protocol}//workspace.${rootDomain}${port}/login${query}`);
     }
     return fallback;
   }, [isMounted]);

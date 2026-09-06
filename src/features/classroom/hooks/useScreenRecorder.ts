@@ -24,6 +24,13 @@ export const useScreenRecorder = () => {
   }, []);
 
   const toggleRecording = useCallback(async () => {
+    if (!screenRecorderService.isSupported()) {
+      if (typeof window !== 'undefined') {
+        alert('Screen recording is supported on desktop browsers only.');
+      }
+      return;
+    }
+
     if (isRecording) {
       screenRecorderService.stopRecording();
       setIsRecording(false);
@@ -59,6 +66,7 @@ export const useScreenRecorder = () => {
     isRecording,
     recordingSeconds,
     recordingTimeDisplay: formatRecordingTime(recordingSeconds),
+    isSupported: screenRecorderService.isSupported(),
     toggleRecording
   };
 };

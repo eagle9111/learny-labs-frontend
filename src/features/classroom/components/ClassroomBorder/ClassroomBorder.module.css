@@ -74,14 +74,26 @@
   font-size: 0.88rem;
   font-weight: 500;
   color: var(--color-text-primary, #0f172a);
-  line-height: 1.4;
-  letter-spacing: -0.01em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
+  line-height: 1.45em;
+  max-height: calc(1.45em * 2);
+  overflow-y: auto;
+  overflow-x: hidden;
+  white-space: normal;
+  display: block;
+  word-break: break-word;
+  -webkit-overflow-scrolling: touch;
+  padding-right: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 0, 0, 0.2) transparent;
+}
+
+.questionText::-webkit-scrollbar {
+  width: 3px;
+}
+
+.questionText::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 9999px;
 }
 
 .questionStrong {
@@ -281,8 +293,8 @@
 
 @media (max-width: 768px) {
   .minimalHeader {
-    padding: 0 var(--space-4, 16px);
-    height: 48px;
+    padding: env(safe-area-inset-top, 0px) var(--space-4, 16px) 0;
+    height: calc(48px + env(safe-area-inset-top, 0px));
   }
 
   .questionSubHeader {
@@ -301,22 +313,13 @@
   .questionText {
     white-space: normal;
     display: block;
-    max-height: 72px;
+    line-height: 1.45em;
+    max-height: calc(1.45em * 2);
     overflow-y: auto;
+    overflow-x: hidden;
     -webkit-overflow-scrolling: touch;
     word-break: break-word;
     padding-right: 4px;
-    scrollbar-width: thin;
-    scrollbar-color: rgba(0, 0, 0, 0.2) transparent;
-  }
-
-  .questionText::-webkit-scrollbar {
-    width: 3px;
-  }
-
-  .questionText::-webkit-scrollbar-thumb {
-    background: rgba(0, 0, 0, 0.2);
-    border-radius: 9999px;
   }
 
   .dateDisplay,

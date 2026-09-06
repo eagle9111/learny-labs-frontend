@@ -205,8 +205,6 @@ class WhisperSTTService {
             this.status = WhisperModelStatus.ERROR;
             this.errorMessage = error || 'Failed to initialize session assets';
             this.isInitializing = false;
-            // Purge any corrupted files automatically so subsequent retries are completely fresh
-            void this.clearModelCache();
             this.notifyListeners();
             if (this.pendingTranscribeReject) {
               this.pendingTranscribeReject(new Error(this.errorMessage));

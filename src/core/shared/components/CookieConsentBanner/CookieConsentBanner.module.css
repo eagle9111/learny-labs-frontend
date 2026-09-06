@@ -58,44 +58,12 @@
   flex-wrap: wrap;
 }
 
-.iconBadge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  background: #f1f5f9;
-  color: #0f172a;
-  font-size: 1.1rem;
-}
-
 .title {
   font-size: 1.05rem;
   font-weight: 700;
   color: #0f172a;
   letter-spacing: -0.01em;
   margin: 0;
-}
-
-.badgePill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 3px 9px;
-  border-radius: 9999px;
-  font-size: 0.72rem;
-  font-weight: 600;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  color: #475569;
-}
-
-.greenDot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #10b981;
 }
 
 .description {
@@ -246,25 +214,6 @@
   line-height: 1.45;
   color: #64748b;
   margin: 0;
-}
-
-.lockedPill {
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: #059669;
-  background: #ecfdf5;
-  border: 1px solid #a7f3d0;
-  padding: 4px 10px;
-  border-radius: 6px;
-  white-space: nowrap;
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.lockIcon {
-  display: inline-flex;
 }
 
 /* Custom Switch Toggle */

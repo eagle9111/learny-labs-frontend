@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { useAuthStore } from '@/core/store/authStore';
-import { extractRootDomain } from '@/core/utils/cookieUtils';
+import { extractRootDomain, appendConsentParam } from '@/core/utils/cookieUtils';
 
 export interface UseAuthGuardProps {
   isWorkspaceSubdomain?: boolean;
@@ -58,13 +58,13 @@ export const useAuthGuard = ({
     }
 
     if (hostname === 'localhost' || hostname.endsWith('.localhost')) {
-      window.location.href = `${window.location.protocol}//workspace.localhost${port}/sessions`;
+      window.location.href = appendConsentParam(`${window.location.protocol}//workspace.localhost${port}/sessions`);
       return;
     }
 
     const rootDomain = extractRootDomain(hostname);
     if (rootDomain) {
-      window.location.href = `${window.location.protocol}//workspace.${rootDomain}${port}/sessions`;
+      window.location.href = appendConsentParam(`${window.location.protocol}//workspace.${rootDomain}${port}/sessions`);
       return;
     }
 
