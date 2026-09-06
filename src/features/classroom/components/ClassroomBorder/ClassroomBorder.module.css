@@ -287,6 +287,36 @@
 
   .questionSubHeader {
     padding: var(--space-2, 8px) var(--space-4, 16px);
+    align-items: flex-start;
+  }
+
+  .questionLeft {
+    align-items: flex-start;
+  }
+
+  .questionMark {
+    margin-top: 2px;
+  }
+
+  .questionText {
+    white-space: normal;
+    display: block;
+    max-height: 72px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    word-break: break-word;
+    padding-right: 4px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(0, 0, 0, 0.2) transparent;
+  }
+
+  .questionText::-webkit-scrollbar {
+    width: 3px;
+  }
+
+  .questionText::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 9999px;
   }
 
   .dateDisplay,

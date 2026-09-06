@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import { Select } from '@/core/shared/components/Select/Select';
 import { useCreateQuizForm } from '../../hooks/useCreateQuizForm';
+import { useKeyboardAvoidance } from '../../hooks/useKeyboardAvoidance';
 import styles from './CreateQuizModal.module.css';
 
 export interface CreateQuizModalProps {
@@ -38,6 +39,7 @@ export const CreateQuizModal: React.FC<CreateQuizModalProps> = ({
   onSuccess,
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const { containerRef } = useKeyboardAvoidance(isOpen);
 
   const {
     step,
@@ -126,7 +128,7 @@ export const CreateQuizModal: React.FC<CreateQuizModalProps> = ({
   };
 
   return (
-    <div className={styles.modalOverlay} onClick={onClose}>
+    <div ref={containerRef} className={styles.modalOverlay} onClick={onClose}>
       <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
         {/* Mobile Bottom Sheet Grab Handle */}
         <div className={styles.sheetGrabHandle} />

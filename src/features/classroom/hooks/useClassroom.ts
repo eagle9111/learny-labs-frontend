@@ -140,6 +140,25 @@ export const useClassroom = (sessionId: string) => {
     sessionEndToolService.execute(router, sessionId, projectId);
   }, [projectId, router, sessionId]);
 
+  // Cleanly close connection & complete session when navigating back with device (hardware back / gesture / browser back)
+  useEffect(() => {
+    const handleDeviceBack = () => {
+      classroomApiService.completeSession(sessionId).catch(console.error);
+      audioRecorderService.stop();
+      audioPlayerService.cleanup();
+      classroomService.cleanup();
+    };
+
+    window.addEventListener('popstate', handleDeviceBack);
+    window.addEventListener('pagehide', handleDeviceBack);
+
+    return () => {
+      window.removeEventListener('popstate', handleDeviceBack);
+      window.removeEventListener('pagehide', handleDeviceBack);
+      handleDeviceBack();
+    };
+  }, [sessionId]);
+
   // Load past transcripts and board notes from DB on mount
   useEffect(() => {
     classroomApiService.fetchSessionTranscripts(sessionId)
