@@ -20,6 +20,31 @@ export const ClassroomScreen: React.FC<ClassroomScreenProps> = ({ sessionId }) =
   const { state, actions } = useClassroom(sessionId);
   const { isRecording, recordingTimeDisplay, toggleRecording, isSupported: isScreenRecordSupported } = useScreenRecorder();
 
+  React.useEffect(() => {
+    const handleFirstTouch = () => {
+      if (typeof window !== 'undefined' && /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+        const docEl = document.documentElement as any;
+        if (!document.fullscreenElement) {
+          if (docEl.requestFullscreen) {
+            docEl.requestFullscreen().catch(() => {});
+          } else if (docEl.webkitRequestFullscreen) {
+            docEl.webkitRequestFullscreen();
+          }
+        }
+      }
+      document.removeEventListener('touchstart', handleFirstTouch);
+      document.removeEventListener('click', handleFirstTouch);
+    };
+
+    document.addEventListener('touchstart', handleFirstTouch);
+    document.addEventListener('click', handleFirstTouch);
+
+    return () => {
+      document.removeEventListener('touchstart', handleFirstTouch);
+      document.removeEventListener('click', handleFirstTouch);
+    };
+  }, []);
+
   return (
     <div className={styles.container}>
       {/* Daily Token Limit Reached Modal */}

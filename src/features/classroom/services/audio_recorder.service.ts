@@ -275,7 +275,7 @@ export class AudioRecorderService {
 
   private hasNativeSpeechRecognition(): boolean {
     if (typeof window === 'undefined') return false;
-    if (this.isMobileDevice()) return false; // Force Whisper STT on mobile due to iOS restrictions & Android beeps
+    // if (this.isMobileDevice()) return false; // Force Whisper STT on mobile due to iOS restrictions & Android beeps
     const win = window as unknown as {
       SpeechRecognition?: unknown;
       webkitSpeechRecognition?: unknown;
