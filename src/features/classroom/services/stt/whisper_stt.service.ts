@@ -233,6 +233,11 @@ class WhisperSTTService {
             localStorage.removeItem('learny_whisper_cached_v1');
           } catch {}
           this.notifyListeners();
+          if (this.pendingTranscribeReject) {
+            this.pendingTranscribeReject(new Error(this.errorMessage));
+            this.pendingTranscribeReject = null;
+            this.pendingTranscribeResolve = null;
+          }
           reject(new Error(this.errorMessage));
         };
 

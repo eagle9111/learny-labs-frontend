@@ -95,4 +95,30 @@ export class ProjectDetailsFormatterService {
       label: c.label || c.name || c.code,
     }));
   }
+
+  public static parseReportList(text?: string): string[] {
+    if (!text) return [];
+    return text
+      .split(/(?:\r?\n+|,|\s*[•]\s*|\s+[-*–—]\s+|\s+\d+[\.)]\s+)/)
+      .map((item) => item.replace(/^(?:[-*•–—]|\d+[\.)])\s*/, '').trim())
+      .filter((item) => {
+        const lower = item.toLowerCase();
+        return (
+          item.length > 0 &&
+          lower !== 'none' &&
+          lower !== 'none.' &&
+          lower !== 'none detected' &&
+          lower !== 'none detected.' &&
+          lower !== 'n/a' &&
+          lower !== 'null' &&
+          lower !== 'no' &&
+          lower !== 'nil'
+        );
+      });
+  }
+
+  public static calculateQuizAccuracy(quizCorrect?: number, quizTotal?: number): number {
+    if (!quizTotal || quizTotal <= 0) return 0;
+    return Math.round(((quizCorrect || 0) / quizTotal) * 100);
+  }
 }

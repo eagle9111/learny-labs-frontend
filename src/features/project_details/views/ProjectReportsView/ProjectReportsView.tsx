@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useProjectDetailsStore } from '../../store/projectDetailsStore';
 import {
@@ -24,53 +24,23 @@ import { useProjectReports } from '../../hooks/useProjectReports';
 import projectStyles from '../ProjectViews.module.css';
 import styles from './ProjectReportsView.module.css';
 
-const parseList = (text?: string): string[] => {
-  if (!text) return [];
-  return text
-    .split(/(?:,|\n|•|-|\d+\.)/)
-    .map((item) => item.trim())
-    .filter((item) => {
-      const lower = item.toLowerCase();
-      return (
-        item.length > 0 &&
-        lower !== 'none' &&
-        lower !== 'n/a' &&
-        lower !== 'null' &&
-        lower !== 'no' &&
-        lower !== 'nil'
-      );
-    });
-};
-
 export const ProjectReportsView: React.FC = () => {
   const project = useProjectDetailsStore((state) => state.project);
   const searchParams = useSearchParams();
   const querySessionId = searchParams.get('session_id');
 
-  const [selectedSessionId, setSelectedSessionId] = useState<string>('');
-
-  const { data, isLoading, error } = useProjectReports(project);
-
-  // Set default selected session: URL query param or newest session in project
-  useEffect(() => {
-    if (querySessionId) {
-      setSelectedSessionId(querySessionId);
-    } else if (!selectedSessionId && project?.sessions && project.sessions.length > 0) {
-      const sorted = [...project.sessions].sort(
-        (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
-      );
-      setSelectedSessionId(sorted[0].id);
-    }
-  }, [querySessionId, project?.sessions, selectedSessionId]);
-
-  const activeSession = useMemo(() => {
-    return project?.sessions?.find((s) => s.id === selectedSessionId) || null;
-  }, [project?.sessions, selectedSessionId]);
-
-  const activeReport = useMemo(() => {
-    if (!data?.session_reports) return null;
-    return data.session_reports.find((s) => s.session_id === selectedSessionId) || null;
-  }, [data?.session_reports, selectedSessionId]);
+  const {
+    data,
+    isLoading,
+    error,
+    selectedSessionId,
+    setSelectedSessionId,
+    activeSession,
+    activeReport,
+    sessionMasteredTopics,
+    combinedReviewItems,
+    quizAccuracyPercent,
+  } = useProjectReports(project, querySessionId);
 
   if (!project) return null;
 
@@ -102,15 +72,6 @@ export const ProjectReportsView: React.FC = () => {
   }
 
   const { learning_profile } = data;
-
-  const sessionMasteredTopics = parseList(activeReport?.topics_mastered);
-  const sessionReviewTopics = parseList(activeReport?.topics_for_review);
-  const sessionPendingTopics = parseList(activeReport?.topics_pending);
-  const combinedReviewItems = [...sessionReviewTopics, ...sessionPendingTopics];
-
-  const quizAccuracyPercent = activeReport && activeReport.quiz_total > 0
-    ? Math.round((activeReport.quiz_correct / activeReport.quiz_total) * 100)
-    : 0;
 
   return (
     <div className={projectStyles.transcriptsTabContent}>
@@ -199,7 +160,9 @@ export const ProjectReportsView: React.FC = () => {
                   </div>
                   <div className={styles.kpiValueRow}>
                     <span className={styles.kpiNumber}>{sessionMasteredTopics.length}</span>
-                    <span className={styles.kpiUnit}>topics</span>
+                    <span className={styles.kpiUnit}>
+                      {sessionMasteredTopics.length === 1 ? 'topic' : 'topics'}
+                    </span>
                   </div>
                   <span className={styles.kpiSubtext}>Concepts verified by tutor</span>
                 </div>
@@ -214,7 +177,9 @@ export const ProjectReportsView: React.FC = () => {
                   </div>
                   <div className={styles.kpiValueRow}>
                     <span className={styles.kpiNumber}>{combinedReviewItems.length}</span>
-                    <span className={styles.kpiUnit}>items</span>
+                    <span className={styles.kpiUnit}>
+                      {combinedReviewItems.length === 1 ? 'item' : 'items'}
+                    </span>
                   </div>
                   <span className={styles.kpiSubtext}>Recommended focus</span>
                 </div>
@@ -272,7 +237,9 @@ export const ProjectReportsView: React.FC = () => {
                       <AlertCircle size={16} className={styles.sectionHeaderIcon} />
                       <h4>Areas for Review & Practice</h4>
                     </div>
-                    <span className={styles.countPillBadge}>{combinedReviewItems.length} items</span>
+                    <span className={styles.countPillBadge}>
+                      {combinedReviewItems.length} {combinedReviewItems.length === 1 ? 'item' : 'items'}
+                    </span>
                   </div>
                   <div className={styles.sectionCardBody}>
                     {combinedReviewItems.length > 0 ? (

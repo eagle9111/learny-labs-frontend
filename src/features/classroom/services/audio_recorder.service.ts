@@ -1,5 +1,5 @@
 import { audioPlayerService } from './audio_player.service';
-import { whisperSTTService } from './stt/whisper_stt.service';
+import { whisperSTTService, WhisperModelStatus } from './stt/whisper_stt.service';
 
 export type AudioDataCallback = (pcmData: ArrayBuffer) => void;
 export type SpeechStateCallback = (isSpeaking: boolean) => void;
@@ -174,19 +174,7 @@ export class AudioRecorderService {
       this.vadInterruptStreak = 0;
 
       // Always abort SpeechRecognition while AI is talking so STT NEVER transcribes speaker output
-      if (this.speechRecognition) {
-        try {
-          this.speechRecognition.onresult = null;
-          this.speechRecognition.onerror = null;
-          this.speechRecognition.onend = null;
-          this.speechRecognition.abort();
-        } catch {
-          // Safe catch
-        }
-        this.speechRecognition = null;
-      }
-      this.isRecognitionActive = false;
-      this.isRecognitionStarting = false;
+      this.abortSpeechRecognition();
       this.clearSttBuffers();
       if (this.onInterimTranscript) {
         this.onInterimTranscript('');
@@ -281,7 +269,81 @@ export class AudioRecorderService {
       window.addEventListener('touchstart', unlockAudio, { passive: true });
       window.addEventListener('touchend', unlockAudio, { passive: true });
       window.addEventListener('keydown', unlockAudio, { passive: true });
+
+      // Handle visibilitychange & focus to resume suspended audio on mobile tab switch
+      const handleVisibilityOrFocus = () => {
+        if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
+          this.recoverAudioPipeline();
+        }
+      };
+      document.addEventListener('visibilitychange', handleVisibilityOrFocus);
+      window.addEventListener('focus', handleVisibilityOrFocus);
+
+      // Listen to Whisper status changes to coordinate WebSpeech vs Whisper mutual exclusion on mobile
+      whisperSTTService.subscribeStatus((event) => {
+        if (this.isMobileDevice()) {
+          if (event.status === WhisperModelStatus.READY) {
+            // Whisper is ready — stop native WebSpeech if active so both don't run
+            this.abortSpeechRecognition();
+          } else if (event.status === WhisperModelStatus.ERROR) {
+            // Whisper errored — failover immediately to native WebSpeech
+            if (this.isRecording && !this.isMuted) {
+              this.ensureSpeechRecognitionRunning();
+            }
+          }
+        }
+      });
     }
+  }
+
+  private async recoverAudioPipeline(): Promise<void> {
+    if (!this.isRecording || this.isMuted || this.isSystemPaused) return;
+
+    try {
+      if (
+        this.audioContext &&
+        (this.audioContext.state === 'suspended' || (this.audioContext.state as string) === 'interrupted')
+      ) {
+        await this.audioContext.resume().catch(() => {});
+      }
+
+      // Check if media stream audio tracks ended or muted during backgrounding
+      if (this.mediaStream) {
+        const audioTracks = this.mediaStream.getAudioTracks();
+        const hasLiveTrack = audioTracks.some((t) => t.readyState === 'live');
+        if (!hasLiveTrack) {
+          console.warn('[AudioRecorder] Audio tracks ended during backgrounding, recovering stream...');
+          const newStream = await this.getMediaStreamWithFallback();
+          if (newStream) {
+            this.mediaStream = newStream;
+            await this.setupAudioNodesWithStream(newStream);
+          }
+        }
+      }
+
+      // Ensure STT is active
+      if (this.shouldUseNativeSTT()) {
+        this.ensureSpeechRecognitionRunning();
+      }
+    } catch (e) {
+      console.warn('[AudioRecorder] Pipeline recovery error:', e);
+    }
+  }
+
+  private abortSpeechRecognition(): void {
+    if (this.speechRecognition) {
+      try {
+        this.speechRecognition.onstart = null;
+        this.speechRecognition.onresult = null;
+        this.speechRecognition.onerror = null;
+        this.speechRecognition.onend = null;
+        this.speechRecognition.abort();
+        this.speechRecognition.stop();
+      } catch {}
+      this.speechRecognition = null;
+    }
+    this.isRecognitionStarting = false;
+    this.isRecognitionActive = false;
   }
 
   /**
@@ -388,17 +450,61 @@ export class AudioRecorderService {
 
   private isMobileDevice(): boolean {
     if (typeof navigator === 'undefined') return false;
-    return /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    const ua = navigator.userAgent;
+    const isTouch = typeof navigator.maxTouchPoints === 'number' && navigator.maxTouchPoints > 1;
+    const isIpadOS = /Macintosh/i.test(ua) && isTouch;
+    return /Mobi|Android|iPhone|iPad|iPod/i.test(ua) || isIpadOS;
   }
 
   private isIosDevice(): boolean {
     if (typeof navigator === 'undefined') return false;
-    return /iPhone|iPad|iPod/i.test(navigator.userAgent);
+    const ua = navigator.userAgent;
+    const isTouch = typeof navigator.maxTouchPoints === 'number' && navigator.maxTouchPoints > 1;
+    const isIpadOS = /Macintosh/i.test(ua) && isTouch;
+    return /iPhone|iPad|iPod/i.test(ua) || isIpadOS;
+  }
+
+  /**
+   * Filters out known Whisper hallucinations that occur during silence, breathing, or background noise.
+   */
+  private isWhisperHallucination(text: string): boolean {
+    const clean = text.toLowerCase().trim().replace(/[.,!?;:"'(){}\[\]]/g, '');
+    if (!clean || clean.length < 2) return true;
+
+    const hallucinations = new Set([
+      'thank you for watching',
+      'thanks for watching',
+      'thank you',
+      'thanks',
+      'subtitles by',
+      'amaraorg',
+      'please subscribe',
+      'subscribe',
+      'like and subscribe',
+      'bye',
+      'goodbye',
+      'you',
+      'watching',
+      'blank_audio',
+      'music',
+      'silence',
+      'applause',
+      'laughter',
+    ]);
+
+    if (hallucinations.has(clean)) return true;
+
+    // Check for repetitive word loops (e.g. "you you you you you" or "the the the")
+    const words = clean.split(/\s+/);
+    if (words.length >= 3 && words.every((w) => w === words[0])) {
+      return true;
+    }
+
+    return false;
   }
 
   private hasNativeSpeechRecognition(): boolean {
     if (typeof window === 'undefined') return false;
-    // if (this.isMobileDevice()) return false; // Force Whisper STT on mobile due to iOS restrictions & Android beeps
     const win = window as unknown as {
       SpeechRecognition?: unknown;
       webkitSpeechRecognition?: unknown;
@@ -406,8 +512,24 @@ export class AudioRecorderService {
     return !!(win.SpeechRecognition || win.webkitSpeechRecognition);
   }
 
+  /**
+   * On mobile, prefer Whisper STT when the model is loaded and ready.
+   * Falls back to native WebSpeech if Whisper is not ready yet.
+   * On desktop, always prefer native WebSpeech (zero-latency, hardware-accelerated).
+   */
+  private shouldUseNativeSTT(): boolean {
+    if (this.isMobileDevice() && whisperSTTService.isReady()) {
+      return false;
+    }
+    return this.hasNativeSpeechRecognition();
+  }
+
   public getHasNativeSpeechRecognition(): boolean {
     return this.hasNativeSpeechRecognition();
+  }
+
+  public getIsMobileDevice(): boolean {
+    return this.isMobileDevice();
   }
 
   public subscribeMicPermissionState(listener: (needed: boolean) => void): () => void {
@@ -478,20 +600,33 @@ export class AudioRecorderService {
     try {
       const text = await whisperSTTService.transcribe(merged, this.lastLanguageCode);
       const cleaned = text.trim();
-      if (cleaned.length >= MIN_TURN_LENGTH && !this.isMuted && !this.isAiSpeaking && !this.aiSpeakingCooldownTimer && !this.isEchoOfAi(cleaned)) {
+      if (
+        cleaned.length >= MIN_TURN_LENGTH &&
+        !this.isMuted &&
+        !this.isAiSpeaking &&
+        !this.aiSpeakingCooldownTimer &&
+        !this.isEchoOfAi(cleaned) &&
+        !this.isWhisperHallucination(cleaned)
+      ) {
         this.lastSpokenText = cleaned;
         if (this.onInterimTranscript) {
           this.onInterimTranscript(cleaned);
         }
 
-        // Schedule turn completion once silence is confirmed
+        // VAD already confirmed silence (hangover chunks elapsed).
+        // Trigger turn completion quickly (150ms buffer) instead of waiting another full TURN_SILENCE_MS.
         if (this.speechSilenceTimer) clearTimeout(this.speechSilenceTimer);
         this.speechSilenceTimer = setTimeout(() => {
           this.triggerTurnComplete();
-        }, TURN_SILENCE_MS);
+        }, 150);
       }
     } catch (err) {
       console.warn('[AudioRecorder] Whisper transcription warning:', err);
+      // Automatic Failover: If Whisper fails mid-session, immediately fall back to native WebSpeech
+      if (this.hasNativeSpeechRecognition()) {
+        console.log('[AudioRecorder] Failing over to native WebSpeech recognition');
+        this.ensureSpeechRecognitionRunning();
+      }
     } finally {
       this.isWhisperProcessing = false;
     }
@@ -517,7 +652,11 @@ export class AudioRecorderService {
     try {
       const text = await whisperSTTService.transcribe(merged, this.lastLanguageCode);
       const cleaned = text.trim();
-      if (cleaned.length >= MIN_TURN_LENGTH && !this.isEchoOfAi(cleaned)) {
+      if (
+        cleaned.length >= MIN_TURN_LENGTH &&
+        !this.isEchoOfAi(cleaned) &&
+        !this.isWhisperHallucination(cleaned)
+      ) {
         if (this.onInterimTranscript) {
           this.onInterimTranscript(cleaned);
         }
@@ -649,28 +788,15 @@ export class AudioRecorderService {
       return;
     }
 
-    // Native WebSpeech provides zero-latency, hardware-accelerated, word-by-word streaming
-    // interim results as the user speaks. If the browser lacks native speech recognition,
-    // we fallback to on-device Whisper STT.
-    if (!this.hasNativeSpeechRecognition()) {
-      this.isRecognitionStarting = false;
-      this.isRecognitionActive = false;
+    // On mobile when Whisper is ready, skip native WebSpeech entirely — Whisper handles STT.
+    // On desktop, or mobile without Whisper ready, use native WebSpeech for zero-latency streaming.
+    if (!this.shouldUseNativeSTT()) {
+      this.abortSpeechRecognition();
       return;
     }
 
     // Clean up existing instance before recreating
-    if (this.speechRecognition) {
-      try {
-        this.speechRecognition.onstart = null;
-        this.speechRecognition.onresult = null;
-        this.speechRecognition.onerror = null;
-        this.speechRecognition.onend = null;
-        this.speechRecognition.abort();
-      } catch {
-        // Safe catch
-      }
-      this.speechRecognition = null;
-    }
+    this.abortSpeechRecognition();
 
     const win = window as unknown as {
       SpeechRecognition?: new () => SpeechRecognitionInstance;
@@ -763,7 +889,10 @@ export class AudioRecorderService {
         });
 
         if (e.error === 'no-speech') {
-          // Normal silence timeout on mobile/desktop
+          // On mobile, no-speech can fire without a subsequent onend, leaving STT dead.
+          // Mark inactive and schedule restart so the watchdog can recover.
+          this.isRecognitionActive = false;
+          this.scheduleSpeechRecognitionRestart(this.isMobileDevice() ? 300 : 200);
           return;
         }
         if (e.error === 'aborted') {
@@ -773,6 +902,11 @@ export class AudioRecorderService {
         if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
           this.isRecognitionActive = false;
           this.setMicPermissionNeeded(true);
+          return;
+        }
+        if (e.error === 'audio-capture' || e.error === 'network') {
+          this.isRecognitionActive = false;
+          this.scheduleSpeechRecognitionRestart(this.isMobileDevice() ? 600 : 400);
           return;
         }
 
@@ -819,6 +953,16 @@ export class AudioRecorderService {
 
     if (!this.audioContext || this.audioContext.state === 'closed') {
       this.audioContext = new AudioContextClass();
+      this.audioContext.onstatechange = () => {
+        if (
+          this.audioContext &&
+          (this.audioContext.state === 'suspended' || (this.audioContext.state as string) === 'interrupted') &&
+          this.isRecording &&
+          !this.isMuted
+        ) {
+          this.audioContext.resume().catch(() => {});
+        }
+      };
     }
 
     if (this.audioContext.state === 'suspended') {
@@ -944,7 +1088,7 @@ registerProcessor('recorder-worklet', RecorderWorklet);
             if (hasSpokenInTurn) {
               hasSpokenInTurn = false;
               this.silenceChunksCount = 0;
-              if (!this.hasNativeSpeechRecognition() && whisperSTTService.isReady()) {
+              if (!this.shouldUseNativeSTT() && whisperSTTService.isReady()) {
                 this.processWhisperSpeechTurn();
               }
             }
@@ -953,8 +1097,14 @@ registerProcessor('recorder-worklet', RecorderWorklet);
 
         if (!isGated && this.silenceChunksCount < VAD_HANGOVER_CHUNKS) {
           const downsampled = this.downsampleBuffer(inputBuffer, this.audioContext?.sampleRate || 44100, 16000);
-          if (!this.hasNativeSpeechRecognition() && whisperSTTService.isReady() && (hasSpokenInTurn || this.currentlySpeaking)) {
-            this.whisperTurnFloat32Chunks.push(downsampled);
+          if (!this.shouldUseNativeSTT() && whisperSTTService.isReady() && (hasSpokenInTurn || this.currentlySpeaking)) {
+            // Memory guard: cap buffer to ~30s (350 chunks) to prevent WASM worker memory leaks
+            if (this.whisperTurnFloat32Chunks.length < 350) {
+              this.whisperTurnFloat32Chunks.push(downsampled);
+            } else {
+              hasSpokenInTurn = false;
+              this.processWhisperSpeechTurn();
+            }
             
             // Generate progressive interim results for Whisper every ~1.5 seconds of active speech
             const now = Date.now();
@@ -1220,13 +1370,7 @@ registerProcessor('recorder-worklet', RecorderWorklet);
       this.notifySpeechState(false);
       this.currentlySpeaking = false;
 
-      if (this.speechRecognition) {
-        try {
-          this.speechRecognition.abort();
-        } catch {}
-      }
-      this.isRecognitionActive = false;
-      this.isRecognitionStarting = false;
+      this.abortSpeechRecognition();
 
       // If user was actively speaking right before muting, dispatch their accumulated prompt
       if (wasUnmuted && textToDispatch.length >= MIN_TURN_LENGTH && !this.isEchoOfAi(textToDispatch)) {
@@ -1253,13 +1397,7 @@ registerProcessor('recorder-worklet', RecorderWorklet);
       }
       this.clearRecordedAudio();
       this.clearSttBuffers();
-      if (this.speechRecognition) {
-        try {
-          this.speechRecognition.abort();
-        } catch {}
-      }
-      this.isRecognitionActive = false;
-      this.isRecognitionStarting = false;
+      this.abortSpeechRecognition();
     } else {
       this.ensureSpeechRecognitionRunning();
     }
@@ -1306,19 +1444,7 @@ registerProcessor('recorder-worklet', RecorderWorklet);
 
     this.clearSttBuffers();
 
-    if (this.speechRecognition) {
-      try {
-        this.speechRecognition.onstart = null;
-        this.speechRecognition.onresult = null;
-        this.speechRecognition.onerror = null;
-        this.speechRecognition.onend = null;
-        this.speechRecognition.abort();
-        this.speechRecognition.stop();
-      } catch {
-        // Safe catch
-      }
-      this.speechRecognition = null;
-    }
+    this.abortSpeechRecognition();
 
     if (this.audioWorkletNode) {
       try {

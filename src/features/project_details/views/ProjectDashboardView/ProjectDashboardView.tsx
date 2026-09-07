@@ -61,6 +61,24 @@ export const ProjectDashboardView = () => {
     }
 
     const isCached = await whisperSTTService.checkIsModelCached();
+    const isMobile =
+      typeof navigator !== 'undefined' &&
+      (/Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+        (navigator.userAgent.includes('Macintosh') && typeof navigator.maxTouchPoints === 'number' && navigator.maxTouchPoints > 1));
+
+    if (isMobile) {
+      if (isCached) {
+        if (!whisperSTT.isReady) {
+          whisperSTTService.initModel().catch(() => {});
+        }
+        router.push(`/classroom/${sessionId}`);
+      } else {
+        setPendingSessionId(sessionId);
+        setIsWhisperModalOpen(true);
+      }
+      return;
+    }
+
     const hasNativeSpeech =
       typeof window !== 'undefined' &&
       ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window);
