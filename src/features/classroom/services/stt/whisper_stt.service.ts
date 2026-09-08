@@ -28,9 +28,13 @@ class WhisperSTTService {
   private errorMessage: string = '';
   private listeners: Set<WhisperStatusCallback> = new Set();
   
-  // Pending transcription queue
-  private pendingTranscribeResolve: ((text: string) => void) | null = null;
-  private pendingTranscribeReject: ((err: Error) => void) | null = null;
+  // Pending transcription queue keyed by request ID to prevent interim/final race conditions
+  private pendingTranscribeRequests: Map<string, {
+    id: string;
+    isInterim: boolean;
+    resolve: (text: string) => void;
+    reject: (err: Error) => void;
+  }> = new Map();
   private isInitializing: boolean = false;
   private initPromise: Promise<void> | null = null;
 
@@ -204,23 +208,38 @@ class WhisperSTTService {
             this.notifyListeners();
             resolve();
           } else if (type === 'error') {
-            this.status = WhisperModelStatus.ERROR;
-            this.errorMessage = error || 'Failed to initialize session assets';
-            this.isInitializing = false;
-            this.notifyListeners();
-            if (this.pendingTranscribeReject) {
-              this.pendingTranscribeReject(new Error(this.errorMessage));
-              this.pendingTranscribeReject = null;
-              this.pendingTranscribeResolve = null;
+            const reqId = event.data.id;
+            if (reqId && this.pendingTranscribeRequests.has(reqId)) {
+              const req = this.pendingTranscribeRequests.get(reqId)!;
+              this.pendingTranscribeRequests.delete(reqId);
+              req.reject(new Error(error || 'Transcription error'));
+            } else {
+              this.status = WhisperModelStatus.ERROR;
+              this.errorMessage = error || 'Failed to initialize session assets';
+              this.isInitializing = false;
+              this.notifyListeners();
+              this.pendingTranscribeRequests.forEach((req) => req.reject(new Error(this.errorMessage)));
+              this.pendingTranscribeRequests.clear();
+              reject(new Error(this.errorMessage));
             }
-            reject(new Error(this.errorMessage));
           } else if (type === 'complete') {
-            this.status = WhisperModelStatus.READY;
-            this.notifyListeners();
-            if (this.pendingTranscribeResolve) {
-              this.pendingTranscribeResolve(text || '');
-              this.pendingTranscribeResolve = null;
-              this.pendingTranscribeReject = null;
+            const reqId = event.data.id;
+            if (reqId && this.pendingTranscribeRequests.has(reqId)) {
+              const req = this.pendingTranscribeRequests.get(reqId)!;
+              this.pendingTranscribeRequests.delete(reqId);
+              req.resolve(text || '');
+            } else if (!reqId && this.pendingTranscribeRequests.size > 0) {
+              const firstKey = this.pendingTranscribeRequests.keys().next().value;
+              if (firstKey) {
+                const req = this.pendingTranscribeRequests.get(firstKey)!;
+                this.pendingTranscribeRequests.delete(firstKey);
+                req.resolve(text || '');
+              }
+            }
+
+            if (this.pendingTranscribeRequests.size === 0) {
+              this.status = WhisperModelStatus.READY;
+              this.notifyListeners();
             }
           }
         };
@@ -233,11 +252,8 @@ class WhisperSTTService {
             localStorage.removeItem('learny_whisper_cached_v1');
           } catch {}
           this.notifyListeners();
-          if (this.pendingTranscribeReject) {
-            this.pendingTranscribeReject(new Error(this.errorMessage));
-            this.pendingTranscribeReject = null;
-            this.pendingTranscribeResolve = null;
-          }
+          this.pendingTranscribeRequests.forEach((req) => req.reject(new Error(this.errorMessage)));
+          this.pendingTranscribeRequests.clear();
           reject(new Error(this.errorMessage));
         };
 
@@ -261,33 +277,51 @@ class WhisperSTTService {
   /**
    * Transcribes a 16kHz Float32 audio chunk using local Whisper
    */
-  public async transcribe(audio: Float32Array, languageCode: string = 'en-US'): Promise<string> {
+  public async transcribe(audio: Float32Array, languageCode: string = 'en-US', isInterim: boolean = false): Promise<string> {
     if (!this.worker || this.status !== WhisperModelStatus.READY) {
       throw new Error('Whisper model is not initialized or ready.');
     }
 
     if (audio.length === 0) return '';
 
+    // If this is a final turn, immediately resolve and cancel any lingering interim requests
+    if (!isInterim) {
+      for (const [id, req] of Array.from(this.pendingTranscribeRequests.entries())) {
+        if (req.isInterim) {
+          req.resolve('');
+          this.pendingTranscribeRequests.delete(id);
+        }
+      }
+    }
+
     this.status = WhisperModelStatus.TRANSCRIBING;
     this.notifyListeners();
 
+    const requestId = `w_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+
     return new Promise<string>((resolve, reject) => {
-      this.pendingTranscribeResolve = resolve;
-      this.pendingTranscribeReject = reject;
+      this.pendingTranscribeRequests.set(requestId, {
+        id: requestId,
+        isInterim,
+        resolve,
+        reject,
+      });
 
       this.worker?.postMessage({
         type: 'transcribe',
+        id: requestId,
         audio: audio,
         language: languageCode,
       });
 
       // Safety timeout: abort transcription after 15s to prevent hanging
       setTimeout(() => {
-        if (this.pendingTranscribeResolve === resolve) {
-          this.pendingTranscribeResolve = null;
-          this.pendingTranscribeReject = null;
-          this.status = WhisperModelStatus.READY;
-          this.notifyListeners();
+        if (this.pendingTranscribeRequests.has(requestId)) {
+          this.pendingTranscribeRequests.delete(requestId);
+          if (this.pendingTranscribeRequests.size === 0) {
+            this.status = WhisperModelStatus.READY;
+            this.notifyListeners();
+          }
           resolve('');
         }
       }, 15000);

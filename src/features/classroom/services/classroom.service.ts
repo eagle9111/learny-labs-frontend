@@ -418,15 +418,16 @@ class ClassroomService {
       this.notifyStateListeners(AIState.LISTENING);
     } else if (data.type === 'transcript' && data.text) {
       this.notifyStateListeners(AIState.SPEAKING);
-      const cleanText = data.text.replace(/<intent\b[^>]*>[\s\S]*?<\/intent>/gi, '').trim();
-      if (!cleanText) return;
+      const cleanText = data.text.replace(/<intent\b[^>]*>[\s\S]*?<\/intent>/gi, '');
+      const trimmedCheck = cleanText.trim();
+      if (!trimmedCheck) return;
       if (
-        cleanText.startsWith('[SESSION_') ||
-        cleanText.startsWith('[SYSTEM EVENT') ||
-        cleanText.startsWith('[SIMULATION CREATED]') ||
-        cleanText.startsWith('[BOARD ADD]') ||
-        cleanText.startsWith('[BOARD RESTORE]') ||
-        cleanText.startsWith('[Visual Rendered:')
+        trimmedCheck.startsWith('[SESSION_') ||
+        trimmedCheck.startsWith('[SYSTEM EVENT') ||
+        trimmedCheck.startsWith('[SIMULATION CREATED]') ||
+        trimmedCheck.startsWith('[BOARD ADD]') ||
+        trimmedCheck.startsWith('[BOARD RESTORE]') ||
+        trimmedCheck.startsWith('[Visual Rendered:')
       ) {
         return;
       }

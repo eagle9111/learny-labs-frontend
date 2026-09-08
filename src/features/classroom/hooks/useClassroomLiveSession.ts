@@ -262,14 +262,20 @@ export const useClassroomLiveSession = ({
         }
 
         if (msg.sender === 'ai') {
+          const normalizeAiText = (str: string): string => {
+            return (str || '')
+              .replace(/([a-zA-Z0-9])\s+(['’](?:[a-zA-Z]+|\b))/g, '$1$2')
+              .replace(/\bLear\s+ny\b/gi, 'Learny')
+              .replace(/\s+([.,!?:;])/g, '$1');
+          };
+
           // If this is a streaming chunk of the active AI turn, update the existing active bubble
           if (last && last.sender === 'ai' && isAiTurnActiveRef.current) {
             const updated = [...prev];
             const prevRaw = last.rawText || last.text;
-            const needsSpace = !prevRaw.endsWith(' ') && !msg.text.startsWith(' ');
-            const rawText = `${prevRaw}${needsSpace ? ' ' : ''}${msg.text}`;
+            const rawText = normalizeAiText(`${prevRaw}${msg.text}`);
             const { cleanText, boardText } = parseBoardAndCleanText(rawText);
-            const targetText = cleanText || boardText || '';
+            const targetText = TextFormattingService.stripDuplicateTurnGreetings(cleanText || boardText || '');
 
             updated[updated.length - 1] = {
               ...last,
@@ -283,9 +289,9 @@ export const useClassroomLiveSession = ({
           } else {
             // Start of a brand new AI turn: create a separate message bubble
             isAiTurnActiveRef.current = true;
-            const rawText = msg.text;
+            const rawText = normalizeAiText(msg.text);
             const { cleanText, boardText } = parseBoardAndCleanText(rawText);
-            const targetText = cleanText || boardText || '';
+            const targetText = TextFormattingService.stripDuplicateTurnGreetings(cleanText || boardText || '');
 
             const newMsg: TranscriptMessage = {
               ...msg,

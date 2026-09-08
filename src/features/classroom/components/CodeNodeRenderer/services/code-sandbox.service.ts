@@ -39,19 +39,44 @@ export class CodeSandboxService {
   }
 
   /**
+   * Checks if language is executable in the sandbox (Web or Python).
+   * Static languages (JSON, SQL, Markdown, CSS standalone) return false so fake Run buttons are hidden.
+   */
+  public static isExecutableLanguage(lang: string): boolean {
+    const normalized = (lang || '').toLowerCase().trim();
+    return (
+      this.isWebLanguage(normalized) ||
+      normalized === CodeLanguage.PYTHON ||
+      normalized === 'py'
+    );
+  }
+
+  /**
+   * Strips markdown fences (e.g. ```python ... ```) if present in raw code strings.
+   */
+  public static cleanCodeContent(code: string): string {
+    let clean = (code || '').trim();
+    if (clean.startsWith('```')) {
+      clean = clean.replace(/^```[a-zA-Z0-9_-]*\n?/, '').replace(/\n?```$/, '').trim();
+    }
+    return clean;
+  }
+
+  /**
    * Compiles safe sandboxed srcDoc HTML string for the iframe.
    */
   public static compileSrcDoc(code: string, css: string = '', js: string = '', lang: string = 'html'): string {
     const normalizedLang = (lang || 'html').toLowerCase().trim();
+    const cleanCode = this.cleanCodeContent(code);
     const safeJs = this.escapeScriptContent(js);
-    const safeCodeJs = this.escapeScriptContent(code);
+    const safeCodeJs = this.escapeScriptContent(cleanCode);
 
     // 1. HTML / XML Rendering
     if (normalizedLang === CodeLanguage.HTML || normalizedLang === CodeLanguage.XML) {
-      const isFullDoc = code.toLowerCase().includes('<!doctype') || code.toLowerCase().includes('<html');
+      const isFullDoc = cleanCode.toLowerCase().includes('<!doctype') || cleanCode.toLowerCase().includes('<html');
 
       if (isFullDoc) {
-        let fullDoc = code;
+        let fullDoc = cleanCode;
         if (css) {
           if (fullDoc.includes('</head>')) {
             fullDoc = fullDoc.replace('</head>', `<style>${css}</style></head>`);
@@ -88,7 +113,7 @@ export class CodeSandboxService {
   </style>
 </head>
 <body>
-  ${code}
+  ${cleanCode}
   ${
     safeJs
       ? `<script>
@@ -195,8 +220,207 @@ export class CodeSandboxService {
 </html>`;
     }
 
-    // 3. Static representation for Python / SQL / JSON / CSS
-    const safeEscaped = this.escapeHtml(code);
+    // 3. Python Execution Console (Skulpt engine with instant zero-storage fallback)
+    if (normalizedLang === CodeLanguage.PYTHON || normalizedLang === 'py') {
+      const safeEscapedPy = JSON.stringify(cleanCode);
+      return `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      padding: 14px 16px;
+      background: #090d16;
+      color: #f1f5f9;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.6;
+    }
+    #console { display: flex; flex-direction: column; gap: 4px; }
+    .log-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 4px 6px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.02);
+      border-left: 2px solid transparent;
+      word-break: break-all;
+      white-space: pre-wrap;
+    }
+    .log-info { border-left-color: #38bdf8; color: #bae6fd; }
+    .log-warn { border-left-color: #f59e0b; color: #fde68a; background: rgba(245, 158, 11, 0.08); }
+    .log-error { border-left-color: #ef4444; color: #fca5a5; background: rgba(239, 68, 68, 0.1); }
+    .log-status { color: #94a3b8; font-style: italic; border-left-color: #64748b; }
+  </style>
+</head>
+<body>
+  <div id="console"></div>
+  <script>
+    (function() {
+      const consoleBox = document.getElementById('console');
+      const pyCode = ${safeEscapedPy};
+
+      function append(type, text) {
+        const row = document.createElement('div');
+        row.className = 'log-row log-' + type;
+        row.textContent = text;
+        consoleBox.appendChild(row);
+      }
+
+      function fallbackRun(code) {
+        consoleBox.innerHTML = '';
+        try {
+          const scope = {};
+          const lines = code.split('\\n');
+          let printed = 0;
+
+          for (let rawLine of lines) {
+            let line = rawLine.trim();
+            if (!line || line.startsWith('#')) continue;
+
+            const assignMatch = line.match(/^([a-zA-Z_][a-zA-Z0-9_]*)\\s*=\\s*(.+)$/);
+            if (assignMatch && !line.startsWith('print(')) {
+              const varName = assignMatch[1];
+              const valExpr = assignMatch[2];
+              try {
+                const jsExpr = valExpr
+                  .replace(/\\bTrue\\b/g, 'true')
+                  .replace(/\\bFalse\\b/g, 'false')
+                  .replace(/\\bNone\\b/g, 'null');
+                scope[varName] = new Function('scope', 'with(scope) { return (' + jsExpr + '); }')(scope);
+              } catch(e) {
+                scope[varName] = valExpr;
+              }
+              continue;
+            }
+
+            const printMatch = line.match(/^print\\((.*)\\)$/);
+            if (printMatch) {
+              let inner = printMatch[1].trim();
+              if (inner.startsWith('f"') || inner.startsWith("f'")) {
+                let str = inner.slice(2, -1);
+                str = str.replace(/\\{([^}]+)\\}/g, (_, exp) => {
+                  try {
+                    return new Function('scope', 'with(scope) { return (' + exp + '); }')(scope);
+                  } catch(e) {
+                    return exp;
+                  }
+                });
+                append('info', str);
+                printed++;
+              } else {
+                try {
+                  const jsExpr = inner
+                    .replace(/\\bTrue\\b/g, 'true')
+                    .replace(/\\bFalse\\b/g, 'false')
+                    .replace(/\\bNone\\b/g, 'null');
+                  const res = new Function('scope', 'with(scope) { return (' + jsExpr + '); }')(scope);
+                  append('info', String(res));
+                } catch(e) {
+                  append('info', inner);
+                }
+                printed++;
+              }
+            }
+          }
+
+          if (printed === 0) {
+            append('status', '// Python code executed successfully with no console output');
+          }
+        } catch (err) {
+          append('error', 'Execution Error: ' + (err && err.message ? err.message : String(err)));
+        }
+      }
+
+      function runWithSkulpt() {
+        if (typeof Sk === 'undefined') {
+          fallbackRun(pyCode);
+          return;
+        }
+
+        consoleBox.innerHTML = '';
+        let buffer = '';
+
+        function outf(text) {
+          buffer += text;
+          if (buffer.indexOf('\\n') !== -1) {
+            const parts = buffer.split('\\n');
+            for (let i = 0; i < parts.length - 1; i++) {
+              append('info', parts[i]);
+            }
+            buffer = parts[parts.length - 1];
+          }
+        }
+
+        function builtinRead(x) {
+          if (Sk.builtinFiles === undefined || Sk.builtinFiles["files"][x] === undefined) {
+            throw "File not found: '" + x + "'";
+          }
+          return Sk.builtinFiles["files"][x];
+        }
+
+        try {
+          Sk.configure({
+            output: outf,
+            read: builtinRead,
+            __future__: Sk.python3
+          });
+
+          const promise = Sk.misceval.asyncToPromise(function() {
+            return Sk.importMainWithBody("<stdin>", false, pyCode, true);
+          });
+
+          promise.then(
+            function() {
+              if (buffer.length > 0) {
+                append('info', buffer);
+              }
+              if (consoleBox.children.length === 0) {
+                append('status', '// Python code executed successfully with no console output');
+              }
+            },
+            function(err) {
+              if (buffer.length > 0) {
+                append('info', buffer);
+              }
+              append('error', err ? err.toString() : 'Python Error');
+            }
+          );
+        } catch (e) {
+          fallbackRun(pyCode);
+        }
+      }
+
+      // Check if Skulpt is already loaded in window
+      if (typeof Sk !== 'undefined') {
+        runWithSkulpt();
+      } else {
+        // Run immediate fallback for instantaneous output, then upgrade with Skulpt if needed
+        fallbackRun(pyCode);
+
+        const skScript = document.createElement('script');
+        skScript.src = 'https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt.min.js';
+        skScript.onload = function() {
+          const stdlib = document.createElement('script');
+          stdlib.src = 'https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt-stdlib.js';
+          stdlib.onload = function() {
+            runWithSkulpt();
+          };
+          document.head.appendChild(stdlib);
+        };
+        document.head.appendChild(skScript);
+      }
+    })();
+  </script>
+</body>
+</html>`;
+    }
+
+    // 4. Static representation for SQL / JSON / CSS / Markdown / Plain Text
+    const safeEscaped = this.escapeHtml(cleanCode);
     return `<!DOCTYPE html>
 <html>
 <head>

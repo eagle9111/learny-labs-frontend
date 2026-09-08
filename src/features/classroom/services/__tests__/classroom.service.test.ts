@@ -201,6 +201,12 @@ describe('ClassroomService — Transcript Filtering', () => {
     expect(lastMessage!.sender).toBe('ai');
   });
 
+  it('preserves leading whitespace on streaming token chunks', () => {
+    simulateServerEvent({ type: 'transcript', sender: 'ai', text: ' photosynthesis' });
+    expect(lastMessage).not.toBeNull();
+    expect(lastMessage!.text).toBe(' photosynthesis');
+  });
+
   it('strips <intent> tags from transcript text', () => {
     simulateServerEvent({
       type: 'transcript',

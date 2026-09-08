@@ -10,14 +10,15 @@ export const useCodeNodeRenderer = (content: string, mode: 'compact' | 'preview'
   const lineNumbersRef = useRef<HTMLDivElement | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
-  // 1. Safely Parse Payload
+  // 1. Safely Parse Payload with robust language auto-detection
   const payload: CodeNodePayload = useMemo(() => {
     try {
       const parsed = JSON.parse(content);
       if (typeof parsed === 'object' && parsed !== null) {
+        const lang = (parsed.language || '').toLowerCase().trim();
         return {
           title: parsed.title || 'Interactive Code',
-          language: (parsed.language || 'html').toLowerCase().trim(),
+          language: lang || 'html',
           code: parsed.code || '',
           css: parsed.css || '',
           js: parsed.js || '',
@@ -28,10 +29,30 @@ export const useCodeNodeRenderer = (content: string, mode: 'compact' | 'preview'
     } catch {
       // Content is raw text/code
     }
+
+    // Auto-detect language from raw text or markdown fences
+    const raw = (content || '').trim();
+    let detectedLang = 'html';
+    let rawCode = raw;
+
+    const fenceMatch = raw.match(/^```([a-zA-Z0-9_-]*)\s*([\s\S]*?)\s*```$/);
+    if (fenceMatch) {
+      if (fenceMatch[1]) {
+        detectedLang = fenceMatch[1].toLowerCase().trim();
+      }
+      rawCode = fenceMatch[2].trim();
+    } else if (/\b(def|import|print|class|elif)\b/.test(raw)) {
+      detectedLang = 'python';
+    } else if (/\b(function|const|let|console\.)\b/.test(raw)) {
+      detectedLang = 'javascript';
+    } else if (/<(!doctype|html|div|p|h1|button)/i.test(raw)) {
+      detectedLang = 'html';
+    }
+
     return {
       title: 'Interactive Code',
-      language: 'html',
-      code: content || '',
+      language: detectedLang,
+      code: rawCode,
       css: '',
       js: '',
       description: '',
@@ -43,9 +64,13 @@ export const useCodeNodeRenderer = (content: string, mode: 'compact' | 'preview'
     return CodeSandboxService.isWebLanguage(payload.language);
   }, [payload.language]);
 
-  // Default to Preview for web languages, Code for backend/data languages
+  const isExecutable = useMemo(() => {
+    return CodeSandboxService.isExecutableLanguage(payload.language);
+  }, [payload.language]);
+
+  // Default to Preview for web languages, Code for Python/backend
   const [activeTab, setActiveTab] = useState<CodeViewMode>(() => {
-    if (mode === CodeContainerMode.FULL && isWebLang) {
+    if (mode === CodeContainerMode.FULL && isExecutable) {
       return CodeViewMode.SPLIT;
     }
     return isWebLang ? CodeViewMode.PREVIEW : CodeViewMode.CODE;
@@ -68,8 +93,12 @@ export const useCodeNodeRenderer = (content: string, mode: 'compact' | 'preview'
   // Debounced iframe live update to eliminate typing flickering
   useEffect(() => {
     const timer = setTimeout(() => {
-      const doc = CodeSandboxService.compileSrcDoc(currentCode, currentCss, currentJs, payload.language);
-      setRenderedSrcDoc(doc);
+      try {
+        const doc = CodeSandboxService.compileSrcDoc(currentCode, currentCss, currentJs, payload.language);
+        setRenderedSrcDoc(doc);
+      } catch (e) {
+        console.warn('[CodeNodeRenderer] Compile safe catch:', e);
+      }
     }, 250);
 
     return () => clearTimeout(timer);
@@ -84,16 +113,25 @@ export const useCodeNodeRenderer = (content: string, mode: 'compact' | 'preview'
     );
   }, [currentCode, currentCss, currentJs, payload]);
 
-  // Immediate manual run trigger
+  // Immediate manual run trigger with auto-switch to preview tab and zero frontend crashes
   const handleRun = useCallback(() => {
-    setIsRunning(true);
-    const doc = CodeSandboxService.compileSrcDoc(currentCode, currentCss, currentJs, payload.language);
-    setRenderedSrcDoc('');
-    setTimeout(() => {
-      setRenderedSrcDoc(doc);
+    try {
+      setIsRunning(true);
+      // If student is on the code editor tab, switch to preview so they actually see the executed output!
+      if (activeTab === CodeViewMode.CODE) {
+        setActiveTab(CodeViewMode.PREVIEW);
+      }
+      const doc = CodeSandboxService.compileSrcDoc(currentCode, currentCss, currentJs, payload.language);
+      setRenderedSrcDoc('');
+      setTimeout(() => {
+        setRenderedSrcDoc(doc);
+        setIsRunning(false);
+      }, 60);
+    } catch (e) {
+      console.warn('[CodeNodeRenderer] Safe catch on run:', e);
       setIsRunning(false);
-    }, 60);
-  }, [currentCode, currentCss, currentJs, payload.language]);
+    }
+  }, [currentCode, currentCss, currentJs, payload.language, activeTab]);
 
   // Reset to original payload
   const handleReset = useCallback(() => {
@@ -149,6 +187,7 @@ export const useCodeNodeRenderer = (content: string, mode: 'compact' | 'preview'
   return {
     payload,
     isWebLang,
+    isExecutable,
     activeTab,
     setActiveTab,
     currentCode,

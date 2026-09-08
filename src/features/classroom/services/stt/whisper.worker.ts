@@ -13,6 +13,7 @@ export interface WhisperWorkerInitMessage {
 
 export interface WhisperWorkerTranscribeMessage {
   type: 'transcribe';
+  id?: string;
   audio: Float32Array;
   language?: string;
 }
@@ -127,16 +128,14 @@ self.addEventListener('message', async (event: MessageEvent<WhisperWorkerIncomin
       const output = await transcriber(message.audio, {
         language: whisperLang,
         task: 'transcribe',
-        chunk_length_s: 30,
-        stride_length_s: 5,
         return_timestamps: false,
       });
 
       const text = typeof output === 'object' && output && 'text' in output ? String(output.text) : String(output);
-      self.postMessage({ type: 'complete', text: text.trim() });
+      self.postMessage({ type: 'complete', id: message.id, text: text.trim() });
     } catch (err) {
       const errorMsg = err instanceof Error ? err.message : String(err);
-      self.postMessage({ type: 'error', error: errorMsg });
+      self.postMessage({ type: 'error', id: message.id, error: errorMsg });
     }
   }
 });

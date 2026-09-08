@@ -215,6 +215,21 @@ export class TextFormattingService {
     // 13. Aggressively strip any remaining stray $ signs to ensure pure text
     s = s.replace(/\$/g, '');
 
+    // 14. Clean spaces before apostrophe contractions (e.g. "I 'm" -> "I'm", "we 're" -> "we're", "Let 's" -> "Let's")
+    s = s.replace(/([a-zA-Z0-9])\s+(['’](?:[a-zA-Z]+|\b))/g, '$1$2');
+
+    // 15. Fix split brand names (e.g. "Lear ny" -> "Learny")
+    s = s.replace(/\bLear\s+ny\b/gi, 'Learny');
+
+    // 16. Fix spaces before punctuation
+    s = s.replace(/\s+([,.:;!?])/g, '$1');
+
+    // 17. Deduplicate identical consecutive sentences
+    s = this.deduplicateConsecutiveSentences(s);
+
+    // 18. Strip duplicate greeting blocks from multi-step tool calls
+    s = this.stripDuplicateTurnGreetings(s);
+
     return s.trim();
   }
 
@@ -373,8 +388,90 @@ export class TextFormattingService {
     s = s.replace(/\s+([,.:;!?])/g, '$1');
     s = s.replace(/(?<=\s)\.(?=\s|$)/g, '');
     s = s.replace(/^\s*\.\s*/, '');
+    // 14. Clean spaces before apostrophes and brand names for speech
+    s = s.replace(/([a-zA-Z0-9])\s+(['’](?:[a-zA-Z]+|\b))/g, '$1$2');
+    s = s.replace(/\bLear\s+ny\b/gi, 'Learny');
     s = s.replace(/\s+/g, ' ').trim();
+    s = this.deduplicateConsecutiveSentences(s);
+    s = this.stripDuplicateTurnGreetings(s);
     return s;
+  }
+
+  /**
+   * Strips duplicated introductory greeting paragraphs that occur when an AI
+   * re-introduces itself across multi-step tool execution loops.
+   */
+  public static stripDuplicateTurnGreetings(text: string): string {
+    if (!text) return '';
+    let s = text.trim();
+    s = s.replace(/([.!?])([A-Z])/g, '$1 $2');
+
+    const greetingPatterns = [
+      /\bwelcome\b/i,
+      /\bhello\b/i,
+      /\bhi\b/i,
+      /\bi'm your \w+ tutor\b/i,
+      /\bi am your \w+ tutor\b/i,
+      /\bi'm your tutor\b/i,
+      /\bi am your tutor\b/i,
+      /\bbienvenido\b/i,
+      /\bhola\b/i,
+      /\bbienvenue\b/i,
+      /\bbonjour\b/i,
+      /\bwillkommen\b/i,
+      /\bhallo\b/i,
+      /\bأهلاً\b/i,
+      /\bمرحباً\b/i,
+    ];
+
+    for (const pattern of greetingPatterns) {
+      const matches: RegExpExecArray[] = [];
+      let match: RegExpExecArray | null;
+      const globalPattern = new RegExp(pattern.source, 'gi');
+      while ((match = globalPattern.exec(s)) !== null) {
+        matches.push(match);
+      }
+      if (matches.length > 1) {
+        const secondIdx = matches[1].index;
+        if (secondIdx > 30) {
+          const firstPart = s.slice(0, secondIdx).trim();
+          if (firstPart && /[.!?]$/.test(firstPart)) {
+            return firstPart;
+          }
+        }
+      }
+    }
+    return s;
+  }
+
+  /**
+   * Deduplicates identical or near-identical consecutive sentences in text.
+   * Eliminates duplicate greetings or re-generated sentences from multi-step tool calls.
+   */
+  public static deduplicateConsecutiveSentences(text: string): string {
+    if (!text) return '';
+    const sentences = text.match(/[^.!?]+(?:[.!?]+(?:\s+|$)|$)/g);
+    if (!sentences || sentences.length <= 1) return text;
+
+    const result: string[] = [];
+    const seenNormalized = new Set<string>();
+    for (let i = 0; i < sentences.length; i++) {
+      const current = sentences[i].trim();
+      const prev = result.length > 0 ? result[result.length - 1].trim() : '';
+
+      if (prev && current.toLowerCase() === prev.toLowerCase()) {
+        continue;
+      }
+      const norm = current.toLowerCase().replace(/[^\w\s]/g, '').trim();
+      if (norm.length > 15) {
+        if (seenNormalized.has(norm)) {
+          continue;
+        }
+        seenNormalized.add(norm);
+      }
+      result.push(sentences[i]);
+    }
+    return result.join('').trim();
   }
 
   /**

@@ -124,6 +124,7 @@ export class AudioRecorderService {
   private aiSpeakingCooldownTimer: ReturnType<typeof setTimeout> | null = null;
   private isWhisperProcessing: boolean = false;
   private lastInterimProcessTime: number = 0;
+  private mobileIdleSilenceCount: number = 0;
 
   // Microphone Permission Tracking
   private micPermissionListeners: Set<(needed: boolean) => void> = new Set();
@@ -499,6 +500,18 @@ export class AudioRecorderService {
     return false;
   }
 
+  private cleanSpeechDuplications(text: string): string {
+    if (!text) return '';
+    let s = text.trim();
+    // 1. Remove duplicate adjacent words (case-insensitive, e.g. "hello hello" -> "hello", "can can you" -> "can you")
+    s = s.replace(/\b(\w+)\s+\1\b/gi, '$1');
+    // 2. Remove whitespace before punctuation (e.g. "hello ." -> "hello.", "student ," -> "student,")
+    s = s.replace(/\s+([.,!?;:])/g, '$1');
+    // 3. Normalize multiple whitespace into single space
+    s = s.replace(/\s+/g, ' ').trim();
+    return s;
+  }
+
   private hasNativeSpeechRecognition(): boolean {
     if (typeof window === 'undefined') return false;
     const win = window as unknown as {
@@ -596,8 +609,8 @@ export class AudioRecorderService {
 
     this.isWhisperProcessing = true;
     try {
-      const text = await whisperSTTService.transcribe(merged, this.lastLanguageCode);
-      const cleaned = text.trim();
+      const text = await whisperSTTService.transcribe(merged, this.lastLanguageCode, false);
+      const cleaned = this.cleanSpeechDuplications(text);
       if (
         cleaned.length >= MIN_TURN_LENGTH &&
         !this.isMuted &&
@@ -648,8 +661,8 @@ export class AudioRecorderService {
 
     this.isWhisperProcessing = true;
     try {
-      const text = await whisperSTTService.transcribe(merged, this.lastLanguageCode);
-      const cleaned = text.trim();
+      const text = await whisperSTTService.transcribe(merged, this.lastLanguageCode, true);
+      const cleaned = this.cleanSpeechDuplications(text);
       if (
         cleaned.length >= MIN_TURN_LENGTH &&
         !this.isEchoOfAi(cleaned) &&
@@ -849,27 +862,56 @@ export class AudioRecorderService {
           const transcript = res[0]?.transcript || '';
           if (!transcript.trim()) continue;
 
+          const text = transcript.trim();
           if (res.isFinal) {
-            finalTranscript = `${finalTranscript} ${transcript.trim()}`.trim();
+            // Deduplicate against prior final segments (common on Android Chrome)
+            if (finalTranscript && text.toLowerCase().startsWith(finalTranscript.toLowerCase())) {
+              finalTranscript = text;
+            } else if (!finalTranscript || !finalTranscript.toLowerCase().endsWith(text.toLowerCase())) {
+              finalTranscript = finalTranscript ? `${finalTranscript} ${text}` : text;
+            }
           } else {
-            interimTranscript = `${interimTranscript} ${transcript.trim()}`.trim();
+            if (interimTranscript && text.toLowerCase().startsWith(interimTranscript.toLowerCase())) {
+              interimTranscript = text;
+            } else if (!interimTranscript || !interimTranscript.toLowerCase().endsWith(text.toLowerCase())) {
+              interimTranscript = interimTranscript ? `${interimTranscript} ${text}` : text;
+            }
           }
         }
 
-        const newSpeech = `${finalTranscript} ${interimTranscript}`.trim();
+        // If interimTranscript already starts with finalTranscript, don't duplicate
+        let newSpeech = '';
+        if (finalTranscript && interimTranscript) {
+          if (interimTranscript.toLowerCase().startsWith(finalTranscript.toLowerCase())) {
+            newSpeech = interimTranscript;
+          } else if (finalTranscript.toLowerCase().endsWith(interimTranscript.toLowerCase())) {
+            newSpeech = finalTranscript;
+          } else {
+            newSpeech = `${finalTranscript} ${interimTranscript}`.trim();
+          }
+        } else {
+          newSpeech = (finalTranscript || interimTranscript).trim();
+        }
+
         if (!newSpeech) return;
+        newSpeech = this.cleanSpeechDuplications(newSpeech);
+
+        // Reset idle silence counter because user is actively speaking
+        this.mobileIdleSilenceCount = 0;
 
         const currentSessionText = this.turnAccumulatedText
           ? TextFormattingService.mergeSpeechTranscripts(this.turnAccumulatedText, newSpeech)
           : newSpeech;
 
+        const cleanedCurrent = this.cleanSpeechDuplications(currentSessionText);
+
         // CRITICAL: Filter out speaker echo (TTS picked up by microphone)
-        if (this.isEchoOfAi(currentSessionText)) {
+        if (this.isEchoOfAi(cleanedCurrent)) {
           return;
         }
 
         if (this.isAiSpeaking) {
-          if (this.vadInterruptionEnabled && currentSessionText.length >= 2) {
+          if (this.vadInterruptionEnabled && cleanedCurrent.length >= 2) {
             this.triggerVadInterruption();
           } else {
             return;
@@ -877,7 +919,7 @@ export class AudioRecorderService {
         }
 
         this.notifySpeechState(true);
-        this.lastSpokenText = currentSessionText;
+        this.lastSpokenText = cleanedCurrent;
 
         if (this.onInterimTranscript) {
           this.onInterimTranscript(this.lastSpokenText);
@@ -900,9 +942,16 @@ export class AudioRecorderService {
         });
 
         if (e.error === 'no-speech') {
-          // Normal pause in continuous speech. Mark inactive and restart smoothly if session is still active
+          // Normal pause in continuous speech. Mark inactive and restart smoothly with backoff
           this.isRecognitionActive = false;
-          this.scheduleSpeechRecognitionRestart(this.isMobileDevice() ? 800 : 300);
+          if (this.isMobileDevice()) {
+            this.mobileIdleSilenceCount++;
+            // Exponential backoff on mobile to stop OS microphone chime/bing loop
+            const delay = this.mobileIdleSilenceCount > 2 ? 6000 : (this.mobileIdleSilenceCount > 1 ? 3000 : 1500);
+            this.scheduleSpeechRecognitionRestart(delay);
+          } else {
+            this.scheduleSpeechRecognitionRestart(300);
+          }
           return;
         }
         if (e.error === 'aborted') {
@@ -916,27 +965,39 @@ export class AudioRecorderService {
         }
 
         this.isRecognitionActive = false;
-        this.scheduleSpeechRecognitionRestart(this.isMobileDevice() ? 800 : 300);
+        this.scheduleSpeechRecognitionRestart(this.isMobileDevice() ? 1500 : 300);
       };
 
       recognition.onend = () => {
         this.isRecognitionStarting = false;
         this.isRecognitionActive = false;
 
-        // If user finished speaking and recognition ended (e.g. Android Chrome finalized utterance):
-        // Immediately finalize and dispatch the turn to backend without delay, peeping loop, or waiting for timer
+        // If user finished speaking or paused and recognition ended (e.g. Android Chrome ended utterance):
+        // Maintain debounce silence timer so natural breathing does NOT prematurely crop sentences!
         if (this.lastSpokenText && this.lastSpokenText.trim().length >= MIN_TURN_LENGTH) {
-          if (this.speechSilenceTimer) {
-            clearTimeout(this.speechSilenceTimer);
-            this.speechSilenceTimer = null;
+          if (this.speechSilenceTimer) clearTimeout(this.speechSilenceTimer);
+          this.speechSilenceTimer = setTimeout(() => {
+            this.triggerTurnComplete();
+          }, this.isMobileDevice() ? 1200 : TURN_SILENCE_MS);
+
+          // On mobile, restart recognition with current spoken text preserved as accumulator
+          // so if the user resumes speaking within 1200ms, words are not cropped or lost.
+          this.turnAccumulatedText = this.lastSpokenText;
+          if (this.isRecording && !this.isMuted && !this.isSystemPaused && !this.isAiSpeaking) {
+            this.scheduleSpeechRecognitionRestart(150);
           }
-          this.triggerTurnComplete();
           return;
         }
 
         // If no speech was spoken (idle pause), schedule restart with respectful backoff to prevent rapid chime/peeping loop
         if (this.isRecording && !this.isMuted && !this.isSystemPaused && (!this.isAiSpeaking || this.vadInterruptionEnabled)) {
-          this.scheduleSpeechRecognitionRestart(this.isMobileDevice() ? 800 : 250);
+          if (this.isMobileDevice()) {
+            this.mobileIdleSilenceCount++;
+            const delay = this.mobileIdleSilenceCount > 2 ? 6000 : (this.mobileIdleSilenceCount > 1 ? 3000 : 1500);
+            this.scheduleSpeechRecognitionRestart(delay);
+          } else {
+            this.scheduleSpeechRecognitionRestart(250);
+          }
         }
       };
 

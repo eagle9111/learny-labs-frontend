@@ -98,5 +98,32 @@ describe('TextFormattingService', () => {
       expect(result).toBe('First sentence. Second sentence.');
     });
   });
+
+  describe('stripDuplicateTurnGreetings and contraction fixes', () => {
+    it('fixes split brand names and apostrophe spaces in formatForDisplay and cleanForSpeech', () => {
+      const raw = "Welcome! I 'm your Lear ny Labs tutor. Today we 're exploring physics. Let 's start !";
+      const display = TextFormattingService.formatForDisplay(raw);
+      expect(display).toBe("Welcome! I'm your Learny Labs tutor. Today we're exploring physics. Let's start!");
+
+      const speech = TextFormattingService.cleanForSpeech(raw);
+      expect(speech).toContain("I'm your Learny Labs tutor");
+      expect(speech).not.toContain("Lear ny");
+      expect(speech).not.toContain("I 'm");
+    });
+
+    it('strips duplicate greeting blocks from multi-step tool iterations', () => {
+      const duplicated =
+        "Welcome! I'm your Learny Labs tutor. Today we're exploring physics simulations — what they are and why we build them. " +
+        "Let's start simple: what do you think a physics simulation actually does? " +
+        "Welcome! I'm your Learny Labs tutor, and today we're diving into physics simulations. So, what do you think a physics simulation actually does?";
+      const cleaned = TextFormattingService.stripDuplicateTurnGreetings(duplicated);
+
+      expect(cleaned).toBe(
+        "Welcome! I'm your Learny Labs tutor. Today we're exploring physics simulations — what they are and why we build them. " +
+        "Let's start simple: what do you think a physics simulation actually does?"
+      );
+    });
+  });
 });
+
 

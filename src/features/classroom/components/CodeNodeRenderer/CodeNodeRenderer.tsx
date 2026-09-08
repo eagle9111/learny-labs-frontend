@@ -19,6 +19,7 @@ export const CodeNodeRenderer: React.FC<CodeNodeRendererProps> = ({
   const {
     payload,
     isWebLang,
+    isExecutable,
     activeTab,
     setActiveTab,
     currentCode,
@@ -54,16 +55,16 @@ export const CodeNodeRenderer: React.FC<CodeNodeRendererProps> = ({
           <span className={styles.langPill}>{payload.language.toUpperCase()}</span>
         </div>
 
-        {/* View Switcher Tabs (Preview / Code / Split) */}
-        {isWebLang && (
+        {/* View Switcher Tabs (Preview/Console / Code / Split) for executable languages */}
+        {isExecutable && (
           <div className={styles.viewSwitcher}>
             <button
               className={`${styles.viewTabBtn} ${activeTab === CodeViewMode.PREVIEW ? styles.viewTabBtnActive : ''}`}
               onClick={() => setActiveTab(CodeViewMode.PREVIEW)}
-              title="Live Browser Preview"
+              title={isWebLang ? 'Live Browser Preview' : 'Console Output'}
             >
               <Eye size={12} />
-              <span>Preview</span>
+              <span>{isWebLang ? 'Preview' : 'Console'}</span>
             </button>
             <button
               className={`${styles.viewTabBtn} ${activeTab === CodeViewMode.CODE ? styles.viewTabBtnActive : ''}`}
@@ -86,13 +87,13 @@ export const CodeNodeRenderer: React.FC<CodeNodeRendererProps> = ({
           </div>
         )}
 
-        {/* Essential Actions: Run, Reset, Copy */}
+        {/* Essential Actions: Run (only if executable), Reset, Copy */}
         <div className={styles.actions}>
-          {isWebLang && (
+          {isExecutable && (
             <button
               className={`${styles.actionBtn} ${styles.runBtn} ${isRunning ? styles.runningPulse : ''}`}
               onClick={handleRun}
-              title="Run / Re-render"
+              title="Run / Execute"
             >
               <Play size={12} />
               <span>Run</span>
@@ -121,7 +122,7 @@ export const CodeNodeRenderer: React.FC<CodeNodeRendererProps> = ({
 
       {/* Main Workspace */}
       <div className={styles.workspace}>
-        {activeTab === CodeViewMode.SPLIT && isWebLang ? (
+        {activeTab === CodeViewMode.SPLIT && isExecutable ? (
           /* Split View Layout */
           <div className={styles.splitLayout}>
             <div className={styles.splitPane}>
@@ -157,7 +158,7 @@ export const CodeNodeRenderer: React.FC<CodeNodeRendererProps> = ({
               </div>
             </div>
           </div>
-        ) : activeTab === CodeViewMode.CODE || !isWebLang ? (
+        ) : activeTab === CodeViewMode.CODE || !isExecutable ? (
           /* Full Code Editor View */
           <div className={styles.editorPane}>
             <div ref={lineNumbersRef} className={styles.lineNumbersGutter}>
