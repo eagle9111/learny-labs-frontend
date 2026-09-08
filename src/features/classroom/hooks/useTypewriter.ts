@@ -5,6 +5,8 @@ import { TextFormattingService } from '@/core/services/text_formatting.service';
 export const useTypewriter = (text: string, onProgress?: () => void) => {
   const [displayedText, setDisplayedText] = useState('');
   const { playChalkScratch } = useChalkSound();
+  const playChalkScratchRef = useRef(playChalkScratch);
+  playChalkScratchRef.current = playChalkScratch;
   const prevTextRef = useRef('');
   const currentIndexRef = useRef(0);
   const onProgressRef = useRef(onProgress);
@@ -63,10 +65,10 @@ export const useTypewriter = (text: string, onProgress?: () => void) => {
 
         // Only play chalk audio on desktop or throttled on mobile to avoid audio scheduling lag
         if (!isMobile) {
-          if (tickCount % 2 === 0) playChalkScratch();
+          if (tickCount % 2 === 0) playChalkScratchRef.current();
         } else {
           // On mobile, only play at word boundaries every 8 ticks to preserve battery and main thread
-          if (tickCount % 8 === 0) playChalkScratch();
+          if (tickCount % 8 === 0) playChalkScratchRef.current();
         }
 
         if (onProgressRef.current) {
@@ -78,7 +80,7 @@ export const useTypewriter = (text: string, onProgress?: () => void) => {
     }, intervalMs);
 
     return () => clearInterval(timer);
-  }, [text, playChalkScratch]);
+  }, [text]);
 
   const isTyping = displayedText.length < text.length;
   const formattedContent = TextFormattingService.formatForBoard(displayedText, isTyping);

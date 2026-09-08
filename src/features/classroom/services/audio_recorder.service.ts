@@ -1,5 +1,6 @@
 import { audioPlayerService } from './audio_player.service';
 import { whisperSTTService, WhisperModelStatus } from './stt/whisper_stt.service';
+import { TextFormattingService } from '@/core/services/text_formatting.service';
 
 export type AudioDataCallback = (pcmData: ArrayBuffer) => void;
 export type SpeechStateCallback = (isSpeaking: boolean) => void;
@@ -727,8 +728,13 @@ export class AudioRecorderService {
           this.onInterimTranscript('');
         }
 
-        // Hard reset SpeechRecognition instance so browser internal event.results buffer is completely purged
-        this.initSpeechRecognition(this.lastLanguageCode);
+        // On desktop, hard reset SpeechRecognition instance so browser internal event.results buffer is completely purged.
+        // On mobile, abort until backend response / tutor speaks so Android does not emit a redundant prompt chime right after speaking.
+        if (!this.isMobileDevice()) {
+          this.initSpeechRecognition(this.lastLanguageCode);
+        } else {
+          this.abortSpeechRecognition();
+        }
 
         this.onTurnComplete(finalText);
       }
@@ -854,7 +860,7 @@ export class AudioRecorderService {
         if (!newSpeech) return;
 
         const currentSessionText = this.turnAccumulatedText
-          ? `${this.turnAccumulatedText} ${newSpeech}`.trim()
+          ? TextFormattingService.mergeSpeechTranscripts(this.turnAccumulatedText, newSpeech)
           : newSpeech;
 
         // CRITICAL: Filter out speaker echo (TTS picked up by microphone)
@@ -896,7 +902,7 @@ export class AudioRecorderService {
         if (e.error === 'no-speech') {
           // Normal pause in continuous speech. Mark inactive and restart smoothly if session is still active
           this.isRecognitionActive = false;
-          this.scheduleSpeechRecognitionRestart(300);
+          this.scheduleSpeechRecognitionRestart(this.isMobileDevice() ? 800 : 300);
           return;
         }
         if (e.error === 'aborted') {
@@ -917,19 +923,20 @@ export class AudioRecorderService {
         this.isRecognitionStarting = false;
         this.isRecognitionActive = false;
 
-        // If an utterance segment finished on mobile, save spoken words into turnAccumulatedText
-        // so subsequent phrases in the same turn append smoothly without losing words
-        if (this.lastSpokenText && this.lastSpokenText.trim()) {
-          this.turnAccumulatedText = this.lastSpokenText.trim();
-        }
-
-        // Only trigger immediate turn completion if silence timer expired and user is not speaking
-        if (!this.speechSilenceTimer && !this.currentlySpeaking && this.lastSpokenText && this.lastSpokenText.trim()) {
+        // If user finished speaking and recognition ended (e.g. Android Chrome finalized utterance):
+        // Immediately finalize and dispatch the turn to backend without delay, peeping loop, or waiting for timer
+        if (this.lastSpokenText && this.lastSpokenText.trim().length >= MIN_TURN_LENGTH) {
+          if (this.speechSilenceTimer) {
+            clearTimeout(this.speechSilenceTimer);
+            this.speechSilenceTimer = null;
+          }
           this.triggerTurnComplete();
+          return;
         }
 
+        // If no speech was spoken (idle pause), schedule restart with respectful backoff to prevent rapid chime/peeping loop
         if (this.isRecording && !this.isMuted && !this.isSystemPaused && (!this.isAiSpeaking || this.vadInterruptionEnabled)) {
-          this.scheduleSpeechRecognitionRestart(120);
+          this.scheduleSpeechRecognitionRestart(this.isMobileDevice() ? 800 : 250);
         }
       };
 

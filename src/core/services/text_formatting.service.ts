@@ -376,4 +376,47 @@ export class TextFormattingService {
     s = s.replace(/\s+/g, ' ').trim();
     return s;
   }
+
+  /**
+   * Safely merges existing accumulated speech text with newly recognized speech chunks.
+   * Eliminates infinite repetitive loops (e.g. "can can you can you hear can you hear me")
+   * that occur when browsers resend cumulative transcripts across speech recognition events.
+   */
+  public static mergeSpeechTranscripts(existing: string, incoming: string): string {
+    const cleanExisting = (existing || '').trim();
+    const cleanIncoming = (incoming || '').trim();
+
+    if (!cleanExisting) return cleanIncoming;
+    if (!cleanIncoming) return cleanExisting;
+
+    const lowerExisting = cleanExisting.toLowerCase();
+    const lowerIncoming = cleanIncoming.toLowerCase();
+
+    // 1. Full containment: if incoming already contains/extends existing, incoming is the complete text
+    if (lowerIncoming.startsWith(lowerExisting) || lowerIncoming === lowerExisting) {
+      return cleanIncoming;
+    }
+
+    // 2. Reverse containment: if existing already contains incoming, existing is already fuller
+    if (lowerExisting.startsWith(lowerIncoming) || lowerExisting.endsWith(lowerIncoming)) {
+      return cleanExisting;
+    }
+
+    // 3. Boundary word overlap check (e.g. "can you" + "you hear me" -> "can you hear me")
+    const existingWords = cleanExisting.split(/\s+/);
+    const incomingWords = cleanIncoming.split(/\s+/);
+    const maxOverlap = Math.min(existingWords.length, incomingWords.length);
+
+    for (let overlap = maxOverlap; overlap > 0; overlap--) {
+      const existingEnd = existingWords.slice(-overlap).map((w) => w.toLowerCase()).join(' ');
+      const incomingStart = incomingWords.slice(0, overlap).map((w) => w.toLowerCase()).join(' ');
+      if (existingEnd === incomingStart) {
+        return [...existingWords, ...incomingWords.slice(overlap)].join(' ');
+      }
+    }
+
+    // 4. If no word-level overlap, append with a single space
+    return `${cleanExisting} ${cleanIncoming}`;
+  }
 }
+

@@ -8,10 +8,11 @@ import { useAuthStore } from '@/core/store/authStore';
  * Dynamic Proactive Silent Token Refresh Hook (User Auth)
  *
  * Reads the JWT `exp` timestamp dynamically and automatically schedules
- * a silent token refresh before expiry (e.g. 20s before expiry for 1-minute tokens,
- * or 14.5 mins for 15-minute tokens).
+ * a silent token refresh before expiry.
  *
- * Prevents active or idle users from ever being kicked out.
+ * Includes a module-level single-flight mutex (`activeRefreshPromise`) to
+ * completely eliminate race conditions and unexpected logouts when returning
+ * to the tab or switching apps on mobile.
  */
 
 function parseJwtExp(token: string | null): number | null {
@@ -34,18 +35,25 @@ function parseJwtExp(token: string | null): number | null {
   }
 }
 
+// Module-level single-flight mutex across all hook callers & components
+let activeRefreshPromise: Promise<boolean> | null = null;
+
 export const useProactiveTokenRefresh = (): void => {
   const user = useAuthStore((state) => state.user);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const isRefreshingRef = useRef<boolean>(false);
   const failedAttemptsRef = useRef<number>(0);
   const isTerminatedRef = useRef<boolean>(false);
+  const visibilityDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     if (!user) {
       if (timeoutRef.current) {
         clearTimeout(timeoutRef.current);
         timeoutRef.current = null;
+      }
+      if (visibilityDebounceRef.current) {
+        clearTimeout(visibilityDebounceRef.current);
+        visibilityDebounceRef.current = null;
       }
       failedAttemptsRef.current = 0;
       isTerminatedRef.current = false;
@@ -55,49 +63,62 @@ export const useProactiveTokenRefresh = (): void => {
     isTerminatedRef.current = false;
 
     const silentRefresh = async (): Promise<boolean> => {
-      if (isTerminatedRef.current || isRefreshingRef.current) return false;
-      isRefreshingRef.current = true;
-      try {
-        const refreshToken = userTokenStorage.getRefreshToken();
-        if (!refreshToken) {
-          isRefreshingRef.current = false;
-          return false;
-        }
+      if (isTerminatedRef.current) return false;
 
-        const res = await postRequest<{
-          access_token?: string;
-          refresh_token?: string;
-        }>('/auth/refresh', { refresh_token: refreshToken });
-
-        if (res?.access_token) {
-          userTokenStorage.set(res.access_token, res.refresh_token || refreshToken);
-          setLoginCookie('logged_in');
-          failedAttemptsRef.current = 0;
-          isRefreshingRef.current = false;
-          return true;
-        }
-        isRefreshingRef.current = false;
-        return false;
-      } catch (err: unknown) {
-        failedAttemptsRef.current += 1;
-        isRefreshingRef.current = false;
-
-        const errObj = err as { status?: number; statusCode?: number; response?: { status?: number; data?: unknown }; message?: string };
-        const status = errObj?.status || errObj?.statusCode || errObj?.response?.status;
-        const msg = String(errObj?.message || JSON.stringify(errObj?.response?.data || '')).toLowerCase();
-
-        if (status === 401 || status === 403 || msg.includes('revoked') || msg.includes('invalid')) {
-          isTerminatedRef.current = true;
-          if (timeoutRef.current) {
-            clearTimeout(timeoutRef.current);
-            timeoutRef.current = null;
-          }
-          await useAuthStore.getState().logoutUser();
-          return false;
-        }
-
-        return false;
+      // Single-flight deduplication: return in-flight promise if already refreshing
+      if (activeRefreshPromise) {
+        return activeRefreshPromise;
       }
+
+      activeRefreshPromise = (async () => {
+        try {
+          const refreshToken = userTokenStorage.getRefreshToken();
+          if (!refreshToken) {
+            return false;
+          }
+
+          const res = await postRequest<{
+            access_token?: string;
+            refresh_token?: string;
+          }>('/auth/refresh', { refresh_token: refreshToken });
+
+          if (res?.access_token) {
+            userTokenStorage.set(res.access_token, res.refresh_token || refreshToken);
+            setLoginCookie('logged_in');
+            failedAttemptsRef.current = 0;
+            return true;
+          }
+          return false;
+        } catch (err: unknown) {
+          failedAttemptsRef.current += 1;
+
+          const errObj = err as { status?: number; statusCode?: number; response?: { status?: number; data?: unknown }; message?: string };
+          const status = errObj?.status || errObj?.statusCode || errObj?.response?.status;
+          const msg = String(errObj?.message || JSON.stringify(errObj?.response?.data || '')).toLowerCase();
+
+          // Only terminate session if repeated attempts fail with definitive auth revocation
+          // AND current access token is not still valid
+          const currentToken = userTokenStorage.get();
+          const currentExp = parseJwtExp(currentToken);
+          const hasValidToken = currentExp ? currentExp * 1000 > Date.now() : false;
+
+          if ((status === 401 || status === 403 || msg.includes('revoked') || msg.includes('invalid')) && !hasValidToken && failedAttemptsRef.current >= 2) {
+            isTerminatedRef.current = true;
+            if (timeoutRef.current) {
+              clearTimeout(timeoutRef.current);
+              timeoutRef.current = null;
+            }
+            await useAuthStore.getState().logoutUser();
+            return false;
+          }
+
+          return false;
+        } finally {
+          activeRefreshPromise = null;
+        }
+      })();
+
+      return activeRefreshPromise;
     };
 
     const scheduleNextRefresh = () => {
@@ -107,7 +128,7 @@ export const useProactiveTokenRefresh = (): void => {
         timeoutRef.current = null;
       }
 
-      // If we failed 3+ times in a row, back off for 2 minutes to prevent rate limiting
+      // If failed 3+ times, back off for 2 minutes
       if (failedAttemptsRef.current >= 3) {
         timeoutRef.current = setTimeout(async () => {
           if (isTerminatedRef.current) return;
@@ -131,7 +152,7 @@ export const useProactiveTokenRefresh = (): void => {
         } else if (expiresInMs > 0) {
           delayMs = Math.max(5000, expiresInMs - 5000);
         } else {
-          // Already expired — back off to at least 30s to avoid hammering backend
+          // Already expired — back off to 30s to avoid hammering backend
           delayMs = 30000;
         }
       }
@@ -165,7 +186,10 @@ export const useProactiveTokenRefresh = (): void => {
 
     const handleVisibilityOrFocus = () => {
       if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
-        checkAndRefreshIfNeeded();
+        if (visibilityDebounceRef.current) clearTimeout(visibilityDebounceRef.current);
+        visibilityDebounceRef.current = setTimeout(() => {
+          checkAndRefreshIfNeeded();
+        }, 150);
       }
     };
 
@@ -180,6 +204,10 @@ export const useProactiveTokenRefresh = (): void => {
       if (timeoutRef.current) {
         clearTimeout(timeoutRef.current);
         timeoutRef.current = null;
+      }
+      if (visibilityDebounceRef.current) {
+        clearTimeout(visibilityDebounceRef.current);
+        visibilityDebounceRef.current = null;
       }
       if (typeof window !== 'undefined') {
         window.removeEventListener('focus', handleVisibilityOrFocus);

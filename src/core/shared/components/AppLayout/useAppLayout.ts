@@ -3,7 +3,6 @@
 import { usePathname } from 'next/navigation';
 import { useAuthStore } from '@/core/store/authStore';
 import { useProjectStore } from '@/core/store/projectStore';
-import { useProactiveTokenRefresh } from '@/core/hooks/useProactiveTokenRefresh';
 
 export interface UseAppLayoutProps {
   isWorkspaceSubdomain?: boolean;
@@ -24,9 +23,6 @@ export const useAppLayout = ({
 }: UseAppLayoutProps = {}): UseAppLayoutReturn => {
   const pathname = usePathname();
   const user = useAuthStore((state) => state.user);
-
-  // Proactive silent token refresh — keeps the session alive even when the user is idle
-  useProactiveTokenRefresh();
 
   const isCreateProjectModalOpen = useProjectStore(
     (state) => state.isCreateProjectModalOpen

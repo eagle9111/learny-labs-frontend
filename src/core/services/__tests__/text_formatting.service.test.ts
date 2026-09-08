@@ -63,4 +63,40 @@ describe('TextFormattingService', () => {
     expect(display).not.toContain('THINKING');
     expect(display).not.toContain('intent');
   });
+
+  describe('mergeSpeechTranscripts', () => {
+    it('returns incoming if existing is empty or vice versa', () => {
+      expect(TextFormattingService.mergeSpeechTranscripts('', 'hello world')).toBe('hello world');
+      expect(TextFormattingService.mergeSpeechTranscripts('hello world', '')).toBe('hello world');
+    });
+
+    it('prevents repeating phrases when incoming extends existing (the "can can you" bug)', () => {
+      // User says "can you", then incoming is "can you hear me"
+      const result = TextFormattingService.mergeSpeechTranscripts('can you', 'can you hear me');
+      expect(result).toBe('can you hear me');
+      expect(result).not.toBe('can you can you hear me');
+    });
+
+    it('prevents repeating phrases across multiple progressive steps', () => {
+      let accumulated = 'can';
+      accumulated = TextFormattingService.mergeSpeechTranscripts(accumulated, 'can you');
+      accumulated = TextFormattingService.mergeSpeechTranscripts(accumulated, 'can you hear');
+      accumulated = TextFormattingService.mergeSpeechTranscripts(accumulated, 'can you hear me');
+      accumulated = TextFormattingService.mergeSpeechTranscripts(accumulated, 'can you hear me well');
+
+      expect(accumulated).toBe('can you hear me well');
+    });
+
+    it('merges overlapping words at boundary seamlessly', () => {
+      // E.g. "I want to understand" + "understand pointers in C"
+      const result = TextFormattingService.mergeSpeechTranscripts('I want to understand', 'understand pointers in C');
+      expect(result).toBe('I want to understand pointers in C');
+    });
+
+    it('joins non-overlapping phrases with a space', () => {
+      const result = TextFormattingService.mergeSpeechTranscripts('First sentence.', 'Second sentence.');
+      expect(result).toBe('First sentence. Second sentence.');
+    });
+  });
 });
+

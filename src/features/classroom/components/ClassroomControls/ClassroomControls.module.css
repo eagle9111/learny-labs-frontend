@@ -301,6 +301,7 @@
     padding: 6px 16px calc(6px + env(safe-area-inset-bottom, 12px));
     pointer-events: auto;
     box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.04);
+    touch-action: manipulation;
   }
 
   .swipeIndicatorBar {
@@ -308,6 +309,7 @@
     justify-content: center;
     padding: 4px 0;
     cursor: pointer;
+    touch-action: manipulation;
   }
 
   .swipeHandle {
@@ -323,6 +325,7 @@
     justify-content: space-around;
     gap: 12px;
     padding-top: 4px;
+    touch-action: manipulation;
   }
 
   .quickBtn {

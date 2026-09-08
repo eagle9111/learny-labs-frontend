@@ -165,11 +165,9 @@ export const useClassroom = (sessionId: string) => {
     };
 
     window.addEventListener('popstate', handleDeviceBack);
-    window.addEventListener('pagehide', handleDeviceBack);
 
     return () => {
       window.removeEventListener('popstate', handleDeviceBack);
-      window.removeEventListener('pagehide', handleDeviceBack);
       handleDeviceBack();
     };
   }, [sessionId]);
