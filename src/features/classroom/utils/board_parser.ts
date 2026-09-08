@@ -1,6 +1,18 @@
 const cleanPseudoCallTags = (text: string): string => {
   if (!text) return '';
   let s = text;
+
+  // Strip thinking, reasoning, reflection, intent, and tool tags
+  s = s.replace(/<\s*think\b[^>]*>[\s\S]*?(?:<\/\s*think\s*>|$)/gi, '');
+  s = s.replace(/<\s*thought\b[^>]*>[\s\S]*?(?:<\/\s*thought\s*>|$)/gi, '');
+  s = s.replace(/<\s*reflection\b[^>]*>[\s\S]*?(?:<\/\s*reflection\s*>|$)/gi, '');
+  s = s.replace(/\[THINKING\][\s\S]*?(?:\[\/THINKING\]|$)/gi, '');
+  s = s.replace(/\[THOUGHT\][\s\S]*?(?:\[\/THOUGHT\]|$)/gi, '');
+  s = s.replace(/<\s*intent\b[^>]*>[\s\S]*?(?:<\/\s*intent\s*>|$)/gi, '');
+  s = s.replace(/<\s*tools?\b[^>]*>[\s\S]*?(?:<\/\s*tools?\s*>|$)/gi, '');
+  s = s.replace(/<\s*tool_call\b[^>]*>[\s\S]*?(?:<\/\s*tool_call\s*>|$)/gi, '');
+  s = s.replace(/^(?:thinking\s+process|internal\s+thought|thought):\s*[\s\S]*?(?:\n\n|$)/gi, '');
+
   // Strip <call:manage_board_grid ...>...</call:manage_board_grid> or <call ...>...</call>
   s = s.replace(/<\s*call(?::\w+)?(?:\s+[^>]*)?>[\s\S]*?(?:<\/\s*call(?::\w+)?\s*>|$)/gi, '');
   s = s.replace(/<\s*call(?::\w+)?(?:\s+[^>]*)?\/>/gi, '');

@@ -14,12 +14,9 @@ import { SessionCompletedModal } from '../../components/SessionCompletedModal/Se
 import { TokenLimitModal } from '../../components/TokenLimitModal/TokenLimitModal';
 import { ClassroomHelpModal } from '../../components/ClassroomHelpModal/ClassroomHelpModal';
 import { SessionFileDropzone } from '@/features/session_setup/components/SessionFileDropzone/SessionFileDropzone';
+import { WhisperSetupModal } from '../../components/WhisperSetupModal/WhisperSetupModal';
 import { audioRecorderService } from '../../services/audio_recorder.service';
 import styles from './ClassroomScreen.module.css';
-
-interface FullscreenDocumentElement extends HTMLElement {
-  webkitRequestFullscreen?: () => Promise<void> | void;
-}
 
 export const ClassroomScreen: React.FC<ClassroomScreenProps> = ({ sessionId }) => {
   const { state, actions } = useClassroom(sessionId);
@@ -29,25 +26,8 @@ export const ClassroomScreen: React.FC<ClassroomScreenProps> = ({ sessionId }) =
     const handleActivation = () => {
       // Prime and unlock Web Audio context on first user touch/click (critical for iOS Safari)
       audioRecorderService.unlockAudioContext();
-
-      if (typeof window === 'undefined' || !/Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) return;
-      
-      const docEl = document.documentElement as FullscreenDocumentElement;
-      if (!document.fullscreenElement) {
-        if (docEl.requestFullscreen) {
-          docEl.requestFullscreen().then(() => {
-            document.removeEventListener('click', handleActivation);
-            document.removeEventListener('touchend', handleActivation);
-          }).catch(() => {});
-        } else if (docEl.webkitRequestFullscreen) {
-          docEl.webkitRequestFullscreen();
-          document.removeEventListener('click', handleActivation);
-          document.removeEventListener('touchend', handleActivation);
-        }
-      } else {
-        document.removeEventListener('click', handleActivation);
-        document.removeEventListener('touchend', handleActivation);
-      }
+      document.removeEventListener('click', handleActivation);
+      document.removeEventListener('touchend', handleActivation);
     };
 
     document.addEventListener('click', handleActivation);
@@ -81,6 +61,19 @@ export const ClassroomScreen: React.FC<ClassroomScreenProps> = ({ sessionId }) =
       <ClassroomHelpModal 
         isOpen={state.isHelpOpen} 
         onClose={actions.toggleHelp} 
+      />
+
+      {/* In-Browser Whisper Voice Engine Setup Modal (Critical for Mobile STT) */}
+      <WhisperSetupModal
+        isOpen={state.isWhisperModalOpen}
+        status={state.whisperStatus}
+        progress={state.whisperProgress}
+        currentFile={state.whisperCurrentFile}
+        errorMessage={state.whisperError}
+        onStartDownload={actions.startWhisperDownload}
+        onEnterClassroom={actions.closeWhisperModal}
+        onClose={actions.closeWhisperModal}
+        onSkipToWebSpeech={actions.closeWhisperModal}
       />
 
       {/* Standalone Left Floating AI Guide Button */}

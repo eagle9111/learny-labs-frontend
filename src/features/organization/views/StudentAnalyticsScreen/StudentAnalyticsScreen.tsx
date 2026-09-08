@@ -7,6 +7,7 @@ import { Navbar } from '@/core/shared/components/Navbar/Navbar';
 import { Select } from '@/core/shared/components/Select/Select';
 import { useOrgAnalytics } from '../../hooks/useOrgAnalytics';
 import { AnalyticsTimeframe } from '@/core/enums/org_user.enum';
+import { StudentAnalyticsSkeleton } from '../../components/skeletons/StudentAnalyticsSkeleton/StudentAnalyticsSkeleton';
 import styles from './StudentAnalyticsScreen.module.css';
 
 export const StudentAnalyticsScreen: React.FC = () => {
@@ -40,6 +41,17 @@ export const StudentAnalyticsScreen: React.FC = () => {
       label: s.full_name ? `${s.full_name} (${s.email})` : s.email,
     })),
   ], [students]);
+
+  if (loadingOverview && !overviewData) {
+    return (
+      <div className={styles.screenContainer}>
+        <Navbar title="Student Analytics" hideMenuOnDesktop={false} showProjectSelector={false} />
+        <main className={styles.mainContent}>
+          <StudentAnalyticsSkeleton />
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className={styles.screenContainer}>

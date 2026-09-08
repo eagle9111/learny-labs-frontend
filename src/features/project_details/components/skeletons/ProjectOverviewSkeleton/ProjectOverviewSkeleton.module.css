@@ -1,0 +1,251 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 0.5rem;
+  box-sizing: border-box;
+}
+
+.shimmerBase {
+  background: linear-gradient(
+    90deg,
+    var(--color-surface-hover, #f3f4f6) 25%,
+    var(--color-border-subtle, #e5e7eb) 37%,
+    var(--color-surface-hover, #f3f4f6) 63%
+  );
+  background-size: 400% 100%;
+  animation: shimmer 1.5s ease-in-out infinite;
+  border-radius: 6px;
+}
+
+:global([data-theme='dark']) .shimmerBase {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.04) 25%,
+    rgba(255, 255, 255, 0.08) 37%,
+    rgba(255, 255, 255, 0.04) 63%
+  );
+  background-size: 400% 100%;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* Header Skeleton */
+.headerCard {
+  background: var(--color-surface, #ffffff);
+  border: 1px solid var(--color-border-subtle, #e5e7eb);
+  border-radius: 12px;
+  padding: 1.25rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+:global([data-theme='dark']) .headerCard {
+  background: var(--color-surface-elevated, #111827);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.titleShimmer {
+  width: 180px;
+  height: 24px;
+}
+
+.subtitleShimmer {
+  width: 280px;
+  height: 14px;
+  opacity: 0.7;
+}
+
+/* Section Card */
+.sectionCard {
+  background: var(--color-surface, #ffffff);
+  border: 1px solid var(--color-border-subtle, #e5e7eb);
+  border-radius: 12px;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+:global([data-theme='dark']) .sectionCard {
+  background: var(--color-surface-elevated, #111827);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sectionTitleShimmer {
+  width: 140px;
+  height: 18px;
+}
+
+.sectionActionShimmer {
+  width: 90px;
+  height: 32px;
+  border-radius: 8px;
+}
+
+/* Configuration Grid Skeleton */
+.configGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+}
+
+.configCard {
+  background: var(--color-background-subtle, #fafafa);
+  border: 1px solid var(--color-border-subtle, #eef0f2);
+  border-radius: 10px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+:global([data-theme='dark']) .configCard {
+  background: rgba(255, 255, 255, 0.02);
+  border-color: rgba(255, 255, 255, 0.05);
+}
+
+.configLabelShimmer {
+  width: 80px;
+  height: 11px;
+}
+
+.configValueShimmer {
+  width: 120px;
+  height: 20px;
+  border-radius: 4px;
+}
+
+/* Sessions List Skeleton */
+.sessionsList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.sessionRow {
+  background: var(--color-background-subtle, #fafafa);
+  border: 1px solid var(--color-border-subtle, #eef0f2);
+  border-radius: 10px;
+  padding: 1rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+:global([data-theme='dark']) .sessionRow {
+  background: rgba(255, 255, 255, 0.02);
+  border-color: rgba(255, 255, 255, 0.05);
+}
+
+.sessionLeft {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex: 1;
+}
+
+.sessionIconShimmer {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+
+.sessionInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  flex: 1;
+}
+
+.sessionNameShimmer {
+  width: 160px;
+  height: 16px;
+}
+
+.sessionMetaShimmer {
+  width: 100px;
+  height: 12px;
+  opacity: 0.6;
+}
+
+.sessionRight {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.sessionPillShimmer {
+  width: 70px;
+  height: 24px;
+  border-radius: 999px;
+}
+
+.sessionBtnShimmer {
+  width: 85px;
+  height: 32px;
+  border-radius: 8px;
+}
+
+/* Responsive adjustments */
+@media (max-width: 1024px) {
+  .configGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: 0;
+    gap: 1rem;
+  }
+
+  .headerCard {
+    padding: 1rem;
+    border-radius: 0;
+    border-left: none;
+    border-right: none;
+  }
+
+  .sectionCard {
+    padding: 1rem;
+    border-radius: 0;
+    border-left: none;
+    border-right: none;
+  }
+
+  .configGrid {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  .sessionRow {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .sessionRight {
+    width: 100%;
+    justify-content: space-between;
+  }
+}

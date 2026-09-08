@@ -11,6 +11,7 @@ import { JsonChartRenderer } from '@/features/classroom/components/JsonChartRend
 import { MermaidRenderer } from '@/features/classroom/components/MermaidRenderer/MermaidRenderer';
 import { downloadDiagramsAsPdf } from '@/core/utils/imageToPdf';
 import { sanitizeSvg } from '@/core/utils/sanitizer';
+import { ProjectMediaSkeleton } from '../../components/skeletons/ProjectMediaSkeleton/ProjectMediaSkeleton';
 import styles from '../ProjectViews.module.css';
 
 const CONTENT_TYPE_LABELS: Record<string, string> = {
@@ -191,6 +192,10 @@ export const ProjectMediaDiagramsView = () => {
     { value: 'mermaid_diagram', label: 'Mermaid Diagrams' },
     { value: 'drawing_graph', label: 'Drawings & Graphs' },
   ];
+
+  if (!project) {
+    return <ProjectMediaSkeleton />;
+  }
 
   return (
     <div className={styles.transcriptsTabContent}>

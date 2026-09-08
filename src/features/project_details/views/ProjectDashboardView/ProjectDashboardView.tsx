@@ -24,6 +24,7 @@ import { ProjectDetailsFormatterService } from '../../services/project_details_f
 import { WhisperSetupModal } from '@/features/classroom/components/WhisperSetupModal/WhisperSetupModal';
 import { useWhisperSTT } from '@/features/classroom/hooks/useWhisperSTT';
 import { whisperSTTService } from '@/features/classroom/services/stt/whisper_stt.service';
+import { ProjectOverviewSkeleton } from '../../components/skeletons/ProjectOverviewSkeleton/ProjectOverviewSkeleton';
 import styles from '../ProjectViews.module.css';
 
 export const ProjectDashboardView = () => {
@@ -127,7 +128,9 @@ export const ProjectDashboardView = () => {
     );
   }, [sessions]);
 
-  if (!project) return null;
+  if (!project) {
+    return <ProjectOverviewSkeleton />;
+  }
 
   return (
     <div className={styles.transcriptsTabContent}>

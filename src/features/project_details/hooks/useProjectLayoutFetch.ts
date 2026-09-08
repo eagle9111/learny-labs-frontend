@@ -42,6 +42,9 @@ export const useProjectLayoutFetch = () => {
       return;
     }
 
+    if (project) {
+      setProject(null);
+    }
     setLoading(true);
     fetchOptions();
 

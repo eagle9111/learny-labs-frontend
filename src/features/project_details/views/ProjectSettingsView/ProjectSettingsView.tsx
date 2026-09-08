@@ -6,6 +6,7 @@ import { useProjectDetailsStore } from '../../store/projectDetailsStore';
 import { ProjectConfigurationSection } from './components/ProjectConfigurationSection';
 import { PersonalizationSection } from './components/PersonalizationSection';
 import { DangerZoneSection } from './components/DangerZoneSection';
+import { ProjectSettingsSkeleton } from '../../components/skeletons/ProjectSettingsSkeleton/ProjectSettingsSkeleton';
 import styles from '../ProjectViews.module.css';
 
 export const ProjectSettingsView = () => {
@@ -39,7 +40,9 @@ export const ProjectSettingsView = () => {
     setEditingField(null);
   };
 
-  if (!project) return null;
+  if (!project) {
+    return <ProjectSettingsSkeleton />;
+  }
 
   return (
     <div className={styles.transcriptsTabContent}>

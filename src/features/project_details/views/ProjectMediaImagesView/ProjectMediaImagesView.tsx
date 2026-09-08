@@ -8,6 +8,7 @@ import { useSessionMedia } from '../../hooks/useSessionMedia';
 import { useConfirmDialogStore } from '@/core/store/confirmDialogStore';
 import { downloadSingleImage, downloadMultipleImages, downloadImagesAsPdf } from '@/core/utils/imageToPdf';
 import { SessionImage } from '@/core/interfaces/session.interface';
+import { ProjectMediaSkeleton } from '../../components/skeletons/ProjectMediaSkeleton/ProjectMediaSkeleton';
 import styles from '../ProjectViews.module.css';
 
 export const ProjectMediaImagesView = () => {
@@ -146,6 +147,10 @@ export const ProjectMediaImagesView = () => {
       return '';
     }
   };
+
+  if (!project) {
+    return <ProjectMediaSkeleton />;
+  }
 
   return (
     <div className={styles.transcriptsTabContent}>

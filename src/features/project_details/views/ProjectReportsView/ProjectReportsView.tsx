@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { Select } from '@/core/shared/components/Select/Select';
 import { useProjectReports } from '../../hooks/useProjectReports';
+import { ProjectReportsSkeleton } from '../../components/skeletons/ProjectReportsSkeleton/ProjectReportsSkeleton';
 import projectStyles from '../ProjectViews.module.css';
 import styles from './ProjectReportsView.module.css';
 
@@ -42,19 +43,8 @@ export const ProjectReportsView: React.FC = () => {
     quizAccuracyPercent,
   } = useProjectReports(project, querySessionId);
 
-  if (!project) return null;
-
-  if (isLoading) {
-    return (
-      <div className={projectStyles.transcriptsTabContent}>
-        <div className={projectStyles.transcriptsSidebarCard}>
-          <div className={styles.loadingContainer}>
-            <Loader2 size={32} className={styles.spinner} />
-            <p className={styles.loadingText}>Loading session performance report...</p>
-          </div>
-        </div>
-      </div>
-    );
+  if (!project || isLoading) {
+    return <ProjectReportsSkeleton />;
   }
 
   if (error || !data) {

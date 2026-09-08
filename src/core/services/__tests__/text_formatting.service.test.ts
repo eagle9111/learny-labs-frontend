@@ -53,4 +53,14 @@ describe('TextFormattingService', () => {
     expect(clean).not.toContain('**');
     expect(clean).not.toContain('...');
   });
+
+  it('strips thinking, reasoning, and intent tags from display text', () => {
+    const raw = '<think>I need to explain thermodynamics.</think><intent>{"action":"none"}</intent>[THINKING]Rethinking[/THINKING]Thermodynamics is the study of heat and energy transfer.';
+    const display = TextFormattingService.formatForDisplay(raw);
+
+    expect(display).toBe('Thermodynamics is the study of heat and energy transfer.');
+    expect(display).not.toContain('think');
+    expect(display).not.toContain('THINKING');
+    expect(display).not.toContain('intent');
+  });
 });

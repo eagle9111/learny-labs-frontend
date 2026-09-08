@@ -61,73 +61,74 @@ export const ProjectDetailsLayoutView: React.FC<ProjectDetailsLayoutProps> = ({ 
     setIsDocsSidebarOpen(!isDocsSidebarOpen);
   };
 
-  if (!project) return null;
   const isQuizzesPage = pathname.includes('/quizzes');
-  const hasSessions = (project.sessions?.length || 0) > 0;
+  const hasSessions = (project?.sessions?.length || 0) > 0;
 
   return (
     <div className={styles.container}>
       <Navbar
         hideMenuOnDesktop={true}
         actions={
-          <div className={styles.topbarActionsContainer}>
-            {isQuizzesPage ? (
-              <>
-                <button
-                  type="button"
-                  className={styles.toggleSidebarBtn}
-                  onClick={() => setIsHardcoreModalOpen(true)}
-                  title="Hard Core Quiz"
-                >
-                  <Flame size={15} />
-                  <span className={styles.toggleSidebarText}>Hard Core Quiz</span>
-                </button>
-                <button
-                  type="button"
-                  className={styles.startLearningBtn}
-                  onClick={() => setIsQuizModalOpen(true)}
-                  disabled={isAnyQuizGenerating}
-                  title={isAnyQuizGenerating ? "A quiz is currently generating" : "Create New MCQ Quiz"}
-                >
-                  <Plus size={15} />
-                  <span className={styles.startLearningText}>New MCQ Quiz</span>
-                </button>
-              </>
-            ) : (
-              <>
-                <button
-                  type="button"
-                  className={styles.toggleSidebarBtn}
-                  onClick={hasSessions ? handleToggleDocs : undefined}
-                  disabled={!hasSessions}
-                  title={hasSessions ? "Toggle Study Materials" : "No sessions created yet"}
-                >
-                  <Files size={15} />
-                  <span className={styles.toggleSidebarText}>Files</span>
-                </button>
-                <button
-                  className={styles.startLearningBtn}
-                  onClick={() => {
-                    if (isLocked || (project.sessions?.length || 0) >= 10) return;
-                    setNewSessionName(`Session ${(project.sessions?.length || 0) + 1}`);
-                    setNewSessionTime(15);
-                    setIsNewSessionModalOpen(true);
-                  }}
-                  disabled={isLocked || (project.sessions?.length || 0) >= 10}
-                  title={
-                    isLocked
-                      ? 'Daily token limit reached'
-                      : (project.sessions?.length || 0) >= 10
-                      ? 'Project session limit reached (max 10 sessions)'
-                      : 'Start a new tutoring chat session'
-                  }
-                >
-                  {isLocked ? <Lock size={15} /> : <Plus size={15} />}
-                  <span className={styles.startLearningText}>New Session</span>
-                </button>
-              </>
-            )}
-          </div>
+          project ? (
+            <div className={styles.topbarActionsContainer}>
+              {isQuizzesPage ? (
+                <>
+                  <button
+                    type="button"
+                    className={styles.toggleSidebarBtn}
+                    onClick={() => setIsHardcoreModalOpen(true)}
+                    title="Hard Core Quiz"
+                  >
+                    <Flame size={15} />
+                    <span className={styles.toggleSidebarText}>Hard Core Quiz</span>
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.startLearningBtn}
+                    onClick={() => setIsQuizModalOpen(true)}
+                    disabled={isAnyQuizGenerating}
+                    title={isAnyQuizGenerating ? "A quiz is currently generating" : "Create New MCQ Quiz"}
+                  >
+                    <Plus size={15} />
+                    <span className={styles.startLearningText}>New MCQ Quiz</span>
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    className={styles.toggleSidebarBtn}
+                    onClick={hasSessions ? handleToggleDocs : undefined}
+                    disabled={!hasSessions}
+                    title={hasSessions ? "Toggle Study Materials" : "No sessions created yet"}
+                  >
+                    <Files size={15} />
+                    <span className={styles.toggleSidebarText}>Files</span>
+                  </button>
+                  <button
+                    className={styles.startLearningBtn}
+                    onClick={() => {
+                      if (isLocked || (project.sessions?.length || 0) >= 10) return;
+                      setNewSessionName(`Session ${(project.sessions?.length || 0) + 1}`);
+                      setNewSessionTime(15);
+                      setIsNewSessionModalOpen(true);
+                    }}
+                    disabled={isLocked || (project.sessions?.length || 0) >= 10}
+                    title={
+                      isLocked
+                        ? 'Daily token limit reached'
+                        : (project.sessions?.length || 0) >= 10
+                        ? 'Project session limit reached (max 10 sessions)'
+                        : 'Start a new tutoring chat session'
+                    }
+                  >
+                    {isLocked ? <Lock size={15} /> : <Plus size={15} />}
+                    <span className={styles.startLearningText}>New Session</span>
+                  </button>
+                </>
+              )}
+            </div>
+          ) : undefined
         }
       />
 
@@ -141,7 +142,7 @@ export const ProjectDetailsLayoutView: React.FC<ProjectDetailsLayoutProps> = ({ 
       </div>
 
       {/* Docs Sidebar Drawer */}
-      {isDocsSidebarOpen && (
+      {project && isDocsSidebarOpen && (
         <>
           <div className={styles.sidebarOverlay} onClick={() => setIsDocsSidebarOpen(false)} />
           <div className={`${styles.docsSidebar} ${isDocsSidebarOpen ? styles.docsSidebarOpen : styles.docsSidebarClosed}`}>
@@ -174,7 +175,7 @@ export const ProjectDetailsLayoutView: React.FC<ProjectDetailsLayoutProps> = ({ 
       )}
 
       {/* New Session Modal */}
-      {isNewSessionModalOpen && (
+      {project && isNewSessionModalOpen && (
         <CreateSessionModal
           isOpen={isNewSessionModalOpen}
           onClose={() => setIsNewSessionModalOpen(false)}
@@ -188,7 +189,7 @@ export const ProjectDetailsLayoutView: React.FC<ProjectDetailsLayoutProps> = ({ 
       )}
 
       {/* Create Quiz Modal */}
-      {isQuizModalOpen && (
+      {project && isQuizModalOpen && (
         <CreateQuizModal
           isOpen={isQuizModalOpen}
           onClose={() => setIsQuizModalOpen(false)}

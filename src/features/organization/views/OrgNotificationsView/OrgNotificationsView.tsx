@@ -4,6 +4,7 @@ import React from 'react';
 import { Inbox, Trash2, Clock, Bell, CheckCheck } from 'lucide-react';
 import { Navbar } from '@/core/shared/components/Navbar/Navbar';
 import { useOrgNotifications } from '../../hooks/useOrgNotifications';
+import { OrgNotificationsSkeleton } from '../../components/skeletons/OrgNotificationsSkeleton/OrgNotificationsSkeleton';
 import styles from './OrgNotificationsView.module.css';
 
 export const OrgNotificationsView: React.FC = () => {
@@ -23,6 +24,21 @@ export const OrgNotificationsView: React.FC = () => {
       day: 'numeric',
       year: 'numeric',
     });
+
+  if (loading && notifications.length === 0) {
+    return (
+      <div className={styles.container}>
+        <Navbar title="Notifications" hideMenuOnDesktop={false} showProjectSelector={false} />
+        <div className={styles.mainArea}>
+          <div className={styles.scrollArea}>
+            <div className={styles.contentWrapper}>
+              <OrgNotificationsSkeleton />
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className={styles.container}>

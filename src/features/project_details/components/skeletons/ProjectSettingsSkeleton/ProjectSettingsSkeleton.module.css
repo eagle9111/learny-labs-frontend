@@ -1,0 +1,182 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+.shimmerBase {
+  background: linear-gradient(
+    90deg,
+    var(--color-surface-hover, #f3f4f6) 25%,
+    var(--color-border-subtle, #e5e7eb) 37%,
+    var(--color-surface-hover, #f3f4f6) 63%
+  );
+  background-size: 400% 100%;
+  animation: shimmer 1.5s ease-in-out infinite;
+  border-radius: 6px;
+}
+
+:global([data-theme='dark']) .shimmerBase {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.04) 25%,
+    rgba(255, 255, 255, 0.08) 37%,
+    rgba(255, 255, 255, 0.04) 63%
+  );
+  background-size: 400% 100%;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.headerCard {
+  background: var(--color-surface, #ffffff);
+  border: 1px solid var(--color-border-subtle, #e5e7eb);
+  border-radius: 12px;
+  padding: 1.25rem 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+:global([data-theme='dark']) .headerCard {
+  background: var(--color-surface-elevated, #111827);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.headerIcon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+
+.headerInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.headerTitle {
+  width: 160px;
+  height: 22px;
+}
+
+.headerSubtitle {
+  width: 280px;
+  height: 14px;
+  opacity: 0.7;
+}
+
+/* Settings Section Cards */
+.sectionCard {
+  background: var(--color-surface, #ffffff);
+  border: 1px solid var(--color-border-subtle, #e5e7eb);
+  border-radius: 12px;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+:global([data-theme='dark']) .sectionCard {
+  background: var(--color-surface-elevated, #111827);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.sectionTitle {
+  width: 170px;
+  height: 18px;
+}
+
+.settingRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.875rem 0;
+  border-bottom: 1px solid var(--color-border-subtle, #eef0f2);
+  gap: 1rem;
+}
+
+:global([data-theme='dark']) .settingRow {
+  border-bottom-color: rgba(255, 255, 255, 0.06);
+}
+
+.settingRow:last-child {
+  border-bottom: none;
+}
+
+.settingInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  flex: 1;
+}
+
+.settingLabel {
+  width: 120px;
+  height: 14px;
+}
+
+.settingDesc {
+  width: 220px;
+  height: 11px;
+  opacity: 0.5;
+}
+
+.settingAction {
+  width: 70px;
+  height: 32px;
+  border-radius: 8px;
+}
+
+.dangerCard {
+  border-color: rgba(239, 68, 68, 0.2);
+}
+
+.dangerBtn {
+  width: 120px;
+  height: 36px;
+  border-radius: 8px;
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: 0;
+    gap: 1rem;
+  }
+
+  .headerCard {
+    padding: 1rem;
+    border-radius: 0;
+    border-left: none;
+    border-right: none;
+  }
+
+  .sectionCard {
+    padding: 1rem;
+    border-radius: 0;
+    border-left: none;
+    border-right: none;
+  }
+
+  .settingRow {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .settingAction {
+    align-self: flex-end;
+  }
+}

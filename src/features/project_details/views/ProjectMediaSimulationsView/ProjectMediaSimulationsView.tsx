@@ -6,6 +6,7 @@ import { useProjectDetailsStore } from '../../store/projectDetailsStore';
 import { Select } from '@/core/shared/components/Select/Select';
 import { useSessionMedia } from '../../hooks/useSessionMedia';
 import { SimulationRenderer } from '@/features/classroom/components/SimulationRenderer/SimulationRenderer';
+import { ProjectMediaSkeleton } from '../../components/skeletons/ProjectMediaSkeleton/ProjectMediaSkeleton';
 import styles from '../ProjectViews.module.css';
 
 export const ProjectMediaSimulationsView = () => {
@@ -64,6 +65,10 @@ export const ProjectMediaSimulationsView = () => {
       return '';
     }
   };
+
+  if (!project) {
+    return <ProjectMediaSkeleton />;
+  }
 
   return (
     <div className={styles.transcriptsTabContent}>

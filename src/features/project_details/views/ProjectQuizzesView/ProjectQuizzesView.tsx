@@ -1,12 +1,13 @@
 'use client';
 
 import React, { useState } from 'react';
-import { ListChecks, Loader2, Plus, BarChart3 } from 'lucide-react';
+import { ListChecks, Plus, BarChart3 } from 'lucide-react';
 import { useProjectQuizzes } from '../../hooks/useProjectQuizzes';
 import { QuizCard } from '../../components/QuizCard/QuizCard';
 import { QuizDetailsModal } from '../../components/QuizDetailsModal/QuizDetailsModal';
 import { QuizPerformanceProfilerModal } from '../../components/QuizPerformanceProfilerModal/QuizPerformanceProfilerModal';
 import { HardcoreQuizLauncherModal } from '../../components/HardcoreQuizLauncherModal/HardcoreQuizLauncherModal';
+import { ProjectQuizzesSkeleton } from '../../components/skeletons/ProjectQuizzesSkeleton/ProjectQuizzesSkeleton';
 import globalStyles from '../ProjectViews.module.css';
 import styles from './ProjectQuizzesView.module.css';
 
@@ -36,7 +37,9 @@ export const ProjectQuizzesView: React.FC = () => {
     isContinuingId,
   } = useProjectQuizzes();
 
-  if (!project) return null;
+  if (!project || (isLoading && quizzes.length === 0)) {
+    return <ProjectQuizzesSkeleton />;
+  }
 
   return (
     <div className={globalStyles.transcriptsTabContent}>
@@ -74,12 +77,7 @@ export const ProjectQuizzesView: React.FC = () => {
 
         {/* Content Body Area */}
         <div className={globalStyles.transcriptsSidebarCardBody}>
-          {isLoading && quizzes.length === 0 ? (
-            <div className={styles.loadingContainer}>
-              <Loader2 size={32} className={styles.spinningLoader} />
-              <p>Loading your quizzes...</p>
-            </div>
-          ) : quizzes.length === 0 ? (
+          {quizzes.length === 0 ? (
             <div className={styles.emptyContainer}>
               <div className={styles.emptyIconBadge}>
                 <ListChecks size={24} strokeWidth={1.75} />

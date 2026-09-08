@@ -19,6 +19,7 @@ import { Navbar } from '@/core/shared/components/Navbar/Navbar';
 import { useOrgUsers } from '../../hooks/useOrgUsers';
 import { OrgUserRole, OrgUserStatus } from '@/core/enums/org_user.enum';
 import { OrgLimitRequestModal } from '../../components/OrgLimitRequestModal/OrgLimitRequestModal';
+import { ManageUsersSkeleton } from '../../components/skeletons/ManageUsersSkeleton/ManageUsersSkeleton';
 import styles from './ManageUsersScreen.module.css';
 
 export const ManageUsersScreen: React.FC = () => {
@@ -70,6 +71,17 @@ export const ManageUsersScreen: React.FC = () => {
     handleDeleteUser,
     copyToClipboard,
   } = useOrgUsers();
+
+  if (loading && users.length === 0) {
+    return (
+      <div className={styles.screenContainer}>
+        <Navbar title="Manage Users" hideMenuOnDesktop={false} showProjectSelector={false} />
+        <main className={styles.mainContent}>
+          <ManageUsersSkeleton />
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className={styles.screenContainer}>

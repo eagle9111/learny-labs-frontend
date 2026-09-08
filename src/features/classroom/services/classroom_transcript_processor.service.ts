@@ -21,7 +21,12 @@ export class ClassroomTranscriptProcessorService {
         cleanT.startsWith('[BOARD ADD]') ||
         cleanT.startsWith('[BOARD RESTORE]') ||
         cleanT.startsWith('[Visual Rendered:') ||
-        cleanT.startsWith('[QUIZ RESPONSE')
+        cleanT.startsWith('[QUIZ RESPONSE') ||
+        cleanT.startsWith('[THINKING') ||
+        cleanT.startsWith('[THOUGHT') ||
+        cleanT.toLowerCase().startsWith('<think') ||
+        cleanT.toLowerCase().startsWith('<thought') ||
+        cleanT.toLowerCase().startsWith('<reflection')
       ) continue;
 
       if (sender === 'ai') {

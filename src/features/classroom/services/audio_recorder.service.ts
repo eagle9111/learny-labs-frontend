@@ -766,12 +766,15 @@ export class AudioRecorderService {
   private startSttWatchdog(): void {
     this.stopSttWatchdog();
     this.sttWatchdogTimer = setInterval(() => {
+      // If Whisper is handling STT, native watchdog should not run
+      if (!this.shouldUseNativeSTT()) return;
+
       if (this.isRecording && !this.isMuted && !this.isSystemPaused && !this.isAiSpeaking && !this.aiSpeakingCooldownTimer) {
         if (!this.isRecognitionActive && !this.isRecognitionStarting) {
           this.initSpeechRecognition(this.lastLanguageCode);
         }
       }
-    }, 2500);
+    }, this.isMobileDevice() ? 5000 : 2500);
   }
 
   private stopSttWatchdog(): void {
@@ -812,9 +815,10 @@ export class AudioRecorderService {
 
     try {
       const recognition = new SpeechRecognitionClass();
-      // On iOS Safari, continuous = true is known to cause immediate crashes or premature aborts.
-      // Setting continuous to false on iOS and re-arming on onend provides rock-solid reliability.
-      recognition.continuous = !this.isIosDevice();
+      // On mobile browsers (iOS Safari & Android Chrome), continuous = true causes immediate crashes,
+      // premature aborts, or rapid Google Speech "peep" chime restart loops.
+      // Setting continuous to false on all mobile devices and re-arming on onend provides rock-solid reliability.
+      recognition.continuous = !this.isMobileDevice();
       recognition.interimResults = true;
       recognition.lang = languageCode;
 
@@ -892,7 +896,7 @@ export class AudioRecorderService {
           // On mobile, no-speech can fire without a subsequent onend, leaving STT dead.
           // Mark inactive and schedule restart so the watchdog can recover.
           this.isRecognitionActive = false;
-          this.scheduleSpeechRecognitionRestart(this.isMobileDevice() ? 300 : 200);
+          this.scheduleSpeechRecognitionRestart(this.isMobileDevice() ? 800 : 200);
           return;
         }
         if (e.error === 'aborted') {
@@ -906,13 +910,14 @@ export class AudioRecorderService {
         }
         if (e.error === 'audio-capture' || e.error === 'network') {
           this.isRecognitionActive = false;
-          this.scheduleSpeechRecognitionRestart(this.isMobileDevice() ? 600 : 400);
+          // Back off on mobile so Google Speech "peep" chime doesn't spam
+          this.scheduleSpeechRecognitionRestart(this.isMobileDevice() ? 2500 : 400);
           return;
         }
 
         this.isRecognitionActive = false;
-        // On mobile, schedule restart with slightly longer delay so we don't spam audio subsystem
-        this.scheduleSpeechRecognitionRestart(this.isMobileDevice() ? 500 : 300);
+        // On mobile, schedule restart with longer backoff so we don't spam audio subsystem
+        this.scheduleSpeechRecognitionRestart(this.isMobileDevice() ? 2000 : 300);
       };
 
       recognition.onend = () => {
@@ -926,7 +931,7 @@ export class AudioRecorderService {
 
         if (this.isRecording && !this.isMuted && !this.isSystemPaused && (!this.isAiSpeaking || this.vadInterruptionEnabled)) {
           // Both desktop and mobile need re-arming when an utterance finishes
-          this.scheduleSpeechRecognitionRestart(this.isIosDevice() ? 250 : 150);
+          this.scheduleSpeechRecognitionRestart(this.isMobileDevice() ? 300 : 150);
         }
       };
 

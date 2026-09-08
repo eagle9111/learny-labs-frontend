@@ -14,6 +14,7 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { parseBoardAndCleanText } from '@/features/classroom/utils/board_parser';
 import appLogo from '@/assets/logo/learny_labs_icon.png';
+import { ProjectTranscriptsSkeleton } from '../../components/skeletons/ProjectTranscriptsSkeleton/ProjectTranscriptsSkeleton';
 import styles from '../ProjectViews.module.css';
 
 const isSystemPrompt = (text: string): boolean => {
@@ -100,6 +101,10 @@ export const ProjectTranscriptsView = () => {
     setIsMobileExportOpen(false);
     setExportStep('root');
   };
+
+  if (!project) {
+    return <ProjectTranscriptsSkeleton />;
+  }
 
   return (
     <div className={styles.transcriptsTabContent}>
