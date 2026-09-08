@@ -259,10 +259,16 @@ export const ProjectMediaImagesView = () => {
                 <p>Select a session to view its images.</p>
               </div>
             ) : isLoadingImages ? (
-              <div className={styles.shimmerContainer}>
-                <div className={`${styles.shimmerBubble} ${styles.shimmerLeft}`} />
-                <div className={`${styles.shimmerBubble} ${styles.shimmerRight}`} />
-                <div className={`${styles.shimmerBubble} ${styles.shimmerLeft}`} />
+              <div className={styles.mediaImageSkeletonGrid}>
+                {Array.from({ length: 6 }).map((_, i) => (
+                  <div key={i} className={styles.mediaImageSkeletonCard}>
+                    <div className={styles.mediaImageSkeletonThumb} />
+                    <div className={styles.mediaImageSkeletonFooter}>
+                      <div className={styles.mediaImageSkeletonTitle} />
+                      <div className={styles.mediaImageSkeletonMeta} />
+                    </div>
+                  </div>
+                ))}
               </div>
             ) : images.length === 0 ? (
               <div className={styles.emptyTranscriptState}>

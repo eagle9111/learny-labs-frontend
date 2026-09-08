@@ -10,10 +10,15 @@ export const useBoardGrid = () => {
 
   // Monitor window resize to handle dynamic screen grid capacities & recalibrate spans
   useEffect(() => {
+    let lastWidth = typeof window !== 'undefined' ? window.innerWidth : 1024;
     const handleResize = () => {
       const currentWidth = window.innerWidth;
-      setScreenWidth(currentWidth);
-      setGridItems((prevItems) => boardGridService.recalibrateGridSpans(prevItems, currentWidth));
+      // Only recalibrate spans when horizontal width actually changes (ignore mobile address-bar vertical collapse/expand)
+      if (currentWidth !== lastWidth) {
+        lastWidth = currentWidth;
+        setScreenWidth(currentWidth);
+        setGridItems((prevItems) => boardGridService.recalibrateGridSpans(prevItems, currentWidth));
+      }
     };
 
     window.addEventListener('resize', handleResize);

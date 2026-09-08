@@ -1280,8 +1280,7 @@
     box-sizing: border-box !important;
     padding: 1rem !important;
     border-radius: 14px !important;
-    contain: content;
-    touch-action: pan-y;
+    touch-action: pan-x pan-y;
   }
 
   /* Make NodeModal and SimulationModal full screen on mobile */

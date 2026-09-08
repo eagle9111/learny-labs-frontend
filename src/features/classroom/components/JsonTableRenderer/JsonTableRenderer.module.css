@@ -1,6 +1,10 @@
 .tableWrapper {
   width: 100%;
-  overflow: hidden;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
+  overscroll-behavior-x: contain;
   margin: 0;
   flex: 1;
 }
@@ -36,12 +40,13 @@
 
 @media (max-width: 768px) {
   .jsonTable {
-    font-size: 0.68rem;
+    font-size: 0.75rem;
+    min-width: 460px;
   }
 
   .jsonTable th,
   .jsonTable td {
-    padding: 5px 6px;
+    padding: 6px 8px;
   }
 }
 

@@ -116,6 +116,7 @@ export class AudioRecorderService {
 
   // STT Buffer Management & Speech Tracking
   private lastSpokenText: string = '';
+  private turnAccumulatedText: string = '';
   private speechSilenceTimer: ReturnType<typeof setTimeout> | null = null;
   private isAiSpeaking: boolean = false;
   private recentAiSpokenTexts: string[] = [];
@@ -513,15 +514,16 @@ export class AudioRecorderService {
   }
 
   /**
-   * On mobile, prefer Whisper STT when the model is loaded and ready.
-   * Falls back to native WebSpeech if Whisper is not ready yet.
-   * On desktop, always prefer native WebSpeech (zero-latency, hardware-accelerated).
+   * Always prefer native WebSpeech (webkitSpeechRecognition) on all platforms (mobile & desktop)
+   * whenever supported by the browser.
+   * Native WebSpeech delivers instant hardware-accelerated real-time streaming with zero CPU latency.
+   * Falls back to Whisper STT only if the browser has no native SpeechRecognition (e.g. Firefox).
    */
   private shouldUseNativeSTT(): boolean {
-    if (this.isMobileDevice() && whisperSTTService.isReady()) {
-      return false;
+    if (this.hasNativeSpeechRecognition()) {
+      return true;
     }
-    return this.hasNativeSpeechRecognition();
+    return false;
   }
 
   public getHasNativeSpeechRecognition(): boolean {
@@ -568,6 +570,7 @@ export class AudioRecorderService {
 
   private clearSttBuffers(): void {
     this.lastSpokenText = '';
+    this.turnAccumulatedText = '';
     this.whisperTurnFloat32Chunks = [];
     this.isTurnFinalizing = false;
     if (this.speechSilenceTimer) {
@@ -854,8 +857,12 @@ export class AudioRecorderService {
           }
         }
 
-        const currentSessionText = `${finalTranscript} ${interimTranscript}`.trim();
-        if (!currentSessionText) return;
+        const newSpeech = `${finalTranscript} ${interimTranscript}`.trim();
+        if (!newSpeech) return;
+
+        const currentSessionText = this.turnAccumulatedText
+          ? `${this.turnAccumulatedText} ${newSpeech}`.trim()
+          : newSpeech;
 
         // CRITICAL: Filter out speaker echo (TTS picked up by microphone)
         if (this.isEchoOfAi(currentSessionText)) {
@@ -924,14 +931,20 @@ export class AudioRecorderService {
         this.isRecognitionStarting = false;
         this.isRecognitionActive = false;
 
-        // If there is spoken text that hasn't been finalized yet, finalize it now
+        // If an utterance segment finished on mobile, save spoken words into turnAccumulatedText
+        // so subsequent phrases in the same turn append smoothly without losing words
         if (this.lastSpokenText && this.lastSpokenText.trim()) {
+          this.turnAccumulatedText = this.lastSpokenText.trim();
+        }
+
+        // Only trigger immediate turn completion if silence timer expired and user is not speaking
+        if (!this.speechSilenceTimer && !this.currentlySpeaking && this.lastSpokenText && this.lastSpokenText.trim()) {
           this.triggerTurnComplete();
         }
 
         if (this.isRecording && !this.isMuted && !this.isSystemPaused && (!this.isAiSpeaking || this.vadInterruptionEnabled)) {
-          // Both desktop and mobile need re-arming when an utterance finishes
-          this.scheduleSpeechRecognitionRestart(this.isMobileDevice() ? 300 : 150);
+          // Rapidly re-arm recognition on mobile so spoken words during pauses are not dropped
+          this.scheduleSpeechRecognitionRestart(this.isMobileDevice() ? 80 : 150);
         }
       };
 

@@ -363,10 +363,16 @@ export const ProjectMediaDiagramsView = () => {
                 <p>Select a session to view its diagrams and tables.</p>
               </div>
             ) : isLoadingDiagrams ? (
-              <div className={styles.shimmerContainer}>
-                <div className={`${styles.shimmerBubble} ${styles.shimmerLeft}`} />
-                <div className={`${styles.shimmerBubble} ${styles.shimmerRight}`} />
-                <div className={`${styles.shimmerBubble} ${styles.shimmerLeft}`} />
+              <div className={styles.mediaDiagramSkeletonList}>
+                {Array.from({ length: 3 }).map((_, i) => (
+                  <div key={i} className={styles.mediaDiagramSkeletonCard}>
+                    <div className={styles.mediaDiagramSkeletonHeader}>
+                      <div className={styles.mediaDiagramSkeletonBadge} />
+                      <div className={styles.mediaDiagramSkeletonAction} />
+                    </div>
+                    <div className={styles.mediaDiagramSkeletonBody} />
+                  </div>
+                ))}
               </div>
             ) : diagrams.length === 0 ? (
               <div className={styles.emptyTranscriptState}>

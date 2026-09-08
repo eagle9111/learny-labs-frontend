@@ -230,6 +230,7 @@
   background: #18181b;
   position: relative;
   overflow: hidden;
+  touch-action: pan-x pan-y;
 }
 
 .lineNumbersGutter {
@@ -267,6 +268,9 @@
   tab-size: 2;
   overflow: auto;
   caret-color: #38bdf8;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
+  overscroll-behavior: contain;
 }
 
 .codeTextarea::placeholder {

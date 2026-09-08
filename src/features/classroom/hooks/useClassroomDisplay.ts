@@ -30,6 +30,44 @@ export const useClassroomDisplay = (gridItems: BoardGridItem[] = []) => {
   const isUserScrolledUpRef = useRef<boolean>(false);
   const lastAutoScrollTimeRef = useRef<number>(0);
 
+  const isUserTouchingRef = useRef<boolean>(false);
+  const touchReleaseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const prevItemsCountRef = useRef<number>(0);
+  const prevLastItemIdRef = useRef<string | null>(null);
+
+  // Track active touch gestures on the board to avoid fighting user scrolls
+  useEffect(() => {
+    const el = boardBodyRef.current;
+    if (!el) return;
+
+    const onTouchStart = () => {
+      isUserTouchingRef.current = true;
+      if (touchReleaseTimerRef.current) {
+        clearTimeout(touchReleaseTimerRef.current);
+        touchReleaseTimerRef.current = null;
+      }
+    };
+
+    const onTouchEnd = () => {
+      // Keep touching flag true briefly after touch ends to preserve inertial momentum
+      if (touchReleaseTimerRef.current) clearTimeout(touchReleaseTimerRef.current);
+      touchReleaseTimerRef.current = setTimeout(() => {
+        isUserTouchingRef.current = false;
+      }, 450);
+    };
+
+    el.addEventListener('touchstart', onTouchStart, { passive: true });
+    el.addEventListener('touchend', onTouchEnd, { passive: true });
+    el.addEventListener('touchcancel', onTouchEnd, { passive: true });
+
+    return () => {
+      el.removeEventListener('touchstart', onTouchStart);
+      el.removeEventListener('touchend', onTouchEnd);
+      el.removeEventListener('touchcancel', onTouchEnd);
+      if (touchReleaseTimerRef.current) clearTimeout(touchReleaseTimerRef.current);
+    };
+  }, []);
+
   const markItemFailed = useCallback((itemId: string) => {
     setFailedItemIds((prev) => {
       if (prev.has(itemId)) return prev;
@@ -73,9 +111,9 @@ export const useClassroomDisplay = (gridItems: BoardGridItem[] = []) => {
 
   // Throttled scroll triggered while AI is writing to follow the bottom cursor
   const handleTypewriterProgress = useCallback(() => {
-    if (isUserScrolledUpRef.current) return;
+    if (isUserScrolledUpRef.current || isUserTouchingRef.current) return;
     const now = Date.now();
-    if (now - lastAutoScrollTimeRef.current < 160) return;
+    if (now - lastAutoScrollTimeRef.current < 200) return;
     lastAutoScrollTimeRef.current = now;
 
     const el = boardBodyRef.current;
@@ -87,8 +125,16 @@ export const useClassroomDisplay = (gridItems: BoardGridItem[] = []) => {
   }, []);
 
   useEffect(() => {
-    // Auto-scroll when new items arrive if user is not looking at older items
-    if (!isUserScrolledUpRef.current) {
+    const lastItem = orderedItems[orderedItems.length - 1];
+    const isNewItemAdded =
+      orderedItems.length > prevItemsCountRef.current ||
+      (Boolean(lastItem) && lastItem.id !== prevLastItemIdRef.current);
+
+    prevItemsCountRef.current = orderedItems.length;
+    prevLastItemIdRef.current = lastItem ? lastItem.id : null;
+
+    // Only auto-scroll when a genuine new card is added and user is not reading or touching
+    if (isNewItemAdded && !isUserScrolledUpRef.current && !isUserTouchingRef.current) {
       const timer = setTimeout(() => {
         scrollToBottom(true);
       }, 60);
