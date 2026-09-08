@@ -17,6 +17,8 @@ export const useTypewriter = (text: string, onProgress?: () => void) => {
     let i = 0;
     if (prevTextRef.current && text.startsWith(prevTextRef.current)) {
       i = Math.min(currentIndexRef.current, text.length);
+    } else if (displayedText && text.length >= displayedText.length && text.startsWith(displayedText.slice(0, 10))) {
+      i = Math.min(displayedText.length, text.length);
     }
     prevTextRef.current = text;
     currentIndexRef.current = i;
@@ -24,6 +26,13 @@ export const useTypewriter = (text: string, onProgress?: () => void) => {
     // Fast completion if text is already typed
     if (i >= text.length) {
       setDisplayedText(text);
+      return;
+    }
+
+    // On mobile, if a substantial portion was already rendered, show full text immediately to avoid layout thrashing and scroll snapping
+    if (isMobile && i > 50) {
+      setDisplayedText(text);
+      currentIndexRef.current = text.length;
       return;
     }
 

@@ -393,11 +393,14 @@
   }
 
   .notificationBody {
-    display: -webkit-box;
-    -webkit-line-clamp: 1;
-    -webkit-box-orient: vertical;
+    display: none !important;
+  }
+
+  .notificationTitle {
+    font-size: 0.875rem;
+    white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    white-space: normal;
   }
 }
+

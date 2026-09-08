@@ -153,7 +153,6 @@ export const ClassroomDisplay: React.FC<ClassroomDisplayProps> = ({
                       ) : (
                         <GridItemTypewriter
                           text={item.content}
-                          onProgress={isFocused ? handleTypewriterProgress : undefined}
                         />
                       )}
                     </div>

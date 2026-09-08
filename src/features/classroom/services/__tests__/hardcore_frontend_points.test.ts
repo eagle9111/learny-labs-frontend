@@ -196,15 +196,15 @@ describe('Hardcore Classroom & Pedagogical Frontend Test Suite', () => {
       expect(desktopCalibrated[0].gridSpan).toBe(8);
       expect(desktopCalibrated[1].gridSpan).toBe(8);
 
-      // On Tablet (640px - 1023px)
+      // On Tablet (640px - 1023px) - Full width (16 columns) for optimal legibility
       const tabletCalibrated = boardGridService.recalibrateGridSpans(items, 768);
-      expect(tabletCalibrated[0].gridSpan).toBe(8);
-      expect(tabletCalibrated[1].gridSpan).toBe(8);
+      expect(tabletCalibrated[0].gridSpan).toBe(16);
+      expect(tabletCalibrated[1].gridSpan).toBe(16);
 
-      // On Mobile (< 640px)
+      // On Mobile (< 640px) - Full width (16 columns) to prevent card squeezing
       const mobileCalibrated = boardGridService.recalibrateGridSpans(items, 390);
-      expect(mobileCalibrated[0].gridSpan).toBe(4);
-      expect(mobileCalibrated[1].gridSpan).toBe(4);
+      expect(mobileCalibrated[0].gridSpan).toBe(16);
+      expect(mobileCalibrated[1].gridSpan).toBe(16);
     });
   });
 });

@@ -248,10 +248,9 @@ export const useClassroom = (sessionId: string) => {
   }, [isMuted]);
 
   const toggleMute = async () => {
-    // On mobile, Whisper is the primary STT engine — prompt download if not ready
-    const needsWhisperOnMobile = audioRecorderService.getIsMobileDevice() && !whisperSTT.isReady;
+    // Whisper is ONLY a fallback if the browser lacks native SpeechRecognition (e.g. Firefox)
     const needsWhisperFallback = !audioRecorderService.getHasNativeSpeechRecognition() && !whisperSTT.isReady;
-    if (needsWhisperOnMobile || needsWhisperFallback) {
+    if (needsWhisperFallback) {
       whisperSTT.openModal();
       return;
     }

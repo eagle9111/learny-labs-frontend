@@ -28,13 +28,20 @@ export class BoardGridService {
   public recalibrateGridSpans(items: BoardGridItem[], screenWidth: number): BoardGridItem[] {
     if (!items || items.length === 0) return [];
 
-    const maxCapacity = this.getMaxGridCapacity(screenWidth);
-    
+    // On mobile and tablet screens (< 1024px), all cards take 100% of the board width (16 grid units)
+    if (screenWidth < 1024) {
+      return items.map((item) => ({
+        ...item,
+        gridSpan: 16
+      }));
+    }
+
+    // On desktop (>= 1024px):
     return items.map((item, index) => {
-      let span = maxCapacity;
+      let span = 16;
       
-      // On desktop (16 columns), we want a side-by-side layout for multiple items
-      if (maxCapacity === 16 && items.length > 1) {
+      // On desktop, we want a side-by-side layout for multiple items
+      if (items.length > 1) {
         // Default to half-width (8 columns) for a 2-column layout
         span = 8;
         
@@ -59,9 +66,10 @@ export class BoardGridService {
     newItem: Omit<BoardGridItem, 'gridSpan'>,
     screenWidth: number
   ): BoardGridItem[] {
+    const defaultSpan = screenWidth < 1024 ? 16 : 8;
     const fullNewItem: BoardGridItem = {
       ...newItem,
-      gridSpan: 4
+      gridSpan: defaultSpan
     };
 
     const updatedList = [...currentItems, fullNewItem];

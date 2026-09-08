@@ -280,17 +280,11 @@ export class AudioRecorderService {
       document.addEventListener('visibilitychange', handleVisibilityOrFocus);
       window.addEventListener('focus', handleVisibilityOrFocus);
 
-      // Listen to Whisper status changes to coordinate WebSpeech vs Whisper mutual exclusion on mobile
+      // Only use Whisper if native SpeechRecognition is not supported (e.g. Firefox)
       whisperSTTService.subscribeStatus((event) => {
-        if (this.isMobileDevice()) {
+        if (!this.hasNativeSpeechRecognition()) {
           if (event.status === WhisperModelStatus.READY) {
-            // Whisper is ready — stop native WebSpeech if active so both don't run
-            this.abortSpeechRecognition();
-          } else if (event.status === WhisperModelStatus.ERROR) {
-            // Whisper errored — failover immediately to native WebSpeech
-            if (this.isRecording && !this.isMuted) {
-              this.ensureSpeechRecognitionRunning();
-            }
+            console.log('[AudioRecorder] Whisper fallback ready');
           }
         }
       });
@@ -705,6 +699,7 @@ export class AudioRecorderService {
       }
       const finalText = this.lastSpokenText.trim();
       this.clearSttBuffers();
+      this.notifySpeechState(false);
 
       // Ensure finalText is not an acoustic speaker echo
       if (this.isEchoOfAi(finalText)) {
@@ -818,16 +813,14 @@ export class AudioRecorderService {
 
     try {
       const recognition = new SpeechRecognitionClass();
-      // On mobile browsers (iOS Safari & Android Chrome), continuous = true causes immediate crashes,
-      // premature aborts, or rapid Google Speech "peep" chime restart loops.
-      // Setting continuous to false on all mobile devices and re-arming on onend provides rock-solid reliability.
-      recognition.continuous = !this.isMobileDevice();
+      recognition.continuous = true;
       recognition.interimResults = true;
       recognition.lang = languageCode;
 
       recognition.onstart = () => {
         this.isRecognitionStarting = false;
         this.isRecognitionActive = true;
+        this.setMicPermissionNeeded(false);
         console.log(`[WebSpeech] Native recognition started successfully (${languageCode}, continuous=${recognition.continuous})`);
       };
 
@@ -877,6 +870,7 @@ export class AudioRecorderService {
           }
         }
 
+        this.notifySpeechState(true);
         this.lastSpokenText = currentSessionText;
 
         if (this.onInterimTranscript) {
@@ -891,7 +885,7 @@ export class AudioRecorderService {
 
       recognition.onerror = (e: SpeechRecognitionErrorEvent) => {
         this.isRecognitionStarting = false;
-        console.error('[WebSpeech][ERROR EVENT]:', {
+        console.warn('[WebSpeech][ERROR EVENT]:', {
           error: e.error,
           message: e.message,
           isMobile: this.isMobileDevice(),
@@ -900,10 +894,9 @@ export class AudioRecorderService {
         });
 
         if (e.error === 'no-speech') {
-          // On mobile, no-speech can fire without a subsequent onend, leaving STT dead.
-          // Mark inactive and schedule restart so the watchdog can recover.
+          // Normal pause in continuous speech. Mark inactive and restart smoothly if session is still active
           this.isRecognitionActive = false;
-          this.scheduleSpeechRecognitionRestart(this.isMobileDevice() ? 800 : 200);
+          this.scheduleSpeechRecognitionRestart(300);
           return;
         }
         if (e.error === 'aborted') {
@@ -915,16 +908,9 @@ export class AudioRecorderService {
           this.setMicPermissionNeeded(true);
           return;
         }
-        if (e.error === 'audio-capture' || e.error === 'network') {
-          this.isRecognitionActive = false;
-          // Back off on mobile so Google Speech "peep" chime doesn't spam
-          this.scheduleSpeechRecognitionRestart(this.isMobileDevice() ? 2500 : 400);
-          return;
-        }
 
         this.isRecognitionActive = false;
-        // On mobile, schedule restart with longer backoff so we don't spam audio subsystem
-        this.scheduleSpeechRecognitionRestart(this.isMobileDevice() ? 2000 : 300);
+        this.scheduleSpeechRecognitionRestart(this.isMobileDevice() ? 800 : 300);
       };
 
       recognition.onend = () => {
@@ -943,8 +929,7 @@ export class AudioRecorderService {
         }
 
         if (this.isRecording && !this.isMuted && !this.isSystemPaused && (!this.isAiSpeaking || this.vadInterruptionEnabled)) {
-          // Rapidly re-arm recognition on mobile so spoken words during pauses are not dropped
-          this.scheduleSpeechRecognitionRestart(this.isMobileDevice() ? 80 : 150);
+          this.scheduleSpeechRecognitionRestart(120);
         }
       };
 
@@ -1270,6 +1255,17 @@ registerProcessor('recorder-worklet', RecorderWorklet);
     console.log('[AudioRecorder] requestPermissionAndStart triggered by direct user gesture');
     this.unlockAudioContext();
 
+    if (this.shouldUseNativeSTT()) {
+      this.isRecording = true;
+      this.isMuted = false;
+      this.silenceChunksCount = 0;
+      this.setMicPermissionNeeded(false);
+
+      this.initSpeechRecognition(this.lastLanguageCode);
+      this.startSttWatchdog();
+      return true;
+    }
+
     try {
       const stream = await this.getMediaStreamWithFallback();
 
@@ -1281,9 +1277,6 @@ registerProcessor('recorder-worklet', RecorderWorklet);
         this.isRecording = true;
         this.isMuted = false;
         this.silenceChunksCount = 0;
-
-        this.initSpeechRecognition(this.lastLanguageCode);
-        this.startSttWatchdog();
         return true;
       }
     } catch (err) {
@@ -1317,6 +1310,22 @@ registerProcessor('recorder-worklet', RecorderWorklet);
     this.lastLanguageCode = languageCode;
 
     try {
+      if (this.shouldUseNativeSTT()) {
+        // Native WebSpeech (webkitSpeechRecognition) captures microphone directly at the OS/browser level.
+        // DO NOT call getUserMedia() or setup WebAudio/AudioWorklet!
+        // On Android and iOS, getUserMedia takes an exclusive hardware lock on AudioRecord/mic,
+        // which breaks webkitSpeechRecognition with 'audio-capture' errors.
+        this.isRecording = true;
+        this.isMuted = false;
+        this.silenceChunksCount = 0;
+        this.setMicPermissionNeeded(false);
+
+        this.initSpeechRecognition(languageCode);
+        this.startSttWatchdog();
+        return;
+      }
+
+      // Fallback: Browser lacks native SpeechRecognition (e.g. Firefox), use getUserMedia for Whisper STT
       const hasLiveStream = Boolean(
         this.mediaStream &&
         this.mediaStream.getAudioTracks().some((t) => t.readyState === 'live')
@@ -1351,9 +1360,6 @@ registerProcessor('recorder-worklet', RecorderWorklet);
 
       this.isRecording = true;
       this.silenceChunksCount = 0;
-
-      this.initSpeechRecognition(languageCode);
-      this.startSttWatchdog();
     } catch (err) {
       const errObj = err instanceof Error ? err : new Error(String(err));
       console.error('[AudioRecorder][START_ERROR]:', {
@@ -1397,7 +1403,7 @@ registerProcessor('recorder-worklet', RecorderWorklet);
         }
       }
     } else {
-      if (!this.isRecording || !this.mediaStream) {
+      if (!this.isRecording) {
         if (this.onAudioData) {
           this.start(this.onAudioData, this.onInterimTranscript || undefined, this.onTurnComplete || undefined, this.lastLanguageCode);
         }
