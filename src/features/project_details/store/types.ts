@@ -90,6 +90,7 @@ export interface SessionSlice {
   deleteSession: (sessionId: string) => Promise<void>;
   renameSession: (sessionId: string, newName: string) => Promise<void>;
   deleteProject: () => Promise<void>;
+  refreshSessions: () => Promise<void>;
 }
 
 export type ProjectDetailsState = CoreSlice &

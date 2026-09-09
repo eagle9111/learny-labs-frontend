@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
 import {
   Users,
   Building2,
@@ -9,6 +10,7 @@ import {
   GraduationCap,
   HelpCircle,
   RefreshCw,
+  Star,
 } from 'lucide-react';
 import { useAdminOverview } from '../../hooks/useAdminOverview';
 import { AdminUserTable } from '../../components/AdminUserTable/AdminUserTable';
@@ -140,6 +142,26 @@ export const AdminOverviewView: React.FC = () => {
           </div>
           <span className={styles.kpiSubtext}>Quiz questions created</span>
         </div>
+
+        {/* Total Avg Rate from 5 (User Rates) */}
+        <Link href="/admin/user-rates" className={`${styles.kpiCard} ${styles.kpiCardLink}`}>
+          <div className={styles.cardHeader}>
+            <span className={styles.kpiLabel}>User Rates (Avg)</span>
+            <div className={`${styles.iconWrapper} ${styles.iconRating}`}>
+              <Star size={18} fill="currentColor" />
+            </div>
+          </div>
+          <div className={styles.kpiValue}>
+            {loading ? (
+              <div className={styles.skeletonValue} />
+            ) : (
+              `${kpis?.average_user_rating ? kpis.average_user_rating.toFixed(1) : '0.0'} / 5.0`
+            )}
+          </div>
+          <span className={styles.kpiSubtext}>
+            {kpis?.total_reviews_count ? `${formatNumber(kpis.total_reviews_count)} user reviews • View all →` : 'No reviews yet • View all →'}
+          </span>
+        </Link>
       </div>
 
       {/* Users Management Section */}

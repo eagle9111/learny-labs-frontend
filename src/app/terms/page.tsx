@@ -17,14 +17,13 @@ export default function TermsOfServicePage() {
       <section className={styles.legalSection}>
         <h2 className={styles.sectionHeading}>1. Agreement to Terms &amp; Operator Identification</h2>
         <p className={styles.paragraph}>
-          {/* Original: These Terms of Use (&quot;Terms&quot;) constitute a legally binding agreement between you (whether as an individual learner, student, or on behalf of an educational academy or school) and <strong>Learny Labs</strong> (operated by an independent software developer and creator, &quot;the Operator,&quot; &quot;we,&quot; &quot;us,&quot; or &quot;our&quot;). */}
-          These Terms of Use (&quot;Terms&quot;) constitute a legally binding agreement between you (as an individual learner) and <strong>Learny Labs</strong> (operated by an independent software developer and creator, &quot;the Operator,&quot; &quot;we,&quot; &quot;us,&quot; or &quot;our&quot;).
+          These Terms of Use (&quot;Terms&quot;) constitute a legally binding agreement between you (as an individual learner) and <strong>Learny Labs</strong> (operated as an independent educational business by a sole proprietor and software creator, &quot;the Operator,&quot; &quot;we,&quot; &quot;us,&quot; or &quot;our&quot;).
         </p>
         <p className={styles.paragraph}>
           By creating an account, accessing our website, or using any part of the Learny Labs smart blackboard tutoring platform, you acknowledge that you have read, understood, and agree to be bound by these Terms and our Privacy Policy.
         </p>
         <div className={styles.legalNotice}>
-          <strong>Individual Operator Disclosure:</strong> Learny Labs is developed, hosted, and operated by an individual independent creator based in Lebanon. It is not an incorporated enterprise or certified academic institution.
+          <strong>Independent Business Disclosure:</strong> Learny Labs is developed, hosted, and operated as an independent business by a sole proprietor based in Lebanon. It is not an incorporated enterprise, registered corporation, or certified academic institution.
         </div>
       </section>
 
@@ -49,7 +48,7 @@ export default function TermsOfServicePage() {
         </p>
         <ul className={styles.bulletList}>
           <li className={styles.listItem}>
-            <strong>Interactive Socratic Voice Tutoring:</strong> Real-time browser speech recognition, reasoning dialogue, step-by-step inquiry, and neural speech synthesis.
+            <strong>Interactive Socratic Voice Tutoring:</strong> Real-time voice interaction powered by Deepgram streaming speech-to-text, reasoning dialogue, step-by-step inquiry, and neural speech synthesis.
           </li>
           <li className={styles.listItem}>
             <strong>Smart Dynamic Blackboard:</strong> Real-time vector card generation, mathematical notation (LaTeX/KaTeX), step-by-step derivations, and interactive diagrams.
@@ -168,7 +167,7 @@ export default function TermsOfServicePage() {
           If you have questions regarding these Terms or need support, contact:
         </p>
         <p className={styles.paragraph}>
-          <strong>Learny Labs Operations</strong><br />
+          <strong>Learny Labs (Independent Business Operator)</strong><br />
           Email: <a href={`mailto:${SUPPORT_EMAIL}`} className={styles.link}>{SUPPORT_EMAIL}</a>
         </p>
       </section>

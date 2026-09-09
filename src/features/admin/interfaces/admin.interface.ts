@@ -46,6 +46,8 @@ export interface AdminKPIOverview {
   total_blocked_personal_users: number;
   total_sessions: number;
   total_mcq_generated: number;
+  average_user_rating: number;
+  total_reviews_count: number;
 }
 
 export interface AdminUserListItem {
@@ -173,4 +175,42 @@ export interface AdminOrgStudentUpdateRequest {
   is_active?: boolean;
 }
 
+export enum AdminReviewRatingFilter {
+  ALL = 'all',
+  FIVE_STARS = '5',
+  FOUR_STARS = '4',
+  THREE_STARS = '3',
+  TWO_STARS = '2',
+  ONE_STAR = '1',
+}
 
+export enum AdminReviewSortBy {
+  NEWEST = 'newest',
+  OLDEST = 'oldest',
+  RATING_HIGH = 'rating_high',
+  RATING_LOW = 'rating_low',
+}
+
+export interface AdminReviewItem {
+  id: string;
+  user_id: string;
+  user_name: string;
+  user_email: string;
+  user_pic: string | null;
+  rating: number;
+  feedback_text: string | null;
+  session_id: string | null;
+  session_name: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AdminReviewListResponse {
+  items: AdminReviewItem[];
+  total: number;
+  page: number;
+  page_size: number;
+  total_pages: number;
+  average_rating: number;
+  rating_breakdown: Record<number, number>;
+}

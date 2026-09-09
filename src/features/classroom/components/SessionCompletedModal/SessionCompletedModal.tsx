@@ -1,15 +1,14 @@
-'use client';
-
 import React from 'react';
-import { Award, ArrowLeft, BarChart3 } from 'lucide-react';
+import { Award, ArrowLeft, BarChart3, Star } from 'lucide-react';
 import styles from './SessionCompletedModal.module.css';
 
 interface SessionCompletedModalProps {
   onReturn: () => void;
   onViewReport: () => void;
+  onReview?: () => void;
 }
 
-export const SessionCompletedModal: React.FC<SessionCompletedModalProps> = ({ onReturn, onViewReport }) => {
+export const SessionCompletedModal: React.FC<SessionCompletedModalProps> = ({ onReturn, onViewReport, onReview }) => {
   return (
     <div className={styles.overlay}>
       <div className={styles.modalCard}>
@@ -27,6 +26,11 @@ export const SessionCompletedModal: React.FC<SessionCompletedModalProps> = ({ on
           <button className={styles.reportBtn} onClick={onViewReport}>
             <BarChart3 size={18} /> View Session Report
           </button>
+          {onReview && (
+            <button className={styles.reviewBtn} onClick={onReview}>
+              <Star size={18} /> Rate Session
+            </button>
+          )}
           <button className={styles.returnBtn} onClick={onReturn}>
             <ArrowLeft size={18} /> Return to Sessions
           </button>

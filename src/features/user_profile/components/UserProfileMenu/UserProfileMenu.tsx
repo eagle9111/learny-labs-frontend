@@ -1,12 +1,13 @@
 import React from 'react';
 import { useRouter } from 'next/navigation';
-import { LogOut, ChevronDown, User as UserIcon, Building2, Users, BarChart2, ShieldCheck, FileText, Copy, Check, Bell, LifeBuoy } from 'lucide-react';
+import { LogOut, ChevronDown, User as UserIcon, Building2, Users, BarChart2, ShieldCheck, FileText, Copy, Check, Bell, LifeBuoy, Star } from 'lucide-react';
 import Image from 'next/image';
 import learnyLabsLogo from '@/assets/logo/learny_labs_icon.png';
 import { DropdownMenu } from '@/core/shared/components/DropdownMenu/DropdownMenu';
 import { UserProfileModal } from '../UserProfileModal/UserProfileModal';
 import { OrganizationSettingsModal } from '../OrganizationSettingsModal/OrganizationSettingsModal';
 import { HelpReportsModal } from '../HelpReportsModal/HelpReportsModal';
+import { AppReviewModal } from '@/features/review/components/AppReviewModal/AppReviewModal';
 import { TokenArcAvatar, TokenBudgetHeaderCard } from '../TokenArcAvatar/TokenArcAvatar';
 import { useUserProfileMenu } from '../../hooks/useUserProfileMenu';
 import styles from './UserProfileMenu.module.css';
@@ -31,6 +32,9 @@ export const UserProfileMenu: React.FC = () => {
     isHelpModalOpen,
     openHelpModal,
     closeHelpModal,
+    isReviewModalOpen,
+    openReviewModal,
+    closeReviewModal,
     copiedId,
     handleCopyUserId,
     logoutUser,
@@ -201,6 +205,11 @@ export const UserProfileMenu: React.FC = () => {
               onClick: openHelpModal,
             },
             {
+              label: 'Rate & Review',
+              icon: <Star size={16} />,
+              onClick: openReviewModal,
+            },
+            {
               separator: true,
             },
             { 
@@ -232,6 +241,12 @@ export const UserProfileMenu: React.FC = () => {
         isOpen={isHelpModalOpen}
         onClose={closeHelpModal}
         userEmail={email}
+      />
+
+      {/* App Review & Rating Modal */}
+      <AppReviewModal
+        isOpen={isReviewModalOpen}
+        onClose={closeReviewModal}
       />
     </>
   );

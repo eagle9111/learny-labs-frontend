@@ -4,7 +4,9 @@ export const useClassroomControls = (
   isMuted: boolean, 
   isAiMuted: boolean,
   isSpeechSupported: boolean = true,
-  onSendUserMessage?: (text: string) => void
+  onSendUserMessage?: (text: string) => void,
+  isMicConnecting: boolean = false,
+  isSpeechStreaming: boolean = false
 ) => {
   const [inputText, setInputText] = useState('');
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -107,11 +109,15 @@ export const useClassroomControls = (
     isSwipingRef.current = false;
   }, []);
 
-  const micTooltipText = !isSpeechSupported
+  const micTooltipText = isMicConnecting
+    ? 'Connecting mic...'
+    : !isSpeechSupported
     ? 'Speech STT not supported in Firefox (Use text input)'
-    : isMuted
-    ? 'Unmute Mic'
-    : 'Mute Mic';
+    : isSpeechStreaming
+    ? 'Streaming speech... (Click to mute)'
+    : !isMuted
+    ? 'Listening in standby — Speak anytime (Click to mute)'
+    : 'Unmute Mic';
 
   const aiVoiceTooltipText = isAiMuted ? 'Unmute AI' : 'Mute AI Voice';
 

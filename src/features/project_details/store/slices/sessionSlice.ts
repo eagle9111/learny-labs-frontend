@@ -77,5 +77,15 @@ export const createSessionSlice: StateCreator<
     await deleteProjectAPI(project.id);
     const { useProjectStore } = await import('@/core/store/projectStore');
     await useProjectStore.getState().fetchProjects();
-  }
+  },
+  refreshSessions: async () => {
+    const { project, updateProjectInState } = get();
+    if (!project?.id) return;
+    try {
+      const freshSessions = await projectDetailsApiService.fetchProjectSessions(project.id);
+      updateProjectInState({ sessions: freshSessions });
+    } catch (err) {
+      console.warn('[ProjectDetailsStore] Failed to refresh sessions:', err);
+    }
+  },
 });

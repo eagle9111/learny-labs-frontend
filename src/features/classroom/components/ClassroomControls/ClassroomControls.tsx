@@ -1,8 +1,13 @@
 import React, { useState } from 'react';
-import { Mic, MicOff, Volume2, VolumeX, BookOpen, MessageSquareText, PhoneOff, Hand, X, Sparkles, Video, VideoOff } from 'lucide-react';
+import { Mic, MicOff, Volume2, VolumeX, BookOpen, MessageSquareText, PhoneOff, Hand, X, Sparkles, Video, VideoOff, ChevronUp, Loader2, Globe } from 'lucide-react';
 import { ClassroomControlsProps } from './interfaces/classroom-controls.interface';
 import { useClassroomControls } from './hooks/useClassroomControls';
+import { SUPPORTED_SPEECH_LANGUAGES } from '../../interfaces/stt.interface';
 import styles from './ClassroomControls.module.css';
+
+/** Google Play Store Material 3 Expressive circular wavy progress path (10 lobes) */
+const PLAYSTORE_WAVY_PATH =
+  'M 54.20 28.00 C 54.20 29.37, 53.04 30.69, 51.70 31.75 C 50.37 32.82, 49.09 33.65, 48.73 34.74 C 48.38 35.82, 48.93 37.25, 49.38 38.90 C 49.84 40.54, 50.00 42.29, 49.20 43.40 C 48.39 44.51, 46.67 44.90, 44.97 44.97 C 43.27 45.04, 41.74 44.97, 40.81 45.64 C 39.89 46.31, 39.49 47.79, 38.90 49.38 C 38.30 50.98, 37.40 52.49, 36.10 52.92 C 34.79 53.34, 33.18 52.65, 31.75 51.70 C 30.33 50.76, 29.14 49.80, 28.00 49.80 C 26.86 49.80, 25.67 50.76, 24.25 51.70 C 22.82 52.65, 21.21 53.34, 19.90 52.92 C 18.60 52.49, 17.70 50.98, 17.10 49.38 C 16.51 47.79, 16.11 46.31, 15.19 45.64 C 14.26 44.97, 12.73 45.04, 11.03 44.97 C 9.33 44.90, 7.61 44.51, 6.80 43.40 C 6.00 42.29, 6.16 40.54, 6.62 38.90 C 7.07 37.25, 7.62 35.82, 7.27 34.74 C 6.91 33.65, 5.63 32.82, 4.30 31.75 C 2.96 30.69, 1.80 29.37, 1.80 28.00 C 1.80 26.63, 2.96 25.31, 4.30 24.25 C 5.63 23.18, 6.91 22.35, 7.27 21.26 C 7.62 20.18, 7.07 18.75, 6.62 17.10 C 6.16 15.46, 6.00 13.71, 6.80 12.60 C 7.61 11.49, 9.33 11.10, 11.03 11.03 C 12.73 10.96, 14.26 11.03, 15.19 10.36 C 16.11 9.69, 16.51 8.21, 17.10 6.62 C 17.70 5.02, 18.60 3.51, 19.90 3.08 C 21.21 2.66, 22.82 3.35, 24.25 4.30 C 25.67 5.24, 26.86 6.20, 28.00 6.20 C 29.14 6.20, 30.33 5.24, 31.75 4.30 C 33.18 3.35, 34.79 2.66, 36.10 3.08 C 37.40 3.51, 38.30 5.02, 38.90 6.62 C 39.49 8.21, 39.89 9.69, 40.81 10.36 C 41.74 11.03, 43.27 10.96, 44.97 11.03 C 46.67 11.10, 48.39 11.49, 49.20 12.60 C 50.00 13.71, 49.84 15.46, 49.38 17.10 C 48.93 18.75, 48.38 20.18, 48.73 21.26 C 49.09 22.35, 50.37 23.18, 51.70 24.25 C 53.04 25.31, 54.20 26.63, 54.20 28.00 Z';
 
 export const ClassroomControls: React.FC<ClassroomControlsProps> = ({
   isMuted,
@@ -26,7 +31,18 @@ export const ClassroomControls: React.FC<ClassroomControlsProps> = ({
   isScreenRecordSupported = true,
   isUserSpeaking = false,
   micPermissionNeeded = false,
-  onRequestMicPermission
+  onRequestMicPermission,
+  isMicConnecting = false,
+  isSpeechStreaming = false,
+  interimSpeechText = '',
+  speechLanguageShortLabel = 'EN',
+  onSelectSpeechLanguage,
+  isLangMenuOpen = false,
+  onToggleLangMenu,
+  onCloseLangMenu,
+  speechProgressPercent = 0,
+  showSpeechProgressRing = false,
+  speechTimeRemainingSeconds = 25,
 }) => {
   const {
     micTooltipText,
@@ -41,9 +57,7 @@ export const ClassroomControls: React.FC<ClassroomControlsProps> = ({
     handleSheetTouchStart,
     handleSheetTouchMove,
     handleSheetTouchEnd
-  } = useClassroomControls(isMuted, isAiMuted, isSpeechSupported, onSendUserMessage);
-
-  const isSpeechActive = !isMuted && isSpeechSupported && isUserSpeaking;
+  } = useClassroomControls(isMuted, isAiMuted, isSpeechSupported, onSendUserMessage, isMicConnecting, isSpeechStreaming);
 
   return (
     <div className={styles.controlsContainer}>
@@ -62,28 +76,102 @@ export const ClassroomControls: React.FC<ClassroomControlsProps> = ({
 
       {/* 1. Desktop Floating Dock */}
       <div className={styles.floatingBar}>
-        {/* Mic */}
+        {/* Mic with Circular Progress & Small Language Badge */}
         <div className={styles.btnWrapper}>
-          {/* Animated Soundwave Listening Indicator directly above Mic button */}
-          {isSpeechActive && (
-            <div className={styles.listeningPopover}>
-              <div className={styles.soundWaveform}>
-                <span className={styles.waveBar1} />
-                <span className={styles.waveBar2} />
-                <span className={styles.waveBar3} />
-              </div>
-              <span>Listening...</span>
-            </div>
-          )}
+          <div className={styles.micButtonContainer}>
+            {/* Google Play Store Material 3 Circular Wavy Progress Ring (active only when WS is open/streaming) */}
+            {isSpeechStreaming && (
+              <svg
+                className={styles.playStoreWavyRing}
+                viewBox="0 0 56 56"
+                aria-hidden="true"
+              >
+                <path
+                  className={styles.playStoreWavyPath}
+                  d={PLAYSTORE_WAVY_PATH}
+                />
+              </svg>
+            )}
 
-          <button
-            className={`${styles.floatingBtn} ${isMuted ? styles.mutedBtn : ''} ${!isSpeechSupported ? styles.unsupportedBtn : ''} ${isSpeechActive ? styles.activeMicBtn : ''}`}
-            onClick={onMicMuteToggle}
-            disabled={isCompleted || !isSpeechSupported}
-            aria-label={micTooltipText}
-          >
-            {isMuted || !isSpeechSupported ? <MicOff size={22} /> : <Mic size={22} />}
-          </button>
+            {/* Circular Progress Bar (Last 10 Seconds of 25s limit) */}
+            {showSpeechProgressRing && (
+              <>
+                <svg className={styles.progressRingSvg} viewBox="0 0 52 52">
+                  <circle
+                    className={styles.progressRingTrack}
+                    cx="26"
+                    cy="26"
+                    r="23"
+                  />
+                  <circle
+                    className={styles.progressRingFill}
+                    cx="26"
+                    cy="26"
+                    r="23"
+                    strokeDasharray="144.51"
+                    strokeDashoffset={144.51 - (Math.min(100, Math.max(0, speechProgressPercent)) / 100) * 144.51}
+                  />
+                </svg>
+                <span className={styles.timeRemainingBadge}>
+                  {speechTimeRemainingSeconds}s
+                </span>
+              </>
+            )}
+
+            <button
+              className={`${styles.floatingBtn} ${isMuted ? styles.mutedBtn : ''} ${!isSpeechSupported ? styles.unsupportedBtn : ''} ${isSpeechStreaming ? styles.activeMicBtn : !isMuted ? styles.standbyMicBtn : ''}`}
+              onClick={onMicMuteToggle}
+              disabled={isCompleted || !isSpeechSupported || isMicConnecting}
+              aria-label={micTooltipText}
+            >
+              {isMicConnecting ? (
+                <Loader2 size={22} className={styles.spinner} />
+              ) : isMuted || !isSpeechSupported ? (
+                <MicOff size={22} />
+              ) : (
+                <Mic size={22} />
+              )}
+            </button>
+
+            {/* Small Language Selector Badge directly ON the mic button */}
+            <button
+              type="button"
+              className={styles.micLangBadge}
+              onClick={(e) => {
+                e.stopPropagation();
+                onToggleLangMenu?.();
+              }}
+              disabled={isCompleted}
+              aria-label={`Speech Language: ${speechLanguageShortLabel}`}
+              title="Select speech language"
+            >
+              <span>{speechLanguageShortLabel}</span>
+              <ChevronUp size={8} className={`${styles.langBadgeChevron} ${isLangMenuOpen ? styles.langChevronRotated : ''}`} />
+            </button>
+
+            {isLangMenuOpen && (
+              <>
+                <div className={styles.langMenuBackdrop} onClick={onCloseLangMenu} />
+                <div className={styles.langDropdownMenu}>
+                  <div className={styles.langDropdownHeader}>Speech Language</div>
+                  {SUPPORTED_SPEECH_LANGUAGES.map((lang) => (
+                    <button
+                      key={lang.code}
+                      type="button"
+                      className={`${styles.langDropdownOption} ${lang.shortLabel === speechLanguageShortLabel ? styles.langOptionActive : ''}`}
+                      onClick={() => {
+                        onSelectSpeechLanguage?.(lang.code);
+                        onCloseLangMenu?.();
+                      }}
+                    >
+                      <span>{lang.label}</span>
+                      <span className={styles.langOptionShort}>{lang.shortLabel}</span>
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
           <span className={styles.tooltip}>{micTooltipText}</span>
         </div>
 
@@ -187,15 +275,93 @@ export const ClassroomControls: React.FC<ClassroomControlsProps> = ({
         </div>
 
         <div className={styles.quickBarButtonsRow}>
-          {/* 1. Mic */}
-          <button
-            className={`${styles.quickBtn} ${isMuted ? styles.quickBtnMuted : ''} ${!isSpeechSupported ? styles.unsupportedBtn : ''}`}
-            onClick={onMicMuteToggle}
-            disabled={isCompleted || !isSpeechSupported}
-            aria-label={micTooltipText}
-          >
-            {isMuted || !isSpeechSupported ? <MicOff size={22} /> : <Mic size={22} />}
-          </button>
+          {/* 1. Mic with Progress & Small Language Badge */}
+          <div className={styles.micButtonContainer}>
+            {/* Google Play Store Material 3 Circular Wavy Progress Ring (active only when WS is open/streaming) */}
+            {isSpeechStreaming && (
+              <svg
+                className={styles.playStoreWavyRing}
+                viewBox="0 0 56 56"
+                aria-hidden="true"
+              >
+                <path
+                  className={styles.playStoreWavyPath}
+                  d={PLAYSTORE_WAVY_PATH}
+                />
+              </svg>
+            )}
+
+            {showSpeechProgressRing && (
+              <svg className={styles.progressRingSvg} viewBox="0 0 52 52">
+                <circle
+                  className={styles.progressRingTrack}
+                  cx="26"
+                  cy="26"
+                  r="23"
+                />
+                <circle
+                  className={styles.progressRingFill}
+                  cx="26"
+                  cy="26"
+                  r="23"
+                  strokeDasharray="144.51"
+                  strokeDashoffset={144.51 - (Math.min(100, Math.max(0, speechProgressPercent)) / 100) * 144.51}
+                />
+              </svg>
+            )}
+            <button
+              className={`${styles.quickBtn} ${isMuted ? styles.quickBtnMuted : ''} ${!isSpeechSupported ? styles.unsupportedBtn : ''} ${isSpeechStreaming ? styles.activeMicBtn : !isMuted ? styles.standbyMicBtn : ''}`}
+              onClick={onMicMuteToggle}
+              disabled={isCompleted || !isSpeechSupported || isMicConnecting}
+              aria-label={micTooltipText}
+            >
+              {isMicConnecting ? (
+                <Loader2 size={22} className={styles.spinner} />
+              ) : isMuted || !isSpeechSupported ? (
+                <MicOff size={22} />
+              ) : (
+                <Mic size={22} />
+              )}
+            </button>
+
+            {/* Small Language Selector Badge directly on mobile mic button */}
+            <button
+              type="button"
+              className={styles.micLangBadge}
+              onClick={(e) => {
+                e.stopPropagation();
+                onToggleLangMenu?.();
+              }}
+              disabled={isCompleted}
+              aria-label={`Speech Language: ${speechLanguageShortLabel}`}
+            >
+              <span>{speechLanguageShortLabel}</span>
+              <ChevronUp size={8} className={`${styles.langBadgeChevron} ${isLangMenuOpen ? styles.langChevronRotated : ''}`} />
+            </button>
+
+            {isLangMenuOpen && (
+              <>
+                <div className={styles.langMenuBackdrop} onClick={onCloseLangMenu} />
+                <div className={styles.langDropdownMenu}>
+                  <div className={styles.langDropdownHeader}>Speech Language</div>
+                  {SUPPORTED_SPEECH_LANGUAGES.map((lang) => (
+                    <button
+                      key={lang.code}
+                      type="button"
+                      className={`${styles.langDropdownOption} ${lang.shortLabel === speechLanguageShortLabel ? styles.langOptionActive : ''}`}
+                      onClick={() => {
+                        onSelectSpeechLanguage?.(lang.code);
+                        onCloseLangMenu?.();
+                      }}
+                    >
+                      <span>{lang.label}</span>
+                      <span className={styles.langOptionShort}>{lang.shortLabel}</span>
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
 
           {/* 2. AI Voice */}
           <button
@@ -273,13 +439,19 @@ export const ClassroomControls: React.FC<ClassroomControlsProps> = ({
               <button
                 className={`${styles.gridItem} ${isMuted ? styles.gridItemMuted : ''}`}
                 onClick={() => handleGridAction(onMicMuteToggle)}
-                disabled={isCompleted || !isSpeechSupported}
+                disabled={isCompleted || !isSpeechSupported || isMicConnecting}
               >
                 <div className={styles.gridItemIcon}>
-                  {isMuted || !isSpeechSupported ? <MicOff size={20} /> : <Mic size={20} />}
+                  {isMicConnecting ? (
+                    <Loader2 size={20} className={styles.spinner} />
+                  ) : isMuted || !isSpeechSupported ? (
+                    <MicOff size={20} />
+                  ) : (
+                    <Mic size={20} />
+                  )}
                 </div>
                 <span className={styles.gridItemLabel}>
-                  {isMuted || !isSpeechSupported ? 'Mic Off' : 'Mic On'}
+                  {isMicConnecting ? 'Connecting...' : isMuted || !isSpeechSupported ? 'Mic Off' : 'Mic On'}
                 </span>
               </button>
 
@@ -347,6 +519,18 @@ export const ClassroomControls: React.FC<ClassroomControlsProps> = ({
                   <span className={styles.gridItemLabel}>AI Guide</span>
                 </button>
               )}
+
+              {/* 7. Language Selector */}
+              <button
+                className={styles.gridItem}
+                onClick={() => handleGridAction(onToggleLangMenu)}
+                disabled={isCompleted}
+              >
+                <div className={styles.gridItemIcon}>
+                  <Globe size={20} />
+                </div>
+                <span className={styles.gridItemLabel}>Language ({speechLanguageShortLabel})</span>
+              </button>
 
               {/* 8. Interrupt AI */}
               <button

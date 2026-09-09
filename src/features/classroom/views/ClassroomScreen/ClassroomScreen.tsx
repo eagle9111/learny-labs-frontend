@@ -14,7 +14,6 @@ import { SessionCompletedModal } from '../../components/SessionCompletedModal/Se
 import { TokenLimitModal } from '../../components/TokenLimitModal/TokenLimitModal';
 import { ClassroomHelpModal } from '../../components/ClassroomHelpModal/ClassroomHelpModal';
 import { SessionFileDropzone } from '@/features/session_setup/components/SessionFileDropzone/SessionFileDropzone';
-import { WhisperSetupModal } from '../../components/WhisperSetupModal/WhisperSetupModal';
 import { audioRecorderService } from '../../services/audio_recorder.service';
 import styles from './ClassroomScreen.module.css';
 
@@ -63,20 +62,6 @@ export const ClassroomScreen: React.FC<ClassroomScreenProps> = ({ sessionId }) =
         onClose={actions.toggleHelp} 
       />
 
-      {/* Whisper Voice Engine Setup Modal (commented out for production):
-      <WhisperSetupModal
-        isOpen={state.isWhisperModalOpen}
-        status={state.whisperStatus}
-        progress={state.whisperProgress}
-        currentFile={state.whisperCurrentFile}
-        errorMessage={state.whisperError}
-        onStartDownload={actions.startWhisperDownload}
-        onEnterClassroom={actions.closeWhisperModal}
-        onClose={actions.closeWhisperModal}
-        onSkipToWebSpeech={actions.closeWhisperModal}
-      />
-      */}
-
       {/* Standalone Left Floating AI Guide Button */}
       <button 
         className={styles.sideHelpBtn} 
@@ -113,7 +98,7 @@ export const ClassroomScreen: React.FC<ClassroomScreenProps> = ({ sessionId }) =
       )}
 
       {/* ── Real-Time Live Speech Caption Pill (Word-by-Word Streaming Feedback) ── */}
-      {Boolean(state.interimTranscript) && !state.isCompleted && !state.isPaused && (
+      {(Boolean(state.interimTranscript) || (state.isSpeechStreaming && state.isUserSpeaking)) && !state.isCompleted && !state.isPaused && (
         <div
           className={styles.liveSpeechPill}
           onClick={actions.finalizeUserSpeech}
@@ -126,7 +111,7 @@ export const ClassroomScreen: React.FC<ClassroomScreenProps> = ({ sessionId }) =
             <span className={styles.speechWaveBar2} />
             <span className={styles.speechWaveBar3} />
           </div>
-          <span className={styles.liveSpeechText}>&ldquo;{state.interimTranscript}&rdquo;</span>
+          <span className={styles.liveSpeechText}>&ldquo;{state.interimTranscript || 'Listening...'}&rdquo;</span>
         </div>
       )}
 
@@ -162,6 +147,9 @@ export const ClassroomScreen: React.FC<ClassroomScreenProps> = ({ sessionId }) =
       {/* Floating Control Buttons Bar */}
       <ClassroomControls 
         isMuted={state.isMuted}
+        isMicConnecting={state.isSpeechConnecting}
+        isSpeechStreaming={state.isSpeechStreaming}
+        interimSpeechText={state.interimTranscript}
         onMicMuteToggle={actions.toggleMute}
         isAiMuted={state.isAiMuted}
         onAiVoiceMuteToggle={actions.toggleAiMute}
@@ -183,6 +171,14 @@ export const ClassroomScreen: React.FC<ClassroomScreenProps> = ({ sessionId }) =
         isUserSpeaking={state.isUserSpeaking}
         micPermissionNeeded={state.micPermissionNeeded}
         onRequestMicPermission={actions.requestMicPermission}
+        speechLanguageShortLabel={state.speechLanguageShortLabel}
+        onSelectSpeechLanguage={actions.selectSpeechLanguage}
+        isLangMenuOpen={state.isLangMenuOpen}
+        onToggleLangMenu={actions.toggleLangMenu}
+        onCloseLangMenu={actions.closeLangMenu}
+        speechProgressPercent={state.speechProgressPercent}
+        showSpeechProgressRing={state.showSpeechProgressRing}
+        speechTimeRemainingSeconds={state.speechTimeRemainingSeconds}
       />
 
       {/* Live Transcripts Floating Panel (Bottom-Right) */}

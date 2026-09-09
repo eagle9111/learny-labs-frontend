@@ -59,6 +59,7 @@ export interface ClassroomControlsProps {
   onTranscriptPanelToggle: () => void;
   isTranscriptOpen: boolean;
   isCompleted?: boolean;
+  isMicConnecting?: boolean;
 }
 
 export interface ClassroomDisplayProps {

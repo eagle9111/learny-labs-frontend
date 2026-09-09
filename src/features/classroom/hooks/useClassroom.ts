@@ -9,8 +9,8 @@ import { useClassroomTranscripts } from './useClassroomTranscripts';
 import { useBoardGrid } from './useBoardGrid';
 import { useAutoPause } from './useAutoPause';
 import { useClassroomLiveSession } from './useClassroomLiveSession';
-import { useWhisperSTT } from './useWhisperSTT';
-import { WhisperModelStatus } from '../services/stt/whisper_stt.service';
+import { useDeepgramSTT } from './useDeepgramSTT';
+import { SpeechLanguage } from '../interfaces/stt.interface';
 import { classroomApiService } from '../services/classroom_api.service';
 import { ClassroomTranscriptProcessorService } from '../services/classroom_transcript_processor.service';
 import { micMuteToolService } from '../services/tools/mic_mute_tool.service';
@@ -22,7 +22,6 @@ import { useActiveQuestion } from './useActiveQuestion';
 
 export const useClassroom = (sessionId: string) => {
   const router = useRouter();
-  const whisperSTT = useWhisperSTT();
   const [aiState, setAiStateState] = useState<AIState>(AIState.SETUP);
   const aiStateRef = useRef<AIState>(AIState.SETUP);
   const setAiState = useCallback((state: AIState | ((prev: AIState) => AIState)) => {
@@ -32,7 +31,6 @@ export const useClassroom = (sessionId: string) => {
       return next;
     });
   }, []);
-  const [isMuted, setIsMuted] = useState(false);
   const [isAiMuted, setIsAiMuted] = useState(false);
   const [isDocsOpen, setIsDocsOpen] = useState(false);
   const [isTranscriptOpen, setIsTranscriptOpen] = useState(false);
@@ -127,7 +125,8 @@ export const useClassroom = (sessionId: string) => {
     vadInterruptionEnabled,
     fetchDocuments,
     addDocument,
-    removeDocument
+    removeDocument,
+    flushConsumedTimeToDb
   } = useClassroomTimer({
     sessionId,
     aiState,
@@ -151,13 +150,24 @@ export const useClassroom = (sessionId: string) => {
     onPauseChange: setSessionPaused
   });
 
-  const endSession = useCallback(() => {
+  const endSession = useCallback(async () => {
+    if (flushConsumedTimeToDb) {
+      await flushConsumedTimeToDb();
+    }
     sessionEndToolService.execute(router, sessionId, projectId);
-  }, [projectId, router, sessionId]);
+  }, [flushConsumedTimeToDb, projectId, router, sessionId]);
 
   // Cleanly close connection & complete session when navigating back with device (hardware back / gesture / browser back)
   useEffect(() => {
     const handleDeviceBack = () => {
+      try {
+        if (typeof window !== 'undefined') {
+          sessionStorage.setItem('learny_pending_session_review', sessionId);
+        }
+      } catch {}
+      if (flushConsumedTimeToDb) {
+        flushConsumedTimeToDb();
+      }
       classroomApiService.completeSession(sessionId).catch(console.error);
       audioRecorderService.stop();
       audioPlayerService.cleanup();
@@ -170,7 +180,7 @@ export const useClassroom = (sessionId: string) => {
       window.removeEventListener('popstate', handleDeviceBack);
       handleDeviceBack();
     };
-  }, [sessionId]);
+  }, [flushConsumedTimeToDb, sessionId]);
 
   // Load past transcripts and board notes from DB on mount
   useEffect(() => {
@@ -241,57 +251,74 @@ export const useClassroom = (sessionId: string) => {
     }
   });
 
+  const deepgramSTT = useDeepgramSTT({
+    initialLanguage: sessionLanguageCode,
+    isAiSpeaking,
+    onFinalTranscript: (textToSend) => {
+      if (textToSend) {
+        sendUserMessageRef.current(textToSend);
+      }
+      setIsUserSpeaking(false);
+    },
+    onInterimTranscript: (interimText) => {
+      const text = interimText.trim();
+      setTranscripts((prev) => {
+        if (!text) return prev.filter((msg) => msg.id !== 'user-interim');
+        const index = prev.findIndex((msg) => msg.id === 'user-interim');
+        const userMsg: TranscriptMessage = {
+          id: 'user-interim',
+          sender: 'user',
+          text,
+          timestamp: '',
+          messageType: 'conversation',
+          isInterim: true,
+        };
+        if (index !== -1) {
+          const updated = [...prev];
+          updated[index] = userMsg;
+          return updated;
+        }
+        return [...prev, userMsg];
+      });
+    },
+    onSpeechActivity: (speaking) => {
+      setIsUserSpeaking(speaking);
+    },
+    onError: () => {
+      setIsUserSpeaking(false);
+      setIsTranscriptOpen(true);
+    },
+  });
+
+  // The mic is muted whenever an on-demand turn is neither recording nor connecting
+  const isMuted = !deepgramSTT.isRecording && !deepgramSTT.isConnecting;
+
   useEffect(() => {
-    audioRecorderService.setMuted(isMuted);
-  }, [isMuted]);
+    if (isCompleted || isPaused) {
+      deepgramSTT.stopTurn(false);
+    }
+  }, [isCompleted, isPaused, deepgramSTT]);
 
   const toggleMute = async () => {
-    /*
-    // In-browser Whisper setup modal check (commented out for production):
-    const needsWhisperFallback = !audioRecorderService.getHasNativeSpeechRecognition() && !whisperSTT.isReady;
-    if (needsWhisperFallback) {
-      whisperSTT.openModal();
-      return;
-    }
-    */
-
-    if (micPermissionNeeded || !audioRecorderService.getIsRecording()) {
-      const granted = await audioRecorderService.requestPermissionAndStart();
-      if (granted) {
-        setIsMuted(false);
-      } else {
-        const secureStatus = audioRecorderService.getSecureContextStatus();
-        if (!secureStatus.isSecure && !secureStatus.isLocalhost) {
-          alert(
-            `Microphone Blocked: Insecure HTTP Context on Mobile.\n\n` +
-            `Mobile browsers (iOS Safari & Android Chrome) strictly block microphone access on HTTP (${secureStatus.origin}).\n\n` +
-            `Testing Fix for Chrome on Android:\n` +
-            `1. Open chrome://flags/#unsafely-treat-insecure-origin-as-secure\n` +
-            `2. Add "${secureStatus.origin}" and set to Enabled\n` +
-            `3. Relaunch Chrome\n\n` +
-            `Or run your dev server with HTTPS (e.g. npm run dev -- --experimental-https or ngrok).`
-          );
-        } else {
-          alert("Microphone access was denied or not found. Please check your browser microphone permissions in settings.");
-        }
+    if (deepgramSTT.isRecording || deepgramSTT.isConnecting) {
+      await deepgramSTT.stopTurn(true);
+      setIsUserSpeaking(false);
+    } else {
+      const started = await deepgramSTT.startTurn();
+      if (!started) {
+        setIsUserSpeaking(false);
       }
-      return;
     }
-
-    if (!isMuted) {
-      audioRecorderService.finalizeUserSpeechTurn();
-    }
-    setIsMuted((prev) => micMuteToolService.execute(prev));
   };
 
   const finalizeUserSpeech = useCallback(() => {
-    audioRecorderService.finalizeUserSpeechTurn();
-  }, []);
+    deepgramSTT.stopTurn(true);
+  }, [deepgramSTT]);
 
   const requestMicPermission = async () => {
     const granted = await audioRecorderService.requestPermissionAndStart();
     if (granted) {
-      setIsMuted(false);
+      await deepgramSTT.startTurn();
     } else {
       const secureStatus = audioRecorderService.getSecureContextStatus();
       if (!secureStatus.isSecure && !secureStatus.isLocalhost) {
@@ -389,7 +416,7 @@ export const useClassroom = (sessionId: string) => {
   }, [projectId, router]);
 
   const interimMessage = transcripts.find((t) => t.id === 'user-interim' || t.isInterim);
-  const interimTranscript = interimMessage?.text?.trim() || '';
+  const interimTranscript = deepgramSTT.interimTranscript?.trim() || interimMessage?.text?.trim() || '';
 
   return {
     state: {
@@ -421,11 +448,14 @@ export const useClassroom = (sessionId: string) => {
       isSpeechSupported: audioRecorderService.isSpeechSupported(),
       isUserSpeaking,
       micPermissionNeeded,
-      isWhisperModalOpen: whisperSTT.isModalOpen,
-      whisperStatus: whisperSTT.status,
-      whisperProgress: whisperSTT.progress,
-      whisperCurrentFile: whisperSTT.currentFile,
-      whisperError: whisperSTT.errorMessage,
+      speechLanguageShortLabel: deepgramSTT.selectedLanguageOption.shortLabel,
+      speechLanguageCode: deepgramSTT.selectedLanguage,
+      speechProgressPercent: deepgramSTT.progressPercent,
+      showSpeechProgressRing: deepgramSTT.showProgressRing,
+      speechTimeRemainingSeconds: deepgramSTT.timeRemainingSeconds,
+      isLangMenuOpen: deepgramSTT.isLangMenuOpen,
+      isSpeechConnecting: deepgramSTT.isConnecting,
+      isSpeechStreaming: deepgramSTT.isStreaming,
     },
     actions: {
       toggleMute,
@@ -446,9 +476,9 @@ export const useClassroom = (sessionId: string) => {
       setAiState,
       resumeSession,
       onStayActive,
-      startWhisperDownload: whisperSTT.startDownload,
-      openWhisperModal: whisperSTT.openModal,
-      closeWhisperModal: whisperSTT.closeModal,
+      selectSpeechLanguage: deepgramSTT.selectLanguage,
+      toggleLangMenu: deepgramSTT.toggleLangMenu,
+      closeLangMenu: deepgramSTT.closeLangMenu,
     }
   };
 };

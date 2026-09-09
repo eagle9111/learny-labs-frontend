@@ -1,3 +1,5 @@
+import { SpeechLanguage } from '../../../interfaces/stt.interface';
+
 export interface ClassroomControlsProps {
   isMuted: boolean;
   onMicMuteToggle: () => void;
@@ -21,4 +23,16 @@ export interface ClassroomControlsProps {
   isUserSpeaking?: boolean;
   micPermissionNeeded?: boolean;
   onRequestMicPermission?: () => void;
+  isMicConnecting?: boolean;
+  isSpeechStreaming?: boolean;
+  interimSpeechText?: string;
+  // Deepgram STT Language Selector & Circular Progress Props
+  speechLanguageShortLabel?: string;
+  onSelectSpeechLanguage?: (langCode: SpeechLanguage) => void;
+  isLangMenuOpen?: boolean;
+  onToggleLangMenu?: () => void;
+  onCloseLangMenu?: () => void;
+  speechProgressPercent?: number;
+  showSpeechProgressRing?: boolean;
+  speechTimeRemainingSeconds?: number;
 }

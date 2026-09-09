@@ -2,17 +2,10 @@
 
 import React from 'react';
 import {
-  User,
-  Globe,
-  Brain,
-  Layers,
+
   MoreVertical,
-  GraduationCap,
-  BookOpen,
+Plus,
   Lock,
-  Calendar,
-  Clock,
-  Plus,
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useProjectDetailsStore } from '../../store/projectDetailsStore';
@@ -21,15 +14,15 @@ import { Session } from '@/core/interfaces/session.interface';
 import { InfoTooltip } from '@/core/shared/components/InfoTooltip/InfoTooltip';
 import { useTokenBudget } from '@/core/hooks/useTokenBudget';
 import { ProjectDetailsFormatterService } from '../../services/project_details_formatter.service';
-import { WhisperSetupModal } from '@/features/classroom/components/WhisperSetupModal/WhisperSetupModal';
-import { useWhisperSTT } from '@/features/classroom/hooks/useWhisperSTT';
-import { whisperSTTService } from '@/features/classroom/services/stt/whisper_stt.service';
 import { ProjectOverviewSkeleton } from '../../components/skeletons/ProjectOverviewSkeleton/ProjectOverviewSkeleton';
+import { AppReviewModal } from '@/features/review/components/AppReviewModal/AppReviewModal';
+import { useOverviewReviewPrompt } from '@/features/review/hooks/useOverviewReviewPrompt';
 import styles from '../ProjectViews.module.css';
 
 export const ProjectDashboardView = () => {
   const router = useRouter();
   const { isLocked } = useTokenBudget();
+  const { isReviewOpen, reviewSessionId, closeReview } = useOverviewReviewPrompt();
   const project = useProjectDetailsStore((state) => state.project);
   const analyzerOptions = useProjectDetailsStore((state) => state.analyzerOptions);
   const setNewSessionName = useProjectDetailsStore((state) => state.setNewSessionName);
@@ -37,15 +30,29 @@ export const ProjectDashboardView = () => {
   const setIsNewSessionModalOpen = useProjectDetailsStore((state) => state.setIsNewSessionModalOpen);
   const deleteSession = useProjectDetailsStore((state) => state.deleteSession);
   const renameSession = useProjectDetailsStore((state) => state.renameSession);
+  const refreshSessions = useProjectDetailsStore((state) => state.refreshSessions);
   const confirm = useConfirmDialogStore((s) => s.confirm);
 
   const [menuOpenId, setMenuOpenId] = React.useState<string | null>(null);
   const [renameSessionId, setRenameSessionId] = React.useState<string | null>(null);
   const [renameSessionName, setRenameSessionName] = React.useState('');
-  const [pendingSessionId, setPendingSessionId] = React.useState<string | null>(null);
-  const [isWhisperModalOpen, setIsWhisperModalOpen] = React.useState(false);
 
-  const whisperSTT = useWhisperSTT();
+  // Auto-refresh sessions time consumed/remaining on mount and when returning from a session
+  React.useEffect(() => {
+    refreshSessions();
+
+    const handleRevalidate = () => {
+      refreshSessions();
+    };
+
+    window.addEventListener('pageshow', handleRevalidate);
+    window.addEventListener('focus', handleRevalidate);
+
+    return () => {
+      window.removeEventListener('pageshow', handleRevalidate);
+      window.removeEventListener('focus', handleRevalidate);
+    };
+  }, [refreshSessions]);
 
   const handleSessionClick = async (sessionId: string) => {
     if (isLocked) return;
@@ -61,31 +68,7 @@ export const ProjectDashboardView = () => {
       return;
     }
 
-    /*
-    // In-browser Whisper cache & setup check (commented out for production):
-    const isCached = await whisperSTTService.checkIsModelCached();
-    const hasNativeSpeech =
-      typeof window !== 'undefined' &&
-      ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window);
-
-    if (hasNativeSpeech || isCached) {
-      if (isCached && !whisperSTT.isReady) {
-        whisperSTTService.initModel().catch(() => {});
-      }
-      router.push(`/classroom/${sessionId}`);
-    } else {
-      setPendingSessionId(sessionId);
-      setIsWhisperModalOpen(true);
-    }
-    */
     router.push(`/classroom/${sessionId}`);
-  };
-
-  const handleEnterPendingClassroom = () => {
-    if (pendingSessionId) {
-      setIsWhisperModalOpen(false);
-      router.push(`/classroom/${pendingSessionId}`);
-    }
   };
 
   const menuRef = React.useRef<HTMLDivElement>(null);
@@ -425,19 +408,15 @@ export const ProjectDashboardView = () => {
           </div>
         )}
 
-        {/* In-Browser Whisper Voice Engine Setup Modal (commented out for production):
-        <WhisperSetupModal
-          isOpen={isWhisperModalOpen}
-          status={whisperSTT.status}
-          progress={whisperSTT.progress}
-          errorMessage={whisperSTT.errorMessage}
-          onStartDownload={whisperSTT.startDownload}
-          onEnterClassroom={handleEnterPendingClassroom}
-          onClose={() => setIsWhisperModalOpen(false)}
-          onSkipToWebSpeech={handleEnterPendingClassroom}
+        {/* App Review & Rating Modal upon returning to Overview */}
+        <AppReviewModal
+          isOpen={isReviewOpen}
+          onClose={closeReview}
+          sessionId={reviewSessionId}
         />
-        */}
+
       </div>
     </div>
   );
 };
+

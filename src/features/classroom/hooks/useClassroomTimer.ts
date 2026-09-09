@@ -141,14 +141,15 @@ export const useClassroomTimer = ({
   }, [timeConsumedSeconds]);
 
   // Sync consumed minutes to backend DB helper
-  const syncConsumedTimeToDb = (seconds: number) => {
+  const syncConsumedTimeToDb = (seconds: number): Promise<unknown> => {
     const minutes = parseFloat((seconds / 60).toFixed(2));
     if (minutes > lastSyncedMinutesRef.current && sessionId) {
       lastSyncedMinutesRef.current = minutes;
-      classroomApiService.updateSession(sessionId, { time_consumed_minutes: minutes }).catch((err) => {
+      return classroomApiService.updateSession(sessionId, { time_consumed_minutes: minutes }).catch((err) => {
         console.warn('[ClassroomTimer] Failed to persist consumed time:', err);
       });
     }
+    return Promise.resolve();
   };
 
   // Immediate sync when session is paused (e.g., auto-pause on inactivity timeout)
@@ -259,6 +260,7 @@ export const useClassroomTimer = ({
     removeDocument,
     pingTimeoutSeconds,
     sessionTimeoutSeconds,
-    vadInterruptionEnabled
+    vadInterruptionEnabled,
+    flushConsumedTimeToDb: () => syncConsumedTimeToDb(timeConsumedSecondsRef.current),
   };
 };

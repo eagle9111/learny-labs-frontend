@@ -17,10 +17,10 @@ export default function PrivacyPolicyPage() {
       <section className={styles.legalSection}>
         <h2 className={styles.sectionHeading}>1. Introduction &amp; Operator Status</h2>
         <p className={styles.paragraph}>
-          Learny Labs (&quot;we,&quot; &quot;us,&quot; or &quot;the Operator&quot;) is an independent educational platform developed and operated by an individual software creator based in Lebanon. We take user privacy, personal data security, and student trust with the utmost seriousness.
+          Learny Labs (&quot;we,&quot; &quot;us,&quot; or &quot;the Operator&quot;) is an independent educational business and platform operated by a sole proprietor and independent software creator based in Lebanon. It is not an incorporated enterprise or corporate entity. We take user privacy, personal data security, and student trust with the utmost seriousness.
         </p>
         <div className={styles.legalNotice}>
-          <strong>Zero Foundation-Model Training Guarantee:</strong> We do not sell or monetize your study data. Furthermore, our third-party AI inference providers (Google Cloud / DeepSeek / Anthropic) do not train public artificial intelligence models on your submitted questions, whiteboard calculations, or uploaded syllabus PDFs.
+          <strong>Zero Found ation-Model Training Guarantee:</strong> We do not sell or monetize your study data. Furthermore, our third-party AI inference providers (Google Cloud / DeepSeek / Deepgram / Anthropic) do not train public artificial intelligence models on your submitted questions, whiteboard calculations, or uploaded syllabus PDFs.
         </div>
       </section>
 
@@ -42,13 +42,13 @@ export default function PrivacyPolicyPage() {
           </li>
         </ul>
 
-        <h3 className={styles.subHeading}>B. Live Voice Audio (Client-Side Only)</h3>
+        <h3 className={styles.subHeading}>B. Live Voice Audio &amp; Speech Recognition</h3>
         <ul className={styles.bulletList}>
           <li className={styles.listItem}>
-            <strong>Local Browser Speech Recognition:</strong> Microphone capture is processed locally in your web browser using WebSpeech API or local Whisper models.
+            <strong>Real-Time Speech-to-Text (Deepgram Live):</strong> Live voice input is streamed securely over encrypted WebSockets to Deepgram&apos;s real-time Nova speech recognition API for instantaneous transcription. Audio is processed in transient memory for live speech-to-text inference only.
           </li>
           <li className={styles.listItem}>
-            <strong>Zero Audio File Storage:</strong> No raw acoustic voice recordings or microphone audio files are ever saved, stored, or archived on our backend servers.
+            <strong>Zero Audio File Storage:</strong> No raw acoustic voice recordings, microphone audio streams, or voice snippets are ever stored, archived, or permanently saved on our servers.
           </li>
         </ul>
 
@@ -107,7 +107,10 @@ export default function PrivacyPolicyPage() {
         </p>
         <ul className={styles.bulletList}>
           <li className={styles.listItem}>
-            <strong>Google Cloud / Gemini &amp; DeepSeek:</strong> Multimodal AI inference and large language model reasoning with zero data retention for training.
+            <strong>Google Cloud / Gemini &amp; DeepSeek:</strong> Multimodal AI inference and large language model reasoning with zero data retention for model training.
+          </li>
+          <li className={styles.listItem}>
+            <strong>Deepgram:</strong> Secure real-time WebSocket speech-to-text (STT) transcription processing with zero permanent audio retention.
           </li>
           <li className={styles.listItem}>
             <strong>Edge TTS &amp; Neural Piper:</strong> High-performance speech synthesis engines for voice responses.
@@ -149,10 +152,21 @@ export default function PrivacyPolicyPage() {
 
       {/* 7. Cookies */}
       <section className={styles.legalSection}>
-        <h2 className={styles.sectionHeading}>7. Cookies &amp; Storage</h2>
+        <h2 className={styles.sectionHeading}>7. Cookies, Consent &amp; Local Storage</h2>
         <p className={styles.paragraph}>
-          We use strictly necessary <code>HttpOnly</code>, <code>SameSite=Strict</code> authentication cookies and local browser storage to save your classroom whiteboard preferences (pen stroke width, drawing colors, and sound settings). We do not use third-party tracking cookies or behavioral advertising pixels.
+          We use cookies and local storage mechanisms to deliver a secure, seamless classroom experience. You can manage your preferences at any time via our Cookie &amp; Privacy Choices banner:
         </p>
+        <ul className={styles.bulletList}>
+          <li className={styles.listItem}>
+            <strong>Strictly Necessary Cookies:</strong> Secure <code>HttpOnly</code>, <code>SameSite=Strict</code> authentication tokens to keep your session logged in and protect against Cross-Site Request Forgery (CSRF). These are essential for platform functionality.
+          </li>
+          <li className={styles.listItem}>
+            <strong>Preferences &amp; Classroom State (Local Storage):</strong> Used to store your active language selection, microphone standby preferences, feedback prompt settings, and whiteboard tools (pen stroke width, drawing colors, and sound settings) directly on your device.
+          </li>
+          <li className={styles.listItem}>
+            <strong>Optional Analytics:</strong> With your explicit consent via our cookie banner, we may use privacy-respecting analytics to measure learning progress and improve our interactive tools. You can accept, customize, or decline optional analytics at any time.
+          </li>
+        </ul>
       </section>
 
       {/* 8. Contact */}
@@ -162,7 +176,7 @@ export default function PrivacyPolicyPage() {
           For privacy inquiries, data deletion requests, or questions:
         </p>
         <p className={styles.paragraph}>
-          <strong>Learny Labs Privacy</strong><br />
+          <strong>Learny Labs (Independent Business Operator)</strong><br />
           Email: <a href={`mailto:${SUPPORT_EMAIL}`} className={styles.link}>{SUPPORT_EMAIL}</a><br />
           Location: Lebanon
         </p>

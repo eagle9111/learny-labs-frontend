@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AIState, ConnectionStatus, TranscriptMessage } from '../interfaces/classroom.interface';
 import { classroomService } from '../services/classroom.service';
 import { audioRecorderService } from '../services/audio_recorder.service';
+import { deepgramSTTService } from '../services/stt/deepgram_stt.service';
 import { audioPlayerService } from '../services/audio_player.service';
 import { TextFormattingService } from '@/core/services/text_formatting.service';
 
@@ -48,13 +49,16 @@ export const useClassroomLiveSession = ({
   onFinalSpeechTextRef.current = onFinalSpeechText;
 
   useEffect(() => {
-    audioRecorderService.setVadInterruption(vadInterruptionEnabled, () => {
+    const handleVadInterrupt = () => {
       console.log('[ClassroomLiveSession] Voice interruption triggered by VAD');
       audioPlayerService.stopAndClear();
       classroomService.interruptCurrentResponse();
       aiStateRef.current = AIState.LISTENING;
       setAiState(AIState.LISTENING);
-    });
+    };
+
+    deepgramSTTService.setVadInterruption(Boolean(vadInterruptionEnabled), handleVadInterrupt);
+    audioRecorderService.setVadInterruption(Boolean(vadInterruptionEnabled), handleVadInterrupt);
   }, [vadInterruptionEnabled, setAiState, aiStateRef]);
 
   useEffect(() => {
@@ -78,59 +82,6 @@ export const useClassroomLiveSession = ({
         // If past transcripts exist on an existing session, transition out of SETUP state immediately
         if (aiStateRef.current === AIState.SETUP) {
           setAiState(AIState.LISTENING);
-        }
-
-        // Only start recording if not already active to avoid killing in-progress speech turns on pings
-        if (!audioRecorderService.getIsRecording()) {
-          audioRecorderService.clearRecordedAudio();
-          
-          audioRecorderService.start(
-            () => {},
-            (interimText) => {
-              const text = interimText.trim();
-              if (!text || isCurrentlyPlaying || aiStateRef.current === AIState.SPEAKING) {
-                setTranscripts((prev) => prev.filter((msg) => msg.id !== 'user-interim'));
-                return;
-              }
-              setTranscripts((prev) => {
-                const index = prev.findIndex((msg) => msg.id === 'user-interim');
-                const userMsg: TranscriptMessage = {
-                  id: 'user-interim',
-                  sender: 'user',
-                  text: text,
-                  timestamp: '',
-                  messageType: 'conversation',
-                  isInterim: true
-                };
-
-                if (index !== -1) {
-                  const updated = [...prev];
-                  updated[index] = userMsg;
-                  return updated;
-                } else {
-                  return [...prev, userMsg];
-                }
-              });
-            },
-            (finalSpeechText) => {
-              audioRecorderService.clearRecordedAudio();
-              const textToSend = finalSpeechText ? finalSpeechText.trim() : '';
-              if (textToSend) {
-                if (aiStateRef.current === AIState.SPEAKING || audioPlayerService.getIsPlaying()) {
-                  audioPlayerService.stopAndClear();
-                  classroomService.interruptCurrentResponse();
-                }
-                setTranscripts((prev) => prev.filter((msg) => msg.id !== 'user-interim'));
-                onFinalSpeechTextRef.current(textToSend);
-              } else {
-                setTranscripts((prev) => prev.filter((msg) => msg.id !== 'user-interim'));
-                setAiState(AIState.LISTENING);
-              }
-            },
-            sessionLanguageCode || 'en-US'
-          ).catch((recorderErr) => {
-            console.warn('[Classroom] Failed to start recorder:', recorderErr);
-          });
         }
       } else if (newStatus === 'disconnected') {
         audioRecorderService.stop();

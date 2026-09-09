@@ -158,6 +158,22 @@
   color: #d97706;
 }
 
+.iconRating {
+  background: #fef3c7;
+  color: #d97706;
+}
+
+.kpiCardLink {
+  cursor: pointer;
+  text-decoration: none;
+  color: inherit;
+}
+
+.kpiCardLink:hover {
+  border-color: #fbbf24;
+  box-shadow: 0 6px 18px rgba(245, 158, 11, 0.1);
+}
+
 .iconDanger {
   background: rgba(239, 68, 68, 0.1);
   color: #dc2626;

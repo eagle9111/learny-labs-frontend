@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo } from 'react';
+import { useEffect, useState, useMemo, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { projectDetailsApiService } from '../services/project_details_api.service';
 import { useProjectDetailsStore } from '../store/projectDetailsStore';
@@ -19,6 +19,7 @@ export const useProjectLayoutFetch = () => {
   const fetchDocuments = useProjectDetailsStore((state) => state.fetchDocuments);
   const storeProjects = useProjectStore((state) => state.projects);
   const [loading, setLoading] = useState(true);
+  const lastLoadedIdRef = useRef<string | null>(null);
 
   // Find target project name if already in store
   const targetProjectName = useMemo(() => {
@@ -30,19 +31,33 @@ export const useProjectLayoutFetch = () => {
   useEffect(() => {
     if (!idOrSlug || authLoading || !user) return;
 
-    // Check if the current project in store already matches idOrSlug
-    const isCurrentProjectMatch = project && (
-      project.id.toLowerCase() === idOrSlug.toLowerCase() ||
-      resolveProjectFromSlug(idOrSlug, [project]) !== undefined
+    if (lastLoadedIdRef.current === idOrSlug) {
+      return;
+    }
+    lastLoadedIdRef.current = idOrSlug;
+
+    const currentProject = useProjectDetailsStore.getState().project;
+    const isCurrentProjectMatch = currentProject && (
+      currentProject.id.toLowerCase() === idOrSlug.toLowerCase() ||
+      resolveProjectFromSlug(idOrSlug, [currentProject]) !== undefined
     );
 
     if (isCurrentProjectMatch) {
-      fetchDocuments(project.id);
+      fetchDocuments(currentProject.id);
       setLoading(false);
+      // Auto-revalidate project and session times in background once
+      projectDetailsApiService
+        .fetchProject(currentProject.id)
+        .then((freshProject) => {
+          setProject(freshProject);
+        })
+        .catch((err) => {
+          console.warn('[useProjectLayoutFetch] Background refresh failed:', err);
+        });
       return;
     }
 
-    if (project) {
+    if (currentProject) {
       setProject(null);
     }
     setLoading(true);
@@ -94,7 +109,30 @@ export const useProjectLayoutFetch = () => {
           }
         });
     }
-  }, [idOrSlug, user, authLoading, router, setProject, fetchOptions, fetchDocuments, project]);
+  }, [idOrSlug, user, authLoading, router, setProject, fetchOptions, fetchDocuments]);
+
+  // Re-fetch fresh project data whenever user navigates back (via browser back / bfcache / window focus)
+  useEffect(() => {
+    const handleRevalidate = () => {
+      const activeProject = useProjectDetailsStore.getState().project;
+      if (activeProject?.id && user) {
+        projectDetailsApiService
+          .fetchProject(activeProject.id)
+          .then((fresh) => {
+            setProject(fresh);
+          })
+          .catch(() => {});
+      }
+    };
+
+    window.addEventListener('pageshow', handleRevalidate);
+    window.addEventListener('focus', handleRevalidate);
+
+    return () => {
+      window.removeEventListener('pageshow', handleRevalidate);
+      window.removeEventListener('focus', handleRevalidate);
+    };
+  }, [user, setProject]);
 
   return {
     project,
