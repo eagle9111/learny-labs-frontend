@@ -164,5 +164,14 @@ export const fetchSessionSimulations = async (
   );
 };
 
+export const transcribeAudioAPI = async (audioBlob: Blob, language?: string): Promise<{ text: string }> => {
+  const formData = new FormData();
+  formData.append('file', audioBlob, 'speech.wav');
+  if (language) {
+    formData.append('language', language);
+  }
+  return postRequest<{ text: string }, FormData>('/classroom/transcribe', formData);
+};
+
 
 

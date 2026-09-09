@@ -8,9 +8,10 @@ import {
   updateSession as updateSessionApi,
   fetchSessionActiveBoardItemsAPI as fetchSessionActiveBoardItemsApi,
   triggerSessionIdlePingAPI,
-  completeSessionAPI
+  completeSessionAPI,
+  transcribeAudioAPI
 } from '@/core/services/session.service';
-import { Session, SessionTranscript, SessionBoardNote, ProjectDocument } from '@/core/interfaces/session.interface';
+import { Session, SessionTranscript, SessionBoardNote, ProjectDocument, ActiveBoardItemResponse } from '@/core/interfaces/session.interface';
 
 export const classroomApiService = {
   fetchSession: async (id: string): Promise<Session> => {
@@ -28,8 +29,8 @@ export const classroomApiService = {
   fetchSessionDocuments: async (id: string): Promise<ProjectDocument[]> => {
     return await fetchSessionDocumentsApi(id);
   },
-  fetchSessionActiveBoardItems: async (id: string): Promise<any[]> => {
-    return await fetchSessionActiveBoardItemsApi(id);
+  fetchSessionActiveBoardItems: async (id: string): Promise<ActiveBoardItemResponse[]> => {
+    return (await fetchSessionActiveBoardItemsApi(id)) as ActiveBoardItemResponse[];
   },
   triggerSessionIdlePing: async (id: string): Promise<unknown> => {
     return await triggerSessionIdlePingAPI(id);
@@ -42,5 +43,15 @@ export const classroomApiService = {
   },
   updateSession: async (id: string, payload: Record<string, unknown>): Promise<Session> => {
     return await updateSessionApi(id, payload);
+  },
+  transcribeAudio: async (audioBlob: Blob, language?: string): Promise<string> => {
+    try {
+      const res = await transcribeAudioAPI(audioBlob, language);
+      return res?.text || '';
+    } catch (err) {
+      console.warn('[ClassroomApi] Audio transcription error:', err);
+      return '';
+    }
   }
 };
+

@@ -144,3 +144,14 @@ export interface PaginatedSessionDiagramsResponse {
   has_more: boolean;
 }
 
+export interface ActiveBoardItemResponse {
+  id?: string;
+  content: string;
+  content_type?: any;
+  priority?: any;
+  title?: string;
+  description?: string;
+  width?: string;
+  height?: string;
+}
+

@@ -206,8 +206,10 @@ export class AudioRecorderService {
         this.setWorkletGate(false);
         this.clearSttBuffers();
         this.mobileIdleSilenceCount = 0;
-        if (this.isRecording && !this.isMuted && !this.isSystemPaused && !this.isRecognitionActive && !this.isRecognitionStarting) {
-          this.initSpeechRecognition(this.lastLanguageCode);
+        if (this.shouldUseNativeSTT()) {
+          if (this.isRecording && !this.isMuted && !this.isSystemPaused && !this.isRecognitionActive && !this.isRecognitionStarting) {
+            this.initSpeechRecognition(this.lastLanguageCode);
+          }
         }
       }, 300);
     }
@@ -530,13 +532,24 @@ export class AudioRecorderService {
   }
 
   /**
-   * Always prefer native WebSpeech (webkitSpeechRecognition) on all platforms (mobile & desktop)
-   * whenever supported by the browser.
-   * Native WebSpeech delivers instant hardware-accelerated real-time streaming with zero CPU latency.
-   * Falls back to Whisper STT only if the browser has no native SpeechRecognition (e.g. Firefox).
+   * STT Engine Selection:
+   * - Desktop: Whisper in-browser WebWorker is the MAIN STT engine (native WebSpeech is only emergency fallback).
+   * - Mobile: Local WebSpeech (webkitSpeechRecognition) is used as the fallback when Whisper is not ready
+   *   to save CPU/memory and avoid downloading models on mobile.
+   * - In all cases: Zero audio is sent to external LLMs/servers.
    */
   private shouldUseNativeSTT(): boolean {
-    if (this.hasNativeSpeechRecognition()) {
+    if (this.isMobileDevice()) {
+      // On mobile: use local native WebSpeech as the fallback when Whisper is not ready
+      if (!whisperSTTService.isReady() && this.hasNativeSpeechRecognition()) {
+        return true;
+      }
+      return !whisperSTTService.isReady() && this.hasNativeSpeechRecognition();
+    }
+
+    // On desktop: Whisper is the MAIN voice engine (NOT the fallback).
+    // Native WebSpeech is only used if WebWorkers/Whisper cannot run in this environment.
+    if (typeof Worker === 'undefined' && this.hasNativeSpeechRecognition()) {
       return true;
     }
     return false;
@@ -596,7 +609,7 @@ export class AudioRecorderService {
   }
 
   private async processWhisperSpeechTurn(): Promise<void> {
-    if (this.isMuted || !whisperSTTService.isReady() || this.whisperTurnFloat32Chunks.length === 0 || this.isAiSpeaking || this.aiSpeakingCooldownTimer) {
+    if (this.isMuted || this.whisperTurnFloat32Chunks.length === 0 || this.isAiSpeaking || this.aiSpeakingCooldownTimer) {
       this.whisperTurnFloat32Chunks = [];
       return;
     }
@@ -606,7 +619,8 @@ export class AudioRecorderService {
 
     let totalLength = 0;
     for (const c of chunks) totalLength += c.length;
-    if (totalLength < 1600) return;
+    // Require at least 0.25 seconds of speech audio (4000 samples at 16kHz) to avoid processing tiny background clicks
+    if (totalLength < 4000) return;
 
     const merged = new Float32Array(totalLength);
     let offset = 0;
@@ -617,7 +631,12 @@ export class AudioRecorderService {
 
     this.isWhisperProcessing = true;
     try {
+      if (!whisperSTTService.isReady()) {
+        console.warn('[AudioRecorder] Client-side Whisper is not ready yet. Audio turn skipped to guarantee zero audio is sent over network.');
+        return;
+      }
       const text = await whisperSTTService.transcribe(merged, this.lastLanguageCode, false);
+
       const cleaned = this.cleanSpeechDuplications(text);
       if (
         cleaned.length >= MIN_TURN_LENGTH &&
@@ -636,13 +655,13 @@ export class AudioRecorderService {
         // Trigger turn completion quickly (150ms buffer) instead of waiting another full TURN_SILENCE_MS.
         if (this.speechSilenceTimer) clearTimeout(this.speechSilenceTimer);
         this.speechSilenceTimer = setTimeout(() => {
-          this.triggerTurnComplete();
+          this.triggerTurnComplete(true);
         }, 150);
       }
     } catch (err) {
-      console.warn('[AudioRecorder] Whisper transcription warning:', err);
-      // Automatic Failover: If Whisper fails mid-session, immediately fall back to native WebSpeech
-      if (this.hasNativeSpeechRecognition()) {
+      console.warn('[AudioRecorder] Speech turn transcription warning:', err);
+      // Automatic Failover on desktop: If Whisper fails mid-session, immediately fall back to native WebSpeech
+      if (!this.isMobileDevice() && this.hasNativeSpeechRecognition()) {
         console.log('[AudioRecorder] Failing over to native WebSpeech recognition');
         this.ensureSpeechRecognitionRunning();
       }
@@ -1198,7 +1217,7 @@ registerProcessor('recorder-worklet', RecorderWorklet);
             if (hasSpokenInTurn) {
               hasSpokenInTurn = false;
               this.silenceChunksCount = 0;
-              if (!this.shouldUseNativeSTT() && whisperSTTService.isReady()) {
+              if (!this.shouldUseNativeSTT()) {
                 this.processWhisperSpeechTurn();
               }
             }
@@ -1207,18 +1226,18 @@ registerProcessor('recorder-worklet', RecorderWorklet);
 
         if (!isGated && this.silenceChunksCount < VAD_HANGOVER_CHUNKS) {
           const downsampled = this.downsampleBuffer(inputBuffer, this.audioContext?.sampleRate || 44100, 16000);
-          if (!this.shouldUseNativeSTT() && whisperSTTService.isReady() && (hasSpokenInTurn || this.currentlySpeaking)) {
-            // Memory guard: cap buffer to ~30s (350 chunks) to prevent WASM worker memory leaks
-            if (this.whisperTurnFloat32Chunks.length < 350) {
+          if (!this.shouldUseNativeSTT() && (hasSpokenInTurn || this.currentlySpeaking)) {
+            // Memory guard: cap buffer to ~45s (500 chunks) to prevent memory leaks
+            if (this.whisperTurnFloat32Chunks.length < 500) {
               this.whisperTurnFloat32Chunks.push(downsampled);
             } else {
               hasSpokenInTurn = false;
               this.processWhisperSpeechTurn();
             }
             
-            // Generate progressive interim results for Whisper every ~1.5 seconds of active speech
+            // Generate progressive interim results if local Whisper is ready
             const now = Date.now();
-            if (this.currentlySpeaking && !this.isWhisperProcessing && (now - this.lastInterimProcessTime > 1500) && this.whisperTurnFloat32Chunks.length > 10) {
+            if (whisperSTTService.isReady() && this.currentlySpeaking && !this.isWhisperProcessing && (now - this.lastInterimProcessTime > 1500) && this.whisperTurnFloat32Chunks.length > 10) {
               this.lastInterimProcessTime = now;
               this.triggerWhisperInterim();
             }
@@ -1648,6 +1667,45 @@ registerProcessor('recorder-worklet', RecorderWorklet);
       output.setInt16(i * 2, s < 0 ? s * 0x8000 : s * 0x7fff, true);
     }
     return output.buffer;
+  }
+
+  private encodeWAV(samples: Float32Array, sampleRate: number = 16000): Blob {
+    const buffer = new ArrayBuffer(44 + samples.length * 2);
+    const view = new DataView(buffer);
+
+    // RIFF chunk descriptor
+    this.writeAsciiString(view, 0, 'RIFF');
+    view.setUint32(4, 36 + samples.length * 2, true);
+    this.writeAsciiString(view, 8, 'WAVE');
+
+    // fmt sub-chunk
+    this.writeAsciiString(view, 12, 'fmt ');
+    view.setUint32(16, 16, true); // Subchunk1Size (16 for PCM)
+    view.setUint16(20, 1, true);  // AudioFormat (1 for PCM)
+    view.setUint16(22, 1, true);  // NumChannels (1 mono)
+    view.setUint32(24, sampleRate, true); // SampleRate
+    view.setUint32(28, sampleRate * 2, true); // ByteRate (sampleRate * numChannels * bitsPerSample/8)
+    view.setUint16(32, 2, true);  // BlockAlign (numChannels * bitsPerSample/8)
+    view.setUint16(34, 16, true); // BitsPerSample (16 bits)
+
+    // data sub-chunk
+    this.writeAsciiString(view, 36, 'data');
+    view.setUint32(40, samples.length * 2, true);
+
+    // Write 16-bit PCM samples
+    let offset = 44;
+    for (let i = 0; i < samples.length; i++, offset += 2) {
+      const s = Math.max(-1, Math.min(1, samples[i]));
+      view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+    }
+
+    return new Blob([buffer], { type: 'audio/wav' });
+  }
+
+  private writeAsciiString(view: DataView, offset: number, string: string): void {
+    for (let i = 0; i < string.length; i++) {
+      view.setUint8(offset + i, string.charCodeAt(i));
+    }
   }
 }
 

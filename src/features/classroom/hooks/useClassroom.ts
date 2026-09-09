@@ -246,9 +246,11 @@ export const useClassroom = (sessionId: string) => {
   }, [isMuted]);
 
   const toggleMute = async () => {
-    // Whisper is ONLY a fallback if the browser lacks native SpeechRecognition (e.g. Firefox)
-    const needsWhisperFallback = !audioRecorderService.getHasNativeSpeechRecognition() && !whisperSTT.isReady;
-    if (needsWhisperFallback) {
+    // On desktop: Whisper is the MAIN voice engine. Require Whisper to be ready.
+    // On mobile: Local native WebSpeech is the fallback, so mobile does not block on Whisper.
+    const isMobile = audioRecorderService.getIsMobileDevice();
+    const needsWhisperSetup = !isMobile && !whisperSTT.isReady;
+    if (needsWhisperSetup) {
       whisperSTT.openModal();
       return;
     }
