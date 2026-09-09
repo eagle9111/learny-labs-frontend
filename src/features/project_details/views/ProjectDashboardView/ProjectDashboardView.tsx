@@ -61,14 +61,13 @@ export const ProjectDashboardView = () => {
       return;
     }
 
+    /*
+    // In-browser Whisper cache & setup check (commented out for production):
     const isCached = await whisperSTTService.checkIsModelCached();
     const hasNativeSpeech =
       typeof window !== 'undefined' &&
       ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window);
 
-    // If browser has native speech recognition (Android Chrome, iOS Safari, desktop Chrome/Safari)
-    // or if the offline Whisper model is already cached, jump straight into the classroom.
-    // Only prompt for Whisper setup modal if the browser completely lacks native speech recognition (e.g. desktop Firefox).
     if (hasNativeSpeech || isCached) {
       if (isCached && !whisperSTT.isReady) {
         whisperSTTService.initModel().catch(() => {});
@@ -78,6 +77,8 @@ export const ProjectDashboardView = () => {
       setPendingSessionId(sessionId);
       setIsWhisperModalOpen(true);
     }
+    */
+    router.push(`/classroom/${sessionId}`);
   };
 
   const handleEnterPendingClassroom = () => {
@@ -424,7 +425,7 @@ export const ProjectDashboardView = () => {
           </div>
         )}
 
-        {/* In-Browser Whisper Voice Engine Setup Modal */}
+        {/* In-Browser Whisper Voice Engine Setup Modal (commented out for production):
         <WhisperSetupModal
           isOpen={isWhisperModalOpen}
           status={whisperSTT.status}
@@ -435,6 +436,7 @@ export const ProjectDashboardView = () => {
           onClose={() => setIsWhisperModalOpen(false)}
           onSkipToWebSpeech={handleEnterPendingClassroom}
         />
+        */}
       </div>
     </div>
   );

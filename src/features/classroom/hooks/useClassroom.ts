@@ -246,14 +246,14 @@ export const useClassroom = (sessionId: string) => {
   }, [isMuted]);
 
   const toggleMute = async () => {
-    // On desktop: Whisper is the MAIN voice engine. Require Whisper to be ready.
-    // On mobile: Local native WebSpeech is the fallback, so mobile does not block on Whisper.
-    const isMobile = audioRecorderService.getIsMobileDevice();
-    const needsWhisperSetup = !isMobile && !whisperSTT.isReady;
-    if (needsWhisperSetup) {
+    /*
+    // In-browser Whisper setup modal check (commented out for production):
+    const needsWhisperFallback = !audioRecorderService.getHasNativeSpeechRecognition() && !whisperSTT.isReady;
+    if (needsWhisperFallback) {
       whisperSTT.openModal();
       return;
     }
+    */
 
     if (micPermissionNeeded || !audioRecorderService.getIsRecording()) {
       const granted = await audioRecorderService.requestPermissionAndStart();

@@ -63,7 +63,7 @@ export const ClassroomScreen: React.FC<ClassroomScreenProps> = ({ sessionId }) =
         onClose={actions.toggleHelp} 
       />
 
-      {/* In-Browser Whisper Voice Engine Setup Modal (Critical for Mobile STT) */}
+      {/* Whisper Voice Engine Setup Modal (commented out for production):
       <WhisperSetupModal
         isOpen={state.isWhisperModalOpen}
         status={state.whisperStatus}
@@ -75,6 +75,7 @@ export const ClassroomScreen: React.FC<ClassroomScreenProps> = ({ sessionId }) =
         onClose={actions.closeWhisperModal}
         onSkipToWebSpeech={actions.closeWhisperModal}
       />
+      */}
 
       {/* Standalone Left Floating AI Guide Button */}
       <button 

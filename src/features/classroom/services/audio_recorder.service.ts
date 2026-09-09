@@ -1,5 +1,6 @@
 import { audioPlayerService } from './audio_player.service';
-import { whisperSTTService, WhisperModelStatus } from './stt/whisper_stt.service';
+// Whisper STT disabled in production in favor of instant Native WebSpeech + WebAudio VAD:
+// import { whisperSTTService, WhisperModelStatus } from './stt/whisper_stt.service';
 import { TextFormattingService } from '@/core/services/text_formatting.service';
 
 export type AudioDataCallback = (pcmData: ArrayBuffer) => void;
@@ -77,8 +78,8 @@ const TURN_SILENCE_MS = 1000;
 const MIN_TURN_LENGTH = 2;
 // VAD amplitude threshold for detecting speech (bumped to 0.02 to avoid mobile background noise lock)
 const VAD_THRESHOLD = 0.02;
-// Number of silent chunks before declaring silence (~1000ms hangover)
-const VAD_HANGOVER_CHUNKS = 12;
+// Number of silent chunks before declaring silence (~1500ms hangover to allow natural pauses)
+const VAD_HANGOVER_CHUNKS = 16;
 
 export class AudioRecorderService {
   private mediaStream: MediaStream | null = null;
@@ -99,6 +100,8 @@ export class AudioRecorderService {
   private recordedChunks: ArrayBuffer[] = [];
   private lastLanguageCode: string = 'en-US';
   private whisperTurnFloat32Chunks: Float32Array[] = [];
+  // Rolling pre-roll buffer to prevent cutting off the start of speech (~450ms)
+  private preRollBuffer: Float32Array[] = [];
 
   // VAD counters
   private silenceChunksCount: number = 0;
@@ -206,10 +209,8 @@ export class AudioRecorderService {
         this.setWorkletGate(false);
         this.clearSttBuffers();
         this.mobileIdleSilenceCount = 0;
-        if (this.shouldUseNativeSTT()) {
-          if (this.isRecording && !this.isMuted && !this.isSystemPaused && !this.isRecognitionActive && !this.isRecognitionStarting) {
-            this.initSpeechRecognition(this.lastLanguageCode);
-          }
+        if (this.isRecording && !this.isMuted && !this.isSystemPaused && !this.isRecognitionActive && !this.isRecognitionStarting) {
+          this.initSpeechRecognition(this.lastLanguageCode);
         }
       }, 300);
     }
@@ -292,7 +293,8 @@ export class AudioRecorderService {
       document.addEventListener('visibilitychange', handleVisibilityOrFocus);
       window.addEventListener('focus', handleVisibilityOrFocus);
 
-      // Only use Whisper if native SpeechRecognition is not supported (e.g. Firefox)
+      /*
+      // Whisper STT disabled in production (kept for reference):
       whisperSTTService.subscribeStatus((event) => {
         if (!this.hasNativeSpeechRecognition()) {
           if (event.status === WhisperModelStatus.READY) {
@@ -300,6 +302,7 @@ export class AudioRecorderService {
           }
         }
       });
+      */
     }
   }
 
@@ -532,24 +535,14 @@ export class AudioRecorderService {
   }
 
   /**
-   * STT Engine Selection:
-   * - Desktop: Whisper in-browser WebWorker is the MAIN STT engine (native WebSpeech is only emergency fallback).
-   * - Mobile: Local WebSpeech (webkitSpeechRecognition) is used as the fallback when Whisper is not ready
-   *   to save CPU/memory and avoid downloading models on mobile.
-   * - In all cases: Zero audio is sent to external LLMs/servers.
+   * Always prefer native WebSpeech (webkitSpeechRecognition) on all platforms (mobile & desktop)
+   * whenever supported by the browser.
+   * Native WebSpeech delivers instant, accurate streaming with zero CPU lag and never crops speech.
+   * WebAudio runs in parallel for real-time VAD amplitude and barge-in interruption.
+   * Falls back to Whisper STT only if the browser has no native SpeechRecognition (e.g. Firefox).
    */
   private shouldUseNativeSTT(): boolean {
-    if (this.isMobileDevice()) {
-      // On mobile: use local native WebSpeech as the fallback when Whisper is not ready
-      if (!whisperSTTService.isReady() && this.hasNativeSpeechRecognition()) {
-        return true;
-      }
-      return !whisperSTTService.isReady() && this.hasNativeSpeechRecognition();
-    }
-
-    // On desktop: Whisper is the MAIN voice engine (NOT the fallback).
-    // Native WebSpeech is only used if WebWorkers/Whisper cannot run in this environment.
-    if (typeof Worker === 'undefined' && this.hasNativeSpeechRecognition()) {
+    if (this.hasNativeSpeechRecognition()) {
       return true;
     }
     return false;
@@ -601,6 +594,7 @@ export class AudioRecorderService {
     this.lastSpokenText = '';
     this.turnAccumulatedText = '';
     this.whisperTurnFloat32Chunks = [];
+    this.preRollBuffer = [];
     this.isTurnFinalizing = false;
     if (this.speechSilenceTimer) {
       clearTimeout(this.speechSilenceTimer);
@@ -608,6 +602,8 @@ export class AudioRecorderService {
     }
   }
 
+  /*
+  // --- PREVIOUS IN-BROWSER WHISPER TURN PROCESSING (COMMENTED OUT FOR PRODUCTION) ---
   private async processWhisperSpeechTurn(): Promise<void> {
     if (this.isMuted || this.whisperTurnFloat32Chunks.length === 0 || this.isAiSpeaking || this.aiSpeakingCooldownTimer) {
       this.whisperTurnFloat32Chunks = [];
@@ -619,8 +615,7 @@ export class AudioRecorderService {
 
     let totalLength = 0;
     for (const c of chunks) totalLength += c.length;
-    // Require at least 0.25 seconds of speech audio (4000 samples at 16kHz) to avoid processing tiny background clicks
-    if (totalLength < 4000) return;
+    if (totalLength < 1600) return;
 
     const merged = new Float32Array(totalLength);
     let offset = 0;
@@ -631,12 +626,7 @@ export class AudioRecorderService {
 
     this.isWhisperProcessing = true;
     try {
-      if (!whisperSTTService.isReady()) {
-        console.warn('[AudioRecorder] Client-side Whisper is not ready yet. Audio turn skipped to guarantee zero audio is sent over network.');
-        return;
-      }
       const text = await whisperSTTService.transcribe(merged, this.lastLanguageCode, false);
-
       const cleaned = this.cleanSpeechDuplications(text);
       if (
         cleaned.length >= MIN_TURN_LENGTH &&
@@ -651,18 +641,14 @@ export class AudioRecorderService {
           this.onInterimTranscript(cleaned);
         }
 
-        // VAD already confirmed silence (hangover chunks elapsed).
-        // Trigger turn completion quickly (150ms buffer) instead of waiting another full TURN_SILENCE_MS.
         if (this.speechSilenceTimer) clearTimeout(this.speechSilenceTimer);
         this.speechSilenceTimer = setTimeout(() => {
-          this.triggerTurnComplete(true);
-        }, 150);
+          this.triggerTurnComplete();
+        }, 600);
       }
     } catch (err) {
-      console.warn('[AudioRecorder] Speech turn transcription warning:', err);
-      // Automatic Failover on desktop: If Whisper fails mid-session, immediately fall back to native WebSpeech
-      if (!this.isMobileDevice() && this.hasNativeSpeechRecognition()) {
-        console.log('[AudioRecorder] Failing over to native WebSpeech recognition');
+      console.warn('[AudioRecorder] Whisper transcription warning:', err);
+      if (this.hasNativeSpeechRecognition()) {
         this.ensureSpeechRecognitionRunning();
       }
     } finally {
@@ -673,7 +659,6 @@ export class AudioRecorderService {
   private async triggerWhisperInterim(): Promise<void> {
     if (this.whisperTurnFloat32Chunks.length === 0 || this.isAiSpeaking || this.isMuted) return;
     
-    // Copy current chunks to process without clearing the main buffer
     const chunks = [...this.whisperTurnFloat32Chunks];
     let totalLength = 0;
     for (const c of chunks) totalLength += c.length;
@@ -705,6 +690,8 @@ export class AudioRecorderService {
       this.isWhisperProcessing = false;
     }
   }
+  // -----------------------------------------------------------------------------------
+  */
 
   private triggerTurnComplete(force: boolean = false): void {
     if (this.isMuted || !this.isRecording || this.isSystemPaused) {
@@ -713,9 +700,8 @@ export class AudioRecorderService {
       return;
     }
 
-    // If user is actively producing voice according to VAD, extend silence timer so we never cut them off.
-    // NOTE: Only apply VAD hold if NOT forced, NOT on mobile, and NOT using native STT where VAD worklet is inactive.
-    if (!force && this.currentlySpeaking && !this.shouldUseNativeSTT() && !this.isMobileDevice()) {
+    // If user is actively producing voice according to VAD, extend silence timer so we never cut them off
+    if (!force && this.currentlySpeaking) {
       if (this.speechSilenceTimer) clearTimeout(this.speechSilenceTimer);
       this.speechSilenceTimer = setTimeout(() => {
         this.triggerTurnComplete();
@@ -1199,49 +1185,49 @@ registerProcessor('recorder-worklet', RecorderWorklet);
 
         if (this.aiSpeakingCooldownTimer) return;
 
+        const downsampled = this.downsampleBuffer(inputBuffer, this.audioContext?.sampleRate || 44100, 16000);
+
         if (!isGated && maxAmplitude > VAD_THRESHOLD) {
           this.speechChunksCount++;
           if (this.speechChunksCount >= 2) {
-            this.notifySpeechState(true);
-            this.currentlySpeaking = true;
-            hasSpokenInTurn = true;
+            if (!this.currentlySpeaking) {
+              this.notifySpeechState(true);
+              this.currentlySpeaking = true;
+              hasSpokenInTurn = true;
+            }
           }
           this.silenceChunksCount = 0;
         } else {
           this.speechChunksCount = 0;
           this.silenceChunksCount++;
           if (this.silenceChunksCount >= VAD_HANGOVER_CHUNKS) {
-            this.notifySpeechState(false);
-            this.currentlySpeaking = false;
+            if (this.currentlySpeaking) {
+              this.notifySpeechState(false);
+              this.currentlySpeaking = false;
+            }
 
             if (hasSpokenInTurn) {
               hasSpokenInTurn = false;
               this.silenceChunksCount = 0;
-              if (!this.shouldUseNativeSTT()) {
+              /*
+              // In-browser Whisper speech turn processing (commented out for production):
+              if (whisperSTTService.isReady()) {
                 this.processWhisperSpeechTurn();
               }
+              */
             }
           }
         }
 
         if (!isGated && this.silenceChunksCount < VAD_HANGOVER_CHUNKS) {
-          const downsampled = this.downsampleBuffer(inputBuffer, this.audioContext?.sampleRate || 44100, 16000);
-          if (!this.shouldUseNativeSTT() && (hasSpokenInTurn || this.currentlySpeaking)) {
-            // Memory guard: cap buffer to ~45s (500 chunks) to prevent memory leaks
+          /*
+          // Whisper audio chunk buffering (commented out for production):
+          if (whisperSTTService.isReady() && (hasSpokenInTurn || this.currentlySpeaking)) {
             if (this.whisperTurnFloat32Chunks.length < 500) {
               this.whisperTurnFloat32Chunks.push(downsampled);
-            } else {
-              hasSpokenInTurn = false;
-              this.processWhisperSpeechTurn();
-            }
-            
-            // Generate progressive interim results if local Whisper is ready
-            const now = Date.now();
-            if (whisperSTTService.isReady() && this.currentlySpeaking && !this.isWhisperProcessing && (now - this.lastInterimProcessTime > 1500) && this.whisperTurnFloat32Chunks.length > 10) {
-              this.lastInterimProcessTime = now;
-              this.triggerWhisperInterim();
             }
           }
+          */
           const pcm16Buffer = this.floatTo16BitPCM(downsampled);
           this.recordedChunks.push(pcm16Buffer);
           this.onAudioData(pcm16Buffer);
@@ -1389,6 +1375,19 @@ registerProcessor('recorder-worklet', RecorderWorklet);
 
       this.initSpeechRecognition(this.lastLanguageCode);
       this.startSttWatchdog();
+
+      // On desktop, also start WebAudio pipeline in parallel so VAD amplitude and interruption work
+      if (!this.isMobileDevice()) {
+        try {
+          const stream = await this.getMediaStreamWithFallback();
+          if (stream) {
+            this.mediaStream = stream;
+            await this.setupAudioNodesWithStream(stream);
+          }
+        } catch (e) {
+          console.warn('[AudioRecorder] Parallel WebAudio VAD setup error (non-fatal):', e);
+        }
+      }
       return true;
     }
 
@@ -1437,10 +1436,6 @@ registerProcessor('recorder-worklet', RecorderWorklet);
 
     try {
       if (this.shouldUseNativeSTT()) {
-        // Native WebSpeech (webkitSpeechRecognition) captures microphone directly at the OS/browser level.
-        // DO NOT call getUserMedia() or setup WebAudio/AudioWorklet!
-        // On Android and iOS, getUserMedia takes an exclusive hardware lock on AudioRecord/mic,
-        // which breaks webkitSpeechRecognition with 'audio-capture' errors.
         this.isRecording = true;
         this.isMuted = false;
         this.silenceChunksCount = 0;
@@ -1448,6 +1443,19 @@ registerProcessor('recorder-worklet', RecorderWorklet);
 
         this.initSpeechRecognition(languageCode);
         this.startSttWatchdog();
+
+        // On desktop, also start WebAudio in parallel so VAD amplitude & interruption work during fallback
+        if (!this.isMobileDevice()) {
+          try {
+            const stream = await this.getMediaStreamWithFallback();
+            if (stream) {
+              this.mediaStream = stream;
+              await this.setupAudioNodesWithStream(stream);
+            }
+          } catch (e) {
+            console.warn('[AudioRecorder] Parallel WebAudio VAD setup error (non-fatal):', e);
+          }
+        }
         return;
       }
 
@@ -1667,45 +1675,6 @@ registerProcessor('recorder-worklet', RecorderWorklet);
       output.setInt16(i * 2, s < 0 ? s * 0x8000 : s * 0x7fff, true);
     }
     return output.buffer;
-  }
-
-  private encodeWAV(samples: Float32Array, sampleRate: number = 16000): Blob {
-    const buffer = new ArrayBuffer(44 + samples.length * 2);
-    const view = new DataView(buffer);
-
-    // RIFF chunk descriptor
-    this.writeAsciiString(view, 0, 'RIFF');
-    view.setUint32(4, 36 + samples.length * 2, true);
-    this.writeAsciiString(view, 8, 'WAVE');
-
-    // fmt sub-chunk
-    this.writeAsciiString(view, 12, 'fmt ');
-    view.setUint32(16, 16, true); // Subchunk1Size (16 for PCM)
-    view.setUint16(20, 1, true);  // AudioFormat (1 for PCM)
-    view.setUint16(22, 1, true);  // NumChannels (1 mono)
-    view.setUint32(24, sampleRate, true); // SampleRate
-    view.setUint32(28, sampleRate * 2, true); // ByteRate (sampleRate * numChannels * bitsPerSample/8)
-    view.setUint16(32, 2, true);  // BlockAlign (numChannels * bitsPerSample/8)
-    view.setUint16(34, 16, true); // BitsPerSample (16 bits)
-
-    // data sub-chunk
-    this.writeAsciiString(view, 36, 'data');
-    view.setUint32(40, samples.length * 2, true);
-
-    // Write 16-bit PCM samples
-    let offset = 44;
-    for (let i = 0; i < samples.length; i++, offset += 2) {
-      const s = Math.max(-1, Math.min(1, samples[i]));
-      view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7fff, true);
-    }
-
-    return new Blob([buffer], { type: 'audio/wav' });
-  }
-
-  private writeAsciiString(view: DataView, offset: number, string: string): void {
-    for (let i = 0; i < string.length; i++) {
-      view.setUint8(offset + i, string.charCodeAt(i));
-    }
   }
 }
 

@@ -79,23 +79,25 @@ class WhisperSTTService {
   public async checkIsModelCached(): Promise<boolean> {
     if (typeof window === 'undefined') return false;
 
+    if (localStorage.getItem('learny_whisper_cached_v1') === 'true') {
+      return true;
+    }
+
     try {
       if ('caches' in window) {
         const cacheKeys = await window.caches.keys();
         for (const key of cacheKeys) {
-          if (key.includes('transformers') || key.includes('onnx') || key.includes('whisper')) {
-            const cache = await window.caches.open(key);
-            const requests = await cache.keys();
-            const urls = requests.map((r) => r.url.toLowerCase());
-            const hasEncoder = urls.some((u) => u.includes('encoder') && u.includes('.onnx'));
-            const hasDecoder = urls.some((u) => u.includes('decoder') && u.includes('.onnx'));
-            const hasTokenizer = urls.some((u) => u.includes('tokenizer.json'));
+          const cache = await window.caches.open(key);
+          const requests = await cache.keys();
+          const urls = requests.map((r) => r.url.toLowerCase());
+          const hasEncoder = urls.some((u) => u.includes('encoder') && u.includes('.onnx'));
+          const hasDecoder = urls.some((u) => u.includes('decoder') && u.includes('.onnx'));
+          const hasTokenizer = urls.some((u) => u.includes('tokenizer'));
 
-            // Strictly require both ONNX components to confirm full installation
-            if (hasEncoder && (hasDecoder || hasTokenizer)) {
-              localStorage.setItem('learny_whisper_cached_v1', 'true');
-              return true;
-            }
+          // If components exist in cache, confirm installation
+          if (hasEncoder || (hasDecoder && hasTokenizer)) {
+            localStorage.setItem('learny_whisper_cached_v1', 'true');
+            return true;
           }
         }
       }
@@ -103,8 +105,6 @@ class WhisperSTTService {
       console.warn('[WhisperSTTService] Error checking browser cache:', e);
     }
 
-    // If cache does not contain full weights, clear any stale flag
-    localStorage.removeItem('learny_whisper_cached_v1');
     return false;
   }
 
