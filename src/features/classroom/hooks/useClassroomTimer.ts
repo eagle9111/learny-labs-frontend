@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { classroomApiService } from '../services/classroom_api.service';
 import { audioRecorderService } from '../services/audio_recorder.service';
 import { audioPlayerService } from '../services/audio_player.service';
@@ -242,6 +242,10 @@ export const useClassroomTimer = ({
     setDocuments((prev) => prev.filter((_, i) => i !== index));
   };
 
+  const flushConsumedTimeToDb = useCallback(async () => {
+    return syncConsumedTimeToDb(timeConsumedSecondsRef.current);
+  }, [sessionId]);
+
   return {
     documents,
     maxTimeMinutes,
@@ -261,6 +265,6 @@ export const useClassroomTimer = ({
     pingTimeoutSeconds,
     sessionTimeoutSeconds,
     vadInterruptionEnabled,
-    flushConsumedTimeToDb: () => syncConsumedTimeToDb(timeConsumedSecondsRef.current),
+    flushConsumedTimeToDb,
   };
 };

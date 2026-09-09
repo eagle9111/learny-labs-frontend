@@ -39,6 +39,11 @@ export const useClassroom = (sessionId: string) => {
   const [initialTranscriptCheckDone, setInitialTranscriptCheckDone] = useState(false);
   const [hasPastTranscripts, setHasPastTranscripts] = useState(false);
   const hasSentInitialGreeting = useRef(false);
+
+  useEffect(() => {
+    hasSentInitialGreeting.current = false;
+  }, [sessionId]);
+
   const [isUserSpeaking, setIsUserSpeaking] = useState(false);
   const { isLocked, resetCountdownFormatted } = useTokenBudget();
   const [isTokenLimitExceeded, setIsTokenLimitExceeded] = useState(false);
@@ -157,6 +162,11 @@ export const useClassroom = (sessionId: string) => {
     sessionEndToolService.execute(router, sessionId, projectId);
   }, [flushConsumedTimeToDb, projectId, router, sessionId]);
 
+  const flushConsumedTimeToDbRef = useRef(flushConsumedTimeToDb);
+  useEffect(() => {
+    flushConsumedTimeToDbRef.current = flushConsumedTimeToDb;
+  }, [flushConsumedTimeToDb]);
+
   // Cleanly close connection & complete session when navigating back with device (hardware back / gesture / browser back)
   useEffect(() => {
     const handleDeviceBack = () => {
@@ -165,8 +175,8 @@ export const useClassroom = (sessionId: string) => {
           sessionStorage.setItem('learny_pending_session_review', sessionId);
         }
       } catch {}
-      if (flushConsumedTimeToDb) {
-        flushConsumedTimeToDb();
+      if (flushConsumedTimeToDbRef.current) {
+        flushConsumedTimeToDbRef.current();
       }
       classroomApiService.completeSession(sessionId).catch(console.error);
       audioRecorderService.stop();
@@ -178,9 +188,8 @@ export const useClassroom = (sessionId: string) => {
 
     return () => {
       window.removeEventListener('popstate', handleDeviceBack);
-      handleDeviceBack();
     };
-  }, [flushConsumedTimeToDb, sessionId]);
+  }, [sessionId]);
 
   // Load past transcripts and board notes from DB on mount
   useEffect(() => {

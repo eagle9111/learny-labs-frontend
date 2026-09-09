@@ -48,6 +48,13 @@ export const useClassroomLiveSession = ({
   const onFinalSpeechTextRef = useRef(onFinalSpeechText);
   onFinalSpeechTextRef.current = onFinalSpeechText;
 
+  const addBoardItemRef = useRef(addBoardItem);
+  addBoardItemRef.current = addBoardItem;
+  const clearBoardRef = useRef(clearBoard);
+  clearBoardRef.current = clearBoard;
+  const removeBoardItemRef = useRef(removeBoardItem);
+  removeBoardItemRef.current = removeBoardItem;
+
   useEffect(() => {
     const handleVadInterrupt = () => {
       console.log('[ClassroomLiveSession] Voice interruption triggered by VAD');
@@ -72,14 +79,11 @@ export const useClassroomLiveSession = ({
       return;
     }
 
-    classroomService.initializeLiveSession(sessionId);
-
     const unsubscribeStatus = classroomService.subscribeStatus((newStatus, newPingMs) => {
       setStatus(newStatus);
       setPingMs(newPingMs);
 
       if (newStatus === 'connected') {
-        // If past transcripts exist on an existing session, transition out of SETUP state immediately
         if (aiStateRef.current === AIState.SETUP) {
           setAiState(AIState.LISTENING);
         }
@@ -87,6 +91,8 @@ export const useClassroomLiveSession = ({
         audioRecorderService.stop();
       }
     });
+
+    classroomService.initializeLiveSession(sessionId);
 
     let isCurrentlyPlaying = false;
     let pendingAiState: AIState | null = null;
@@ -282,22 +288,23 @@ export const useClassroomLiveSession = ({
 
     const unsubscribeBoardGrid = classroomService.subscribeBoardGrid((data) => {
       if (data.action === 'clear') {
-        clearBoard();
+        clearBoardRef.current();
       } else if (data.action === 'remove') {
         if (data.id) {
-          removeBoardItem(data.id);
+          removeBoardItemRef.current(data.id);
         } else {
-          clearBoard();
+          clearBoardRef.current();
         }
       } else if (data.content) {
-        addBoardItem(data.content, data.content_type, data.priority, data.title, data.description, data.width, data.height, data.id);
+        addBoardItemRef.current(data.content, data.content_type, data.priority, data.title, data.description, data.width, data.height, data.id);
       }
     });
 
-    // Safety fallback: Dismiss setup loader after 8s if AI response takes long
+    // Safety fallback: Dismiss setup loader after 4s if AI response takes long
     const setupSafetyTimer = setTimeout(() => {
       setAiState((prev) => (prev === AIState.SETUP ? AIState.LISTENING : prev));
-    }, 8000);
+      setStatus((prev) => (prev === 'connecting' || prev === 'disconnected' ? 'connected' : prev));
+    }, 4000);
 
     // Add beforeunload listener to guarantee cleanup if user closes tab
     const handleBeforeUnload = () => {
@@ -319,7 +326,7 @@ export const useClassroomLiveSession = ({
       unsubscribeAudioFallback();
       classroomService.cleanup();
     };
-  }, [sessionId, isLoaded, isCompleted, isPaused, addBoardItem, clearBoard, removeBoardItem, sessionLanguageCode]);
+  }, [sessionId, isLoaded, isCompleted, isPaused, sessionLanguageCode]);
 
   return { pingMs };
 };

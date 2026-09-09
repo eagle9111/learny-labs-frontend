@@ -277,10 +277,11 @@
 }
 
 .submitBtn:disabled {
-  opacity: 0.45;
+  background: #f1f5f9;
+  border-color: #e2e8f0;
+  color: #94a3b8;
   cursor: not-allowed;
-  background: #94a3b8;
-  border-color: #94a3b8;
+  opacity: 1;
 }
 
 .spinner {
@@ -397,7 +398,7 @@
     border-bottom: none;
     border-top: 1px solid #e2e8f0;
     box-shadow: none;
-    padding: 12px 20px calc(20px + env(safe-area-inset-bottom, 16px));
+    padding: 14px 20px max(32px, calc(16px + env(safe-area-inset-bottom, 24px)));
     animation: slideUpBottom 0.25s ease forwards;
   }
 
@@ -444,25 +445,48 @@
   }
 
   .actionsRow {
-    flex-direction: column-reverse;
-    gap: 8px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .cancelBtn {
+    flex: 1;
+    height: 44px;
+    border-radius: 10px;
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  .submitBtn {
+    flex: 1.4;
+    height: 44px;
+    border-radius: 10px;
+    font-size: 0.875rem;
+    font-weight: 600;
   }
 
   .editActionsRow {
-    flex-direction: column-reverse;
-    gap: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
   }
 
   .rightActionsGroup {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
     width: 100%;
-    flex-direction: column-reverse;
-    gap: 8px;
   }
 
-  .cancelBtn,
-  .submitBtn,
   .deleteBtn {
     width: 100%;
-    height: 44px;
+    height: 42px;
+    border-radius: 10px;
+    order: 2;
   }
 }
