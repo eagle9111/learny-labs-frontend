@@ -1,6 +1,6 @@
 import { showAlert } from '@/core/shared/alert';
 import { clearCookie, setLoginCookie } from '@/core/utils/cookieUtils';
-import { userTokenStorage } from '@/core/utils/tokenStorage';
+import { userTokenStorage, adminTokenStorage } from '@/core/utils/tokenStorage';
 import { isRawNetworkError, sanitizeUserErrorMessage } from '@/core/utils/errorUtils';
 
 export { showAlert, isRawNetworkError, sanitizeUserErrorMessage };
@@ -227,8 +227,8 @@ const uploadRequestWithXHR = async <T,>(
     // Attach user or admin auth Bearer token if not explicitly provided
     const isXhrAdmin = url.startsWith('/admin') || url.includes('/admin/');
     if (!config?.headers?.['Authorization'] && !config?.headers?.['authorization']) {
-      const token = isXhrAdmin && typeof window !== 'undefined'
-        ? localStorage.getItem('learny_admin_token')
+      const token = isXhrAdmin
+        ? adminTokenStorage.get()
         : userTokenStorage.get();
       if (token) {
         xhr.setRequestHeader('Authorization', `Bearer ${token}`);
@@ -276,7 +276,7 @@ const uploadRequestWithXHR = async <T,>(
           addRefreshSubscriber((success) => {
             if (success) {
               const freshToken = isAdmin
-                ? (typeof window !== 'undefined' ? localStorage.getItem('learny_admin_token') : null)
+                ? adminTokenStorage.get()
                 : userTokenStorage.get();
               const nextConfig: AxiosRequestConfig = {
                 ...(config || {}),
@@ -293,28 +293,19 @@ const uploadRequestWithXHR = async <T,>(
         isRefreshing = true;
         try {
           const refreshEndpoint = isAdmin ? '/admin/auth/refresh' : '/auth/refresh';
-          const userRefreshToken = userTokenStorage.getRefreshToken();
-          const refreshBody = isAdmin 
-            ? { refresh_token: (typeof window !== 'undefined' ? localStorage.getItem('learny_admin_refresh_token') : null) || undefined } 
-            : { refresh_token: userRefreshToken || undefined };
-          const refreshRes = await postRequest<{ access_token?: string; refresh_token?: string }>(refreshEndpoint, refreshBody);
+          const refreshRes = await postRequest<{ access_token?: string; refresh_token?: string }>(refreshEndpoint, {});
           if (isAdmin && refreshRes?.access_token) {
-            if (typeof window !== 'undefined') {
-              localStorage.setItem('learny_admin_token', refreshRes.access_token);
-              if (refreshRes.refresh_token) {
-                localStorage.setItem('learny_admin_refresh_token', refreshRes.refresh_token);
-              }
-            }
+            adminTokenStorage.set(refreshRes.access_token);
             setLoginCookie('admin_logged_in');
           } else if (!isAdmin && refreshRes?.access_token) {
-            userTokenStorage.set(refreshRes.access_token, refreshRes.refresh_token || userRefreshToken || undefined);
+            userTokenStorage.set(refreshRes.access_token);
             setLoginCookie('logged_in');
           }
           onRefreshComplete(true);
           isRefreshing = false;
 
           const freshToken = isAdmin
-            ? (typeof window !== 'undefined' ? localStorage.getItem('learny_admin_token') : null)
+            ? adminTokenStorage.get()
             : userTokenStorage.get();
           const nextConfig: AxiosRequestConfig = {
             ...(config || {}),
@@ -399,8 +390,8 @@ const request = async <T,>(
   const isRefreshEndpoint = url === '/auth/refresh' || url.endsWith('/auth/refresh') || url === '/admin/auth/refresh' || url.endsWith('/admin/auth/refresh');
   if (!isRefreshEndpoint) {
     let token: string | null = null;
-    if (isReqAdmin && typeof window !== 'undefined') {
-      token = localStorage.getItem('learny_admin_token');
+    if (isReqAdmin) {
+      token = adminTokenStorage.get();
     } else {
       token = userTokenStorage.get();
     }
@@ -470,7 +461,7 @@ const request = async <T,>(
           addRefreshSubscriber((success) => {
             if (success) {
               const freshToken = isAdmin
-                ? (typeof window !== 'undefined' ? localStorage.getItem('learny_admin_token') : null)
+                ? adminTokenStorage.get()
                 : userTokenStorage.get();
               const nextConfig = config ? { ...config, headers: { ...(config.headers || {}), ...(freshToken ? { Authorization: `Bearer ${freshToken}` } : {}) } } : undefined;
               resolve(request<T>(method, url, body, nextConfig, true));
@@ -484,28 +475,19 @@ const request = async <T,>(
       isRefreshing = true;
       try {
         const refreshEndpoint = isAdmin ? '/admin/auth/refresh' : '/auth/refresh';
-        const userRefreshToken = userTokenStorage.getRefreshToken();
-        const refreshBody = isAdmin 
-          ? { refresh_token: (typeof window !== 'undefined' ? localStorage.getItem('learny_admin_refresh_token') : null) || undefined } 
-          : { refresh_token: userRefreshToken || undefined };
-        const refreshRes = await postRequest<{ access_token?: string; refresh_token?: string }>(refreshEndpoint, refreshBody);
+        const refreshRes = await postRequest<{ access_token?: string; refresh_token?: string }>(refreshEndpoint, {});
         if (isAdmin && refreshRes?.access_token) {
-          if (typeof window !== 'undefined') {
-            localStorage.setItem('learny_admin_token', refreshRes.access_token);
-            if (refreshRes.refresh_token) {
-              localStorage.setItem('learny_admin_refresh_token', refreshRes.refresh_token);
-            }
-          }
+          adminTokenStorage.set(refreshRes.access_token);
           setLoginCookie('admin_logged_in');
         } else if (!isAdmin && refreshRes?.access_token) {
-          userTokenStorage.set(refreshRes.access_token, refreshRes.refresh_token || userRefreshToken || undefined);
+          userTokenStorage.set(refreshRes.access_token);
           setLoginCookie('logged_in');
         }
         onRefreshComplete(true);
         isRefreshing = false;
 
         const freshToken = isAdmin
-          ? (typeof window !== 'undefined' ? localStorage.getItem('learny_admin_token') : null)
+          ? adminTokenStorage.get()
           : userTokenStorage.get();
         const nextConfig = config ? { ...config, headers: { ...(config.headers || {}), ...(freshToken ? { Authorization: `Bearer ${freshToken}` } : {}) } } : undefined;
         return request<T>(method, url, body, nextConfig, true);
@@ -513,10 +495,7 @@ const request = async <T,>(
         onRefreshComplete(false);
         isRefreshing = false;
         if (isAdmin) {
-          if (typeof window !== 'undefined') {
-            localStorage.removeItem('learny_admin_token');
-            localStorage.removeItem('learny_admin_refresh_token');
-          }
+          adminTokenStorage.remove();
           clearCookie('admin_logged_in');
         } else {
           userTokenStorage.remove();
@@ -636,13 +615,10 @@ export const postStreamRequest = async (url: string, data?: unknown, signal?: Ab
     }
 
     isRefreshing = true;
-    const userRefreshToken = userTokenStorage.getRefreshToken();
     try {
-      const refreshRes = await postRequest<{ access_token?: string; refresh_token?: string }>('/auth/refresh', {
-        refresh_token: userRefreshToken || undefined,
-      });
+      const refreshRes = await postRequest<{ access_token?: string; refresh_token?: string }>('/auth/refresh', {});
       if (refreshRes?.access_token) {
-        userTokenStorage.set(refreshRes.access_token, refreshRes.refresh_token || userRefreshToken || undefined);
+        userTokenStorage.set(refreshRes.access_token);
       }
       onRefreshComplete(true);
       isRefreshing = false;

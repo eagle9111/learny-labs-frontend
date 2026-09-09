@@ -5,64 +5,9 @@ import {
   AdminUser,
 } from '@/features/admin/interfaces/admin.interface';
 
-import { getCookie, setCookie, clearCookie, clearAllAuthCookies } from '@/core/utils/cookieUtils';
+import { adminTokenStorage } from '@/core/utils/tokenStorage';
 
-const ADMIN_TOKEN_KEY = 'learny_admin_token';
-const ADMIN_REFRESH_TOKEN_KEY = 'learny_admin_refresh_token';
-
-export const adminTokenStorage = {
-  get: (): string | null => {
-    if (typeof window === 'undefined') return null;
-    let token = localStorage.getItem(ADMIN_TOKEN_KEY);
-    if (!token) {
-      token = getCookie(ADMIN_TOKEN_KEY);
-      if (token) {
-        localStorage.setItem(ADMIN_TOKEN_KEY, token);
-      }
-    }
-    return token;
-  },
-
-  getRefreshToken: (): string | null => {
-    if (typeof window === 'undefined') return null;
-    let refreshToken = localStorage.getItem(ADMIN_REFRESH_TOKEN_KEY);
-    if (!refreshToken) {
-      refreshToken = getCookie(ADMIN_REFRESH_TOKEN_KEY);
-      if (refreshToken) {
-        localStorage.setItem(ADMIN_REFRESH_TOKEN_KEY, refreshToken);
-      }
-    }
-    return refreshToken;
-  },
-
-  set: (token: string, refreshToken?: string | null): void => {
-    if (typeof window === 'undefined') return;
-    localStorage.setItem(ADMIN_TOKEN_KEY, token);
-    setCookie(ADMIN_TOKEN_KEY, token, 2592000);
-    if (refreshToken) {
-      localStorage.setItem(ADMIN_REFRESH_TOKEN_KEY, refreshToken);
-      setCookie(ADMIN_REFRESH_TOKEN_KEY, refreshToken, 2592000);
-    }
-    setCookie('admin_logged_in', 'true', 2592000);
-  },
-
-  remove: (): void => {
-    if (typeof window === 'undefined') return;
-    const keysToRemove = [
-      ADMIN_TOKEN_KEY,
-      ADMIN_REFRESH_TOKEN_KEY,
-      'admin_access_token',
-      'admin_refresh_token',
-      'token',
-      'auth_token',
-    ];
-    keysToRemove.forEach((key) => {
-      localStorage.removeItem(key);
-      sessionStorage.removeItem(key);
-    });
-    clearAllAuthCookies();
-  },
-};
+export { adminTokenStorage };
 
 export const adminAuthApi = {
   login: async (credentials: AdminLoginRequest): Promise<AdminLoginResponse> => {

@@ -32,12 +32,11 @@ export const useAuthStore = create<AuthState>((set) => ({
   fetchUser: async () => {
     const fetchId = ++currentFetchId;
     const accessToken = userTokenStorage.get();
-    const refreshToken = userTokenStorage.getRefreshToken();
     const hasCookie =
       typeof document !== 'undefined' && document.cookie.includes('logged_in=true');
 
-    // If no tokens and no login cookie exist, user is unauthenticated
-    if (!accessToken && !refreshToken && !hasCookie) {
+    // If no access token in memory and no login cookie exist, user is unauthenticated
+    if (!accessToken && !hasCookie) {
       if (fetchId === currentFetchId) {
         set({ user: null, loading: false });
       }
@@ -49,7 +48,7 @@ export const useAuthStore = create<AuthState>((set) => ({
         set({ loading: true });
       }
 
-      // 1. First attempt: fetch current user profile using active credentials
+      // 1. First attempt: fetch current user profile using active credentials / HttpOnly cookies
       const user = await authService.getCurrentUser();
       if (fetchId !== currentFetchId) return;
 
@@ -58,18 +57,18 @@ export const useAuthStore = create<AuthState>((set) => ({
     } catch {
       if (fetchId !== currentFetchId) return;
 
-      // 2. Fallback: if fetch failed, attempt a silent token refresh using refresh token
-      if (refreshToken) {
+      // 2. Fallback: if fetch failed, attempt a silent token refresh via HttpOnly refresh cookie
+      if (hasCookie) {
         try {
           const refreshRes = await postRequest<{ access_token?: string; refresh_token?: string }>(
             '/auth/refresh',
-            { refresh_token: refreshToken }
+            {}
           );
 
           if (fetchId !== currentFetchId) return;
 
           if (refreshRes?.access_token) {
-            userTokenStorage.set(refreshRes.access_token, refreshRes.refresh_token || refreshToken);
+            userTokenStorage.set(refreshRes.access_token);
             setLoginCookie('logged_in');
             const user = await authService.getCurrentUser();
             if (fetchId !== currentFetchId) return;
@@ -82,12 +81,6 @@ export const useAuthStore = create<AuthState>((set) => ({
       }
 
       if (fetchId !== currentFetchId) return;
-
-      // 3. Clear invalid credentials ONLY if user hasn't logged in with fresh credentials in the meantime
-      const latestToken = userTokenStorage.get();
-      if (latestToken && latestToken !== accessToken) {
-        return;
-      }
 
       userTokenStorage.remove();
       clearCookie('logged_in');
