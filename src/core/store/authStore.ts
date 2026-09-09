@@ -57,18 +57,19 @@ export const useAuthStore = create<AuthState>((set) => ({
     } catch {
       if (fetchId !== currentFetchId) return;
 
-      // 2. Fallback: if fetch failed, attempt a silent token refresh via HttpOnly refresh cookie
-      if (hasCookie) {
+      // 2. Fallback: if fetch failed, attempt a silent token refresh via HttpOnly cookie or stored refresh token
+      const storedRefreshToken = userTokenStorage.getRefreshToken();
+      if (hasCookie || storedRefreshToken) {
         try {
           const refreshRes = await postRequest<{ access_token?: string; refresh_token?: string }>(
             '/auth/refresh',
-            {}
+            storedRefreshToken ? { refresh_token: storedRefreshToken } : {}
           );
 
           if (fetchId !== currentFetchId) return;
 
           if (refreshRes?.access_token) {
-            userTokenStorage.set(refreshRes.access_token);
+            userTokenStorage.set(refreshRes.access_token, refreshRes.refresh_token);
             setLoginCookie('logged_in');
             const user = await authService.getCurrentUser();
             if (fetchId !== currentFetchId) return;

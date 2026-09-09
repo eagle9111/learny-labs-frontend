@@ -5,8 +5,6 @@ import { usePathname } from 'next/navigation';
 import { useAuthStore } from '@/core/store/authStore';
 import { useProactiveTokenRefresh } from '@/core/hooks/useProactiveTokenRefresh';
 import { useIosTouchFeedback } from '@/core/hooks/useIosTouchFeedback';
-import { userTokenStorage, purgeLegacyStorageTokens } from '@/core/utils/tokenStorage';
-import { clearAllAuthCookies } from '@/core/utils/cookieUtils';
 
 export const AuthInitializer = ({ children }: { children: React.ReactNode }) => {
   const fetchUser = useAuthStore((state) => state.fetchUser);
@@ -20,9 +18,6 @@ export const AuthInitializer = ({ children }: { children: React.ReactNode }) => 
   useIosTouchFeedback();
 
   useEffect(() => {
-    // Purge any legacy token secrets from localStorage on boot
-    purgeLegacyStorageTokens();
-
     // Strip any stale legacy logged_out query parameter cleanly
     if (typeof window !== 'undefined' && window.location.search.includes('logged_out=')) {
       const url = new URL(window.location.href);
