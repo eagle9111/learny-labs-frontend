@@ -25,5 +25,6 @@ export const REVIEW_STORAGE_KEYS = {
   HIDE_REVIEW_PROMPT: 'learny_hide_review_prompt',
   LAST_PROMPT_TIMESTAMP: 'learny_last_review_prompt_at',
   PENDING_SESSION_REVIEW: 'learny_pending_session_review',
+  HAS_REVIEWED: 'learny_has_reviewed',
 } as const;
 

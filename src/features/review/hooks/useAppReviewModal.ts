@@ -18,7 +18,14 @@ export const useAppReviewModal = ({
   const [rating, setRating] = useState<number>(0);
   const [hoverRating, setHoverRating] = useState<number>(0);
   const [feedbackText, setFeedbackText] = useState<string>('');
-  const [dontShowAgain, setDontShowAgain] = useState<boolean>(false);
+  const [dontShowAgain, setDontShowAgain] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    try {
+      return localStorage.getItem(REVIEW_STORAGE_KEYS.HIDE_REVIEW_PROMPT) === 'true';
+    } catch {
+      return false;
+    }
+  });
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [isDeleting, setIsDeleting] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(false);
@@ -31,7 +38,8 @@ export const useAppReviewModal = ({
     setRating(0);
     setHoverRating(0);
     setFeedbackText('');
-    setDontShowAgain(false);
+    const isHidden = typeof window !== 'undefined' && localStorage.getItem(REVIEW_STORAGE_KEYS.HIDE_REVIEW_PROMPT) === 'true';
+    setDontShowAgain(isHidden);
     setIsSubmitting(false);
     setIsDeleting(false);
     setIsSuccess(false);
@@ -48,6 +56,13 @@ export const useAppReviewModal = ({
       setIsLoading(true);
       setErrorMessage(null);
 
+      if (typeof window !== 'undefined') {
+        try {
+          const isHidden = localStorage.getItem(REVIEW_STORAGE_KEYS.HIDE_REVIEW_PROMPT) === 'true';
+          setDontShowAgain(isHidden);
+        } catch {}
+      }
+
       reviewApi
         .getReviewStatus()
         .then((status) => {
@@ -59,7 +74,7 @@ export const useAppReviewModal = ({
 
             if (typeof window !== 'undefined') {
               try {
-                localStorage.setItem(REVIEW_STORAGE_KEYS.HIDE_REVIEW_PROMPT, 'true');
+                localStorage.setItem(REVIEW_STORAGE_KEYS.HAS_REVIEWED, 'true');
               } catch (e) {
                 console.warn('[useAppReviewModal] Could not store preference:', e);
               }
@@ -68,6 +83,11 @@ export const useAppReviewModal = ({
             setIsEditing(false);
             setRating(0);
             setFeedbackText('');
+            if (typeof window !== 'undefined') {
+              try {
+                localStorage.removeItem(REVIEW_STORAGE_KEYS.HAS_REVIEWED);
+              } catch {}
+            }
           }
         })
         .catch((err: unknown) => {
@@ -99,13 +119,31 @@ export const useAppReviewModal = ({
   }, []);
 
   const handleToggleDontShowAgain = useCallback(() => {
-    setDontShowAgain((prev) => !prev);
+    setDontShowAgain((prev) => {
+      const next = !prev;
+      if (typeof window !== 'undefined') {
+        try {
+          if (next) {
+            localStorage.setItem(REVIEW_STORAGE_KEYS.HIDE_REVIEW_PROMPT, 'true');
+          } else {
+            localStorage.removeItem(REVIEW_STORAGE_KEYS.HIDE_REVIEW_PROMPT);
+          }
+        } catch (e) {
+          console.warn('[useAppReviewModal] Could not update localStorage:', e);
+        }
+      }
+      return next;
+    });
   }, []);
 
   const handleDismiss = useCallback(() => {
-    if (dontShowAgain && typeof window !== 'undefined') {
+    if (typeof window !== 'undefined') {
       try {
-        localStorage.setItem(REVIEW_STORAGE_KEYS.HIDE_REVIEW_PROMPT, 'true');
+        if (dontShowAgain) {
+          localStorage.setItem(REVIEW_STORAGE_KEYS.HIDE_REVIEW_PROMPT, 'true');
+        } else {
+          localStorage.removeItem(REVIEW_STORAGE_KEYS.HIDE_REVIEW_PROMPT);
+        }
       } catch (e) {
         console.warn('[useAppReviewModal] Could not save preference to localStorage:', e);
       }
@@ -140,7 +178,12 @@ export const useAppReviewModal = ({
 
       if (typeof window !== 'undefined') {
         try {
-          localStorage.setItem(REVIEW_STORAGE_KEYS.HIDE_REVIEW_PROMPT, 'true');
+          localStorage.setItem(REVIEW_STORAGE_KEYS.HAS_REVIEWED, 'true');
+          if (dontShowAgain) {
+            localStorage.setItem(REVIEW_STORAGE_KEYS.HIDE_REVIEW_PROMPT, 'true');
+          } else {
+            localStorage.removeItem(REVIEW_STORAGE_KEYS.HIDE_REVIEW_PROMPT);
+          }
         } catch (e) {
           console.warn('[useAppReviewModal] Could not write localStorage:', e);
         }
@@ -161,7 +204,7 @@ export const useAppReviewModal = ({
     } finally {
       setIsSubmitting(false);
     }
-  }, [feedbackText, isEditing, onClose, onSuccess, rating, resetForm, sessionId]);
+  }, [dontShowAgain, feedbackText, isEditing, onClose, onSuccess, rating, resetForm, sessionId]);
 
   const handleDelete = useCallback(async () => {
     setIsDeleting(true);
@@ -172,6 +215,7 @@ export const useAppReviewModal = ({
 
       if (typeof window !== 'undefined') {
         try {
+          localStorage.removeItem(REVIEW_STORAGE_KEYS.HAS_REVIEWED);
           localStorage.removeItem(REVIEW_STORAGE_KEYS.HIDE_REVIEW_PROMPT);
         } catch (e) {
           console.warn('[useAppReviewModal] Could not remove localStorage key:', e);

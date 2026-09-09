@@ -25,9 +25,12 @@ export const useOverviewReviewPrompt = () => {
       console.warn('[useOverviewReviewPrompt] Could not clear pending review key:', e);
     }
 
-    // Check if user has opted out of automated review prompts
+    // Check if user has opted out of automated review prompts or already reviewed
     try {
-      if (localStorage.getItem(REVIEW_STORAGE_KEYS.HIDE_REVIEW_PROMPT) === 'true') {
+      if (
+        localStorage.getItem(REVIEW_STORAGE_KEYS.HIDE_REVIEW_PROMPT) === 'true' ||
+        localStorage.getItem(REVIEW_STORAGE_KEYS.HAS_REVIEWED) === 'true'
+      ) {
         return;
       }
     } catch {
@@ -42,7 +45,7 @@ export const useOverviewReviewPrompt = () => {
       .then((status) => {
         if (status.has_reviewed) {
           try {
-            localStorage.setItem(REVIEW_STORAGE_KEYS.HIDE_REVIEW_PROMPT, 'true');
+            localStorage.setItem(REVIEW_STORAGE_KEYS.HAS_REVIEWED, 'true');
           } catch (e) {
             console.warn('[useOverviewReviewPrompt] LocalStorage write error:', e);
           }

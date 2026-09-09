@@ -18,7 +18,10 @@ export const usePostSessionReview = ({
   const isPromptSuppressed = useCallback((): boolean => {
     if (typeof window === 'undefined') return true;
     try {
-      return localStorage.getItem(REVIEW_STORAGE_KEYS.HIDE_REVIEW_PROMPT) === 'true';
+      return (
+        localStorage.getItem(REVIEW_STORAGE_KEYS.HIDE_REVIEW_PROMPT) === 'true' ||
+        localStorage.getItem(REVIEW_STORAGE_KEYS.HAS_REVIEWED) === 'true'
+      );
     } catch {
       return false;
     }
@@ -41,7 +44,7 @@ export const usePostSessionReview = ({
             // Already reviewed in DB: persist flag so we don't prompt again
             if (typeof window !== 'undefined') {
               try {
-                localStorage.setItem(REVIEW_STORAGE_KEYS.HIDE_REVIEW_PROMPT, 'true');
+                localStorage.setItem(REVIEW_STORAGE_KEYS.HAS_REVIEWED, 'true');
               } catch (e) {
                 console.warn('[usePostSessionReview] LocalStorage write error:', e);
               }
@@ -58,7 +61,7 @@ export const usePostSessionReview = ({
           return () => clearTimeout(timer);
         })
         .catch(() => {
-          // If offline/error, fallback to exit without interrupting user
+          // If error checking review, do not block the user
         });
     }
 
@@ -99,7 +102,7 @@ export const usePostSessionReview = ({
           if (status.has_reviewed) {
             if (typeof window !== 'undefined') {
               try {
-                localStorage.setItem(REVIEW_STORAGE_KEYS.HIDE_REVIEW_PROMPT, 'true');
+                localStorage.setItem(REVIEW_STORAGE_KEYS.HAS_REVIEWED, 'true');
               } catch (e) {
                 console.warn('[usePostSessionReview] LocalStorage write error:', e);
               }
