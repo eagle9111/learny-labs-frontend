@@ -6,7 +6,7 @@ export function extractActiveQuestion(rawText: string | null | undefined): strin
   if (!rawText) return null;
 
   // 1. Direct explicit closed <question>...</question> tag extraction from model
-  const tagMatch = rawText.match(/<\s*question\b[^>]*>(.+?)<\/\s*question\s*>/is);
+  const tagMatch = rawText.match(/<\s*question\b[^>]*>([\s\S]+?)<\/\s*question\s*>/i);
   if (tagMatch && tagMatch[1]) {
     const extractedTag = cleanQuestionSentence(tagMatch[1]);
     if (extractedTag && extractedTag.length >= 10 && extractedTag.split(/\s+/).length >= 3) {
@@ -15,7 +15,7 @@ export function extractActiveQuestion(rawText: string | null | undefined): strin
   }
 
   // 2. Direct explicit closed <section>...</section> or <topic>...</topic> tag extraction
-  const sectionMatch = rawText.match(/<\s*(?:section|topic)\b[^>]*>(.+?)<\/\s*(?:section|topic)\s*>/is);
+  const sectionMatch = rawText.match(/<\s*(?:section|topic)\b[^>]*>([\s\S]+?)<\/\s*(?:section|topic)\s*>/i);
   if (sectionMatch && sectionMatch[1]) {
     const sec = cleanQuestionSentence(sectionMatch[1]);
     if (sec && sec.length >= 3) {
