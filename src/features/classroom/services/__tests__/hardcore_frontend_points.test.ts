@@ -166,6 +166,21 @@ describe('Hardcore Classroom & Pedagogical Frontend Test Suite', () => {
         audioRecorderService.unlockAudioContext();
       }).not.toThrow();
     });
+
+    it('ignores redundant setAiSpeaking(false) calls when AI is not speaking to prevent startup double-peep', () => {
+      // Calling setAiSpeaking(false) while AI is not speaking must be a clean no-op
+      expect(() => {
+        audioRecorderService.setAiSpeaking(false);
+      }).not.toThrow();
+      expect(audioRecorderService.getIsMuted()).toBe(false);
+    });
+
+    it('successfully finalizes user speech turn on demand', () => {
+      expect(() => {
+        const finalized = audioRecorderService.finalizeUserSpeechTurn(true);
+        expect(typeof finalized).toBe('boolean');
+      }).not.toThrow();
+    });
   });
 
   // ── 5. FULL-WIDTH BOARD LAYOUT & RESPONSIVENESS TESTS ─────────────────────

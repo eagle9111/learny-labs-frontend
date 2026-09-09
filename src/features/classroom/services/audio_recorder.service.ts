@@ -190,6 +190,11 @@ export class AudioRecorderService {
         this.setWorkletGate(true);
       }
     } else {
+      // If AI was not speaking and no cooldown was running, ignore initial/redundant player subscription
+      if (!this.isAiSpeaking && !this.aiSpeakingCooldownTimer) {
+        return;
+      }
+
       this.clearSttBuffers();
       if (this.onInterimTranscript) {
         this.onInterimTranscript('');
@@ -200,7 +205,10 @@ export class AudioRecorderService {
         this.aiSpeakingCooldownTimer = null;
         this.setWorkletGate(false);
         this.clearSttBuffers();
-        this.initSpeechRecognition(this.lastLanguageCode);
+        this.mobileIdleSilenceCount = 0;
+        if (this.isRecording && !this.isMuted && !this.isSystemPaused && !this.isRecognitionActive && !this.isRecognitionStarting) {
+          this.initSpeechRecognition(this.lastLanguageCode);
+        }
       }, 300);
     }
   }
@@ -686,8 +694,9 @@ export class AudioRecorderService {
       return;
     }
 
-    // If user is actively producing voice according to VAD, extend silence timer so we never cut them off
-    if (!force && this.currentlySpeaking) {
+    // If user is actively producing voice according to VAD, extend silence timer so we never cut them off.
+    // NOTE: Only apply VAD hold if NOT forced, NOT on mobile, and NOT using native STT where VAD worklet is inactive.
+    if (!force && this.currentlySpeaking && !this.shouldUseNativeSTT() && !this.isMobileDevice()) {
       if (this.speechSilenceTimer) clearTimeout(this.speechSilenceTimer);
       this.speechSilenceTimer = setTimeout(() => {
         this.triggerTurnComplete();
@@ -713,6 +722,7 @@ export class AudioRecorderService {
       }
       const finalText = this.lastSpokenText.trim();
       this.clearSttBuffers();
+      this.currentlySpeaking = false;
       this.notifySpeechState(false);
 
       // Ensure finalText is not an acoustic speaker echo
@@ -802,6 +812,11 @@ export class AudioRecorderService {
 
   private startSttWatchdog(): void {
     this.stopSttWatchdog();
+    // NEVER run periodic watchdog on mobile devices.
+    // In Android Chrome, each SpeechRecognition.start() triggers an audible OS chime ("peep")
+    // and aborts active speech turns.
+    if (this.isMobileDevice()) return;
+
     this.sttWatchdogTimer = setInterval(() => {
       // If Whisper is handling STT, native watchdog should not run
       if (!this.shouldUseNativeSTT()) return;
@@ -811,7 +826,7 @@ export class AudioRecorderService {
           this.initSpeechRecognition(this.lastLanguageCode);
         }
       }
-    }, this.isMobileDevice() ? 5000 : 2500);
+    }, 2500);
   }
 
   private stopSttWatchdog(): void {
@@ -953,6 +968,7 @@ export class AudioRecorderService {
 
       recognition.onerror = (e: SpeechRecognitionErrorEvent) => {
         this.isRecognitionStarting = false;
+        this.isRecognitionActive = false;
         console.warn('[WebSpeech][ERROR EVENT]:', {
           error: e.error,
           message: e.message,
@@ -961,58 +977,64 @@ export class AudioRecorderService {
           isSecureContext: typeof window !== 'undefined' ? window.isSecureContext : false,
         });
 
-        if (e.error === 'no-speech') {
-          // Normal pause in continuous speech. Mark inactive.
-          // onend will handle restart with respectful mobile backoff to prevent peep chime loops.
-          this.isRecognitionActive = false;
-          return;
-        }
-        if (e.error === 'aborted') {
-          this.isRecognitionActive = false;
-          return;
-        }
         if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
-          this.isRecognitionActive = false;
           this.setMicPermissionNeeded(true);
           return;
         }
 
-        this.isRecognitionActive = false;
-        this.scheduleSpeechRecognitionRestart(this.isMobileDevice() ? 3000 : 300);
+        // On mobile: NEVER schedule automatic restarts on error or silence timeout!
+        // Android Chrome fires 'no-speech' or 'aborted' during normal conversational pauses;
+        // scheduling an automatic 3-second restart creates a continuous chime/peeping loop.
+        if (this.isMobileDevice()) {
+          return;
+        }
+
+        if (e.error === 'no-speech' || e.error === 'aborted') {
+          return;
+        }
+
+        this.scheduleSpeechRecognitionRestart(300);
       };
 
       recognition.onend = () => {
         this.isRecognitionStarting = false;
         this.isRecognitionActive = false;
 
-        // If user finished speaking or paused and recognition ended (e.g. Android Chrome ended utterance):
-        // Maintain debounce silence timer so natural breathing does NOT prematurely crop sentences!
+        // If user finished speaking and recognition ended (e.g. Android Chrome ended utterance):
         if (this.lastSpokenText && this.lastSpokenText.trim().length >= MIN_TURN_LENGTH) {
           if (this.speechSilenceTimer) clearTimeout(this.speechSilenceTimer);
-          
-          const silenceDelay = this.isMobileDevice() ? 800 : TURN_SILENCE_MS;
+
+          if (this.isMobileDevice()) {
+            // On mobile, the utterance is complete when onend fires.
+            // Dispatch immediately with force = true so ambient noise never delays sending!
+            this.speechSilenceTimer = setTimeout(() => {
+              this.triggerTurnComplete(true);
+            }, 300);
+            return;
+          }
+
+          // Desktop behavior:
           this.speechSilenceTimer = setTimeout(() => {
             this.triggerTurnComplete();
-          }, silenceDelay);
+          }, TURN_SILENCE_MS);
 
-          // IMPORTANT: On mobile, do NOT restart SpeechRecognition while waiting for silence timer!
-          // Scheduling a 150ms restart triggers Android's system listening chime ("peep"),
-          // which aborts/resets speechSilenceTimer and traps the user in an endless interim speech loop.
-          // We let the 800ms silence timer fire triggerTurnComplete(), dispatching the turn automatically.
-          if (!this.isMobileDevice() && this.isRecording && !this.isMuted && !this.isSystemPaused && !this.isAiSpeaking) {
+          if (this.isRecording && !this.isMuted && !this.isSystemPaused && !this.isAiSpeaking) {
             this.turnAccumulatedText = this.lastSpokenText;
             this.scheduleSpeechRecognitionRestart(150);
           }
           return;
         }
 
-        // If no speech was spoken (idle pause), schedule restart with respectful backoff to prevent rapid chime/peeping loop
+        // If no speech was detected (idle pause):
         if (this.isRecording && !this.isMuted && !this.isSystemPaused && (!this.isAiSpeaking || this.vadInterruptionEnabled)) {
           if (this.isMobileDevice()) {
-            this.mobileIdleSilenceCount++;
-            // On mobile, back off significantly (minimum 8s) so idle users do not hear repetitive system chimes/peeps.
-            const delay = this.mobileIdleSilenceCount > 2 ? 15000 : (this.mobileIdleSilenceCount > 1 ? 10000 : 8000);
-            this.scheduleSpeechRecognitionRestart(delay);
+            // On mobile, if idle and recognition ended, restart at most ONCE after a quiet pause.
+            // If the user remains silent, stay quiet and wait for the user to speak or next AI turn,
+            // completely avoiding periodic peep chime loops.
+            if (this.mobileIdleSilenceCount < 1) {
+              this.mobileIdleSilenceCount++;
+              this.scheduleSpeechRecognitionRestart(6000);
+            }
           } else {
             this.scheduleSpeechRecognitionRestart(250);
           }
@@ -1031,7 +1053,9 @@ export class AudioRecorderService {
         isIos: this.isIosDevice(),
         isMobile: this.isMobileDevice(),
       });
-      this.scheduleSpeechRecognitionRestart(400);
+      if (!this.isMobileDevice()) {
+        this.scheduleSpeechRecognitionRestart(400);
+      }
     }
   }
 
@@ -1162,11 +1186,6 @@ registerProcessor('recorder-worklet', RecorderWorklet);
             this.notifySpeechState(true);
             this.currentlySpeaking = true;
             hasSpokenInTurn = true;
-
-            // If speech recognition stopped due to idle backoff on mobile, wake it up immediately when user speaks!
-            if (this.isMobileDevice() && this.shouldUseNativeSTT() && !this.isRecognitionActive && !this.isRecognitionStarting && !this.isAiSpeaking && !this.isMuted) {
-              this.ensureSpeechRecognitionRunning();
-            }
           }
           this.silenceChunksCount = 0;
         } else {
