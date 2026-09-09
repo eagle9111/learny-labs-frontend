@@ -26,6 +26,22 @@ describe('extractActiveQuestion', () => {
     expect(result).toBe('Please review the memory layout and pointers.');
   });
 
+  it('rejects partial streaming fragments like "What" or unclosed tags', () => {
+    expect(extractActiveQuestion('What')).toBeNull();
+    expect(extractActiveQuestion('<question>What')).toBeNull();
+    expect(extractActiveQuestion('Here is a simulation. <question>What ')).toBeNull();
+  });
+
+  it('extracts explicit <section> or <topic> tags', () => {
+    const text = 'Welcome! <section>Rocket Thrust & Gravity</section> Take a look at the simulator.';
+    const result = extractActiveQuestion(text);
+    expect(result).toBe('Topic: Rocket Thrust & Gravity');
+  });
+
+  it('handles direct Topic: strings passed from server', () => {
+    expect(extractActiveQuestion('Topic: Kinematics in 1D')).toBe('Topic: Kinematics in 1D');
+  });
+
   it('returns null for empty or invalid text', () => {
     expect(extractActiveQuestion('')).toBeNull();
     expect(extractActiveQuestion(null)).toBeNull();

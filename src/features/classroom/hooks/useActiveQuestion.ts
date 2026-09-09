@@ -29,26 +29,23 @@ export const useActiveQuestion = (
     };
   }, []);
 
-  // Compute active question from server push, or fallback to transcript extraction
+  // Compute active question from direct server push, or latest AI turn
   const activeQuestion = useMemo(() => {
     // If the latest message is from the user, clear the question banner
     if (transcripts.length > 0 && transcripts[transcripts.length - 1].sender === 'user') {
       return null;
     }
 
-    // Direct AI question pushed by server for the active turn
+    // Direct AI question / topic pushed by server for the active turn
     if (serverQuestion) {
       return serverQuestion;
     }
 
-    // Traverse transcripts in reverse to find the latest AI turn
-    for (let i = transcripts.length - 1; i >= 0; i--) {
-      const msg = transcripts[i];
-      if (msg.sender === 'ai' && msg.text) {
-        const extracted = extractActiveQuestion(msg.targetText || msg.text);
-        if (extracted) {
-          return extracted;
-        }
+    // Fallback strictly to the most recent AI message if it contains an explicit question/topic
+    if (transcripts.length > 0) {
+      const lastMsg = transcripts[transcripts.length - 1];
+      if (lastMsg.sender === 'ai' && (lastMsg.targetText || lastMsg.text)) {
+        return extractActiveQuestion(lastMsg.targetText || lastMsg.text);
       }
     }
     return null;

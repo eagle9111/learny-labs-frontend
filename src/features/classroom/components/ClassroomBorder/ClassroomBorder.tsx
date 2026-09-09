@@ -72,11 +72,13 @@ export const ClassroomBorder: React.FC<ClassroomBorderProps & { timeConsumedSeco
         </div>
       </div>
 
-      {/* Integrated Question Sub-Header Bar */}
+      {/* Integrated Question / Topic Sub-Header Bar */}
       {activeQuestion && activeQuestion.trim() && !['null', 'undefined', 'none'].includes(activeQuestion.trim().toLowerCase()) && (
         <div className={styles.questionSubHeader}>
           <div className={styles.questionLeft}>
-            <span className={styles.questionMark}>Question</span>
+            <span className={styles.questionMark}>
+              {/^(?:topic|section):/i.test(activeQuestion.trim()) ? 'Topic' : 'Question'}
+            </span>
             <div className={styles.questionText}>
               <ReactMarkdown
                 remarkPlugins={[remarkGfm, remarkMath]}
@@ -88,7 +90,7 @@ export const ClassroomBorder: React.FC<ClassroomBorderProps & { timeConsumedSeco
                   code: ({ children }) => <code className={styles.questionCode}>{children}</code>,
                 }}
               >
-                {activeQuestion}
+                {activeQuestion.replace(/^(?:topic|section):\s*/i, '')}
               </ReactMarkdown>
             </div>
           </div>
