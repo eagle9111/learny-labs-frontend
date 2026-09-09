@@ -36,9 +36,10 @@ export interface SimulationRendererProps {
 export type SimulationParamValue = number | boolean | string;
 
 export interface SimulationIframeMessage {
-  type: 'INIT' | 'UPDATE_PARAMS' | 'ACTION' | 'SET_PLAYING' | 'RESET';
+  type: 'INIT' | 'UPDATE_PARAMS' | 'ACTION' | 'SET_PLAYING' | 'RESET' | 'RELOAD' | 'SET_AUTO_RELOAD';
   code?: string;
   params?: Record<string, SimulationParamValue>;
   action?: string;
   isPlaying?: boolean;
+  autoReload?: boolean;
 }

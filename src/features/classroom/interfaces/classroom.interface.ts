@@ -21,6 +21,7 @@ export interface TranscriptMessage {
   rawText?: string;
   targetText?: string;
   displayedLength?: number;
+  turnId?: string;
 }
 
 export interface ClassroomState {

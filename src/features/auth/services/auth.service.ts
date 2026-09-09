@@ -1,6 +1,7 @@
 import { postRequest, getRequest, putRequest, deleteRequest } from '@/core/apis/api_helpers';
 import { userTokenStorage } from '@/core/utils/tokenStorage';
 import { setLoginCookie } from '@/core/utils/cookieUtils';
+import { invalidatePendingAuthFetches } from '@/core/store/authStore';
 import {
   LoginResponse,
   OrgRegistrationResponse,
@@ -17,6 +18,7 @@ export const authService = {
   loginWithGoogle: async (token: string) => {
     const res = await postRequest<LoginResponse>('/auth/google/login', { token });
     if (res?.access_token) {
+      invalidatePendingAuthFetches();
       userTokenStorage.set(res.access_token, res.refresh_token || undefined);
       setLoginCookie('logged_in');
     }
@@ -25,6 +27,7 @@ export const authService = {
   loginWithJWT: async (data: JWTLoginRequest) => {
     const res = await postRequest<LoginResponse>('/auth/jwt/login', data);
     if (res?.access_token) {
+      invalidatePendingAuthFetches();
       userTokenStorage.set(res.access_token, res.refresh_token || undefined);
       setLoginCookie('logged_in');
     }
@@ -33,6 +36,7 @@ export const authService = {
   registerPersonal: async (data: PersonalRegistrationRequest) => {
     const res = await postRequest<LoginResponse>('/auth/jwt/register/personal', data);
     if (res?.access_token) {
+      invalidatePendingAuthFetches();
       userTokenStorage.set(res.access_token, res.refresh_token || undefined);
       setLoginCookie('logged_in');
     }

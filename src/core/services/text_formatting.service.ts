@@ -57,6 +57,7 @@ export class TextFormattingService {
     s = s.replace(/<\s*intent\b[^>]*>[\s\S]*?(?:<\/\s*intent\s*>|$)/gi, '');
     s = s.replace(/<\s*tools?\b[^>]*>[\s\S]*?(?:<\/\s*tools?\s*>|$)/gi, '');
     s = s.replace(/<\s*tool_call\b[^>]*>[\s\S]*?(?:<\/\s*tool_call\s*>|$)/gi, '');
+    s = s.replace(/<\/?\s*question\b[^>]*>/gi, '');
     s = s.replace(/^(?:thinking\s+process|internal\s+thought|thought):\s*[\s\S]*?(?:\n\n|$)/gi, '');
 
     // 1. Remove board tags if present

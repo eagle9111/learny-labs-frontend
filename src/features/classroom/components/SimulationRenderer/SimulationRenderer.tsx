@@ -1,7 +1,6 @@
 'use client';
 
-import React from 'react';
-import { Play, Pause, RotateCcw, Sliders, Activity, Atom, Maximize2, Minimize2, Zap } from 'lucide-react';
+import { Play, Pause, RotateCw, RefreshCw, Sliders, Activity, Atom, Maximize2, Minimize2, Zap } from 'lucide-react';
 import {
   SimulationRendererProps,
   SimulationControlParam,
@@ -21,12 +20,14 @@ export const SimulationRenderer: React.FC<SimulationRendererProps> = ({ content,
     paramValues,
     isPlaying,
     isFullscreen,
+    isAutoReload,
     sandboxSrcDoc,
     handleSliderChange,
     handleToggleChange,
     handleRadioChange,
     handleActionClick,
-    resetSimulation,
+    reloadSimulation,
+    toggleAutoReload,
     togglePlay,
     toggleFullscreen,
     setIsIframeLoaded,
@@ -58,16 +59,27 @@ export const SimulationRenderer: React.FC<SimulationRendererProps> = ({ content,
             className={styles.iconBtn}
             onClick={togglePlay}
             title={isPlaying ? 'Pause Simulation' : 'Play Simulation'}
+            aria-label={isPlaying ? 'Pause Simulation' : 'Play Simulation'}
           >
             {isPlaying ? <Pause size={16} /> : <Play size={16} />}
           </button>
           <button
             type="button"
             className={styles.iconBtn}
-            onClick={resetSimulation}
-            title="Reset Simulation Parameters"
+            onClick={reloadSimulation}
+            title="Replay Simulation (from beginning)"
+            aria-label="Replay Simulation"
           >
-            <RotateCcw size={16} />
+            <RotateCw size={15} />
+          </button>
+          <button
+            type="button"
+            className={`${styles.iconBtn} ${isAutoReload ? styles.activeIconBtn : ''}`}
+            onClick={toggleAutoReload}
+            title={isAutoReload ? 'Auto-Reload: ON (automatically loops finished runs)' : 'Auto-Reload: OFF'}
+            aria-label="Toggle Auto-Reload"
+          >
+            <RefreshCw size={14} className={isAutoReload ? styles.autoReloadIconActive : ''} />
           </button>
           {mode !== 'compact' && (
             <button
@@ -75,6 +87,7 @@ export const SimulationRenderer: React.FC<SimulationRendererProps> = ({ content,
               className={styles.iconBtn}
               onClick={toggleFullscreen}
               title={isFullscreen ? 'Exit Fullscreen (Esc)' : 'Fullscreen'}
+              aria-label="Fullscreen"
             >
               {isFullscreen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
             </button>

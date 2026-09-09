@@ -1,8 +1,9 @@
 import { showAlert } from '@/core/shared/alert';
 import { clearCookie, setLoginCookie } from '@/core/utils/cookieUtils';
 import { userTokenStorage } from '@/core/utils/tokenStorage';
+import { isRawNetworkError, sanitizeUserErrorMessage } from '@/core/utils/errorUtils';
 
-export { showAlert };
+export { showAlert, isRawNetworkError, sanitizeUserErrorMessage };
 
 let rawApiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api/v1';
 
@@ -193,19 +194,6 @@ export const isSilentBackgroundEndpoint = (url: string): boolean =>
     (endpoint) => url === endpoint || url.endsWith(endpoint)
   );
 
-export const isRawNetworkError = (message?: string): boolean => {
-  if (!message) return false;
-  return /failed to fetch|network\s*error|load failed|net::err|econnrefused|err_connection|networkrequestfailed/i.test(message);
-};
-
-export const sanitizeUserErrorMessage = (message?: string): string => {
-  if (!message) return 'An unexpected error occurred. Please try again.';
-  if (isRawNetworkError(message)) {
-    return 'Unable to reach the server. Please check your internet connection and try again.';
-  }
-  return message;
-};
-
 
 const uploadRequestWithXHR = async <T,>(
   method: string,
@@ -379,7 +367,8 @@ const request = async <T,>(
   url: string,
   body?: unknown,
   config?: AxiosRequestConfig,
-  isRetry = false
+  isRetry = false,
+  retryCount = 0
 ): Promise<T> => {
   const fullUrl = formatApiUrl(url);
 
@@ -556,10 +545,24 @@ const request = async <T,>(
     }
     const errObj = error as { name?: string; message?: string };
     const isAborted = errObj?.name === 'AbortError';
-    const isSilentAuthCheck = isUserLoggingOut() || isAuthAttemptEndpoint(url) || isSilentBackgroundEndpoint(url);
-    if (!isAborted && !isSilentAuthCheck) {
-      showAlert.error(sanitizeUserErrorMessage(errObj?.message));
+
+    // Auto-retry transient network errors (server reload, connection drop, cold start)
+    if (!isAborted && isRawNetworkError(errObj?.message) && retryCount < 2) {
+      const backoffMs = (retryCount + 1) * 350;
+      await new Promise((resolve) => setTimeout(resolve, backoffMs));
+      return request<T>(method, url, body, config, isRetry, retryCount + 1);
     }
+
+    const isSilentAuthCheck = isUserLoggingOut() || isAuthAttemptEndpoint(url) || isSilentBackgroundEndpoint(url);
+    const friendlyMessage = sanitizeUserErrorMessage(errObj?.message);
+    if (!isAborted && !isSilentAuthCheck) {
+      showAlert.error(friendlyMessage);
+    }
+
+    if (isRawNetworkError(errObj?.message)) {
+      throw new ApiError(friendlyMessage, 0, url);
+    }
+
     throw error;
   }
 };

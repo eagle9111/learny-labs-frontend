@@ -1,12 +1,33 @@
 /**
+ * Detects whether an error message is a low-level browser/network failure.
+ */
+export function isRawNetworkError(message?: string): boolean {
+  if (!message) return false;
+  return /failed to fetch|network\s*error|load failed|net::err|econnrefused|err_connection|networkrequestfailed/i.test(
+    message
+  );
+}
+
+/**
+ * Sanitizes technical error messages into clear, human-friendly user feedback.
+ */
+export function sanitizeUserErrorMessage(message?: string): string {
+  if (!message) return 'An unexpected error occurred. Please try again.';
+  if (isRawNetworkError(message)) {
+    return 'Unable to reach the server. Please check your internet connection and try again.';
+  }
+  return message;
+}
+
+/**
  * Extracts a readable error string from any error type, including Axios errors,
  * FastAPI/Pydantic validation error lists [{ loc, msg, type }], or nested error objects.
  */
 export function extractErrorMessage(err: unknown, fallback = 'An unexpected error occurred'): string {
-  if (!err) return fallback;
+  if (!err) return sanitizeUserErrorMessage(fallback);
 
   if (typeof err === 'string') {
-    return err;
+    return sanitizeUserErrorMessage(err);
   }
 
   if (Array.isArray(err)) {
@@ -63,13 +84,13 @@ export function extractErrorMessage(err: unknown, fallback = 'An unexpected erro
     }
 
     if (typeof maybeObj.msg === 'string' && maybeObj.msg) {
-      return maybeObj.msg;
+      return sanitizeUserErrorMessage(maybeObj.msg);
     }
 
     if (typeof maybeObj.message === 'string' && maybeObj.message) {
-      return maybeObj.message;
+      return sanitizeUserErrorMessage(maybeObj.message);
     }
   }
 
-  return fallback;
+  return sanitizeUserErrorMessage(fallback);
 }

@@ -58,6 +58,8 @@ class ClassroomService {
   private audioFallbackListeners: Set<(text: string) => void> = new Set();
   private pipelineLogListeners: Set<PipelineLogListener> = new Set();
   private tokenLimitListeners: Set<() => void> = new Set();
+  private activeQuestionListeners: Set<(question: string) => void> = new Set();
+  private latestActiveQuestion: string | null = null;
 
   // State Management & Atomic Request Sequencing
   private currentStatus: ConnectionStatus = 'disconnected';
@@ -433,13 +435,17 @@ class ClassroomService {
       }
 
       const msg: TranscriptMessage = {
-        id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        id: data.turn_id ? `${data.turn_id}` : `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
         sender: data.sender === 'user' ? 'user' : 'ai',
         text: cleanText,
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         isInterim: false,
+        turnId: data.turn_id ? String(data.turn_id) : undefined,
       };
       this.notifyTranscriptListeners(msg);
+    } else if (data.type === 'active_question' && data.question) {
+      this.latestActiveQuestion = String(data.question);
+      this.notifyActiveQuestionListeners(String(data.question));
     } else if (data.type === 'analyzer_update') {
       this.notifyAnalyzerListeners(data as unknown as { subject?: string; grade_level?: string });
     } else if (data.type === 'board_grid_update') {
@@ -544,6 +550,14 @@ class ClassroomService {
     return () => this.tokenLimitListeners.delete(listener);
   }
 
+  public subscribeActiveQuestion(listener: (question: string) => void): () => void {
+    this.activeQuestionListeners.add(listener);
+    if (this.latestActiveQuestion) {
+      listener(this.latestActiveQuestion);
+    }
+    return () => this.activeQuestionListeners.delete(listener);
+  }
+
   private updateStatus(status: ConnectionStatus, pingMs: number): void {
     this.currentStatus = status;
     this.currentPingMs = pingMs;
@@ -581,6 +595,10 @@ class ClassroomService {
 
   private notifyTokenLimitListeners(): void {
     this.tokenLimitListeners.forEach((fn) => fn());
+  }
+
+  private notifyActiveQuestionListeners(question: string): void {
+    this.activeQuestionListeners.forEach((fn) => fn(question));
   }
 
   public cleanup(): void {

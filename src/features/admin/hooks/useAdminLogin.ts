@@ -40,6 +40,7 @@ export const useAdminLogin = () => {
   const handleSubmit = useCallback(
     async (e: FormEvent<HTMLFormElement>) => {
       e.preventDefault();
+      if (isSubmitting) return;
       if (!email.trim() || !password.trim()) {
         setErrorMessage('Please enter your credentials.');
         return;

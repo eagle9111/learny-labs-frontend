@@ -33,7 +33,28 @@ export class SimulationSandboxService {
       if (raw.startsWith('```')) {
         raw = raw.replace(/^```[a-zA-Z0-9_-]*\n?/, '').replace(/\n?```$/, '').trim();
       }
-      const parsed = JSON.parse(raw);
+      let parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        if (Array.isArray(parsed.parameters)) {
+          parsed = parsed.parameters;
+        } else if (Array.isArray(parsed.controls)) {
+          parsed = parsed.controls;
+        } else {
+          // Convert key-value object { length: { min: 10, max: 100 } } or { speed: 5 } into array
+          const arr: unknown[] = [];
+          for (const [k, v] of Object.entries(parsed)) {
+            if (typeof v === 'object' && v !== null) {
+              arr.push({ name: (v as Record<string, unknown>).name || k, key: k, ...(v as Record<string, unknown>) });
+            } else if (typeof v === 'number') {
+              arr.push({ name: k, key: k, type: 'slider', min: 0, max: Math.max(100, v * 2), default: v });
+            } else if (typeof v === 'boolean') {
+              arr.push({ name: k, key: k, type: 'switch', default: v });
+            }
+          }
+          parsed = arr;
+        }
+      }
+
       if (Array.isArray(parsed)) {
         return parsed.map((p) => {
           const type = p.type || (p.min !== undefined && p.max !== undefined ? 'slider' : 'button');
@@ -118,10 +139,18 @@ export class SimulationSandboxService {
       border: 1px solid rgba(239, 68, 68, 0.35); display: none; white-space: pre-wrap;
       z-index: 10; pointer-events: none; max-width: 85%;
     }
+    #sim-badge {
+      position: absolute; top: 10px; right: 10px;
+      color: #38bdf8; font-family: system-ui, -apple-system, sans-serif; font-size: 11px; font-weight: 600;
+      background: rgba(15, 23, 42, 0.88); padding: 4px 8px; border-radius: 6px;
+      border: 1px solid rgba(56, 189, 248, 0.4); display: none; opacity: 0; pointer-events: none;
+      z-index: 20; transition: opacity 0.25s ease; box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
   </style>
 </head>
 <body>
   <canvas id="simCanvas"></canvas>
+  <div id="sim-badge">Auto Replaying...</div>
   <div id="err-box"></div>
   <script>
     (function() {
@@ -152,14 +181,78 @@ export class SimulationSandboxService {
       window.params = {};
       window.state = {};
 
+      function createSafeParams(raw) {
+        const p = Object.assign({}, raw || {});
+        if (p.length === undefined) {
+          Object.defineProperty(p, 'length', {
+            value: Object.keys(p).length,
+            writable: true,
+            enumerable: false,
+            configurable: true
+          });
+        }
+        return p;
+      }
+
       let activeScope = null;
       let proceduralFn = null;
-      let params = {};
+      let params = createSafeParams({});
       let isPlaying = true;
       let time = 0;
       let animId = null;
       let prevW = 0;
       let prevH = 0;
+      let rawUserCode = '';
+      let autoReload = true;
+      let reloadTimeout = null;
+      let autoReloadBadgeTimer = null;
+      let stagnantCount = 0;
+      let hasAnimated = false;
+      let lastPixelSample = null;
+      let textFinishedDetected = false;
+
+      function showAutoReloadBadge() {
+        const badge = document.getElementById('sim-badge');
+        if (!badge) return;
+        badge.style.display = 'block';
+        badge.style.opacity = '1';
+        if (autoReloadBadgeTimer) clearTimeout(autoReloadBadgeTimer);
+        autoReloadBadgeTimer = setTimeout(function() {
+          badge.style.opacity = '0';
+          setTimeout(function() { badge.style.display = 'none'; }, 250);
+        }, 900);
+      }
+
+      function restartSimulation(keepParams) {
+        if (reloadTimeout) {
+          clearTimeout(reloadTimeout);
+          reloadTimeout = null;
+        }
+        time = 0;
+        window.time = 0;
+        stagnantCount = 0;
+        hasAnimated = false;
+        lastPixelSample = null;
+        textFinishedDetected = false;
+        if (!keepParams) {
+          params = createSafeParams({});
+          window.params = params;
+        }
+        if (rawUserCode) {
+          compileUserCode(rawUserCode);
+        }
+        isPlaying = true;
+        showAutoReloadBadge();
+        try {
+          window.parent.postMessage({ type: 'SIM_RELOADED' }, '*');
+        } catch(e) {}
+        if (animId) cancelAnimationFrame(animId);
+        renderFrame();
+      }
+
+      window.restart = function() { restartSimulation(true); };
+      window.reset = function() { restartSimulation(true); };
+      window.reload = function() { restartSimulation(true); };
 
       // High-contrast auto-elevation: ensure text on dark canvas (#09090b) is never dark/invisible
       const origFillText = ctx.fillText.bind(ctx);
@@ -174,6 +267,18 @@ export class SimulationSandboxService {
           fs === 'rgb(0,0,0)' || fs === 'rgb(0, 0, 0)'
         ) {
           ctx.fillStyle = '#f8fafc';
+        }
+        if (time > 0.8) {
+          const txtStr = String(text || '');
+          if (
+            /fuel:\s*0(\.0+)?\b/i.test(txtStr) ||
+            /fuel\s*(depleted|empty|exhausted|out)/i.test(txtStr) ||
+            /simulation\s*(complete|finished|ended)/i.test(txtStr) ||
+            /mission\s*(complete|ended|failed|accomplished)/i.test(txtStr) ||
+            /\b(landed|crashed|game\s*over|finished|touchdown|target\s*reached)\b/i.test(txtStr)
+          ) {
+            textFinishedDetected = true;
+          }
         }
         if (maxWidth !== undefined) {
           origFillText(text, x, y, maxWidth);
@@ -284,6 +389,57 @@ export class SimulationSandboxService {
           setError('Sim Notice: ' + (err?.message || String(err)));
         }
 
+        // Auto-Reload end-of-run / stagnation detection for one-time simulations
+        if (autoReload && isPlaying && time > 1.2 && !reloadTimeout) {
+          const isOneShotSimulation = /(rocket|launch|fuel|thrust|projectile|cannon|flight|takeoff|liftoff|countdown|shoot|ballistic)/i.test(rawUserCode || '');
+          const isExplicitlyDone = !!(
+            (activeScope && (activeScope.finished || activeScope.done || activeScope.isComplete || (activeScope.fuel !== undefined && activeScope.fuel <= 0))) ||
+            window.finished || window.done || window.isComplete || (window.fuel !== undefined && window.fuel <= 0) ||
+            (window.state && (window.state.finished || window.state.done || window.state.isComplete || (window.state.fuel !== undefined && window.state.fuel <= 0))) ||
+            textFinishedDetected
+          );
+
+          if (isExplicitlyDone) {
+            reloadTimeout = setTimeout(function() {
+              restartSimulation(true);
+            }, 1200);
+          } else if (isOneShotSimulation && time >= 6.5) {
+            // For launch / projectile / finite event simulations, auto-loop cycle if finished or past flight time
+            reloadTimeout = setTimeout(function() {
+              restartSimulation(true);
+            }, 1000);
+          } else if (Math.floor(time * 30) % 15 === 0) {
+            // Sample canvas pixels across 9 grid locations to detect when motion has ceased
+            try {
+              let sample = 0;
+              const sampleXs = [0.2, 0.5, 0.8];
+              const sampleYs = [0.2, 0.5, 0.8];
+              for (let i = 0; i < sampleXs.length; i++) {
+                for (let j = 0; j < sampleYs.length; j++) {
+                  const px = ctx.getImageData(Math.floor(w * sampleXs[i]), Math.floor(h * sampleYs[j]), 1, 1).data;
+                  sample = (sample * 31 + px[0] + px[1] + px[2]) | 0;
+                }
+              }
+
+              if (lastPixelSample !== null) {
+                if (sample !== lastPixelSample) {
+                  hasAnimated = true;
+                  stagnantCount = 0;
+                } else if (hasAnimated && time > 2.0) {
+                  stagnantCount += 15;
+                  // If screen has stayed identical for 30 frames (~1.0s) after animating
+                  if (stagnantCount >= 30) {
+                    reloadTimeout = setTimeout(function() {
+                      restartSimulation(true);
+                    }, 1000);
+                  }
+                }
+              }
+              lastPixelSample = sample;
+            } catch(e) {}
+          }
+        }
+
         ctx.restore();
 
         if (isPlaying) {
@@ -352,18 +508,23 @@ export class SimulationSandboxService {
         if (!msg || typeof msg !== 'object') return;
 
         if (msg.type === 'INIT') {
-          params = Object.assign({}, msg.params || {});
+          params = createSafeParams(msg.params || {});
           window.params = params;
-          compileUserCode(msg.code || '');
+          rawUserCode = msg.code || '';
+          if (msg.autoReload !== undefined) autoReload = !!msg.autoReload;
+          compileUserCode(rawUserCode);
           isPlaying = msg.isPlaying !== false;
           time = 0;
           if (animId) cancelAnimationFrame(animId);
           renderFrame();
         }
         else if (msg.type === 'UPDATE_PARAMS') {
-          params = Object.assign({}, params, msg.params);
+          params = createSafeParams(Object.assign({}, params, msg.params));
           window.params = params;
-          if (!isPlaying) {
+          const isOneShotSim = /(rocket|launch|fuel|thrust|projectile|cannon|flight|takeoff|liftoff|countdown|shoot|ballistic)/i.test(rawUserCode || '');
+          if (textFinishedDetected || (isOneShotSim && time > 1.5)) {
+            restartSimulation(true);
+          } else if (!isPlaying) {
             renderFrame();
           }
         }
@@ -392,17 +553,24 @@ export class SimulationSandboxService {
             renderFrame();
           }
         }
-        else if (msg.type === 'RESET') {
-          params = Object.assign({}, msg.params || {});
+        else if (msg.type === 'RELOAD') {
+          params = createSafeParams(Object.assign({}, params, msg.params || {}));
           window.params = params;
-          time = 0;
-          isPlaying = true;
-          if (animId) cancelAnimationFrame(animId);
-          // Re-run setup
-          if (msg.code) {
-            compileUserCode(msg.code);
+          if (msg.code) rawUserCode = msg.code;
+          restartSimulation(true);
+        }
+        else if (msg.type === 'SET_AUTO_RELOAD') {
+          autoReload = !!msg.autoReload;
+          if (!autoReload && reloadTimeout) {
+            clearTimeout(reloadTimeout);
+            reloadTimeout = null;
           }
-          renderFrame();
+        }
+        else if (msg.type === 'RESET') {
+          params = createSafeParams(msg.params || {});
+          window.params = params;
+          if (msg.code) rawUserCode = msg.code;
+          restartSimulation(true);
         }
       });
 

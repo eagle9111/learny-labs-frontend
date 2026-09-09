@@ -276,8 +276,15 @@ export const useClassroom = (sessionId: string) => {
       return;
     }
 
+    if (!isMuted) {
+      audioRecorderService.finalizeUserSpeechTurn();
+    }
     setIsMuted((prev) => micMuteToolService.execute(prev));
   };
+
+  const finalizeUserSpeech = useCallback(() => {
+    audioRecorderService.finalizeUserSpeechTurn();
+  }, []);
 
   const requestMicPermission = async () => {
     const granted = await audioRecorderService.requestPermissionAndStart();
@@ -420,6 +427,7 @@ export const useClassroom = (sessionId: string) => {
     },
     actions: {
       toggleMute,
+      finalizeUserSpeech,
       requestMicPermission,
       toggleAiMute,
       toggleDocs,

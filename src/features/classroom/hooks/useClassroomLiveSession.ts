@@ -147,13 +147,13 @@ export const useClassroomLiveSession = ({
         setAiState(AIState.SPEAKING);
         setTranscripts((prev) => prev.filter((msg) => msg.id !== 'user-interim'));
       } else {
-        isAiTurnActiveRef.current = false;
         if (pendingAiState !== null) {
           setAiState(pendingAiState);
           pendingAiState = null;
         } else {
           setAiState(AIState.LISTENING);
         }
+        isAiTurnActiveRef.current = false;
 
         setTranscripts((prev) => {
           if (prev.length === 0) return prev;
@@ -218,6 +218,7 @@ export const useClassroomLiveSession = ({
       }
 
       if (newAiState === AIState.LISTENING || newAiState === AIState.THINKING) {
+        isAiTurnActiveRef.current = false;
         if (isCurrentlyPlaying) {
           pendingAiState = newAiState;
         } else {
@@ -269,8 +270,18 @@ export const useClassroomLiveSession = ({
               .replace(/\s+([.,!?:;])/g, '$1');
           };
 
-          // If this is a streaming chunk of the active AI turn, update the existing active bubble
-          if (last && last.sender === 'ai' && isAiTurnActiveRef.current) {
+          // Only append to the same bubble if this is a streaming chunk of the exact same active AI turn
+          const isSameAiTurn = Boolean(
+            last &&
+            last.sender === 'ai' &&
+            (
+              (msg.turnId && last.turnId && msg.turnId === last.turnId) ||
+              (!msg.turnId && isAiTurnActiveRef.current)
+            )
+          );
+
+          if (isSameAiTurn && last) {
+            isAiTurnActiveRef.current = true;
             const updated = [...prev];
             const prevRaw = last.rawText || last.text;
             const rawText = normalizeAiText(`${prevRaw}${msg.text}`);
@@ -282,6 +293,7 @@ export const useClassroomLiveSession = ({
               rawText,
               targetText,
               text: targetText,
+              turnId: msg.turnId || last.turnId,
               explanation: boardText || undefined,
               messageType: boardText ? (cleanText ? 'combined' : 'explanation') : 'conversation'
             };
@@ -295,10 +307,11 @@ export const useClassroomLiveSession = ({
 
             const newMsg: TranscriptMessage = {
               ...msg,
-              id: msg.id || `ai-${Date.now()}-${Math.random()}`,
+              id: msg.turnId || msg.id || `ai-${Date.now()}-${Math.random()}`,
               rawText,
               targetText,
               text: targetText,
+              turnId: msg.turnId,
               explanation: boardText || undefined,
               messageType: boardText ? (cleanText ? 'combined' : 'explanation') : 'conversation'
             };
@@ -308,6 +321,12 @@ export const useClassroomLiveSession = ({
 
         return [...prev, msg];
       });
+    });
+
+    const unsubscribePipelineLog = classroomService.subscribePipelineLog((log) => {
+      if (log.step === 'pipeline_end') {
+        isAiTurnActiveRef.current = false;
+      }
     });
 
     const unsubscribeBoardGrid = classroomService.subscribeBoardGrid((data) => {
@@ -344,6 +363,7 @@ export const useClassroomLiveSession = ({
       unsubscribeState();
       unsubscribePlaying();
       unsubscribeTranscript();
+      unsubscribePipelineLog();
       unsubscribeBoardGrid();
       unsubscribeAudioFallback();
       classroomService.cleanup();

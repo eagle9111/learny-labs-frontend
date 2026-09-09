@@ -58,6 +58,7 @@ export const usePersonalRegister = (onSuccess: (data?: LoginResponse) => void) =
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (loading) return;
 
     if (!fullName.trim()) {
       setError('Please enter your full name');

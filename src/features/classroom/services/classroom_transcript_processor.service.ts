@@ -43,7 +43,7 @@ export class ClassroomTranscriptProcessorService {
         
         grouped.push({
           id: t.id,
-          sender: sender,
+          sender: 'ai',
           text: cleanT,
           timestamp: new Date(t.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
           messageType: msgType,
@@ -53,7 +53,7 @@ export class ClassroomTranscriptProcessorService {
         if (!cleanT) continue;
         grouped.push({
           id: t.id,
-          sender: sender,
+          sender: 'user',
           text: cleanT,
           timestamp: new Date(t.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
           messageType: 'conversation',

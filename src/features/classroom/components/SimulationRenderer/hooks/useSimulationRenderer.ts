@@ -14,6 +14,7 @@ export const useSimulationRenderer = (content: string) => {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isVisible, setIsVisible] = useState(true);
   const [isIframeLoaded, setIsIframeLoaded] = useState(false);
+  const [isAutoReload, setIsAutoReload] = useState(true);
 
   // 1. Safely Parse Payload
   const payload: SimulationPayload = useMemo(() => {
@@ -85,12 +86,13 @@ export const useSimulationRenderer = (content: string) => {
           code: payload.code || '',
           params: paramValues,
           isPlaying: isPlaying && isVisible,
+          autoReload: isAutoReload,
         });
       }
     };
     window.addEventListener('message', handleWindowMessage);
     return () => window.removeEventListener('message', handleWindowMessage);
-  }, [payload.code, paramValues, isPlaying, isVisible, postToIframe]);
+  }, [payload.code, paramValues, isPlaying, isVisible, isAutoReload, postToIframe]);
 
   // 6. Synchronize code when loaded
   useEffect(() => {
@@ -182,18 +184,73 @@ export const useSimulationRenderer = (content: string) => {
     return () => observer.disconnect();
   }, []);
 
+  const paramValuesRef = useRef<Record<string, SimulationParamValue>>(paramValues);
+  useEffect(() => {
+    paramValuesRef.current = paramValues;
+  }, [paramValues]);
+
+  const reloadDebounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const scheduleRelaunchWithParams = useCallback(
+    (newParams: Record<string, SimulationParamValue>) => {
+      if (reloadDebounceTimerRef.current) {
+        clearTimeout(reloadDebounceTimerRef.current);
+      }
+      reloadDebounceTimerRef.current = setTimeout(() => {
+        postToIframe({
+          type: 'RELOAD',
+          code: payload.code || '',
+          params: newParams,
+        });
+      }, 250);
+    },
+    [payload.code, postToIframe]
+  );
+
+  useEffect(() => {
+    return () => {
+      if (reloadDebounceTimerRef.current) {
+        clearTimeout(reloadDebounceTimerRef.current);
+      }
+    };
+  }, []);
+
   // Control handlers
-  const handleSliderChange = useCallback((key: string, val: number) => {
-    setParamValues((prev) => ({ ...prev, [key]: val }));
-  }, []);
+  const handleSliderChange = useCallback(
+    (key: string, val: number) => {
+      setParamValues((prev) => {
+        const next = { ...prev, [key]: val };
+        paramValuesRef.current = next;
+        scheduleRelaunchWithParams(next);
+        return next;
+      });
+    },
+    [scheduleRelaunchWithParams]
+  );
 
-  const handleToggleChange = useCallback((key: string, val: boolean) => {
-    setParamValues((prev) => ({ ...prev, [key]: val }));
-  }, []);
+  const handleToggleChange = useCallback(
+    (key: string, val: boolean) => {
+      setParamValues((prev) => {
+        const next = { ...prev, [key]: val };
+        paramValuesRef.current = next;
+        scheduleRelaunchWithParams(next);
+        return next;
+      });
+    },
+    [scheduleRelaunchWithParams]
+  );
 
-  const handleRadioChange = useCallback((key: string, val: string) => {
-    setParamValues((prev) => ({ ...prev, [key]: val }));
-  }, []);
+  const handleRadioChange = useCallback(
+    (key: string, val: string) => {
+      setParamValues((prev) => {
+        const next = { ...prev, [key]: val };
+        paramValuesRef.current = next;
+        scheduleRelaunchWithParams(next);
+        return next;
+      });
+    },
+    [scheduleRelaunchWithParams]
+  );
 
   const handleActionClick = useCallback(
     (key: string) => {
@@ -217,6 +274,26 @@ export const useSimulationRenderer = (content: string) => {
     });
   }, [controlParams, payload.code, postToIframe]);
 
+  const reloadSimulation = useCallback(() => {
+    setIsPlaying(true);
+    postToIframe({
+      type: 'RELOAD',
+      code: payload.code || '',
+      params: paramValues,
+    });
+  }, [payload.code, paramValues, postToIframe]);
+
+  const toggleAutoReload = useCallback(() => {
+    setIsAutoReload((prev) => {
+      const next = !prev;
+      postToIframe({
+        type: 'SET_AUTO_RELOAD',
+        autoReload: next,
+      });
+      return next;
+    });
+  }, [postToIframe]);
+
   const togglePlay = useCallback(() => {
     setIsPlaying((prev) => !prev);
   }, []);
@@ -235,12 +312,15 @@ export const useSimulationRenderer = (content: string) => {
     paramValues,
     isPlaying,
     isFullscreen,
+    isAutoReload,
     sandboxSrcDoc,
     handleSliderChange,
     handleToggleChange,
     handleRadioChange,
     handleActionClick,
     resetSimulation,
+    reloadSimulation,
+    toggleAutoReload,
     togglePlay,
     toggleFullscreen,
     setIsIframeLoaded,

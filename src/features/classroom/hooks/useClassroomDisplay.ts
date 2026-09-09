@@ -23,11 +23,11 @@ const isValidBoardItem = (item: BoardGridItem): boolean => {
 export const useClassroomDisplay = (gridItems: BoardGridItem[] = []) => {
   const [activeModalItem, setActiveModalItem] = useState<BoardGridItem | null>(null);
   const [failedItemIds, setFailedItemIds] = useState<Set<string>>(new Set());
-  const [isUserScrolledUp, setIsUserScrolledUp] = useState<boolean>(false);
+  const [isUserScrolledDown, setIsUserScrolledDown] = useState<boolean>(false);
 
   const boardBodyRef = useRef<HTMLDivElement | null>(null);
   const bottomAnchorRef = useRef<HTMLDivElement | null>(null);
-  const isUserScrolledUpRef = useRef<boolean>(false);
+  const isUserScrolledDownRef = useRef<boolean>(false);
   const lastAutoScrollTimeRef = useRef<number>(0);
 
   const isUserTouchingRef = useRef<boolean>(false);
@@ -78,58 +78,65 @@ export const useClassroomDisplay = (gridItems: BoardGridItem[] = []) => {
   }, []);
 
   const orderedItems = useMemo(() => {
-    return (gridItems || []).filter(
+    const valid = (gridItems || []).filter(
       (item) => isValidBoardItem(item) && !failedItemIds.has(item.id)
     );
+    if (valid.length <= 1) return valid;
+
+    // The active focused item (the latest educational concept/simulation being discussed)
+    // ALWAYS stays on TOP on mobile and from the top on desktop.
+    // Older cards follow underneath as reference notes.
+    const focusedItem = valid[valid.length - 1];
+    const previousItems = valid.slice(0, valid.length - 1);
+    return [focusedItem, ...previousItems];
   }, [gridItems, failedItemIds]);
 
   // Keep ref in sync to avoid stale closures in throttled callbacks
   useEffect(() => {
-    isUserScrolledUpRef.current = isUserScrolledUp;
-  }, [isUserScrolledUp]);
+    isUserScrolledDownRef.current = isUserScrolledDown;
+  }, [isUserScrolledDown]);
 
-  const scrollToBottom = useCallback((smooth = true) => {
+  const scrollToTop = useCallback((smooth = true) => {
     const el = boardBodyRef.current;
     if (!el) return;
     el.scrollTo({
-      top: el.scrollHeight,
+      top: 0,
       behavior: smooth ? 'smooth' : 'auto'
     });
-    setIsUserScrolledUp(false);
-    isUserScrolledUpRef.current = false;
+    setIsUserScrolledDown(false);
+    isUserScrolledDownRef.current = false;
   }, []);
 
   const handleScroll = useCallback(() => {
     const el = boardBodyRef.current;
     if (!el) return;
-    const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
-    // If user is more than 80px above the bottom, consider them manually reading history
-    const scrolledUp = distanceFromBottom > 80;
-    setIsUserScrolledUp(scrolledUp);
-    isUserScrolledUpRef.current = scrolledUp;
+    // If user scrolled down more than 90px away from the top, they are reading older reference notes
+    const scrolledDown = el.scrollTop > 90;
+    setIsUserScrolledDown(scrolledDown);
+    isUserScrolledDownRef.current = scrolledDown;
   }, []);
 
   // Do not auto-scroll during typewriter typing ("i dont want auto controll things")
   const handleTypewriterProgress = useCallback(() => {}, []);
 
   useEffect(() => {
-    const lastItem = orderedItems[orderedItems.length - 1];
+    const focusedItem = orderedItems[0];
     const isFirstLoad = prevItemsCountRef.current === 0 && orderedItems.length > 0;
     const isNewItemAdded =
       orderedItems.length > prevItemsCountRef.current ||
-      (Boolean(lastItem) && lastItem.id !== prevLastItemIdRef.current);
+      (Boolean(focusedItem) && focusedItem.id !== prevLastItemIdRef.current);
 
     prevItemsCountRef.current = orderedItems.length;
-    prevLastItemIdRef.current = lastItem ? lastItem.id : null;
+    prevLastItemIdRef.current = focusedItem ? focusedItem.id : null;
 
-    // Only auto-scroll down on the very first initial load of the board
-    if (isFirstLoad && !isUserScrolledUpRef.current && !isUserTouchingRef.current) {
+    // When an item is loaded or new focused item is introduced, ensure view is at the top on the active item
+    if ((isFirstLoad || isNewItemAdded) && !isUserTouchingRef.current) {
       const timer = setTimeout(() => {
-        scrollToBottom(true);
-      }, 60);
+        scrollToTop(true);
+      }, 50);
       return () => clearTimeout(timer);
     }
-  }, [orderedItems, scrollToBottom]);
+  }, [orderedItems, scrollToTop]);
 
   const getSpanClass = (span: number, styles: Record<string, string>) => {
     switch (span) {
@@ -156,8 +163,8 @@ export const useClassroomDisplay = (gridItems: BoardGridItem[] = []) => {
     getSpanClass,
     boardBodyRef,
     bottomAnchorRef,
-    isUserScrolledUp,
-    scrollToBottom,
+    isUserScrolledDown,
+    scrollToTop,
     handleScroll,
     handleTypewriterProgress,
     markItemFailed

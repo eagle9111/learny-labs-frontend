@@ -113,7 +113,13 @@ export const ClassroomScreen: React.FC<ClassroomScreenProps> = ({ sessionId }) =
 
       {/* ── Real-Time Live Speech Caption Pill (Word-by-Word Streaming Feedback) ── */}
       {Boolean(state.interimTranscript) && !state.isCompleted && !state.isPaused && (
-        <div className={styles.liveSpeechPill}>
+        <div
+          className={styles.liveSpeechPill}
+          onClick={actions.finalizeUserSpeech}
+          role="button"
+          tabIndex={0}
+          title="Tap to send speech now"
+        >
           <div className={styles.speechSoundWave}>
             <span className={styles.speechWaveBar1} />
             <span className={styles.speechWaveBar2} />

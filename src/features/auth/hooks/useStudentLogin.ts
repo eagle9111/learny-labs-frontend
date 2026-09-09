@@ -13,6 +13,7 @@ export const useStudentLogin = (onSuccess: (data?: LoginResponse) => void) => {
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (loading) return;
     if (!email || !password) {
       setError('Please fill in all fields');
       setIsBlocked(false);

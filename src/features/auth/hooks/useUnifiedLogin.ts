@@ -14,6 +14,7 @@ export const useUnifiedLogin = (onSuccess: (data?: LoginResponse) => void) => {
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (loading) return;
     if (!email.trim() || !password) {
       setError('Please fill in all fields');
       setIsBlocked(false);

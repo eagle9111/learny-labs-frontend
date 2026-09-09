@@ -215,6 +215,22 @@
   border-color: #cbd5e1;
 }
 
+.activeIconBtn {
+  background: #f0f9ff;
+  color: #0284c7;
+  border-color: #bae6fd;
+}
+
+.activeIconBtn:hover {
+  background: #e0f2fe;
+  color: #0369a1;
+  border-color: #7dd3fc;
+}
+
+.autoReloadIconActive {
+  color: #0284c7;
+}
+
 .canvasWrapper {
   flex: 1 1 auto;
   width: 100%;

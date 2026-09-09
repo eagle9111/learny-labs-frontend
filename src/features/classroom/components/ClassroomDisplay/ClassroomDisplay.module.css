@@ -1327,7 +1327,8 @@
   opacity: 0;
 }
 
-.scrollToBottomBtn {
+.scrollToBottomBtn,
+.scrollToTopBtn {
   position: absolute;
   bottom: calc(80px + env(safe-area-inset-bottom, 14px));
   right: 18px;

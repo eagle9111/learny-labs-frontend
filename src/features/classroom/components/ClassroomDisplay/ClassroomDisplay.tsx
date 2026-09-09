@@ -1,4 +1,4 @@
-import { Maximize2, ChevronDown } from 'lucide-react';
+import { Maximize2, ChevronUp } from 'lucide-react';
 import appIcon from '@/assets/logo/learny_labs_icon.png';
 import { DrawingRenderer } from './DrawingRenderer';
 import { JsonTableRenderer } from '../JsonTableRenderer/JsonTableRenderer';
@@ -36,8 +36,8 @@ export const ClassroomDisplay: React.FC<ClassroomDisplayProps> = ({
     getSpanClass,
     boardBodyRef,
     bottomAnchorRef,
-    isUserScrolledUp,
-    scrollToBottom,
+    isUserScrolledDown,
+    scrollToTop,
     handleScroll,
     handleTypewriterProgress,
     markItemFailed
@@ -81,7 +81,7 @@ export const ClassroomDisplay: React.FC<ClassroomDisplayProps> = ({
             {orderedItems.length > 0 ? (
               <div className={`${styles.boardGridContainer} ${isSingleItem ? styles.singleItemGrid : ''} ${isCompact ? styles.compactGrid : ''}`}>
                 {orderedItems.map((item, idx) => {
-                  const isFocused = idx === orderedItems.length - 1; // Most recent active item being discussed
+                  const isFocused = idx === 0; // Most recent active item is on TOP!
                   const isMulti = orderedItems.length > 1;
 
                   return (
@@ -170,16 +170,16 @@ export const ClassroomDisplay: React.FC<ClassroomDisplayProps> = ({
             )}
           </div>
 
-          {/* Floating Jump to Latest Button on Mobile when Scrolled Up */}
-          {isUserScrolledUp && (
+          {/* Floating Jump to Active Focus Button on Mobile when Scrolled Down */}
+          {isUserScrolledDown && (
             <button
               type="button"
-              className={styles.scrollToBottomBtn}
-              onClick={() => scrollToBottom(true)}
-              aria-label="Scroll to latest board content"
+              className={styles.scrollToTopBtn || styles.scrollToBottomBtn}
+              onClick={() => scrollToTop(true)}
+              aria-label="Scroll to active focus"
             >
-              <ChevronDown size={15} />
-              <span>Latest notes</span>
+              <ChevronUp size={15} />
+              <span>Active focus</span>
             </button>
           )}
         </div>
