@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  devIndicators: false,
   allowedDevOrigins: [
     '10.148.109.96',
     'kristan-prickliest-ezekiel.ngrok-free.dev',

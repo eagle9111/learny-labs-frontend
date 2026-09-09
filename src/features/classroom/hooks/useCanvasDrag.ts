@@ -86,9 +86,12 @@ export const useCanvasDrag = () => {
     drag.element.classList.remove('isDraggingCanvas');
 
     try {
-      (e.target as HTMLElement).releasePointerCapture(e.pointerId);
-    } catch (err) {
-      // Fallback
+      const target = e.target as HTMLElement;
+      if (target && typeof target.hasPointerCapture === 'function' && target.hasPointerCapture(e.pointerId)) {
+        target.releasePointerCapture(e.pointerId);
+      }
+    } catch {
+      // Ignore if pointer capture is already released
     }
 
     const finalPos = { x: drag.currentX, y: drag.currentY };
