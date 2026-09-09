@@ -296,9 +296,13 @@ const uploadRequestWithXHR = async <T,>(
           const storedRefreshToken = isAdmin
             ? adminTokenStorage.getRefreshToken()
             : userTokenStorage.getRefreshToken();
+          const refreshConfig: AxiosRequestConfig = storedRefreshToken
+            ? { headers: { 'X-Refresh-Token': storedRefreshToken } }
+            : {};
           const refreshRes = await postRequest<{ access_token?: string; refresh_token?: string }>(
             refreshEndpoint,
-            storedRefreshToken ? { refresh_token: storedRefreshToken } : {}
+            storedRefreshToken ? { refresh_token: storedRefreshToken } : {},
+            refreshConfig
           );
           if (isAdmin && refreshRes?.access_token) {
             adminTokenStorage.set(refreshRes.access_token, refreshRes.refresh_token);
@@ -469,7 +473,13 @@ const request = async <T,>(
               const freshToken = isAdmin
                 ? adminTokenStorage.get()
                 : userTokenStorage.get();
-              const nextConfig = config ? { ...config, headers: { ...(config.headers || {}), ...(freshToken ? { Authorization: `Bearer ${freshToken}` } : {}) } } : undefined;
+              const nextConfig: AxiosRequestConfig = {
+                ...(config || {}),
+                headers: {
+                  ...(config?.headers || {}),
+                  ...(freshToken ? { Authorization: `Bearer ${freshToken}` } : {}),
+                },
+              };
               resolve(request<T>(method, url, body, nextConfig, true));
             } else {
               reject(apiError);
@@ -484,9 +494,13 @@ const request = async <T,>(
         const storedRefreshToken = isAdmin
           ? adminTokenStorage.getRefreshToken()
           : userTokenStorage.getRefreshToken();
+        const refreshConfig: AxiosRequestConfig = storedRefreshToken
+          ? { headers: { 'X-Refresh-Token': storedRefreshToken } }
+          : {};
         const refreshRes = await postRequest<{ access_token?: string; refresh_token?: string }>(
           refreshEndpoint,
-          storedRefreshToken ? { refresh_token: storedRefreshToken } : {}
+          storedRefreshToken ? { refresh_token: storedRefreshToken } : {},
+          refreshConfig
         );
         if (isAdmin && refreshRes?.access_token) {
           adminTokenStorage.set(refreshRes.access_token, refreshRes.refresh_token);
@@ -501,7 +515,13 @@ const request = async <T,>(
         const freshToken = isAdmin
           ? adminTokenStorage.get()
           : userTokenStorage.get();
-        const nextConfig = config ? { ...config, headers: { ...(config.headers || {}), ...(freshToken ? { Authorization: `Bearer ${freshToken}` } : {}) } } : undefined;
+        const nextConfig: AxiosRequestConfig = {
+          ...(config || {}),
+          headers: {
+            ...(config?.headers || {}),
+            ...(freshToken ? { Authorization: `Bearer ${freshToken}` } : {}),
+          },
+        };
         return request<T>(method, url, body, nextConfig, true);
       } catch (refreshError) {
         onRefreshComplete(false);
@@ -629,9 +649,13 @@ export const postStreamRequest = async (url: string, data?: unknown, signal?: Ab
     isRefreshing = true;
     try {
       const storedRefreshToken = userTokenStorage.getRefreshToken();
+      const refreshConfig: AxiosRequestConfig = storedRefreshToken
+        ? { headers: { 'X-Refresh-Token': storedRefreshToken } }
+        : {};
       const refreshRes = await postRequest<{ access_token?: string; refresh_token?: string }>(
         '/auth/refresh',
-        storedRefreshToken ? { refresh_token: storedRefreshToken } : {}
+        storedRefreshToken ? { refresh_token: storedRefreshToken } : {},
+        refreshConfig
       );
       if (refreshRes?.access_token) {
         userTokenStorage.set(refreshRes.access_token, refreshRes.refresh_token);

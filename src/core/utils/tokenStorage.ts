@@ -11,9 +11,9 @@ export const userTokenStorage = {
     if (inMemoryAccessToken) return inMemoryAccessToken;
     if (typeof window === 'undefined') return null;
 
-    let token = localStorage.getItem(USER_TOKEN_KEY);
+    let token = localStorage.getItem(USER_TOKEN_KEY) || localStorage.getItem('access_token');
     if (!token) {
-      token = getCookie(USER_TOKEN_KEY);
+      token = getCookie(USER_TOKEN_KEY) || getCookie('access_token');
       if (token) {
         try {
           localStorage.setItem(USER_TOKEN_KEY, token);
@@ -32,9 +32,9 @@ export const userTokenStorage = {
     if (inMemoryRefreshToken) return inMemoryRefreshToken;
     if (typeof window === 'undefined') return null;
 
-    let refreshToken = localStorage.getItem(USER_REFRESH_TOKEN_KEY);
+    let refreshToken = localStorage.getItem(USER_REFRESH_TOKEN_KEY) || localStorage.getItem('refresh_token');
     if (!refreshToken) {
-      refreshToken = getCookie(USER_REFRESH_TOKEN_KEY);
+      refreshToken = getCookie(USER_REFRESH_TOKEN_KEY) || getCookie('refresh_token');
       if (refreshToken) {
         try {
           localStorage.setItem(USER_REFRESH_TOKEN_KEY, refreshToken);
@@ -132,9 +132,9 @@ export const adminTokenStorage = {
     if (inMemoryAdminRefreshToken) return inMemoryAdminRefreshToken;
     if (typeof window === 'undefined') return null;
 
-    let refreshToken = localStorage.getItem(ADMIN_REFRESH_TOKEN_KEY);
+    let refreshToken = localStorage.getItem(ADMIN_REFRESH_TOKEN_KEY) || localStorage.getItem('admin_refresh_token');
     if (!refreshToken) {
-      refreshToken = getCookie(ADMIN_REFRESH_TOKEN_KEY);
+      refreshToken = getCookie(ADMIN_REFRESH_TOKEN_KEY) || getCookie('admin_refresh_token');
       if (refreshToken) {
         try {
           localStorage.setItem(ADMIN_REFRESH_TOKEN_KEY, refreshToken);

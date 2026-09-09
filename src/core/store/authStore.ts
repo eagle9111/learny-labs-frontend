@@ -61,9 +61,13 @@ export const useAuthStore = create<AuthState>((set) => ({
       const storedRefreshToken = userTokenStorage.getRefreshToken();
       if (hasCookie || storedRefreshToken) {
         try {
+          const refreshConfig = storedRefreshToken
+            ? { headers: { 'X-Refresh-Token': storedRefreshToken } }
+            : undefined;
           const refreshRes = await postRequest<{ access_token?: string; refresh_token?: string }>(
             '/auth/refresh',
-            storedRefreshToken ? { refresh_token: storedRefreshToken } : {}
+            storedRefreshToken ? { refresh_token: storedRefreshToken } : {},
+            refreshConfig
           );
 
           if (fetchId !== currentFetchId) return;
