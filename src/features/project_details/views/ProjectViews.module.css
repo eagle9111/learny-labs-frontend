@@ -423,6 +423,17 @@
   padding: 1.5rem;
 }
 
+.docsLoadingContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 1.5rem;
+  gap: 0.75rem;
+  color: var(--color-text-secondary, #6b7280);
+  font-size: 0.9rem;
+}
+
 .cardTitle {
   font-size: 0.8rem;
   font-weight: 700;
@@ -1621,9 +1632,21 @@
 }
 
 .actionBtnEnter:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.actionBtnEnter[data-locked="true"]:disabled {
   background: #fee2e2;
   color: #ef4444;
+  opacity: 1;
+}
+
+.actionBtnReview:disabled {
+  opacity: 0.6;
   cursor: not-allowed;
+  transform: none;
 }
 
 .actionBtnReview {
@@ -4474,8 +4497,10 @@
 /* Diagram content wrappers */
 .diagramChartWrapper {
   width: 100%;
+  height: 280px;
   min-height: 280px;
   max-height: 400px;
+  position: relative;
 }
 
 .diagramImageWrapper {

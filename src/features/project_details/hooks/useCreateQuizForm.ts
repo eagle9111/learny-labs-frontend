@@ -37,6 +37,14 @@ export function useCreateQuizForm({
   const allProjects = useProjectStore((s) => s.projects);
   const sessionOptions = useProjectDetailsStore((s) => s.sessionOptions);
   const analyzerOptions = useProjectDetailsStore((s) => s.analyzerOptions);
+  const fetchOptions = useProjectDetailsStore((s) => s.fetchOptions);
+  const isLoadingOptions = useProjectDetailsStore((s) => s.isLoadingOptions);
+
+  useEffect(() => {
+    if (!sessionOptions || !analyzerOptions) {
+      fetchOptions().catch(() => {});
+    }
+  }, [sessionOptions, analyzerOptions, fetchOptions]);
 
   // Wizard Step (1: Details, 2: Filters, 3: Data Sources)
   const [step, setStep] = useState<number>(1);
@@ -466,6 +474,7 @@ export function useCreateQuizForm({
     fileError,
     formErrors,
     isSubmitting,
+    isLoadingOptions,
     isDragOver,
     setIsDragOver,
     handleSubmit,

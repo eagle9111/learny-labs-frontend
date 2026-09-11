@@ -19,9 +19,13 @@ import { sessionEndToolService } from '../services/tools/session_end_tool.servic
 import { aiCutoffToolService } from '../services/tools/ai_cutoff_tool.service';
 import { useTokenBudget } from '@/core/hooks/useTokenBudget';
 import { useActiveQuestion } from './useActiveQuestion';
+import { showAlert } from '@/core/shared/alert';
+import { useAuthStore } from '@/core/store/authStore';
+import { getSessionStartPrompt, getSessionResumePrompt } from '../services/classroom_dialogue.helper';
 
 export const useClassroom = (sessionId: string) => {
   const router = useRouter();
+  const user = useAuthStore((state) => state.user);
   const [aiState, setAiStateState] = useState<AIState>(AIState.SETUP);
   const aiStateRef = useRef<AIState>(AIState.SETUP);
   const setAiState = useCallback((state: AIState | ((prev: AIState) => AIState)) => {
@@ -57,6 +61,18 @@ export const useClassroom = (sessionId: string) => {
   useEffect(() => {
     const unsubscribe = classroomService.subscribeTokenLimit(() => {
       setIsTokenLimitExceeded(true);
+    });
+    return () => unsubscribe();
+  }, []);
+
+  const [isFairUsagePaused, setIsFairUsagePaused] = useState(false);
+  const [isSupportModalOpen, setIsSupportModalOpen] = useState(false);
+
+  useEffect(() => {
+    const unsubscribe = classroomService.subscribeFairUsage(() => {
+      setIsFairUsagePaused(true);
+      audioRecorderService.stop();
+      audioPlayerService.stopAndClear();
     });
     return () => unsubscribe();
   }, []);
@@ -122,12 +138,14 @@ export const useClassroom = (sessionId: string) => {
     isLoaded,
     sessionName,
     projectId,
+    projectName,
     gradeLevel,
     sessionLanguage,
     sessionLanguageCode,
     pingTimeoutSeconds,
     sessionTimeoutSeconds,
     vadInterruptionEnabled,
+    isFlagged,
     fetchDocuments,
     addDocument,
     removeDocument,
@@ -139,6 +157,14 @@ export const useClassroom = (sessionId: string) => {
     isPaused: sessionPaused,
     onMaxTimeReached: handleTimeLimitReached
   });
+
+  useEffect(() => {
+    if (isFlagged) {
+      setIsFairUsagePaused(true);
+      audioRecorderService.stop();
+      audioPlayerService.stopAndClear();
+    }
+  }, [isFlagged]);
 
   const {
     isPaused,
@@ -155,11 +181,23 @@ export const useClassroom = (sessionId: string) => {
     onPauseChange: setSessionPaused
   });
 
+  const [isEndingSession, setIsEndingSession] = useState(false);
+  const isEndingSessionRef = useRef(false);
+
   const endSession = useCallback(async () => {
-    if (flushConsumedTimeToDb) {
-      await flushConsumedTimeToDb();
+    if (isEndingSessionRef.current) return;
+    isEndingSessionRef.current = true;
+    setIsEndingSession(true);
+    try {
+      if (flushConsumedTimeToDb) {
+        await flushConsumedTimeToDb();
+      }
+      sessionEndToolService.execute(router, sessionId, projectId);
+    } catch (e) {
+      console.error('Failed to cleanly end session:', e);
+      isEndingSessionRef.current = false;
+      setIsEndingSession(false);
     }
-    sessionEndToolService.execute(router, sessionId, projectId);
   }, [flushConsumedTimeToDb, projectId, router, sessionId]);
 
   const flushConsumedTimeToDbRef = useRef(flushConsumedTimeToDb);
@@ -225,17 +263,17 @@ export const useClassroom = (sessionId: string) => {
   }, [sessionId, setTranscripts, addBoardItem, clearBoard]);
 
   useEffect(() => {
-    if (isLoaded && initialTranscriptCheckDone && status === 'connected' && !hasSentInitialGreeting.current) {
+    if (isLoaded && initialTranscriptCheckDone && status === 'connected' && !hasSentInitialGreeting.current && !isFairUsagePaused && !isFlagged) {
       hasSentInitialGreeting.current = true;
       if (hasPastTranscripts) {
         // Learny Labs Tutor proactively resumes and speaks its greeting turn!
-        classroomService.sendUserText("[SESSION_RESUME: Welcome the student back warmly as Learny Labs Tutor in the language specified in your context, briefly recap where we left off, and ask how they want to proceed today]");
+        classroomService.sendUserText(getSessionResumePrompt(sessionLanguage));
       } else {
         // Brand new session: Learny Labs Tutor proactively initiates the greeting and lesson setup!
-        classroomService.sendUserText("[SESSION_START: Introduce yourself warmly as Learny Labs Tutor in the language specified in your context, welcome the student, state today's lesson goal, set up an initial welcoming note on the board, and ask an opening question]");
+        classroomService.sendUserText(getSessionStartPrompt(sessionLanguage));
       }
     }
-  }, [isLoaded, initialTranscriptCheckDone, status, hasPastTranscripts]);
+  }, [isLoaded, initialTranscriptCheckDone, status, hasPastTranscripts, sessionLanguage, isFairUsagePaused, isFlagged]);
 
   const { pingMs } = useClassroomLiveSession({
     sessionId,
@@ -262,7 +300,7 @@ export const useClassroom = (sessionId: string) => {
 
   const deepgramSTT = useDeepgramSTT({
     initialLanguage: sessionLanguageCode,
-    isAiSpeaking,
+    isAiSpeaking: isAiSpeaking || aiState === AIState.THINKING,
     onFinalTranscript: (textToSend) => {
       if (textToSend) {
         sendUserMessageRef.current(textToSend);
@@ -308,15 +346,31 @@ export const useClassroom = (sessionId: string) => {
     }
   }, [isCompleted, isPaused, deepgramSTT]);
 
+  const isTogglingMicRef = useRef(false);
   const toggleMute = async () => {
-    if (deepgramSTT.isRecording || deepgramSTT.isConnecting) {
-      await deepgramSTT.stopTurn(true);
-      setIsUserSpeaking(false);
-    } else {
-      const started = await deepgramSTT.startTurn();
-      if (!started) {
+    if (isTogglingMicRef.current) return;
+    isTogglingMicRef.current = true;
+    try {
+      if (deepgramSTT.isRecording || deepgramSTT.isConnecting) {
+        await deepgramSTT.stopTurn(true);
         setIsUserSpeaking(false);
+      } else {
+        const started = await deepgramSTT.startTurn();
+        if (!started) {
+          setIsUserSpeaking(false);
+          const isSecure = typeof window !== 'undefined' && window.isSecureContext;
+          const origin = typeof window !== 'undefined' ? window.location.origin : '';
+          if (!isSecure && !origin.includes('localhost') && !origin.includes('127.0.0.1')) {
+            showAlert.warning(
+              `Microphone Blocked: Insecure HTTP Context (${origin}). Mobile browsers strictly block microphone access on plain HTTP. Please test via localhost or HTTPS.`
+            );
+          }
+        }
       }
+    } finally {
+      setTimeout(() => {
+        isTogglingMicRef.current = false;
+      }, 400);
     }
   };
 
@@ -370,8 +424,28 @@ export const useClassroom = (sessionId: string) => {
     setAiState(AIState.LISTENING);
   }, [setAiState]);
 
+  const lastSentUserMessageRef = useRef<{ text: string; norm: string; time: number }>({ text: '', norm: '', time: 0 });
+
+  const normalizeUserText = (str: string): string => {
+    return str.toLowerCase().replace(/[^a-z0-9]/gi, '').trim();
+  };
+
   const sendUserMessage = (text: string) => {
-    if (!text.trim()) return;
+    const cleanText = text.trim();
+    if (!cleanText) return;
+
+    const normText = normalizeUserText(cleanText);
+    const now = Date.now();
+
+    // Deduplication guard: block duplicate submission of identical normalized message within 6 seconds
+    if (
+      lastSentUserMessageRef.current.norm === normText &&
+      now - lastSentUserMessageRef.current.time < 6000
+    ) {
+      console.warn('[Classroom] Blocked duplicate message submission:', cleanText);
+      return;
+    }
+    lastSentUserMessageRef.current = { text: cleanText, norm: normText, time: now };
 
     if (aiStateRef.current === AIState.SPEAKING || audioPlayerService.getIsPlaying()) {
       audioPlayerService.stopAndClear();
@@ -383,18 +457,39 @@ export const useClassroom = (sessionId: string) => {
     setPipelineStepLabel('Learny Labs Tutor is thinking...');
 
     const userMsg: TranscriptMessage = {
-      id: `user-${Date.now()}`,
+      id: `user-${now}`,
       sender: 'user',
-      text: text.trim(),
+      text: cleanText,
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       messageType: 'conversation'
     };
 
     setTranscripts((prev) => {
       const filtered = prev.filter((msg) => msg.id !== 'user-interim');
+      const lastMsg = filtered[filtered.length - 1];
+
+      // If the preceding message is also a user utterance, check if it's identical or a refined version
+      if (lastMsg && lastMsg.sender === 'user') {
+        const lastNorm = normalizeUserText(lastMsg.text);
+        if (
+          lastNorm === normText ||
+          (normText.length > 0 && lastNorm.startsWith(normText)) ||
+          (lastNorm.length > 0 && normText.startsWith(lastNorm))
+        ) {
+          // Update the existing bubble in place rather than creating a duplicate!
+          const updated = [...filtered];
+          updated[updated.length - 1] = {
+            ...lastMsg,
+            text: cleanText.length >= lastMsg.text.length ? cleanText : lastMsg.text,
+            timestamp: userMsg.timestamp || lastMsg.timestamp,
+          };
+          return updated;
+        }
+      }
+
       return [...filtered, userMsg];
     });
-    classroomService.sendUserText(text);
+    classroomService.sendUserText(cleanText);
   };
   
   // This ref is read by useClassroomLiveSession when final text is recorded
@@ -424,6 +519,31 @@ export const useClassroom = (sessionId: string) => {
     }
   }, [projectId, router]);
 
+  const handleOpenUnfreezeSupport = useCallback(() => {
+    setIsSupportModalOpen(true);
+  }, []);
+
+  const handleCloseSupportModal = useCallback(() => {
+    setIsSupportModalOpen(false);
+  }, []);
+
+  const handleExitFairUsage = useCallback(() => {
+    audioRecorderService.stop();
+    audioPlayerService.destroy();
+    classroomService.cleanup();
+    if (projectId) {
+      router.push(`/sessions/${projectId}`);
+    } else {
+      router.push('/');
+    }
+  }, [projectId, router]);
+
+  const handleUnfreezeSuccess = useCallback(() => {
+    setIsSupportModalOpen(false);
+    showAlert.success('Your unfreeze request has been sent to our team. We will review it shortly.');
+    handleExitFairUsage();
+  }, [handleExitFairUsage]);
+
   const interimMessage = transcripts.find((t) => t.id === 'user-interim' || t.isInterim);
   const interimTranscript = deepgramSTT.interimTranscript?.trim() || interimMessage?.text?.trim() || '';
 
@@ -446,10 +566,15 @@ export const useClassroom = (sessionId: string) => {
       pingMs,
       isPaused,
       isCompleted,
+      isEndingSession,
       isTokenLimitExceeded,
       resetCountdownFormatted,
+      isFairUsagePaused,
+      isSupportModalOpen,
       sessionName,
       projectId,
+      projectName,
+      userEmail: user?.email || '',
       gradeLevel,
       maxTimeMinutes,
       timeConsumedSeconds,
@@ -481,6 +606,10 @@ export const useClassroom = (sessionId: string) => {
       endSession,
       viewSessionReport,
       handleExitTokenLimit,
+      handleOpenUnfreezeSupport,
+      handleCloseSupportModal,
+      handleExitFairUsage,
+      handleUnfreezeSuccess,
       interruptAi,
       setAiState,
       resumeSession,

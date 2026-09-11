@@ -57,6 +57,7 @@ export interface Session {
   max_time_minutes: number;
   time_consumed_minutes: number;
   learning_goal: string;
+  is_flagged?: boolean;
   created_at: string;
   transcripts?: SessionTranscript[];
 }

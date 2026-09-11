@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect, useMemo } from 'react';
+import { useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import { projectDetailsApiService } from '../services/project_details_api.service';
 import { Project, Session } from '@/core/interfaces/session.interface';
 import { ProjectDetailsFormatterService } from '../services/project_details_formatter.service';
@@ -53,20 +53,36 @@ export const useProjectReports = (project: Project | null, querySessionId?: stri
   const [error, setError] = useState<string | null>(null);
   const [selectedSessionId, setSelectedSessionId] = useState<string>('');
 
+  const activeRequestIdRef = useRef<number>(0);
+
   const fetchReports = useCallback(async () => {
     if (!project) return;
+    const reqId = ++activeRequestIdRef.current;
     setIsLoading(true);
     setError(null);
     try {
       const response = await projectDetailsApiService.fetchProjectReports(project.id, timeFilter, sortOrder);
-      setData(response);
+      if (activeRequestIdRef.current === reqId) {
+        setData(response);
+      }
     } catch (err) {
-      console.error(err);
-      setError("Failed to load project reports.");
+      if (activeRequestIdRef.current === reqId) {
+        console.error(err);
+        setError("Failed to load project reports.");
+      }
     } finally {
-      setIsLoading(false);
+      if (activeRequestIdRef.current === reqId) {
+        setIsLoading(false);
+      }
     }
   }, [project, timeFilter, sortOrder]);
+
+  useEffect(() => {
+    return () => {
+      // Invalidate on unmount
+      activeRequestIdRef.current++;
+    };
+  }, []);
 
   useEffect(() => {
     fetchReports();

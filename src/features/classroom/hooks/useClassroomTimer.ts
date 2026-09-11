@@ -29,12 +29,14 @@ export const useClassroomTimer = ({
   const [isLoaded, setIsLoaded] = useState<boolean>(false);
   const [sessionName, setSessionName] = useState<string>('');
   const [projectId, setProjectId] = useState<string>('');
+  const [projectName, setProjectName] = useState<string>('');
   const [gradeLevel, setGradeLevel] = useState<string>('');
   const [sessionLanguage, setSessionLanguage] = useState<string>('english');
   const [sessionLanguageCode, setSessionLanguageCode] = useState<string>('en-US');
   const [pingTimeoutSeconds, setPingTimeoutSeconds] = useState<number>(20);
   const [sessionTimeoutSeconds, setSessionTimeoutSeconds] = useState<number>(100);
   const [vadInterruptionEnabled, setVadInterruptionEnabled] = useState<boolean>(true);
+  const [isFlagged, setIsFlagged] = useState<boolean>(false);
 
   const lastActiveTimestampRef = useRef<number>(Date.now());
   const isUserSpeakingRef = useRef<boolean>(false);
@@ -78,6 +80,7 @@ export const useClassroomTimer = ({
         if (sessionData) {
           if (sessionData.name) setSessionName(sessionData.name);
           if (sessionData.max_time_minutes) setMaxTimeMinutes(sessionData.max_time_minutes);
+          if (sessionData.is_flagged !== undefined) setIsFlagged(Boolean(sessionData.is_flagged));
           if (sessionData.time_consumed_minutes !== undefined) {
             const consumedSec = Math.floor(sessionData.time_consumed_minutes * 60);
             setTimeConsumedSeconds(consumedSec);
@@ -91,6 +94,7 @@ export const useClassroomTimer = ({
             try {
               const projectData = await projectDetailsApiService.fetchProject(sessionData.project_id);
               if (projectData) {
+                if (projectData.name) setProjectName(projectData.name);
                 if (projectData.language) setSessionLanguage(projectData.language);
                 if (projectData.grade_level) setGradeLevel(projectData.grade_level);
                 if (projectData.ping_timeout_seconds !== undefined) setPingTimeoutSeconds(projectData.ping_timeout_seconds);
@@ -256,6 +260,7 @@ export const useClassroomTimer = ({
     setIsCompleted,
     sessionName,
     projectId,
+    projectName,
     gradeLevel,
     sessionLanguage,
     sessionLanguageCode,
@@ -265,6 +270,7 @@ export const useClassroomTimer = ({
     pingTimeoutSeconds,
     sessionTimeoutSeconds,
     vadInterruptionEnabled,
+    isFlagged,
     flushConsumedTimeToDb,
   };
 };

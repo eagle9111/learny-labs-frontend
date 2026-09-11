@@ -22,6 +22,7 @@ export class DeepgramSTTService {
   private isStandby: boolean = false;
   private isStreaming: boolean = false;
   private isConnectingWebSocket: boolean = false;
+  private pendingConnectionPromise: Promise<boolean> | null = null;
   private isFinalizing: boolean = false;
   private isAiSpeaking: boolean = false;
 
@@ -31,9 +32,11 @@ export class DeepgramSTTService {
   private selectedLanguage: SpeechLanguage = SpeechLanguage.ENGLISH;
 
   private timerIntervalId: NodeJS.Timeout | null = null;
+  private keepAliveIntervalId: NodeJS.Timeout | null = null;
+  private lastSpeechFinalTime: number = 0;
 
-  // Rolling circular audio pre-roll buffer (stores last ~800ms-1000ms of audio chunks in standby)
-  private preRollBuffer: ArrayBuffer[] = [];
+  // Turn-scoped audio chunks queued during WebSocket connection handshake
+  private turnAudioQueue: ArrayBuffer[] = [];
 
   // Transcripts state
   private accumulatedFinalText: string = '';
@@ -51,6 +54,10 @@ export class DeepgramSTTService {
   private onVadInterrupt: (() => void) | null = null;
   private vadInterruptStreak: number = 0;
   private vadStandbyStreak: number = 0;
+
+  // Deduplication & turn cooldown tracking
+  private lastFinalizedText: string = '';
+  private lastFinalizedTime: number = 0;
 
   public getIsRecording(): boolean {
     return this.isStandby || this.isStreaming;
@@ -77,24 +84,50 @@ export class DeepgramSTTService {
 
   /**
    * Updates AI tutor speaking state to prevent acoustic loopback/echo from device speakers.
-   * When AI speaks, local VAD speech detection is gated and pre-roll buffers are purged.
+   * When AI speaks, local VAD speech detection is gated and any active speech turn is stopped.
+   * When AI finishes speaking, student speech detection in standby is ready for the next answer.
    */
   public setAiSpeaking(speaking: boolean): void {
+    const wasSpeaking = this.isAiSpeaking;
     this.isAiSpeaking = speaking;
     this.vadInterruptStreak = 0;
+
     if (speaking) {
-      this.preRollBuffer = [];
-      if (this.isStreaming) {
-        this.finalizeTurn('ai_interrupt');
+      this.accumulatedFinalText = '';
+      this.currentInterimText = '';
+      this.isStreaming = false;
+      this.hasUserSpoken = false;
+      this.stopMediaRecorder();
+      this.closeWebSocket();
+      this.isConnectingWebSocket = false;
+      this.pendingConnectionPromise = null;
+
+      if (this.onStreamingChange) {
+        this.onStreamingChange(false);
+      }
+      if (this.onSpeechActivity) {
+        this.onSpeechActivity(false);
+      }
+    } else if (wasSpeaking) {
+      // AI finished speaking: re-arm standby state for student's next turn
+      if (!this.hasUserSpoken) {
+        this.startTime = Date.now();
+        this.lastSpeechTime = Date.now();
+        this.lastSpeechFinalTime = 0;
+        this.accumulatedFinalText = '';
+        this.currentInterimText = '';
+        if (this.onSpeechActivity) {
+          this.onSpeechActivity(false);
+        }
       }
     }
   }
 
   /**
    * Starts Hands-Free Standby mode.
-   * Keeps the microphone and VAD active locally (zero Deepgram WebSocket cost)
-   * with rolling audio pre-roll buffering. When speech is detected, the WebSocket
-   * is opened on-demand, the pre-roll buffer is flushed, and speech is streamed.
+   * Keeps the microphone and VAD active locally (zero upstream WebSocket cost).
+   * When speech is detected, a fresh MediaRecorder and Deepgram WebSocket are opened
+   * on-demand starting cleanly at millisecond 0 with a valid container header.
    */
   public async startTurn({
     language,
@@ -113,7 +146,7 @@ export class DeepgramSTTService {
     onStreamingChange?: STTStreamingChangeCallback;
     onError?: (err: string) => void;
   }): Promise<boolean> {
-    if (this.isStandby || this.isStreaming) {
+    if (this.isStandby) {
       this.selectedLanguage = language;
       return true;
     }
@@ -130,10 +163,27 @@ export class DeepgramSTTService {
     this.currentInterimText = '';
     this.hasUserSpoken = false;
     this.isFinalizing = false;
-    this.preRollBuffer = [];
+    this.turnAudioQueue = [];
 
     try {
-      // 1. Acquire microphone stream
+      // 0. Defensive guard for Secure Context & MediaDevices
+      if (
+        typeof navigator === 'undefined' ||
+        !navigator.mediaDevices ||
+        typeof navigator.mediaDevices.getUserMedia !== 'function'
+      ) {
+        const isSecure = typeof window !== 'undefined' && window.isSecureContext;
+        const origin = typeof window !== 'undefined' ? window.location.origin : '';
+        const errMsg = !isSecure
+          ? `Microphone Blocked: Insecure HTTP Context (${origin}). Mobile browsers strictly block microphone access on plain HTTP. Please test via localhost or HTTPS.`
+          : 'Microphone API is not supported on this browser or device.';
+        console.warn('[DeepgramSTTService] ' + errMsg);
+        if (this.onError) this.onError(errMsg);
+        this.cleanup();
+        return false;
+      }
+
+      // 1. Acquire microphone stream once for the entire session
       this.mediaStream = await navigator.mediaDevices.getUserMedia({
         audio: {
           channelCount: 1, // Mono audio
@@ -146,9 +196,11 @@ export class DeepgramSTTService {
       // 2. Setup WebAudio Analyser for VAD energy tracking
       this.setupVADAnalyser(this.mediaStream);
 
-      // 3. Standby is now active locally (MediaRecorder starts dynamically per speech turn)
+      // 3. Mark standby active and start monitoring loop (WebSocket connects on speech)
       this.isStandby = true;
       this.isStreaming = false;
+      this.isConnectingWebSocket = false;
+
       this.startTurnMonitoringLoop();
 
       return true;
@@ -173,53 +225,64 @@ export class DeepgramSTTService {
 
   /**
    * Triggers an on-demand Deepgram WebSocket streaming turn upon speech detection.
-   * Flushes pre-roll buffered chunks first so initial words are never clipped.
+   * Starts a fresh MediaRecorder and fresh WebSocket connection per turn so timestamps
+   * always start at 0ms and chunk 0 provides the valid container header.
    */
   private async triggerSpeechTurn(): Promise<void> {
-    if (this.isStreaming || this.isConnectingWebSocket || !this.mediaStream) return;
     if (this.isAiSpeaking) {
       if (!this.vadInterruptionEnabled) return;
+      this.isAiSpeaking = false;
       if (this.onVadInterrupt) {
         this.onVadInterrupt();
       }
-      this.isAiSpeaking = false;
     }
 
-    this.isConnectingWebSocket = true;
-    this.accumulatedFinalText = '';
-    this.currentInterimText = '';
+    if (this.isStreaming || this.isConnectingWebSocket) {
+      return;
+    }
+
     this.hasUserSpoken = true;
     this.startTime = Date.now();
     this.lastSpeechTime = Date.now();
+    this.lastSpeechFinalTime = 0;
+    this.accumulatedFinalText = '';
+    this.currentInterimText = '';
 
-    // 1. Start MediaRecorder IMMEDIATELY at millisecond 0 so initial words are never clipped
-    this.startMediaRecorder(this.mediaStream);
+    // 1. Immediately start a fresh MediaRecorder so the student's initial syllables are captured at t=0ms
+    if (this.mediaStream) {
+      this.startMediaRecorder(this.mediaStream);
+    }
 
-    // 2. Concurrently open the WebSocket
-    const connected = await this.connectWebSocket(this.selectedLanguage);
+    // 2. Open fresh WebSocket for this speech turn
+    this.isConnectingWebSocket = true;
+    this.pendingConnectionPromise = this.connectWebSocket(this.selectedLanguage);
+    const connected = await this.pendingConnectionPromise;
     this.isConnectingWebSocket = false;
+    this.pendingConnectionPromise = null;
 
     if (connected && this.webSocket && this.webSocket.readyState === WebSocket.OPEN) {
       this.isStreaming = true;
       if (this.onStreamingChange) {
         this.onStreamingChange(true);
       }
-      // 3. Immediately flush all audio captured during the handshake phase
       this.flushTurnAudioQueue();
     } else {
       this.isStreaming = false;
       this.hasUserSpoken = false;
       this.stopMediaRecorder();
+      this.closeWebSocket();
       if (this.onStreamingChange) {
         this.onStreamingChange(false);
+      }
+      if (this.onSpeechActivity) {
+        this.onSpeechActivity(false);
       }
     }
   }
 
   /**
    * Finalizes the current turn, dispatches final transcribed text,
-   * closes the on-demand WebSocket (stopping Deepgram billing),
-   * and preserves the hardware mic in Standby for the next answer.
+   * cleanly shuts down this turn's MediaRecorder and WebSocket, and returns to standby.
    */
   private finalizeTurn(reason: 'timeout' | 'silence' | 'max_chars' | 'user_manual' | 'cancel' | 'ai_interrupt'): void {
     if (this.isFinalizing) return;
@@ -237,15 +300,11 @@ export class DeepgramSTTService {
 
     const finalTextToSend = fullText.slice(0, STT_CONSTANTS.MAX_CHAR_LIMIT).trim();
 
-    // Cleanly stop media recorder and close WebSocket
-    this.stopMediaRecorder();
-    this.closeWebSocket();
-
-    this.isStreaming = false;
-    this.isConnectingWebSocket = false;
-    this.hasUserSpoken = false;
     this.accumulatedFinalText = '';
     this.currentInterimText = '';
+    this.hasUserSpoken = false;
+    this.isStreaming = false;
+    this.lastSpeechFinalTime = 0;
     this.isFinalizing = false;
 
     if (this.onStreamingChange) {
@@ -264,14 +323,44 @@ export class DeepgramSTTService {
       });
     }
 
-    // Notify final callback if not cancelled and has meaningful transcribed text
-    if (reason !== 'cancel' && this.onFinal && finalTextToSend.length >= 2) {
-      this.onFinal(finalTextToSend);
+    // Deduplicate against rapid identical re-triggers (within 1.5s cooldown)
+    const norm = finalTextToSend.toLowerCase().replace(/[^a-z0-9]/gi, '').trim();
+    const now = Date.now();
+    const isDuplicate =
+      norm.length > 0 &&
+      norm === this.lastFinalizedText &&
+      now - this.lastFinalizedTime < 1500;
+
+    if (isDuplicate) {
+      console.warn('[DeepgramSTTService] Suppressed duplicate final transcript:', finalTextToSend);
+    } else {
+      if (norm.length > 0) {
+        this.lastFinalizedText = norm;
+        this.lastFinalizedTime = now;
+      }
+      // Notify final callback if not cancelled and has meaningful transcribed text
+      if (reason !== 'cancel' && reason !== 'ai_interrupt' && this.onFinal && finalTextToSend.length >= 2) {
+        this.onFinal(finalTextToSend);
+      }
     }
+
+    // Cleanly stop this turn's MediaRecorder and close this turn's WebSocket
+    this.stopMediaRecorder();
+    this.closeWebSocket();
+    this.isConnectingWebSocket = false;
+    this.pendingConnectionPromise = null;
 
     // If explicit user mute or cancellation, tear down the mic entirely
     if (reason === 'user_manual' || reason === 'cancel') {
       this.cleanup();
+    } else {
+      // Silence / timeout / max_chars:
+      // Standby mode stays active! Mic stream and WebAudio VAD continue running.
+      // When the student speaks their next answer, triggerSpeechTurn will spin up
+      // a fresh turn with t=0 timestamps and valid EBML header.
+      this.startTime = Date.now();
+      this.lastSpeechTime = Date.now();
+      this.lastSpeechFinalTime = 0;
     }
   }
 
@@ -297,7 +386,6 @@ export class DeepgramSTTService {
       try {
         const rawApiUrl = formatApiUrl('/stt/ws');
         const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-        // Replace http/https protocol with ws/wss
         const wsBase = rawApiUrl.replace(/^https?:/, wsProtocol);
         const wsUrl = `${wsBase}?language=${encodeURIComponent(language)}`;
 
@@ -310,7 +398,7 @@ export class DeepgramSTTService {
             if (this.onError) {
               this.onError('Voice transcription is temporarily unavailable due to high demand. Please use text input for now.');
             }
-            this.webSocket.close();
+            this.closeWebSocket();
             resolve(false);
           }
         }, 6000);
@@ -318,6 +406,7 @@ export class DeepgramSTTService {
         this.webSocket.onopen = () => {
           clearTimeout(connectionTimeout);
           console.log('[DeepgramSTTService] WebSocket connected successfully');
+          this.startKeepAlive();
           resolve(true);
         };
 
@@ -327,6 +416,7 @@ export class DeepgramSTTService {
 
         this.webSocket.onerror = (err) => {
           clearTimeout(connectionTimeout);
+          this.stopKeepAlive();
           console.error('[DeepgramSTTService] WebSocket error:', err);
           if (this.onError) {
             this.onError('Voice transcription is temporarily unavailable due to high demand. Please use text input for now.');
@@ -334,9 +424,10 @@ export class DeepgramSTTService {
           resolve(false);
         };
 
-        this.webSocket.onclose = () => {
+        this.webSocket.onclose = (event: CloseEvent) => {
           clearTimeout(connectionTimeout);
-          console.log('[DeepgramSTTService] WebSocket closed');
+          this.stopKeepAlive();
+          console.log(`[DeepgramSTTService] WebSocket closed (code: ${event.code}, reason: ${event.reason || 'none'})`);
         };
       } catch (err) {
         console.error('[DeepgramSTTService] Exception establishing WebSocket:', err);
@@ -345,7 +436,25 @@ export class DeepgramSTTService {
     });
   }
 
-  private turnAudioQueue: ArrayBuffer[] = [];
+  private startKeepAlive(): void {
+    this.stopKeepAlive();
+    this.keepAliveIntervalId = setInterval(() => {
+      if (this.webSocket && this.webSocket.readyState === WebSocket.OPEN) {
+        try {
+          this.webSocket.send(JSON.stringify({ type: 'KeepAlive' }));
+        } catch {
+          // ignore
+        }
+      }
+    }, 4000);
+  }
+
+  private stopKeepAlive(): void {
+    if (this.keepAliveIntervalId) {
+      clearInterval(this.keepAliveIntervalId);
+      this.keepAliveIntervalId = null;
+    }
+  }
 
   private startMediaRecorder(stream: MediaStream): void {
     this.stopMediaRecorder();
@@ -374,14 +483,20 @@ export class DeepgramSTTService {
         if (!e.data || e.data.size === 0) return;
         try {
           const arrayBuffer = await e.data.arrayBuffer();
-          if (this.webSocket && this.webSocket.readyState === WebSocket.OPEN && this.isStreaming) {
+
+          // If AI is currently speaking, do not send audio to avoid acoustic echo feedback
+          if (this.isAiSpeaking) {
+            return;
+          }
+
+          if (this.webSocket && this.webSocket.readyState === WebSocket.OPEN) {
             while (this.turnAudioQueue.length > 0) {
               const queued = this.turnAudioQueue.shift();
               if (queued) this.webSocket.send(queued);
             }
             this.webSocket.send(arrayBuffer);
           } else {
-            // Buffer initial audio chunks (chunk 0 has EBML container header!) during handshake
+            // Buffer initial audio chunks (chunk 0 has EBML container header!) during connection handshake
             this.turnAudioQueue.push(arrayBuffer);
           }
         } catch (sendErr) {
@@ -441,12 +556,22 @@ export class DeepgramSTTService {
       }
 
       if (payload.type === 'Results' && payload.channel) {
+        // Drop late in-flight packets if AI is actively speaking OR if current speech turn is not streaming
+        if (this.isAiSpeaking || !this.isStreaming) {
+          return;
+        }
+
         const alt = payload.channel.alternatives?.[0];
         if (!alt) return;
 
         const transcript = alt.transcript?.trim() || '';
         const isFinal = Boolean(payload.is_final);
         const speechFinal = Boolean(payload.speech_final);
+
+        // Only register semantic sentence final if an actual transcript is present
+        if (speechFinal && transcript) {
+          this.lastSpeechFinalTime = Date.now();
+        }
 
         if (transcript) {
           this.hasUserSpoken = true;
@@ -474,11 +599,6 @@ export class DeepgramSTTService {
             this.finalizeTurn('max_chars');
             return;
           }
-
-          // Note: Deepgram emits speech_final per utterance/clause.
-          // We intentionally do NOT cut off immediately here so the student can pause, breathe,
-          // and continue speaking multi-clause sentences. The INACTIVITY_SILENCE_MS timer (2.0s)
-          // handles final turn submission gracefully after true silence.
         } else if (!isFinal && transcript) {
           this.currentInterimText = transcript;
           const display = (this.accumulatedFinalText ? this.accumulatedFinalText + ' ' : '') + transcript;
@@ -501,7 +621,7 @@ export class DeepgramSTTService {
   /**
    * Turn monitoring loop:
    * 1. Evaluates VAD energy and initiates speech turn on speech activity.
-   * 2. When streaming, monitors 25s maximum limit and 2s silence inactivity.
+   * 2. When streaming, monitors 25s maximum limit and silence inactivity.
    */
   private startTurnMonitoringLoop(): void {
     if (this.timerIntervalId) clearInterval(this.timerIntervalId);
@@ -531,24 +651,22 @@ export class DeepgramSTTService {
 
         // VAD Interruption Check while AI is speaking
         if (this.isAiSpeaking) {
-          if (this.vadInterruptionEnabled && rms > 0.035) {
+          if (this.vadInterruptionEnabled && rms > 0.026) {
             this.vadInterruptStreak++;
             // Require 2 consecutive frames (~100ms) of elevated energy to prevent spurious acoustic clicks
             if (this.vadInterruptStreak >= 2) {
               this.vadInterruptStreak = 0;
               console.log('[DeepgramSTTService] Voice interruption triggered by VAD (rms:', rms.toFixed(3), ')');
-              if (this.onVadInterrupt) {
-                this.onVadInterrupt();
-              }
               this.isAiSpeaking = false;
               this.hasUserSpoken = true;
               this.lastSpeechTime = now;
+              if (this.onVadInterrupt) {
+                this.onVadInterrupt();
+              }
               if (this.onSpeechActivity) {
                 this.onSpeechActivity(true);
               }
-              if (!this.isStreaming && !this.isConnectingWebSocket) {
-                this.triggerSpeechTurn();
-              }
+              this.triggerSpeechTurn();
             }
           } else {
             this.vadInterruptStreak = 0;
@@ -556,17 +674,17 @@ export class DeepgramSTTService {
           return;
         }
 
-        // Voice energy threshold during normal standby: require sustained energy (>=2 frames) to filter breathing/clicks
-        if (rms > 0.028) {
+        // Voice energy threshold during normal standby: calibrated to 0.016 for natural speech
+        if (rms > 0.016) {
           this.vadStandbyStreak++;
-          if (this.vadStandbyStreak >= 2) {
+          if (this.vadStandbyStreak >= 1) {
             this.hasUserSpoken = true;
             this.lastSpeechTime = now;
             if (this.onSpeechActivity) {
               this.onSpeechActivity(true);
             }
 
-            // Trigger on-demand WebSocket stream if currently in standby
+            // Trigger on-demand speech turn if currently in standby
             if (!this.isStreaming && !this.isConnectingWebSocket) {
               this.triggerSpeechTurn();
             }
@@ -610,18 +728,48 @@ export class DeepgramSTTService {
           });
         }
 
-        // Initial silence check (3s of no speech after stream opened)
+        // Initial silence check: smoothly return to standby if no speech detected
         if (!this.hasUserSpoken && (now - this.startTime) >= STT_CONSTANTS.INITIAL_SILENCE_TIMEOUT_MS) {
-          this.finalizeTurn('silence');
+          this.isStreaming = false;
+          this.stopMediaRecorder();
+          this.closeWebSocket();
+          if (this.onStreamingChange) this.onStreamingChange(false);
+          if (this.onSpeechActivity) this.onSpeechActivity(false);
           return;
         }
 
-        // 2-Second silence check after speaking
+        // Dynamic silence check after speaking:
         if (this.hasUserSpoken) {
+          const hasText = Boolean(this.accumulatedFinalText || this.currentInterimText);
           const silenceDuration = now - this.lastSpeechTime;
-          if (silenceDuration >= STT_CONSTANTS.INACTIVITY_SILENCE_MS) {
-            this.finalizeTurn('silence');
-            return;
+
+          if (hasText) {
+            // If Deepgram emitted speech_final (sentence complete) AND text exists, finalize in 750ms
+            const isSpeechFinalSilence =
+              this.lastSpeechFinalTime > 0 &&
+              now - this.lastSpeechFinalTime >= STT_CONSTANTS.SPEECH_FINAL_SILENCE_MS;
+
+            // Inactivity silence: allow 1200ms when text has arrived
+            const isInactivitySilence = silenceDuration >= STT_CONSTANTS.INACTIVITY_SILENCE_MS;
+
+            if (isSpeechFinalSilence || isInactivitySilence) {
+              this.finalizeTurn('silence');
+              return;
+            }
+          } else {
+            // Ambient noise / breath / mic static triggered VAD, but no actual speech was transcribed:
+            // Prevent getting stuck on "Listening..." forever: release smoothly back to standby after 4s
+            const streamingDuration = now - this.startTime;
+            if (streamingDuration >= 4000 || silenceDuration >= 2500) {
+              this.hasUserSpoken = false;
+              this.isStreaming = false;
+              this.currentInterimText = '';
+              this.accumulatedFinalText = '';
+              this.stopMediaRecorder();
+              this.closeWebSocket();
+              if (this.onSpeechActivity) this.onSpeechActivity(false);
+              if (this.onStreamingChange) this.onStreamingChange(false);
+            }
           }
         }
       }
@@ -629,16 +777,24 @@ export class DeepgramSTTService {
   }
 
   private closeWebSocket(): void {
+    this.stopKeepAlive();
     if (this.webSocket) {
+      const ws = this.webSocket;
+      this.webSocket = null;
       try {
-        if (this.webSocket.readyState === WebSocket.OPEN) {
-          this.webSocket.send(JSON.stringify({ type: 'CloseStream' }));
-          this.webSocket.close(1000, 'Turn completed');
+        ws.onopen = null;
+        ws.onmessage = null;
+        ws.onerror = null;
+        ws.onclose = null;
+        if (ws.readyState === WebSocket.OPEN) {
+          ws.send(JSON.stringify({ type: 'CloseStream' }));
+          ws.close(1000, 'Turn completed');
+        } else if (ws.readyState === WebSocket.CONNECTING) {
+          ws.close();
         }
       } catch {
         // ignore
       }
-      this.webSocket = null;
     }
   }
 
@@ -648,16 +804,10 @@ export class DeepgramSTTService {
       this.timerIntervalId = null;
     }
 
+    this.stopKeepAlive();
+    this.stopMediaRecorder();
     this.closeWebSocket();
-
-    if (this.mediaRecorder && this.mediaRecorder.state !== 'inactive') {
-      try {
-        this.mediaRecorder.stop();
-      } catch {
-        // ignore
-      }
-    }
-    this.mediaRecorder = null;
+    this.lastSpeechFinalTime = 0;
 
     if (this.mediaStream) {
       this.mediaStream.getTracks().forEach((track) => track.stop());
@@ -678,7 +828,7 @@ export class DeepgramSTTService {
     this.isStreaming = false;
     this.isConnectingWebSocket = false;
     this.isFinalizing = false;
-    this.preRollBuffer = [];
+    this.pendingConnectionPromise = null;
 
     if (this.onSpeechActivity) {
       this.onSpeechActivity(false);
@@ -690,3 +840,4 @@ export class DeepgramSTTService {
 }
 
 export const deepgramSTTService = new DeepgramSTTService();
+

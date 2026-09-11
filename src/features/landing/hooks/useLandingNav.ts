@@ -40,8 +40,11 @@ export const useLandingNav = () => {
     if (hostname.startsWith('workspace.')) {
       return '/sessions';
     }
-    if (hostname.includes('localhost')) {
-      return appendConsentParam(`${window.location.protocol}//workspace.localhost${port}/sessions`);
+    if (hostname === 'localhost' || hostname.endsWith('.localhost')) {
+      return '/sessions';
+    }
+    if (hostname === 'lvh.me' || hostname.endsWith('.lvh.me')) {
+      return appendConsentParam(`${window.location.protocol}//workspace.lvh.me${port}/sessions`);
     }
     if (hostname.endsWith('learny-labs.com')) {
       return appendConsentParam(`${window.location.protocol}//workspace.learny-labs.com${port}/sessions`);
@@ -59,8 +62,11 @@ export const useLandingNav = () => {
     if (hostname.startsWith('workspace.')) {
       return `/login${query}`;
     }
-    if (hostname.includes('localhost')) {
-      return appendConsentParam(`${window.location.protocol}//workspace.localhost${port}/login${query}`);
+    if (hostname === 'localhost' || hostname.endsWith('.localhost')) {
+      return fallback;
+    }
+    if (hostname === 'lvh.me' || hostname.endsWith('.lvh.me')) {
+      return appendConsentParam(`${window.location.protocol}//workspace.lvh.me${port}/login${query}`);
     }
     if (hostname.endsWith('learny-labs.com')) {
       return appendConsentParam(`${window.location.protocol}//workspace.learny-labs.com${port}/login${query}`);

@@ -205,13 +205,26 @@ export const useClassroomLiveSession = ({
           isAiTurnActiveRef.current = false;
           msg.messageType = 'conversation';
 
-          // Only update in-place if it's the live interim bubble for the active user turn
-          if (last && last.sender === 'user' && (last.isInterim || last.id === 'user-interim')) {
+          const normalizeStr = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/gi, '').trim();
+          const incomingNorm = normalizeStr(msg.text || '');
+
+          // Only update in-place if it's the live interim bubble or matching user utterance
+          if (
+            last &&
+            last.sender === 'user' &&
+            (
+              last.isInterim ||
+              last.id === 'user-interim' ||
+              normalizeStr(last.text) === incomingNorm ||
+              (incomingNorm.length > 0 && normalizeStr(last.text).startsWith(incomingNorm)) ||
+              (incomingNorm.length > 0 && incomingNorm.startsWith(normalizeStr(last.text)))
+            )
+          ) {
             const updated = [...prev];
             updated[updated.length - 1] = {
               ...last,
-              id: msg.isInterim ? 'user-interim' : (msg.id || `user-${Date.now()}`),
-              text: msg.text.trim(),
+              id: msg.isInterim ? 'user-interim' : (msg.id || last.id || `user-${Date.now()}`),
+              text: (msg.text.trim().length >= last.text.length ? msg.text.trim() : last.text),
               isInterim: !!msg.isInterim
             };
             return updated;

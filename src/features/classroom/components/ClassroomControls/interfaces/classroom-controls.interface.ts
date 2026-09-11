@@ -11,6 +11,7 @@ export interface ClassroomControlsProps {
   onTranscriptPanelToggle: () => void;
   isTranscriptOpen: boolean;
   isCompleted?: boolean;
+  isEndingSession?: boolean;
   onSendUserMessage?: (text: string) => void;
   isSpeechSupported?: boolean;
   onInterruptAi?: () => void;

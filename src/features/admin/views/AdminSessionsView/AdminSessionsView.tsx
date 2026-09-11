@@ -11,15 +11,20 @@ import {
   ChevronRight,
   ExternalLink,
   Layers,
+  ShieldAlert,
+  ShieldCheck,
 } from 'lucide-react';
 import { useAdminSessions } from '../../hooks/useAdminSessions';
 import { AdminSessionDetailsModal } from '../../components/AdminSessionDetailsModal/AdminSessionDetailsModal';
+import { AdminSessionStatusFilter } from '../../interfaces/adminSession.interface';
 import styles from './AdminSessionsView.module.css';
 
 export const AdminSessionsView: React.FC = () => {
   const {
     search,
     page,
+    statusFilter,
+    blockedSessionsCount,
     sessions,
     total,
     totalPages,
@@ -30,11 +35,14 @@ export const AdminSessionsView: React.FC = () => {
     selectedSessionDetails,
     detailsLoading,
     detailsError,
+    toggleLoadingId,
     fetchSessions,
     handleSearchChange,
+    handleStatusFilterChange,
     handlePageChange,
     handleOpenDetails,
     handleCloseDetails,
+    handleToggleSessionFlag,
   } = useAdminSessions();
 
   const formatDate = (dateStr?: string | null) => {
@@ -43,8 +51,7 @@ export const AdminSessionsView: React.FC = () => {
       return new Date(dateStr).toLocaleDateString(undefined, {
         month: 'short',
         day: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
+        year: 'numeric',
       });
     } catch {
       return dateStr;
@@ -60,32 +67,29 @@ export const AdminSessionsView: React.FC = () => {
   return (
     <div className={styles.container}>
       {/* Header */}
-      <div className={styles.headerSection}>
-        <div className={styles.headerTitles}>
-          <h1 className={styles.title}>Session Management</h1>
+      <div className={styles.header}>
+        <div className={styles.headerLeft}>
+          <h1 className={styles.title}>Learning Sessions</h1>
           <p className={styles.subtitle}>
-            Monitor active learning sessions, token consumption, student goals, and mastery results
+            Monitor active and completed AI blackboard sessions, token consumption, study goals, and fair usage flags.
           </p>
         </div>
 
         <button
           type="button"
           className={styles.refreshBtn}
-          onClick={fetchSessions}
+          onClick={() => fetchSessions()}
           disabled={loading}
-          title="Refresh sessions list"
+          title="Refresh Sessions"
         >
-          <RefreshCw size={14} className={loading ? styles.spinningIcon : ''} />
+          <RefreshCw size={14} className={loading ? styles.spin : ''} />
           <span>Refresh</span>
         </button>
       </div>
 
       {error && (
-        <div className={styles.errorAlert} role="alert">
-          <span>{error}</span>
-          <button type="button" onClick={fetchSessions} className={styles.retryBtn}>
-            Retry
-          </button>
+        <div className={styles.errorBanner} role="alert">
+          {error}
         </div>
       )}
 
@@ -120,10 +124,55 @@ export const AdminSessionsView: React.FC = () => {
             <span className={styles.kpiValue}>{studyHours} hrs</span>
           </div>
         </div>
+
+        <div className={styles.kpiCard}>
+          <div className={`${styles.kpiIconBox} ${styles.kpiIconRed}`}>
+            <ShieldAlert size={22} />
+          </div>
+          <div className={styles.kpiInfo}>
+            <span className={styles.kpiLabel}>Blocked / Paused</span>
+            <span className={styles.kpiValue}>{formatTokens(blockedSessionsCount)}</span>
+          </div>
+        </div>
       </div>
 
       {/* Controls */}
       <div className={styles.controlsRow}>
+        <div className={styles.statusTabs}>
+          <button
+            type="button"
+            className={`${styles.statusTab} ${
+              statusFilter === AdminSessionStatusFilter.ALL ? styles.statusTabActive : ''
+            }`}
+            onClick={() => handleStatusFilterChange(AdminSessionStatusFilter.ALL)}
+          >
+            <span>All Sessions</span>
+          </button>
+          <button
+            type="button"
+            className={`${styles.statusTab} ${
+              statusFilter === AdminSessionStatusFilter.ACTIVE ? styles.statusTabActive : ''
+            }`}
+            onClick={() => handleStatusFilterChange(AdminSessionStatusFilter.ACTIVE)}
+          >
+            <ShieldCheck size={14} />
+            <span>Active</span>
+          </button>
+          <button
+            type="button"
+            className={`${styles.statusTab} ${
+              statusFilter === AdminSessionStatusFilter.BLOCKED ? styles.statusTabActive : ''
+            }`}
+            onClick={() => handleStatusFilterChange(AdminSessionStatusFilter.BLOCKED)}
+          >
+            <ShieldAlert size={14} />
+            <span>Blocked</span>
+            {blockedSessionsCount > 0 && (
+              <span className={styles.blockedBadge}>{blockedSessionsCount}</span>
+            )}
+          </button>
+        </div>
+
         <div className={styles.searchBox}>
           <Search size={14} className={styles.searchIcon} />
           <input
@@ -146,6 +195,7 @@ export const AdminSessionsView: React.FC = () => {
                 <th>Student / Owner</th>
                 <th>Tokens Consumed</th>
                 <th>Duration</th>
+                <th>Status</th>
                 <th>Mastery</th>
                 <th>Date</th>
                 <th>Actions</th>
@@ -154,16 +204,22 @@ export const AdminSessionsView: React.FC = () => {
             <tbody>
               {loading && sessions.length === 0 ? (
                 <tr>
-                  <td colSpan={7}>
+                  <td colSpan={8}>
                     <div className={styles.emptyTable}>Loading sessions...</div>
                   </td>
                 </tr>
               ) : sessions.length === 0 ? (
                 <tr>
-                  <td colSpan={7}>
+                  <td colSpan={8}>
                     <div className={styles.emptyTable}>
-                      <GraduationCap size={32} style={{ opacity: 0.4 }} />
-                      <span>No sessions found matching your search.</span>
+                      <GraduationCap size={32} />
+                      <span>
+                        {statusFilter === AdminSessionStatusFilter.BLOCKED
+                          ? 'No blocked or paused sessions found.'
+                          : statusFilter === AdminSessionStatusFilter.ACTIVE
+                          ? 'No active sessions found.'
+                          : 'No sessions found matching your search.'}
+                      </span>
                     </div>
                   </td>
                 </tr>
@@ -198,7 +254,7 @@ export const AdminSessionsView: React.FC = () => {
                     <td>
                       <div className={styles.tokenCell}>
                         <span className={styles.totalTokensBadge}>
-                          <Zap size={12} style={{ color: '#d97706' }} />
+                          <Zap size={12} />
                           {formatTokens(s.total_tokens)}
                         </span>
                         <span className={styles.tokenDetailSub}>
@@ -207,9 +263,25 @@ export const AdminSessionsView: React.FC = () => {
                       </div>
                     </td>
                     <td>
-                      <span style={{ fontWeight: 500 }}>
+                      <span className={styles.durationText}>
                         {s.time_consumed_minutes} min
                       </span>
+                    </td>
+                    <td>
+                      {s.is_flagged ? (
+                        <span
+                          className={styles.flaggedBadge}
+                          title={`Paused: ${s.flag_reason || 'Fair usage'}`}
+                        >
+                          <ShieldAlert size={12} />
+                          <span>Paused</span>
+                        </span>
+                      ) : (
+                        <span className={styles.activeBadge}>
+                          <ShieldCheck size={12} />
+                          <span>Active</span>
+                        </span>
+                      )}
                     </td>
                     <td>
                       {s.mastery_score !== null ? (
@@ -221,19 +293,44 @@ export const AdminSessionsView: React.FC = () => {
                       )}
                     </td>
                     <td>
-                      <span style={{ fontSize: '0.78rem', color: '#64748b' }}>
+                      <span className={styles.dateText}>
                         {formatDate(s.created_at)}
                       </span>
                     </td>
                     <td>
-                      <button
-                        type="button"
-                        className={styles.inspectBtn}
-                        onClick={() => handleOpenDetails(s.id)}
-                      >
-                        <span>Details</span>
-                        <ExternalLink size={12} />
-                      </button>
+                      <div className={styles.actionsCol}>
+                        <button
+                          type="button"
+                          className={styles.inspectBtn}
+                          onClick={() => handleOpenDetails(s.id)}
+                        >
+                          <span>Details</span>
+                          <ExternalLink size={12} />
+                        </button>
+                        {s.is_flagged ? (
+                          <button
+                            type="button"
+                            className={styles.unbanBtn}
+                            onClick={() => handleToggleSessionFlag(s.id)}
+                            disabled={toggleLoadingId === s.id}
+                            title="Unban session & allow student to resume"
+                          >
+                            <ShieldCheck size={12} />
+                            <span>{toggleLoadingId === s.id ? '...' : 'Unban'}</span>
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            className={styles.banBtn}
+                            onClick={() => handleToggleSessionFlag(s.id, 'admin_manual_ban')}
+                            disabled={toggleLoadingId === s.id}
+                            title="Pause session under Fair Usage protection"
+                          >
+                            <ShieldAlert size={12} />
+                            <span>{toggleLoadingId === s.id ? '...' : 'Ban'}</span>
+                          </button>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 ))
@@ -245,10 +342,10 @@ export const AdminSessionsView: React.FC = () => {
         {/* Pagination */}
         {totalPages > 1 && (
           <div className={styles.paginationRow}>
-            <span>
-              Showing page {page} of {totalPages} ({total} sessions total)
+            <span className={styles.pageMeta}>
+              Showing page {page} of {totalPages} ({total} total sessions)
             </span>
-            <div className={styles.paginationActions}>
+            <div className={styles.pageButtons}>
               <button
                 type="button"
                 className={styles.pageBtn}
@@ -276,6 +373,8 @@ export const AdminSessionsView: React.FC = () => {
         loading={detailsLoading}
         error={detailsError}
         onClose={handleCloseDetails}
+        onToggleFlag={handleToggleSessionFlag}
+        isToggleLoading={toggleLoadingId === (selectedSessionDetails?.id || null)}
       />
     </div>
   );

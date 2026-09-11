@@ -58,6 +58,7 @@ class ClassroomService {
   private audioFallbackListeners: Set<(text: string) => void> = new Set();
   private pipelineLogListeners: Set<PipelineLogListener> = new Set();
   private tokenLimitListeners: Set<() => void> = new Set();
+  private fairUsageListeners: Set<() => void> = new Set();
   private activeQuestionListeners: Set<(question: string) => void> = new Set();
   private latestActiveQuestion: string | null = null;
 
@@ -245,6 +246,16 @@ class ClassroomService {
         return;
       }
 
+      if (status === 403) {
+        const detail = (err as { detail?: string })?.detail;
+        if (detail === 'FAIR_USAGE_PAUSED' || (err instanceof Error && err.message.includes('FAIR_USAGE_PAUSED'))) {
+          console.warn('[ClassroomService] Fair usage review paused (403).');
+          this.notifyFairUsageListeners();
+          this.emitSystemError('Session temporarily paused for fair usage review.');
+          return;
+        }
+      }
+
       if (status === 401) {
         showAlert.error('Session expired. Please log in again.');
         this.emitSystemError('Session expired. Please re-authenticate.');
@@ -341,8 +352,13 @@ class ClassroomService {
           }
         }
       }
-    } catch {
-      // Idle ping safe fail
+    } catch (err: unknown) {
+      const status = (err as { status?: number })?.status;
+      const detail = (err as { detail?: string })?.detail;
+      if (status === 403 && (detail === 'FAIR_USAGE_PAUSED' || (err instanceof Error && err.message.includes('FAIR_USAGE_PAUSED')))) {
+        console.warn('[ClassroomService] Fair usage review paused (403 from idle ping).');
+        this.notifyFairUsageListeners();
+      }
     } finally {
       if (streamReader) {
         try {
@@ -420,7 +436,8 @@ class ClassroomService {
       this.notifyStateListeners(AIState.LISTENING);
     } else if (data.type === 'transcript' && data.text) {
       this.notifyStateListeners(AIState.SPEAKING);
-      const cleanText = data.text.replace(/<intent\b[^>]*>[\s\S]*?<\/intent>/gi, '');
+      let cleanText = data.text.replace(/<intent\b[^>]*>[\s\S]*?<\/intent>/gi, '');
+      cleanText = cleanText.replace(/<\/?\s*(?:question|section|topic|identity|session_state|pedagogy|pipeline|mission|scope|memory|docs|time)\b[^>]*>/gi, '');
       const trimmedCheck = cleanText.trim();
       if (!trimmedCheck) return;
       if (
@@ -550,6 +567,11 @@ class ClassroomService {
     return () => this.tokenLimitListeners.delete(listener);
   }
 
+  public subscribeFairUsage(listener: () => void): () => void {
+    this.fairUsageListeners.add(listener);
+    return () => this.fairUsageListeners.delete(listener);
+  }
+
   public subscribeActiveQuestion(listener: (question: string) => void): () => void {
     this.activeQuestionListeners.add(listener);
     if (this.latestActiveQuestion) {
@@ -595,6 +617,10 @@ class ClassroomService {
 
   private notifyTokenLimitListeners(): void {
     this.tokenLimitListeners.forEach((fn) => fn());
+  }
+
+  private notifyFairUsageListeners(): void {
+    this.fairUsageListeners.forEach((fn) => fn());
   }
 
   private notifyActiveQuestionListeners(question: string): void {

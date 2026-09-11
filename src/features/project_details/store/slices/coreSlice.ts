@@ -41,16 +41,33 @@ export const createCoreSlice: StateCreator<
   sessionOptions: null,
   analyzerOptions: null,
   availableVoices: [],
-  fetchOptions: async () => {
+  isLoadingOptions: false,
+  fetchOptions: async (force = false) => {
+    const state = get();
+    if (!force && state.sessionOptions && state.analyzerOptions && state.availableVoices.length > 0) {
+      return;
+    }
+
+    if (state.isLoadingOptions && !force) {
+      return;
+    }
+
+    set({ isLoadingOptions: true });
     try {
       const [sessOpts, analyzerOpts, voicesRes] = await Promise.all([
         projectDetailsApiService.fetchSessionOptions(),
         projectDetailsApiService.fetchQuestionAnalyzerOptions(),
         VoicesAPI.getAvailableVoices()
       ]);
-      set({ sessionOptions: sessOpts, analyzerOptions: analyzerOpts, availableVoices: voicesRes.voices });
+      set({
+        sessionOptions: sessOpts,
+        analyzerOptions: analyzerOpts,
+        availableVoices: voicesRes.voices,
+        isLoadingOptions: false,
+      });
     } catch (err) {
       console.error("Failed to load options", err);
+      set({ isLoadingOptions: false });
     }
   },
 });

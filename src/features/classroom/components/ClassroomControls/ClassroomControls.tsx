@@ -20,6 +20,7 @@ export const ClassroomControls: React.FC<ClassroomControlsProps> = ({
   onTranscriptPanelToggle,
   isTranscriptOpen,
   isCompleted = false,
+  isEndingSession = false,
   onSendUserMessage,
   isSpeechSupported = true,
   onInterruptAi,
@@ -248,11 +249,11 @@ export const ClassroomControls: React.FC<ClassroomControlsProps> = ({
           <button
             className={`${styles.floatingBtn} ${styles.endBtn}`}
             onClick={onSessionEnd}
-            disabled={isCompleted}
+            disabled={isCompleted || isEndingSession}
             aria-label="End Session & Return"
           >
-            <PhoneOff size={18} />
-            <span className={styles.endBtnText}>End Call</span>
+            {isEndingSession ? <Loader2 size={18} className={styles.spinner} /> : <PhoneOff size={18} />}
+            <span className={styles.endBtnText}>{isEndingSession ? 'Ending...' : 'End Call'}</span>
           </button>
           <span className={styles.tooltip}>End Session</span>
         </div>
@@ -396,10 +397,10 @@ export const ClassroomControls: React.FC<ClassroomControlsProps> = ({
           <button
             className={`${styles.quickBtn} ${styles.quickBtnEnd}`}
             onClick={onSessionEnd}
-            disabled={isCompleted}
+            disabled={isCompleted || isEndingSession}
             aria-label="End Call"
           >
-            <PhoneOff size={20} />
+            {isEndingSession ? <Loader2 size={20} className={styles.spinner} /> : <PhoneOff size={20} />}
           </button>
         </div>
       </div>

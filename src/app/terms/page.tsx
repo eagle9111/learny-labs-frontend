@@ -1,9 +1,26 @@
-'use client';
-
+import type { Metadata } from 'next';
 import React from 'react';
 import { LegalLayout } from '@/core/shared/components/LegalLayout/LegalLayout';
 import { SUPPORT_EMAIL } from '@/core/utils/support';
 import styles from '@/core/shared/components/LegalLayout/LegalLayout.module.css';
+
+const siteUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://learny-labs.com';
+
+export const metadata: Metadata = {
+  title: 'Terms of Use & Student Service Agreement',
+  description:
+    'The operational rules, fair-use daily token limits, credit economy, and binding terms governing your use of the Learny Labs smart blackboard tutoring platform.',
+  alternates: {
+    canonical: `${siteUrl}/terms`,
+  },
+  openGraph: {
+    title: 'Terms of Use & Student Service Agreement | Learny Labs',
+    description:
+      'The operational rules, fair-use daily token limits, and binding terms governing your use of Learny Labs.',
+    url: `${siteUrl}/terms`,
+    type: 'article',
+  },
+};
 
 export default function TermsOfServicePage() {
   return (
@@ -86,18 +103,32 @@ export default function TermsOfServicePage() {
         </p>
       </section>
 
-      {/* 5. Credit Economy, Daily Token Quotas & Usage */}
+      {/* 5. Credit Economy, Daily Token Quotas & Fair Usage */}
       <section className={styles.legalSection}>
-        <h2 className={styles.sectionHeading}>5. Credit Economy &amp; 1,500,000 Daily Token Limit</h2>
+        <h2 className={styles.sectionHeading}>5. Credit Economy, Session Guarantees &amp; Fair Usage Policy</h2>
         <ul className={styles.bulletList}>
           <li className={styles.listItem}>
             <strong>Digital Utility Credits:</strong> Learny Labs operates on a digital credit economy. Credits are consumed on a per-service basis for live voice classroom minutes and multiple-choice question generations. Credits hold no monetary cash value and are non-refundable once activated.
+          </li>
+          <li className={styles.listItem}>
+            <strong>Pay-Once Session Guarantee:</strong> Purchased tutoring sessions entitle learners to complete their paid duration without artificial mid-session cutoffs, provided interactions conform to human study patterns and the anti-abuse standards set forth herein.
           </li>
           <li className={styles.listItem}>
             <strong>1.5 Million Daily Token Fair-Use Ceiling:</strong> To guarantee lightning-fast response times, protect infrastructure from automated bot scraping, and maintain equal server availability for all students, <strong>every user account is granted a daily fair-use budget of up to 1,500,000 (1.5 Million) AI tokens per 24-hour UTC day</strong>.
           </li>
           <li className={styles.listItem}>
             <strong>Daily Reset Window:</strong> Your 1.5M daily token budget automatically resets every day at <code>00:00 UTC</code>. Token consumption tracks input prompts, retrieved syllabus contexts, blackboard cards, and AI generation tokens.
+          </li>
+          <li className={styles.listItem}>
+            <strong>Automated Fair Usage &amp; Anti-Abuse Rules:</strong> To protect platform computational integrity and prevent denial-of-service attacks or automated script loops, sessions are monitored by automated protective safeguards:
+            <ul className={styles.bulletList}>
+              <li className={styles.listItem}><strong>Burst Velocity:</strong> Repeated queries exceeding 8 conversational turns within any 60-second sliding window are recognized as non-human/scripted behavior.</li>
+              <li className={styles.listItem}><strong>Timer Evasion:</strong> Generating disproportionate compute (&gt;200,000 tokens) while bypassing, disconnecting, or halting session timer synchronization.</li>
+              <li className={styles.listItem}><strong>Extreme Token Ceiling:</strong> Single sessions exceeding 2,000,000 total tokens (more than five times standard consumption for a full session).</li>
+            </ul>
+          </li>
+          <li className={styles.listItem}>
+            <strong>Temporary Safety Pause &amp; Instant Review:</strong> In the event a session triggers an automated abuse threshold, it is placed in a protective paused state—<strong>it is never canceled, wiped, or deleted</strong>. All study notes, whiteboard diagrams, transcripts, and remaining purchased time are securely saved. Students may immediately request an unfreeze review via the in-session contact form or by contacting <a href={`mailto:${SUPPORT_EMAIL}`} className={styles.link}>{SUPPORT_EMAIL}</a>, where an operator will review and reactivate legitimate sessions promptly.
           </li>
           <li className={styles.listItem}>
             <strong>Usage Estimates:</strong> Any session durations (e.g., &quot;~5 Hours Live Session&quot;) or question quantities (e.g., &quot;~2,700 MCQ Questions&quot;) shown on pricing packs represent approximations based on standard dialogue length. Actual credit consumption varies depending on student speaking speed and problem complexity.
@@ -128,6 +159,7 @@ export default function TermsOfServicePage() {
         <ul className={styles.bulletList}>
           <li className={styles.listItem}>Using the live AI tutor to cheat during live proctored academic examinations in violation of your school&apos;s Honor Code.</li>
           <li className={styles.listItem}>Automated bot scraping, reverse engineering system prompts, or exploiting API endpoints.</li>
+          <li className={styles.listItem}>Deploying automated loop scripts, timer evasion tools, or rapid burst querying designed to bypass session limits.</li>
           <li className={styles.listItem}>Attempting SQL injection, token forgery, unauthorized access, or DDoS attacks.</li>
           <li className={styles.listItem}>Uploading unlawful, abusive, defamatory, or copyright-infringing documents.</li>
         </ul>

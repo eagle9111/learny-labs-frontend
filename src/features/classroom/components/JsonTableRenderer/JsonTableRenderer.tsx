@@ -69,6 +69,14 @@ function normalizeRawTableContent(raw: string): TableData | null {
     }
   }
 
+  if (typeof parsed === 'string') {
+    try {
+      parsed = JSON.parse(parsed);
+    } catch {
+      // keep parsed as is
+    }
+  }
+
   if (parsed && typeof parsed === 'object') {
     if (!Array.isArray(parsed)) {
       const obj = parsed as Record<string, unknown>;

@@ -1,51 +1,60 @@
-export interface BentoCardFeature {
-  id: string;
-  type: 'image' | 'record';
-  title: string;
-  caption: string;
-  detailedDescription: string;
-  imageSrc?: string;
-  accentColor: string;
-  tag: string;
+export enum ShowcaseCardType {
+  GRADIENT = 'gradient',
+  IMAGE = 'image',
+  PILL = 'pill',
+  PEEK = 'peek',
 }
 
-export const BENTO_CARD_FEATURES: BentoCardFeature[] = [
-  {
-    id: 'adaptive',
-    type: 'image',
-    title: 'Adaptive Learning',
-    caption: 'Personalized guidance for your tricky topics',
-    detailedDescription:
-      'Spots where you get stuck in real time, offering helpful hints to guide you to the answer without giving it away.',
-    imageSrc: '/images/adaptive.jpeg',
-    accentColor: '#10b981',
-    tag: 'Adaptive AI',
-  },
-  {
-    id: 'recording',
-    type: 'record',
+export interface BentoShowcaseCard {
+  id: string;
+  type: ShowcaseCardType;
+  title?: string;
+  subtitle?: string;
+  imageSrc?: string;
+  imageAlt?: string;
+}
+
+export const SHOWCASE_CARDS: {
+  col1Top: BentoShowcaseCard;
+  col1Bottom: BentoShowcaseCard;
+  col2: BentoShowcaseCard;
+  col3Top: BentoShowcaseCard;
+  col3Bottom: BentoShowcaseCard;
+} = {
+  col1Top: {
+    id: 'screen-recording',
+    type: ShowcaseCardType.GRADIENT,
     title: 'Screen & Audio Recording',
-    caption: 'Live board walkthroughs and voice replays',
-    detailedDescription:
-      'Captures every spoken explanation and chalkboard step so you can replay and search any moment of your session.',
-    accentColor: '#3b82f6',
-    tag: 'Live Capture',
+    subtitle: 'Captures every spoken explanation and chalkboard step so you can replay any moment.',
   },
-  {
-    id: 'quizzes',
-    type: 'image',
+  col1Bottom: {
+    id: 'col1-bottom-peek',
+    type: ShowcaseCardType.PEEK,
+  },
+  col2: {
+    id: 'adaptive-learning',
+    type: ShowcaseCardType.IMAGE,
+    imageSrc: '/images/adaptive.jpeg',
+    imageAlt: 'Adaptive Learning with real-time hints and guidance',
+    title: 'Adaptive Learning',
+    subtitle: 'Spots where you get stuck in real time, offering helpful hints without giving answers away.',
+  },
+  col3Top: {
+    id: 'col3-top-pill',
+    type: ShowcaseCardType.PILL,
+  },
+  col3Bottom: {
+    id: 'smart-mcq-quizzes',
+    type: ShowcaseCardType.IMAGE,
+    imageSrc: '/images/smart_quiz_showcase.jpg',
+    imageAlt: 'Smart MCQ Quizzes generated from your session',
     title: 'Smart MCQ Quizzes',
-    caption: 'Instant practice quizzes to test your recall',
-    detailedDescription:
-      'Creates quick practice quizzes straight from what you just learned, making sure key concepts stick before exam day.',
-    imageSrc: '/images/mcq.jpeg',
-    accentColor: '#8b5cf6',
-    tag: 'Active Recall',
+    subtitle: 'Instant practice quizzes generated from your session to reinforce recall before exam day.',
   },
-];
+};
 
 export const useBentoFeatures = () => {
   return {
-    features: BENTO_CARD_FEATURES,
+    showcase: SHOWCASE_CARDS,
   };
 };

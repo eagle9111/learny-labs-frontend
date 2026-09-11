@@ -2,10 +2,10 @@
 
 import React from 'react';
 import {
-
   MoreVertical,
-Plus,
+  Plus,
   Lock,
+  Loader2,
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useProjectDetailsStore } from '../../store/projectDetailsStore';
@@ -37,10 +37,8 @@ export const ProjectDashboardView = () => {
   const [renameSessionId, setRenameSessionId] = React.useState<string | null>(null);
   const [renameSessionName, setRenameSessionName] = React.useState('');
 
-  // Auto-refresh sessions time consumed/remaining on mount and when returning from a session
+  // Auto-refresh sessions time consumed/remaining when returning from a session
   React.useEffect(() => {
-    refreshSessions();
-
     const handleRevalidate = () => {
       refreshSessions();
     };
@@ -54,21 +52,31 @@ export const ProjectDashboardView = () => {
     };
   }, [refreshSessions]);
 
+  const [enteringSessionId, setEnteringSessionId] = React.useState<string | null>(null);
+  const isEnteringRef = React.useRef(false);
+
   const handleSessionClick = async (sessionId: string) => {
-    if (isLocked) return;
+    if (isLocked || isEnteringRef.current) return;
+    isEnteringRef.current = true;
+    setEnteringSessionId(sessionId);
 
-    // If the session is already completed, go directly to reports page with this session selected
-    const targetSession = project?.sessions?.find((s) => s.id === sessionId);
-    const isDone = targetSession
-      ? (targetSession.max_time_minutes - targetSession.time_consumed_minutes) <= 0
-      : false;
+    try {
+      // If the session is already completed, go directly to reports page with this session selected
+      const targetSession = project?.sessions?.find((s) => s.id === sessionId);
+      const isDone = targetSession
+        ? (targetSession.max_time_minutes - targetSession.time_consumed_minutes) <= 0
+        : false;
 
-    if (isDone && project?.id) {
-      router.push(`/sessions/${project.id}/reports?session_id=${sessionId}`);
-      return;
+      if (isDone && project?.id) {
+        await router.push(`/sessions/${project.id}/reports?session_id=${sessionId}`);
+        return;
+      }
+
+      await router.push(`/classroom/${sessionId}`);
+    } catch {
+      isEnteringRef.current = false;
+      setEnteringSessionId(null);
     }
-
-    router.push(`/classroom/${sessionId}`);
   };
 
   const menuRef = React.useRef<HTMLDivElement>(null);
@@ -296,11 +304,24 @@ export const ProjectDashboardView = () => {
                                   e.stopPropagation();
                                   handleSessionClick(s.id);
                                 }}
-                                disabled={isLocked}
+                                disabled={isLocked || enteringSessionId !== null}
+                                data-locked={isLocked ? 'true' : 'false'}
                                 title={isLocked ? 'Daily limit reached.' : isDone ? 'Review session transcripts' : 'Enter tutoring session'}
                               >
-                                {isLocked ? <Lock size={13} /> : null}
-                                <span>{isDone ? 'Review' : 'Enter'}</span>
+                                {isLocked ? (
+                                  <Lock size={13} />
+                                ) : enteringSessionId === s.id ? (
+                                  <Loader2 className="animate-spin" size={13} />
+                                ) : null}
+                                <span>
+                                  {enteringSessionId === s.id
+                                    ? isDone
+                                      ? 'Opening...'
+                                      : 'Entering...'
+                                    : isDone
+                                    ? 'Review'
+                                    : 'Enter'}
+                                </span>
                               </button>
 
                               <div

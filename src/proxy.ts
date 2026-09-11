@@ -14,8 +14,7 @@ function supportsSubdomains(hostname: string): boolean {
   return (
     cleanHost === 'learny-labs.com' ||
     cleanHost.endsWith('.learny-labs.com') ||
-    cleanHost === 'localhost' ||
-    cleanHost.endsWith('.localhost') ||
+    cleanHost === 'lvh.me' ||
     cleanHost.endsWith('.lvh.me')
   );
 }
@@ -31,6 +30,7 @@ function isAllowedOrigin(origin: string): boolean {
       hostname.includes('ngrok') ||
       hostname === 'localhost' ||
       hostname.endsWith('.localhost') ||
+      hostname === 'lvh.me' ||
       hostname.endsWith('.lvh.me')
     );
   } catch {
@@ -63,8 +63,25 @@ export function proxy(request: NextRequest) {
   const hostname = request.headers.get('host') || '';
   const url = request.nextUrl.clone();
   const { pathname } = url;
+  const cleanHost = hostname.split(':')[0].toLowerCase();
 
-  // Single-domain deployments (e.g. Vercel *.vercel.app, ngrok, preview deploys) do NOT have nested subdomains.
+  // Redirect legacy/stale *.localhost requests (e.g. workspace.localhost:3000) back to localhost:3000
+  // Browsers forbid cross-subdomain cookies on .localhost (RFC 6265), so local dev runs cleanly on localhost
+  if (cleanHost.endsWith('.localhost')) {
+    const port = request.nextUrl.port ? `:${request.nextUrl.port}` : '';
+    const isLocalAdmin = cleanHost.startsWith('admin.') || cleanHost.startsWith('admin:');
+    let targetPath = pathname;
+    if (isLocalAdmin && !targetPath.startsWith('/admin')) {
+      targetPath = `/admin${targetPath === '/' ? '' : targetPath}`;
+    } else if (!isLocalAdmin && targetPath === '/') {
+      targetPath = '/sessions';
+    }
+    const redirectUrl = new URL(targetPath, `${request.nextUrl.protocol}//localhost${port}`);
+    redirectUrl.search = url.search;
+    return withCors(NextResponse.redirect(redirectUrl), origin);
+  }
+
+  // Single-domain deployments (localhost, Vercel *.vercel.app, ngrok, preview deploys) do NOT have nested subdomains.
   // Never redirect to workspace.* or admin.* on these environments.
   if (!supportsSubdomains(hostname)) {
     return withCors(NextResponse.next(), origin);

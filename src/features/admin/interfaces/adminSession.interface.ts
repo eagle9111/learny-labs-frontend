@@ -26,8 +26,17 @@ export interface AdminSessionListItem {
   has_report: boolean;
   mastery_score: number | null;
   transcripts_count: number;
+  is_flagged?: boolean;
+  flag_reason?: string | null;
+  flagged_at?: string | null;
   created_at?: string | null;
   last_resumed_at?: string | null;
+}
+
+export enum AdminSessionStatusFilter {
+  ALL = 'all',
+  ACTIVE = 'active',
+  BLOCKED = 'blocked',
 }
 
 export interface AdminSessionListResponse {
@@ -38,6 +47,7 @@ export interface AdminSessionListResponse {
   total_pages: number;
   total_tokens_consumed: number;
   total_study_minutes: number;
+  blocked_sessions_count?: number;
 }
 
 export interface AdminSessionDetailResponse {
@@ -58,6 +68,9 @@ export interface AdminSessionDetailResponse {
   time_consumed_minutes: number;
   max_time_minutes: number;
   auto_ping_count: number;
+  is_flagged?: boolean;
+  flag_reason?: string | null;
+  flagged_at?: string | null;
   created_at?: string | null;
   last_resumed_at?: string | null;
   has_report: boolean;
@@ -69,10 +82,18 @@ export interface AdminSessionDetailResponse {
   board_notes_count: number;
 }
 
+export interface AdminSessionToggleFlagResponse {
+  session_id: string;
+  is_flagged: boolean;
+  flag_reason?: string | null;
+  flagged_at?: string | null;
+}
+
 export interface AdminSessionListParams {
   search?: string;
   user_id?: string;
   org_id?: string;
+  status?: AdminSessionStatusFilter;
   page?: number;
   page_size?: number;
 }

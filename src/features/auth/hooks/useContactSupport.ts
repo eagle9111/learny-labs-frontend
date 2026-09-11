@@ -1,4 +1,4 @@
-import { useState, useCallback, FormEvent, ChangeEvent } from 'react';
+import { useState, useEffect, useCallback, FormEvent, ChangeEvent } from 'react';
 import { authService } from '../services/auth.service';
 import { showAlert } from '@/core/shared/alert';
 import { extractErrorMessage } from '@/core/utils/errorUtils';
@@ -6,20 +6,35 @@ import { extractErrorMessage } from '@/core/utils/errorUtils';
 interface UseContactSupportProps {
   initialEmail?: string;
   initialSubject?: string;
+  initialMessage?: string;
   onSuccess?: () => void;
 }
 
 export const useContactSupport = ({
   initialEmail = '',
   initialSubject = 'Account Access Inquiry',
+  initialMessage = '',
   onSuccess,
 }: UseContactSupportProps = {}) => {
   const [email, setEmail] = useState(initialEmail);
   const [subject, setSubject] = useState(initialSubject);
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useState(initialMessage);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  // Synchronize when initial props change
+  useEffect(() => {
+    if (initialEmail) setEmail(initialEmail);
+  }, [initialEmail]);
+
+  useEffect(() => {
+    if (initialSubject) setSubject(initialSubject);
+  }, [initialSubject]);
+
+  useEffect(() => {
+    if (initialMessage) setMessage(initialMessage);
+  }, [initialMessage]);
 
   const handleEmailChange = useCallback((e: ChangeEvent<HTMLInputElement>) => {
     setEmail(e.target.value);
@@ -39,10 +54,10 @@ export const useContactSupport = ({
   const resetForm = useCallback(() => {
     setEmail(initialEmail);
     setSubject(initialSubject);
-    setMessage('');
+    setMessage(initialMessage);
     setIsSuccess(false);
     setErrorMessage(null);
-  }, [initialEmail, initialSubject]);
+  }, [initialEmail, initialSubject, initialMessage]);
 
   const handleSubmit = useCallback(
     async (e: FormEvent<HTMLFormElement>) => {

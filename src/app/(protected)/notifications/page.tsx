@@ -2,8 +2,12 @@ import { Metadata } from 'next';
 import { OrgNotificationsView } from '@/features/organization/views/OrgNotificationsView/OrgNotificationsView';
 
 export const metadata: Metadata = {
-  title: 'Inbox | Learny Labs',
-  description: 'View sent messages and received admin replies.',
+  title: 'Notifications & Priority Inbox',
+  description: 'View sent messages, pedagogical alerts, and platform announcements.',
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 export default function NotificationsPage() {

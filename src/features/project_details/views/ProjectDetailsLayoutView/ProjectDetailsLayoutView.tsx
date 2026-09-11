@@ -8,6 +8,7 @@ import {
   X,
   Lock,
   Flame,
+  Loader2,
 } from 'lucide-react';
 import { useProjectDetailsStore } from '@/features/project_details/store/projectDetailsStore';
 import { SessionFileDropzone } from '@/features/session_setup/components/SessionFileDropzone/SessionFileDropzone';
@@ -34,11 +35,7 @@ export const ProjectDetailsLayoutView: React.FC<ProjectDetailsLayoutProps> = ({ 
   const addDocument = useProjectDetailsStore((s) => s.addDocument);
   const removeDocument = useProjectDetailsStore((s) => s.removeDocument);
 
-  React.useEffect(() => {
-    if (project?.id) {
-      fetchDocuments(project.id);
-    }
-  }, [project?.id, fetchDocuments]);
+  const [isDocsLoading, setIsDocsLoading] = React.useState(false);
 
   const isNewSessionModalOpen = useProjectDetailsStore((s) => s.isNewSessionModalOpen);
   const setIsNewSessionModalOpen = useProjectDetailsStore((s) => s.setIsNewSessionModalOpen);
@@ -55,10 +52,16 @@ export const ProjectDetailsLayoutView: React.FC<ProjectDetailsLayoutProps> = ({ 
   const triggerQuizRefresh = useProjectDetailsStore((s) => s.triggerQuizRefresh);
 
   const handleToggleDocs = async () => {
-    if (!isDocsSidebarOpen && project?.id) {
-      await fetchDocuments(project.id);
+    const nextOpen = !isDocsSidebarOpen;
+    setIsDocsSidebarOpen(nextOpen);
+    if (nextOpen && project?.id) {
+      setIsDocsLoading(true);
+      try {
+        await fetchDocuments(project.id);
+      } finally {
+        setIsDocsLoading(false);
+      }
     }
-    setIsDocsSidebarOpen(!isDocsSidebarOpen);
   };
 
   const isQuizzesPage = pathname.includes('/quizzes');
@@ -153,22 +156,29 @@ export const ProjectDetailsLayoutView: React.FC<ProjectDetailsLayoutProps> = ({ 
               </button>
             </div>
             <div className={styles.docsSidebarContent}>
-              <SessionFileDropzone
-                documents={documents}
-                addDocument={async (doc) => {
-                  addDocument(doc);
-                  if (project?.id) {
-                    await fetchDocuments(project.id);
-                  }
-                }}
-                removeDocument={(index: number) => {
-                  const doc = documents[index];
-                  if (doc && doc.id) {
-                    removeDocument(doc.id);
-                  }
-                }}
-                projectId={project.id}
-              />
+              {isDocsLoading ? (
+                <div className={styles.docsLoadingContainer}>
+                  <Loader2 size={24} className={styles.spinnerIcon} />
+                  <span>Loading study materials...</span>
+                </div>
+              ) : (
+                <SessionFileDropzone
+                  documents={documents}
+                  addDocument={async (doc) => {
+                    addDocument(doc);
+                    if (project?.id) {
+                      await fetchDocuments(project.id);
+                    }
+                  }}
+                  removeDocument={(index: number) => {
+                    const doc = documents[index];
+                    if (doc && doc.id) {
+                      removeDocument(doc.id);
+                    }
+                  }}
+                  projectId={project.id}
+                />
+              )}
             </div>
           </div>
         </>

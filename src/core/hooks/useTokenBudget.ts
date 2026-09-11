@@ -1,13 +1,7 @@
-import { useState, useEffect, useCallback } from 'react';
-import { getRequest } from '@/core/apis/api_helpers';
-import { userTokenStorage } from '@/core/utils/tokenStorage';
+import { useState, useEffect } from 'react';
+import { useTokenBudgetStore, TokenBudgetInfo } from '@/core/store/tokenBudgetStore';
 
-export interface TokenBudgetInfo {
-  used_tokens: number;
-  daily_budget: number;
-  percentage: number;
-  is_locked: boolean;
-}
+export type { TokenBudgetInfo };
 
 export const getSecondsUntilLocalMidnight = (): number => {
   const now = new Date();
@@ -29,75 +23,18 @@ export const formatCountdown = (totalSeconds: number): string => {
 };
 
 export const useTokenBudget = () => {
-  const [budgetInfo, setBudgetInfo] = useState<TokenBudgetInfo | null>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const budgetInfo = useTokenBudgetStore((state) => state.budgetInfo);
+  const isLoading = useTokenBudgetStore((state) => state.isLoading);
+  const fetchBudget = useTokenBudgetStore((state) => state.fetchBudget);
+  const hasFetched = useTokenBudgetStore((state) => state.hasFetched);
+
   const [secondsUntilReset, setSecondsUntilReset] = useState<number>(getSecondsUntilLocalMidnight());
 
-  const fetchBudget = useCallback(async () => {
-    const hasAuthToken = Boolean(
-      userTokenStorage.get() ||
-      (typeof document !== 'undefined' && document.cookie.includes('logged_in=true'))
-    );
-
-    if (!hasAuthToken) {
-      setIsLoading(false);
-      return;
-    }
-    try {
-      const data = await getRequest<TokenBudgetInfo>('/auth/token-budget');
-      if (data) {
-        setBudgetInfo(data);
-      }
-    } catch {
-      // Ignored for unauthenticated or network failure
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
-
   useEffect(() => {
-    let isMounted = true;
-    
-    const load = async () => {
-      if (
-        typeof window !== 'undefined' &&
-        (window.location.pathname === '/login' ||
-          window.location.pathname.startsWith('/admin'))
-      ) {
-        if (isMounted) setIsLoading(false);
-        return;
-      }
-
-      const hasAuthToken = Boolean(
-        userTokenStorage.get() ||
-        (typeof document !== 'undefined' && document.cookie.includes('logged_in=true'))
-      );
-
-      if (!hasAuthToken) {
-        if (isMounted) setIsLoading(false);
-        return;
-      }
-
-      try {
-        const data = await getRequest<TokenBudgetInfo>('/auth/token-budget');
-        if (isMounted && data) {
-          setBudgetInfo(data);
-        }
-      } catch {
-        // Ignored for unauthenticated or network failure
-      } finally {
-        if (isMounted) setIsLoading(false);
-      }
-    };
-
-    load();
-    const fetchInterval = setInterval(load, 60000);
-
-    return () => {
-      isMounted = false;
-      clearInterval(fetchInterval);
-    };
-  }, []);
+    if (!hasFetched) {
+      fetchBudget().catch(() => {});
+    }
+  }, [hasFetched, fetchBudget]);
 
   // Update live countdown timer every second
   useEffect(() => {
@@ -115,8 +52,8 @@ export const useTokenBudget = () => {
     budgetInfo,
     isLocked,
     isLoading,
-    refreshBudget: fetchBudget,
+    refreshBudget: () => fetchBudget(true),
     secondsUntilReset,
-    resetCountdownFormatted
+    resetCountdownFormatted,
   };
 };

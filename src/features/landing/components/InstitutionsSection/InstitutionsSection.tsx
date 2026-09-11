@@ -48,7 +48,6 @@ export const InstitutionsSection: React.FC = () => {
               width={600}
               height={400}
               className={styles.institutesImage}
-              priority
             />
           </div>
         </motion.div>

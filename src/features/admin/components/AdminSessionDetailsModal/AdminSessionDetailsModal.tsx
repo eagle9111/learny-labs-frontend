@@ -12,6 +12,8 @@ import {
   MessageSquare,
   Building2,
   FolderKanban,
+  ShieldAlert,
+  ShieldCheck,
 } from 'lucide-react';
 import { AdminSessionDetailResponse } from '../../interfaces/adminSession.interface';
 import styles from './AdminSessionDetailsModal.module.css';
@@ -21,6 +23,8 @@ interface AdminSessionDetailsModalProps {
   loading: boolean;
   error: string | null;
   onClose: () => void;
+  onToggleFlag?: (sessionId: string, reason?: string) => void;
+  isToggleLoading?: boolean;
 }
 
 export const AdminSessionDetailsModal: React.FC<AdminSessionDetailsModalProps> = ({
@@ -28,6 +32,8 @@ export const AdminSessionDetailsModal: React.FC<AdminSessionDetailsModalProps> =
   loading,
   error,
   onClose,
+  onToggleFlag,
+  isToggleLoading = false,
 }) => {
   if (!session && !loading && !error) return null;
 
@@ -126,6 +132,49 @@ export const AdminSessionDetailsModal: React.FC<AdminSessionDetailsModalProps> =
                   <span>Pings: {session.auto_ping_count}</span>
                 </div>
               </div>
+            </div>
+
+            {/* Fair Usage & Moderation Status Card */}
+            <div className={session.is_flagged ? styles.flaggedCard : styles.activeStatusCard}>
+              <div className={styles.statusCardLeft}>
+                <div className={session.is_flagged ? styles.flaggedIconBox : styles.activeIconBox}>
+                  {session.is_flagged ? <ShieldAlert size={20} /> : <ShieldCheck size={20} />}
+                </div>
+                <div className={styles.statusCardText}>
+                  <div className={styles.statusCardTitle}>
+                    {session.is_flagged ? 'Session Paused (Fair Usage Ban)' : 'Session Active & Healthy'}
+                  </div>
+                  <div className={styles.statusCardSubtitle}>
+                    {session.is_flagged ? (
+                      <>
+                        Reason: <strong>{session.flag_reason || 'Automated policy threshold'}</strong> &bull; Flagged at {formatDate(session.flagged_at)}
+                      </>
+                    ) : (
+                      'Normal student pacing. Session can connect and stream dialogue.'
+                    )}
+                  </div>
+                </div>
+              </div>
+              {onToggleFlag && (
+                <button
+                  type="button"
+                  className={session.is_flagged ? styles.unbanActionBtn : styles.banActionBtn}
+                  onClick={() => onToggleFlag(session.id, session.is_flagged ? undefined : 'admin_manual_ban')}
+                  disabled={isToggleLoading}
+                >
+                  {session.is_flagged ? (
+                    <>
+                      <ShieldCheck size={14} />
+                      <span>{isToggleLoading ? 'Unbanning...' : 'Unban Session'}</span>
+                    </>
+                  ) : (
+                    <>
+                      <ShieldAlert size={14} />
+                      <span>{isToggleLoading ? 'Banning...' : 'Pause / Ban Session'}</span>
+                    </>
+                  )}
+                </button>
+              )}
             </div>
 
             {/* Owner Details */}

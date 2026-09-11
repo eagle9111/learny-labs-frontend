@@ -7,14 +7,11 @@ import { useBentoFeatures } from '../../hooks/useBentoFeatures';
 import styles from './BentoFeatures.module.css';
 
 export const BentoFeatures: React.FC = () => {
-  const { features } = useBentoFeatures();
-  const adaptiveFeature = features[0];
-  const recordFeature = features[1];
-  const quizFeature = features[2];
+  const { showcase } = useBentoFeatures();
 
   return (
     <div className={styles.wrapper}>
-      {/* 1. StudyFetch-Style 3-Card Feature Showcase */}
+      {/* 1. Staggered 3-Column Showcase Section */}
       <section id="features" className={styles.sectionContainer}>
         {/* Left: Editorial Headline */}
         <motion.div
@@ -27,95 +24,89 @@ export const BentoFeatures: React.FC = () => {
           <h2 className={styles.mainTitle}>
             The trusted AI learning platform for students.
           </h2>
+          <p className={styles.headlineSubtitle}>
+            From conversational real-time voice tutoring to interactive chalkboard simulations,
+            Learny Labs empowers students with personalized Socratic learning that never gets tired.
+          </p>
         </motion.div>
 
-        {/* Right: 3-Card Exact StudyFetch Collage with Staggered Entrance Animations */}
-        <div className={styles.collageContainer}>
-          {/* Card 1: Top Left Card (Adaptive Learning) */}
+        {/* Right: 3-Column Staggered Bento Gallery (Matches ElevenLabs Showcase Layout) */}
+        <div className={styles.galleryContainer}>
+          {/* Column 1 */}
           <motion.div
-            className={`${styles.baseCard} ${styles.adaptiveCard}`}
-            initial={{ opacity: 0, x: -35, y: -20, scale: 0.92, rotate: -2 }}
-            whileInView={{ opacity: 1, x: 0, y: 0, scale: 1, rotate: 0 }}
-            viewport={{ once: true, margin: '-40px' }}
-            transition={{ duration: 0.7, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+            className={styles.galleryCol1}
+            initial={{ opacity: 0, y: 28 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6, delay: 0.1, ease: 'easeOut' }}
           >
-            <div className={styles.cardMediaLayer}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={adaptiveFeature.imageSrc || '/images/adaptive.jpeg'}
-                alt={adaptiveFeature.title}
-                className={styles.cardBgImage}
-                loading="eager"
-              />
-            </div>
-
-            {/* Bottom Pill (Centered, Responsive) */}
-            <div className={styles.restingBottomPill}>
-              <h4 className={styles.pillTitle}>{adaptiveFeature.title}</h4>
-            </div>
-
-            {/* Hover State: Clean Theme Palette */}
-            <div className={styles.hoverContentLayer}>
-              <h3 className={styles.hoverBigTitle}>{adaptiveFeature.title}</h3>
-              <p className={styles.hoverDescription}>{adaptiveFeature.detailedDescription}</p>
-            </div>
-          </motion.div>
-
-          {/* Card 2: Top Right Record Card */}
-          <motion.div
-            className={`${styles.baseCard} ${styles.recordCard}`}
-            initial={{ opacity: 0, x: 35, y: -20, scale: 0.92, rotate: 2 }}
-            whileInView={{ opacity: 1, x: 0, y: 0, scale: 1, rotate: 0 }}
-            viewport={{ once: true, margin: '-40px' }}
-            transition={{ duration: 0.7, delay: 0.22, ease: [0.16, 1, 0.3, 1] }}
-          >
-            <div className={styles.cardMediaLayer}>
-              <div className={styles.centerIconContainer}>
-                <div className={styles.iconCircleBox}>
-                  <Video size={34} strokeWidth={1.8} className={styles.videoIconSvg} />
-                </div>
+            {/* Top Amber Gradient Card: Screen & Audio Recording */}
+            <div className={styles.gradientCard}>
+              <div className={styles.recordIconBox}>
+                <Video size={22} className={styles.recordIcon} />
+              </div>
+              <div className={styles.cardTextGroup}>
+                <h3 className={styles.cardTitle}>{showcase.col1Top.title}</h3>
+                <p className={styles.cardSubtitle}>{showcase.col1Top.subtitle}</p>
               </div>
             </div>
 
-            {/* Bottom Pill (Centered, Responsive) */}
-            <div className={styles.restingBottomPill}>
-              <h4 className={styles.pillTitle}>{recordFeature.title}</h4>
-            </div>
+            {/* Bottom Offset Peeking Card */}
+            <div className={styles.peekCardCol1} aria-hidden="true" />
+          </motion.div>
 
-            {/* Hover State: Clean Theme Palette */}
-            <div className={styles.hoverContentLayer}>
-              <h3 className={styles.hoverBigTitle}>{recordFeature.title}</h3>
-              <p className={styles.hoverDescription}>{recordFeature.detailedDescription}</p>
+          {/* Column 2: Staggered Down (Adaptive Learning) */}
+          <motion.div
+            className={styles.galleryCol2}
+            initial={{ opacity: 0, y: 36 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.65, delay: 0.22, ease: 'easeOut' }}
+          >
+            {/* Full-Bleed Portrait Card */}
+            <div className={styles.portraitCard}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={showcase.col2.imageSrc || '/images/adaptive.jpeg'}
+                alt={showcase.col2.imageAlt || 'Adaptive Learning'}
+                className={styles.portraitImage}
+                loading="lazy"
+              />
+              <div className={styles.cardScrim}>
+                <div className={styles.cardTextGroup}>
+                  <h3 className={styles.cardTitle}>{showcase.col2.title}</h3>
+                  <p className={styles.cardSubtitle}>{showcase.col2.subtitle}</p>
+                </div>
+              </div>
             </div>
           </motion.div>
 
-          {/* Card 3: Bottom Overlapping MCQ Card */}
+          {/* Column 3: Staggered (Smart MCQ Quizzes) */}
           <motion.div
-            className={`${styles.baseCard} ${styles.quizCard}`}
-            initial={{ opacity: 0, y: 45, scale: 0.9 }}
-            whileInView={{ opacity: 1, y: 0, scale: 1 }}
-            viewport={{ once: true, margin: '-40px' }}
-            transition={{ duration: 0.75, delay: 0.35, ease: [0.16, 1, 0.3, 1] }}
+            className={styles.galleryCol3}
+            initial={{ opacity: 0, y: 28 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6, delay: 0.34, ease: 'easeOut' }}
           >
-            <div className={styles.cardMediaLayer}>
+            {/* Top Rounded Pill Card */}
+            <div className={styles.pillCardCol3} aria-hidden="true" />
+
+            {/* Bottom Portrait Card: Smart MCQ Quizzes */}
+            <div className={styles.portraitCard}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={quizFeature.imageSrc || '/images/mcq.jpeg'}
-                alt={quizFeature.title}
-                className={styles.cardBgImage}
-                loading="eager"
+                src={showcase.col3Bottom.imageSrc || '/images/mcq.jpeg'}
+                alt={showcase.col3Bottom.imageAlt || 'Smart MCQ Quizzes'}
+                className={styles.portraitImage}
+                loading="lazy"
               />
-            </div>
-
-            {/* Bottom Pill (Centered, Responsive) */}
-            <div className={styles.restingBottomPill}>
-              <h4 className={styles.pillTitle}>{quizFeature.title}</h4>
-            </div>
-
-            {/* Hover State: Clean Theme Palette */}
-            <div className={styles.hoverContentLayer}>
-              <h3 className={styles.hoverBigTitle}>{quizFeature.title}</h3>
-              <p className={styles.hoverDescription}>{quizFeature.detailedDescription}</p>
+              <div className={styles.cardScrim}>
+                <div className={styles.cardTextGroup}>
+                  <h3 className={styles.cardTitle}>{showcase.col3Bottom.title}</h3>
+                  <p className={styles.cardSubtitle}>{showcase.col3Bottom.subtitle}</p>
+                </div>
+              </div>
             </div>
           </motion.div>
         </div>

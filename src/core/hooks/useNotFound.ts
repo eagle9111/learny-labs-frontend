@@ -30,7 +30,7 @@ export const useNotFound = (): UseNotFoundReturn => {
       return '/sessions';
     }
     if (hostname === 'localhost' || hostname.endsWith('.localhost')) {
-      return `${window.location.protocol}//workspace.localhost${port}/sessions`;
+      return '/sessions';
     }
     if (hostname === 'lvh.me' || hostname.endsWith('.lvh.me')) {
       return `${window.location.protocol}//workspace.lvh.me${port}/sessions`;

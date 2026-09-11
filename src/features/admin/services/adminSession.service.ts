@@ -3,6 +3,7 @@ import {
   AdminSessionListResponse,
   AdminSessionDetailResponse,
   AdminSessionListParams,
+  AdminSessionToggleFlagResponse,
 } from '../interfaces/adminSession.interface';
 
 export const adminSessionService = {
@@ -12,5 +13,12 @@ export const adminSessionService = {
 
   fetchSessionDetails: async (sessionId: string): Promise<AdminSessionDetailResponse> => {
     return await adminSessionApi.getSessionDetails(sessionId);
+  },
+
+  toggleSessionFlag: async (
+    sessionId: string,
+    reason?: string
+  ): Promise<AdminSessionToggleFlagResponse> => {
+    return await adminSessionApi.toggleSessionFlag(sessionId, reason);
   },
 };

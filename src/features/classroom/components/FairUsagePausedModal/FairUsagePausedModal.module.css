@@ -1,0 +1,244 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 99999;
+  padding: 1.5rem;
+  animation: fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.modalCard {
+  background: var(--color-surface-card, #ffffff);
+  border: 1px solid var(--color-border-subtle, rgba(226, 232, 240, 0.9));
+  border-radius: 24px;
+  padding: 2.75rem 2.25rem 2.25rem;
+  max-width: 440px;
+  width: 100%;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  position: relative;
+  box-shadow: 
+    0 25px 55px -12px rgba(15, 23, 42, 0.18),
+    0 0 0 1px rgba(15, 23, 42, 0.04);
+  animation: slideUp 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.iconWrapper {
+  width: 64px;
+  height: 64px;
+  border-radius: 20px;
+  background: var(--color-surface-subtle, #f8fafc);
+  border: 1px solid var(--color-border-subtle, #e2e8f0);
+  color: var(--color-text-primary, #0f172a);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 
+    0 4px 12px rgba(15, 23, 42, 0.04),
+    inset 0 1px 1px #ffffff;
+  transition: transform 0.25s ease;
+}
+
+.modalCard:hover .iconWrapper {
+  transform: scale(1.04);
+}
+
+.title {
+  font-family: var(--font-fraunces, serif);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--color-text-primary, #0f172a);
+  margin: 0;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.description {
+  font-family: var(--font-inter, -apple-system, BlinkMacSystemFont, sans-serif);
+  font-size: 0.92rem;
+  color: var(--color-text-secondary, #64748b);
+  line-height: 1.65;
+  margin: 0;
+  max-width: 370px;
+}
+
+.savedBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--color-surface-subtle, #f8fafc);
+  border: 1px solid var(--color-border-subtle, #e2e8f0);
+  padding: 0.5rem 1.1rem;
+  border-radius: 9999px;
+  font-size: 0.825rem;
+  font-weight: 500;
+  color: #334155;
+  letter-spacing: -0.01em;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+}
+
+.savedIcon {
+  color: var(--color-success, #10b981);
+  flex-shrink: 0;
+}
+
+.buttonGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 100%;
+  margin-top: 0.5rem;
+}
+
+.unfreezeBtn {
+  width: 100%;
+  padding: 0.875rem 1.5rem;
+  border-radius: 14px;
+  border: none;
+  background: var(--color-brand-primary, #0f172a);
+  color: var(--color-text-inverse, #ffffff);
+  font-family: var(--font-inter, -apple-system, BlinkMacSystemFont, sans-serif);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.14);
+}
+
+.unfreezeBtn:hover {
+  background: var(--color-brand-primary-hover, #1e293b);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.22);
+}
+
+.unfreezeBtn:active {
+  transform: translateY(0);
+}
+
+.exitBtn {
+  width: 100%;
+  padding: 0.8rem 1.5rem;
+  border-radius: 14px;
+  border: 1px solid var(--color-border-subtle, #e2e8f0);
+  background: #ffffff;
+  color: var(--color-text-secondary, #64748b);
+  font-family: var(--font-inter, -apple-system, BlinkMacSystemFont, sans-serif);
+  font-size: 0.92rem;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.exitBtn:hover {
+  background: var(--color-brand-secondary, #f8fafc);
+  color: var(--color-text-primary, #0f172a);
+  border-color: #cbd5e1;
+}
+
+.exitBtn:active {
+  background: #f1f5f9;
+}
+
+.legalNotice {
+  font-family: var(--font-inter, -apple-system, BlinkMacSystemFont, sans-serif);
+  font-size: 0.775rem;
+  color: var(--color-text-tertiary, #94a3b8);
+  line-height: 1.5;
+  margin: 0;
+  margin-top: 0.25rem;
+}
+
+.legalLink {
+  color: var(--color-text-secondary, #64748b);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  transition: color 0.15s ease;
+}
+
+.legalLink:hover {
+  color: var(--color-text-primary, #0f172a);
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ── Responsive adjustments for smaller screens ── */
+@media (max-width: 480px) {
+  .overlay {
+    padding: 0.75rem;
+  }
+
+  .modalCard {
+    padding: 2rem 1.25rem 1.5rem;
+    border-radius: 20px;
+    gap: 1rem;
+    max-height: 92dvh;
+    overflow-y: auto;
+  }
+
+  .iconWrapper {
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+  }
+
+  .title {
+    font-size: 1.25rem;
+  }
+
+  .description {
+    font-size: 0.875rem;
+  }
+
+  .savedBadge {
+    font-size: 0.78rem;
+    padding: 0.45rem 0.85rem;
+    width: 100%;
+    justify-content: center;
+    box-sizing: border-box;
+  }
+
+  .unfreezeBtn {
+    padding: 0.8rem 1.25rem;
+    font-size: 0.92rem;
+  }
+
+  .exitBtn {
+    padding: 0.75rem 1.25rem;
+    font-size: 0.88rem;
+  }
+}

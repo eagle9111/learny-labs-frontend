@@ -146,73 +146,112 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
 
           {/* STEP 2: Tutor Settings */}
           {state.step === 2 && (
-            <div className={styles.stepContent}>
-              <div className={styles.gridTwoColumns}>
-                <Select
-                  label="Language"
-                  tooltip="The primary language the AI tutor will speak."
-                  value={state.language}
-                  required
-                  onChange={(e) =>
-                    actions.setLanguage(e.target.value as TutorLanguage)
-                  }
-                  options={
-                    state.options?.languages.map((v) =>
-                      typeof v === 'string'
-                        ? {
-                            value: v,
-                            label: v.charAt(0).toUpperCase() + v.slice(1),
-                          }
-                        : { value: v.value, label: v.label }
-                    ) || []
-                  }
-                />
-
-                <Select
-                  label="Tutor Persona"
-                  tooltip="Choose how the AI behaves. e.g. Socratic guides with questions."
-                  value={state.persona}
-                  required
-                  onChange={(e) =>
-                    actions.setPersona(e.target.value as TutorPersona)
-                  }
-                  options={
-                    state.options?.personas.map((v) =>
-                      typeof v === 'string'
-                        ? {
-                            value: v,
-                            label: v.charAt(0).toUpperCase() + v.slice(1),
-                          }
-                        : { value: v.value, label: v.label }
-                    ) || []
-                  }
-                />
+            state.isLoadingOptions ? (
+              <div className={styles.loadingContainer}>
+                <Loader2 size={24} className={styles.spinner} />
+                <span>Loading tutor settings...</span>
               </div>
+            ) : (
+              <div className={styles.stepContent}>
+                <div className={styles.gridTwoColumns}>
+                  <Select
+                    label="Language"
+                    tooltip="The primary language the AI tutor will speak."
+                    value={state.language}
+                    required
+                    onChange={(e) =>
+                      actions.setLanguage(e.target.value as TutorLanguage)
+                    }
+                    options={
+                      state.options?.languages.map((v) =>
+                        typeof v === 'string'
+                          ? {
+                              value: v,
+                              label: v.charAt(0).toUpperCase() + v.slice(1),
+                            }
+                          : { value: v.value, label: v.label }
+                      ) || []
+                    }
+                  />
 
-              <div className={styles.fullWidth}>
-                <Select
-                  label="Prior Knowledge"
-                  tooltip="How familiar are you with this topic?"
-                  value={state.priorKnowledge}
-                  required
-                  onChange={(e) =>
-                    actions.setPriorKnowledge(
-                      e.target.value as PriorKnowledgeLevel
-                    )
-                  }
-                  options={
-                    state.options?.prior_knowledge.map((v) =>
-                      typeof v === 'string'
-                        ? {
-                            value: v,
-                            label: v.charAt(0).toUpperCase() + v.slice(1),
-                          }
-                        : { value: v.value, label: v.label }
-                    ) || []
-                  }
-                />
+                  <Select
+                    label="Tutor Persona"
+                    tooltip="Choose how the AI behaves. e.g. Socratic guides with questions."
+                    value={state.persona}
+                    required
+                    onChange={(e) =>
+                      actions.setPersona(e.target.value as TutorPersona)
+                    }
+                    options={
+                      state.options?.personas.map((v) =>
+                        typeof v === 'string'
+                          ? {
+                              value: v,
+                              label: v.charAt(0).toUpperCase() + v.slice(1),
+                            }
+                          : { value: v.value, label: v.label }
+                      ) || []
+                    }
+                  />
+                </div>
+
+                <div className={styles.fullWidth}>
+                  <Select
+                    label="Prior Knowledge"
+                    tooltip="How familiar are you with this topic?"
+                    value={state.priorKnowledge}
+                    required
+                    onChange={(e) =>
+                      actions.setPriorKnowledge(
+                        e.target.value as PriorKnowledgeLevel
+                      )
+                    }
+                    options={
+                      state.options?.prior_knowledge.map((v) =>
+                        typeof v === 'string'
+                          ? {
+                              value: v,
+                              label: v.charAt(0).toUpperCase() + v.slice(1),
+                            }
+                          : { value: v.value, label: v.label }
+                      ) || []
+                    }
+                  />
+                </div>
+
+                <div className={styles.gridTwoColumns}>
+                  <Select
+                    label="Curriculum"
+                    tooltip="Regional curriculum standards applied to tutoring."
+                    value={state.curriculum}
+                    required
+                    onChange={(e) => actions.setCurriculum(e.target.value)}
+                    options={
+                      state.options?.curriculums?.map((c) =>
+                        typeof c === 'string'
+                          ? { value: c, label: c }
+                          : { value: c.value, label: c.label }
+                      ) || []
+                    }
+                  />
+
+                  <Select
+                    label="Grade Level"
+                    tooltip="Target academic difficulty level."
+                    value={state.gradeLevel}
+                    required
+                    onChange={(e) => actions.setGradeLevel(e.target.value)}
+                    options={
+                      state.options?.grade_levels?.map((g) =>
+                        typeof g === 'string'
+                          ? { value: g, label: g }
+                          : { value: g.value, label: g.label }
+                      ) || []
+                    }
+                  />
+                </div>
               </div>
-            </div>
+            )
           )}
 
           {/* STEP 3: Curriculum & Grade */}
@@ -274,6 +313,7 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
               type="button"
               className={`${styles.footerBtn} ${styles.btnPrimary}`}
               onClick={actions.nextStep}
+              disabled={state.isLoading || (state.step === 2 && state.isLoadingOptions)}
             >
               <span>Next</span>
               <ArrowRight size={15} />

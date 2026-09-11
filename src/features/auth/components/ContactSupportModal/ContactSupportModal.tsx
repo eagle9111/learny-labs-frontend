@@ -8,6 +8,8 @@ interface ContactSupportModalProps {
   onClose: () => void;
   initialEmail?: string;
   initialSubject?: string;
+  initialMessage?: string;
+  onSuccess?: () => void;
 }
 
 export const ContactSupportModal: React.FC<ContactSupportModalProps> = ({
@@ -15,6 +17,8 @@ export const ContactSupportModal: React.FC<ContactSupportModalProps> = ({
   onClose,
   initialEmail,
   initialSubject,
+  initialMessage,
+  onSuccess,
 }) => {
   const {
     email,
@@ -31,6 +35,8 @@ export const ContactSupportModal: React.FC<ContactSupportModalProps> = ({
   } = useContactSupport({
     initialEmail,
     initialSubject,
+    initialMessage,
+    onSuccess,
   });
 
   if (!isOpen) return null;

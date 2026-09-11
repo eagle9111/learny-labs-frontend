@@ -2,8 +2,12 @@ import { ManageUsersScreen } from '@/features/organization/views/ManageUsersScre
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Manage Users | Learny Labs',
+  title: 'Manage Users & Institutional Roster',
   description: 'Manage institutional student accounts, capacity limits, and permissions.',
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 export default function ManageUsersPage() {

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useRef } from 'react';
 import { SessionTranscript, Session, TranscriptSenderFilter, TranscriptTimeSort, TranscriptTimeFilter, PaginatedTranscriptsResponse } from '@/core/interfaces/session.interface';
 import { fetchSessionTranscripts, downloadSessionTranscriptsExport } from '@/core/services/session.service';
 import { exportTranscripts } from '@/core/services/export.service';
@@ -38,6 +38,7 @@ export const useTranscriptFilters = ({
   const [isLoading, setIsLoading] = useState<boolean>(false);
   
   const pageSize = 10; // Messages per page
+  const activeRequestIdRef = useRef<number>(0);
 
   // Reset page when session, senderFilter, timeFilter, or sorting changes
   useEffect(() => {
@@ -52,7 +53,7 @@ export const useTranscriptFilters = ({
       return;
     }
 
-    let isMounted = true;
+    const reqId = ++activeRequestIdRef.current;
     setIsLoading(true);
 
     fetchSessionTranscripts(sessionId, {
@@ -63,23 +64,22 @@ export const useTranscriptFilters = ({
       order: timeSort === TranscriptTimeSort.NEWEST ? 'desc' : 'asc',
     })
       .then((res) => {
-        if (!isMounted) return;
+        if (activeRequestIdRef.current !== reqId) return;
         const data = res as PaginatedTranscriptsResponse;
         const cleanItems = (data.items || []).filter((t) => !isSystemPrompt(t.text));
         setTranscripts(cleanItems);
         setTotalCount(data.total || 0);
       })
       .catch((err) => {
+        if (activeRequestIdRef.current !== reqId) return;
         console.error('Failed to load transcripts:', err);
         showAlert.error('Failed to load transcripts');
       })
       .finally(() => {
-        if (isMounted) setIsLoading(false);
+        if (activeRequestIdRef.current === reqId) {
+          setIsLoading(false);
+        }
       });
-
-    return () => {
-      isMounted = false;
-    };
   }, [sessionId, senderFilter, timeFilter, timeSort, currentPage]);
 
   // Find the selected session object for metadata (like the session name)

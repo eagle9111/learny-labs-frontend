@@ -4,8 +4,12 @@ import { AdminAuthGuard } from '@/features/admin/components/AdminAuthGuard/Admin
 import { AdminLayout } from '@/features/admin/components/AdminLayout/AdminLayout';
 
 export const metadata: Metadata = {
-  title: 'Admin Console • Learny Labs',
-  description: 'Super Administrator Management Console',
+  title: 'Super Admin Console',
+  description: 'Super Administrator Management Console for Learny Labs.',
+  robots: {
+    index: false,
+    follow: false,
+  },
 };
 
 export default function RootAdminLayout({

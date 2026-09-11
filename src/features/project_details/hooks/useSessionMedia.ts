@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef } from 'react';
 import { SessionImage, SessionDiagram } from '@/core/interfaces/session.interface';
 import { fetchSessionImages, fetchSessionDiagrams, fetchSessionSimulations, deleteSessionImage, deleteBatchSessionImages } from '@/core/services/session.service';
 import { showAlert } from '@/core/shared/alert';
@@ -54,7 +54,14 @@ export const useSessionMedia = (): UseSessionMediaResult => {
   const [diagramPage, setDiagramPage] = useState(1);
   const [simulationPage, setSimulationPage] = useState(1);
 
+  const activeImageSessionRef = useRef<string>('');
+  const activeDiagramSessionRef = useRef<string>('');
+  const activeSimSessionRef = useRef<string>('');
+
   const loadImages = useCallback(async (sessionId: string, page = 1, append = false) => {
+    activeImageSessionRef.current = sessionId;
+    const currentSession = sessionId;
+
     if (!sessionId) {
       setImages([]);
       setHasMoreImages(false);
@@ -70,6 +77,7 @@ export const useSessionMedia = (): UseSessionMediaResult => {
 
     try {
       const res = await fetchSessionImages(sessionId, page, 12);
+      if (activeImageSessionRef.current !== currentSession) return;
       if (append) {
         setImages((prev) => [...prev, ...(res.items || [])]);
       } else {
@@ -79,15 +87,22 @@ export const useSessionMedia = (): UseSessionMediaResult => {
       setImageTotal(res.total);
       setImagePage(page);
     } catch {
-      showAlert.error('Failed to load images.');
-      if (!append) setImages([]);
+      if (activeImageSessionRef.current === currentSession) {
+        showAlert.error('Failed to load images.');
+        if (!append) setImages([]);
+      }
     } finally {
-      setIsLoadingImages(false);
-      setIsLoadingMoreImages(false);
+      if (activeImageSessionRef.current === currentSession) {
+        setIsLoadingImages(false);
+        setIsLoadingMoreImages(false);
+      }
     }
   }, []);
 
   const loadDiagrams = useCallback(async (sessionId: string, contentType = 'all', page = 1, append = false) => {
+    activeDiagramSessionRef.current = sessionId;
+    const currentSession = sessionId;
+
     if (!sessionId) {
       setDiagrams([]);
       setHasMoreDiagrams(false);
@@ -103,6 +118,7 @@ export const useSessionMedia = (): UseSessionMediaResult => {
 
     try {
       const res = await fetchSessionDiagrams(sessionId, page, 10, contentType);
+      if (activeDiagramSessionRef.current !== currentSession) return;
       if (append) {
         setDiagrams((prev) => [...prev, ...(res.items || [])]);
       } else {
@@ -112,15 +128,22 @@ export const useSessionMedia = (): UseSessionMediaResult => {
       setDiagramTotal(res.total);
       setDiagramPage(page);
     } catch {
-      showAlert.error('Failed to load diagrams.');
-      if (!append) setDiagrams([]);
+      if (activeDiagramSessionRef.current === currentSession) {
+        showAlert.error('Failed to load diagrams.');
+        if (!append) setDiagrams([]);
+      }
     } finally {
-      setIsLoadingDiagrams(false);
-      setIsLoadingMoreDiagrams(false);
+      if (activeDiagramSessionRef.current === currentSession) {
+        setIsLoadingDiagrams(false);
+        setIsLoadingMoreDiagrams(false);
+      }
     }
   }, []);
 
   const loadSimulations = useCallback(async (sessionId: string, page = 1, append = false) => {
+    activeSimSessionRef.current = sessionId;
+    const currentSession = sessionId;
+
     if (!sessionId) {
       setSimulations([]);
       setHasMoreSimulations(false);
@@ -136,6 +159,7 @@ export const useSessionMedia = (): UseSessionMediaResult => {
 
     try {
       const res = await fetchSessionSimulations(sessionId, page, 10);
+      if (activeSimSessionRef.current !== currentSession) return;
       if (append) {
         setSimulations((prev) => [...prev, ...(res.items || [])]);
       } else {
@@ -145,11 +169,15 @@ export const useSessionMedia = (): UseSessionMediaResult => {
       setSimulationTotal(res.total);
       setSimulationPage(page);
     } catch {
-      showAlert.error('Failed to load simulations.');
-      if (!append) setSimulations([]);
+      if (activeSimSessionRef.current === currentSession) {
+        showAlert.error('Failed to load simulations.');
+        if (!append) setSimulations([]);
+      }
     } finally {
-      setIsLoadingSimulations(false);
-      setIsLoadingMoreSimulations(false);
+      if (activeSimSessionRef.current === currentSession) {
+        setIsLoadingSimulations(false);
+        setIsLoadingMoreSimulations(false);
+      }
     }
   }, []);
 

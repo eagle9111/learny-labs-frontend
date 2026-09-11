@@ -4,7 +4,7 @@ import { projectDetailsApiService } from '../services/project_details_api.servic
 import { useProjectDetailsStore } from '../store/projectDetailsStore';
 import { useProjectStore } from '@/core/store/projectStore';
 import { fetchUserProjects } from '@/core/services/project.service';
-import { resolveProjectFromSlug } from '@/core/utils/slug';
+import { getProjectSlug, resolveProjectFromSlug } from '@/core/utils/slug';
 import { useAuthStore } from '@/core/store/authStore';
 
 export const useProjectLayoutFetch = () => {
@@ -15,10 +15,11 @@ export const useProjectLayoutFetch = () => {
   const authLoading = useAuthStore((state) => state.loading);
   const project = useProjectDetailsStore((state) => state.project);
   const setProject = useProjectDetailsStore((state) => state.setProject);
-  const fetchOptions = useProjectDetailsStore((state) => state.fetchOptions);
-  const fetchDocuments = useProjectDetailsStore((state) => state.fetchDocuments);
   const storeProjects = useProjectStore((state) => state.projects);
   const [loading, setLoading] = useState(true);
+
+  // Active request tracking to eliminate race conditions on rapid navigation
+  const activeRequestIdRef = useRef<number>(0);
   const lastLoadedIdRef = useRef<string | null>(null);
 
   // Find target project name if already in store
@@ -43,13 +44,15 @@ export const useProjectLayoutFetch = () => {
     );
 
     if (isCurrentProjectMatch) {
-      fetchDocuments(currentProject.id);
       setLoading(false);
       // Auto-revalidate project and session times in background once
+      const reqId = ++activeRequestIdRef.current;
       projectDetailsApiService
         .fetchProject(currentProject.id)
         .then((freshProject) => {
-          setProject(freshProject);
+          if (activeRequestIdRef.current === reqId) {
+            setProject(freshProject);
+          }
         })
         .catch((err) => {
           console.warn('[useProjectLayoutFetch] Background refresh failed:', err);
@@ -61,33 +64,60 @@ export const useProjectLayoutFetch = () => {
       setProject(null);
     }
     setLoading(true);
-    fetchOptions();
 
+    const reqId = ++activeRequestIdRef.current;
     const isUuid =
       /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
         idOrSlug
       );
 
+    const handleNotFoundFallback = async () => {
+      const currentProjects = useProjectStore.getState().projects;
+      if (currentProjects.length > 0) {
+        const fallback = currentProjects[0];
+        useProjectStore.getState().setActiveProject(fallback);
+        router.replace(`/sessions/${getProjectSlug(fallback)}`);
+      } else {
+        try {
+          const freshList = await fetchUserProjects();
+          if (freshList && freshList.length > 0) {
+            useProjectStore.getState().setActiveProject(freshList[0]);
+            router.replace(`/sessions/${getProjectSlug(freshList[0])}`);
+          } else {
+            useProjectStore.getState().setActiveProject(null);
+            router.push('/');
+          }
+        } catch {
+          useProjectStore.getState().setActiveProject(null);
+          router.push('/');
+        }
+      }
+    };
+
     if (isUuid) {
       projectDetailsApiService
         .fetchProject(idOrSlug)
         .then((projectData) => {
-          setProject(projectData);
-          fetchDocuments(projectData.id);
-          setLoading(false);
+          if (activeRequestIdRef.current === reqId) {
+            setProject(projectData);
+            setLoading(false);
+          }
         })
         .catch((err) => {
+          if (activeRequestIdRef.current !== reqId) return;
           const status = err?.status ?? err?.response?.status;
-          if (status !== 401 && err?.name !== 'AbortError') {
+          if (status === 404) {
+            console.warn('[useProjectLayoutFetch] Project not found by UUID:', idOrSlug);
+            handleNotFoundFallback();
+          } else if (status !== 401 && err?.name !== 'AbortError') {
             console.error('Failed to fetch project by UUID:', err);
           }
-          if (status === 404) {
-            router.push('/');
-          }
+          setLoading(false);
         });
     } else {
       fetchUserProjects()
         .then((projects) => {
+          if (activeRequestIdRef.current !== reqId) return null;
           const matched = resolveProjectFromSlug(idOrSlug, projects);
           if (matched) {
             return projectDetailsApiService.fetchProject(matched.id);
@@ -95,21 +125,24 @@ export const useProjectLayoutFetch = () => {
           throw new Error('Project not found for slug');
         })
         .then((fullProject) => {
-          setProject(fullProject);
-          fetchDocuments(fullProject.id);
-          setLoading(false);
+          if (fullProject && activeRequestIdRef.current === reqId) {
+            setProject(fullProject);
+            setLoading(false);
+          }
         })
         .catch((err) => {
+          if (activeRequestIdRef.current !== reqId) return;
           const status = err?.status ?? err?.response?.status;
-          if (status !== 401 && err?.name !== 'AbortError') {
+          if (status === 404 || err?.message === 'Project not found for slug') {
+            console.warn('[useProjectLayoutFetch] Project not found for slug:', idOrSlug);
+            handleNotFoundFallback();
+          } else if (status !== 401 && err?.name !== 'AbortError') {
             console.error('Failed to resolve project slug:', err);
           }
-          if (status === 404 || err?.message === 'Project not found for slug') {
-            router.push('/');
-          }
+          setLoading(false);
         });
     }
-  }, [idOrSlug, user, authLoading, router, setProject, fetchOptions, fetchDocuments]);
+  }, [idOrSlug, user, authLoading, router, setProject]);
 
   // Re-fetch fresh project data whenever user navigates back (via browser back / bfcache / window focus)
   useEffect(() => {

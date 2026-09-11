@@ -12,7 +12,8 @@ export interface CoreSlice {
   sessionOptions: SessionOptions | null;
   analyzerOptions: AnalyzerOptionsResponse | null;
   availableVoices: VoiceOption[];
-  fetchOptions: () => Promise<void>;
+  isLoadingOptions: boolean;
+  fetchOptions: (force?: boolean) => Promise<void>;
 }
 
 export interface UiSlice {

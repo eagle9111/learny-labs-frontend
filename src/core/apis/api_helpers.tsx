@@ -142,8 +142,8 @@ const getAuthRedirectUrl = (isAdmin = false): string => {
   const hostname = window.location.hostname;
   const port = window.location.port ? `:${window.location.port}` : '';
   if (isAdmin) {
-    if (hostname.includes('localhost') && !hostname.startsWith('admin.')) {
-      return `${window.location.protocol}//admin.${hostname.replace(/^(workspace|www)\./, '')}${port}/admin/login`;
+    if ((hostname === 'lvh.me' || hostname.endsWith('.lvh.me')) && !hostname.startsWith('admin.')) {
+      return `${window.location.protocol}//admin.lvh.me${port}/admin/login`;
     }
     if (hostname.includes('learny-labs.com') && !hostname.startsWith('admin.')) {
       return 'https://admin.learny-labs.com/admin/login';
@@ -677,8 +677,17 @@ export const postStreamRequest = async (url: string, data?: unknown, signal?: Ab
   }
 
   if (!response.ok) {
-    const err = new Error(`HTTP stream request failed with status: ${response.status}`) as Error & { status: number };
+    let detail = '';
+    try {
+      const cloned = response.clone();
+      const errJson = await cloned.json();
+      detail = typeof errJson?.detail === 'string' ? errJson.detail : '';
+    } catch {
+      // ignore non-json errors
+    }
+    const err = new Error(detail || `HTTP stream request failed with status: ${response.status}`) as Error & { status: number; detail?: string };
     err.status = response.status;
+    err.detail = detail;
     throw err;
   }
   

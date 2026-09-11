@@ -69,7 +69,7 @@ export const MermaidRenderer: React.FC<MermaidRendererProps> = ({ content }) => 
         titleColor: '#111827',
         edgeLabelBackground: '#ffffff'
       },
-      securityLevel: 'loose',
+      securityLevel: 'strict',
     });
 
     const renderDiagram = async () => {
@@ -102,7 +102,7 @@ export const MermaidRenderer: React.FC<MermaidRendererProps> = ({ content }) => 
         if (lines.length > 0) {
           setFallbackSteps(lines);
         } else if (containerRef.current) {
-          containerRef.current.innerHTML = `<div style="text-align: center; padding: 16px; color: var(--color-text-secondary); font-size: 0.85rem;">Diagram content updated</div>`;
+          containerRef.current.innerHTML = `<div class="${styles.emptyNotice}">Diagram content updated</div>`;
         }
       }
     };

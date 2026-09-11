@@ -86,6 +86,7 @@ export const CreateQuizModal: React.FC<CreateQuizModalProps> = ({
     fileError,
     formErrors,
     isSubmitting,
+    isLoadingOptions,
     isDragOver,
     setIsDragOver,
     handleSubmit,
@@ -325,61 +326,68 @@ export const CreateQuizModal: React.FC<CreateQuizModalProps> = ({
 
             {/* STEP 2: Academic Filters */}
             {step === 2 && (
-              <div className={styles.formSection}>
-                <div className={styles.filtersGrid}>
-                  {/* Difficulty */}
-                  <div className={styles.formGroup}>
-                    <div className={styles.filterLabelRow}>
-                      <SlidersHorizontal size={14} />
-                      <label className={styles.fieldLabel}>Difficulty</label>
+              isLoadingOptions ? (
+                <div className={styles.loadingContainer}>
+                  <Loader2 size={24} className={styles.spinner} />
+                  <span>Loading academic options...</span>
+                </div>
+              ) : (
+                <div className={styles.formSection}>
+                  <div className={styles.filtersGrid}>
+                    {/* Difficulty */}
+                    <div className={styles.formGroup}>
+                      <div className={styles.filterLabelRow}>
+                        <SlidersHorizontal size={14} />
+                        <label className={styles.fieldLabel}>Difficulty</label>
+                      </div>
+                      <Select
+                        options={difficultyOptions}
+                        value={difficulty}
+                        onChange={(e) => setDifficulty(e.target.value)}
+                      />
                     </div>
-                    <Select
-                      options={difficultyOptions}
-                      value={difficulty}
-                      onChange={(e) => setDifficulty(e.target.value)}
-                    />
-                  </div>
 
-                  {/* Curriculum */}
-                  <div className={styles.formGroup}>
-                    <div className={styles.filterLabelRow}>
-                      <Layers size={14} />
-                      <label className={styles.fieldLabel}>Curriculum</label>
+                    {/* Curriculum */}
+                    <div className={styles.formGroup}>
+                      <div className={styles.filterLabelRow}>
+                        <Layers size={14} />
+                        <label className={styles.fieldLabel}>Curriculum</label>
+                      </div>
+                      <Select
+                        options={curriculumOptions}
+                        value={curriculum}
+                        onChange={(e) => setCurriculum(e.target.value)}
+                      />
                     </div>
-                    <Select
-                      options={curriculumOptions}
-                      value={curriculum}
-                      onChange={(e) => setCurriculum(e.target.value)}
-                    />
-                  </div>
 
-                  {/* Language */}
-                  <div className={styles.formGroup}>
-                    <div className={styles.filterLabelRow}>
-                      <Globe size={14} />
-                      <label className={styles.fieldLabel}>Language</label>
+                    {/* Language */}
+                    <div className={styles.formGroup}>
+                      <div className={styles.filterLabelRow}>
+                        <Globe size={14} />
+                        <label className={styles.fieldLabel}>Language</label>
+                      </div>
+                      <Select
+                        options={languageOptions}
+                        value={language}
+                        onChange={(e) => setLanguage(e.target.value)}
+                      />
                     </div>
-                    <Select
-                      options={languageOptions}
-                      value={language}
-                      onChange={(e) => setLanguage(e.target.value)}
-                    />
-                  </div>
 
-                  {/* Grade Level */}
-                  <div className={styles.formGroup}>
-                    <div className={styles.filterLabelRow}>
-                      <GraduationCap size={14} />
-                      <label className={styles.fieldLabel}>Grade Level</label>
+                    {/* Grade Level */}
+                    <div className={styles.formGroup}>
+                      <div className={styles.filterLabelRow}>
+                        <GraduationCap size={14} />
+                        <label className={styles.fieldLabel}>Grade Level</label>
+                      </div>
+                      <Select
+                        options={gradeLevelOptions}
+                        value={gradeLevel}
+                        onChange={(e) => setGradeLevel(e.target.value)}
+                      />
                     </div>
-                    <Select
-                      options={gradeLevelOptions}
-                      value={gradeLevel}
-                      onChange={(e) => setGradeLevel(e.target.value)}
-                    />
                   </div>
                 </div>
-              </div>
+              )
             )}
 
             {/* STEP 3: Context & Data Sources */}

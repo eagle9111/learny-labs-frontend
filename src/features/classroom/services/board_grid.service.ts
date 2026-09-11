@@ -59,7 +59,7 @@ export class BoardGridService {
   }
 
   /**
-   * Adds a new item to the board grid and recalibrates all item spans
+   * Adds a new item to the board grid, preventing duplicates, and recalibrates all item spans
    */
   public addItemWithEviction(
     currentItems: BoardGridItem[],
@@ -71,6 +71,111 @@ export class BoardGridService {
       ...newItem,
       gridSpan: defaultSpan
     };
+
+    // Helper to extract image URL from markdown or direct string
+    const extractImageUrl = (content: string): string | null => {
+      if (!content) return null;
+      const mdMatch = content.match(/!\[.*?\]\((https?:\/\/[^\s)]+)\)/i);
+      if (mdMatch) return mdMatch[1].trim();
+      const directMatch = content.match(/https?:\/\/[^\s)]+\.(?:png|jpg|jpeg|gif|webp|svg)[^\s)]*/i);
+      return directMatch ? directMatch[0].trim() : null;
+    };
+
+    const newImgUrl = extractImageUrl(newItem.content);
+
+    const isImageItem = (item: { contentType?: string; content?: string }): boolean => {
+      if (!item) return false;
+      const c = (item.content || '').trim();
+      return (
+        item.contentType === 'image' ||
+        /^\/(?:api\/v1\/|images\/|documents\/)/i.test(c) ||
+        /^https?:\/\/[^\s)]+(\.(png|jpg|jpeg|webp|gif|svg|avif)|\/(images|uploads|documents)\/)/i.test(c)
+      );
+    };
+
+    const cleanUrl = (url: string | null): string => {
+      if (!url) return '';
+      return url.split('?')[0].trim().toLowerCase();
+    };
+
+    // 1. Check if an item with the exact same ID already exists -> update in-place
+    const existingIndexById = currentItems.findIndex(item => item.id === newItem.id);
+    if (existingIndexById !== -1) {
+      const updatedList = [...currentItems];
+      updatedList[existingIndexById] = {
+        ...updatedList[existingIndexById],
+        ...fullNewItem,
+        gridSpan: updatedList[existingIndexById].gridSpan || defaultSpan
+      };
+      return this.recalibrateGridSpans(updatedList, screenWidth);
+    }
+
+    // 2. If the new item is an image, replace any prior visible image card on the board
+    // A student board should feature at most ONE visual reference image card at a time (e.g. question/document page)
+    if (isImageItem(newItem)) {
+      const existingImageIdx = currentItems.findIndex(isImageItem);
+      if (existingImageIdx !== -1) {
+        const updatedList = [...currentItems];
+        updatedList[existingImageIdx] = {
+          ...updatedList[existingImageIdx],
+          ...fullNewItem,
+          id: updatedList[existingImageIdx].id,
+          gridSpan: updatedList[existingImageIdx].gridSpan || defaultSpan
+        };
+        return this.recalibrateGridSpans(updatedList, screenWidth);
+      }
+    }
+
+    // 3. Check for matching image URLs (ignoring dynamic presigned query signatures)
+    if (newImgUrl) {
+      const cleanedNewImg = cleanUrl(newImgUrl);
+      const existingImageIndex = currentItems.findIndex(item => {
+        const itemImgUrl = extractImageUrl(item.content);
+        return itemImgUrl && cleanUrl(itemImgUrl) === cleanedNewImg;
+      });
+      if (existingImageIndex !== -1) {
+        const updatedList = [...currentItems];
+        updatedList[existingImageIndex] = {
+          ...updatedList[existingImageIndex],
+          ...fullNewItem,
+          id: updatedList[existingImageIndex].id,
+          gridSpan: updatedList[existingImageIndex].gridSpan || defaultSpan
+        };
+        return this.recalibrateGridSpans(updatedList, screenWidth);
+      }
+    }
+
+    // 4. Check for identical text/markdown content (ignoring presigned tokens)
+    const normalizeContent = (s: string): string => {
+      return s.replace(/\?[^)\s"]*/g, '').trim();
+    };
+
+    const existingContentIndex = currentItems.findIndex(
+      item => normalizeContent(item.content) === normalizeContent(newItem.content)
+    );
+    if (existingContentIndex !== -1) {
+      return currentItems;
+    }
+
+    // 5. Check for matching titles with identical content types
+    if (newItem.title && newItem.title.trim()) {
+      const existingTitleIndex = currentItems.findIndex(
+        item =>
+          item.contentType === newItem.contentType &&
+          item.title &&
+          item.title.trim().toLowerCase() === newItem.title!.trim().toLowerCase()
+      );
+      if (existingTitleIndex !== -1) {
+        const updatedList = [...currentItems];
+        updatedList[existingTitleIndex] = {
+          ...updatedList[existingTitleIndex],
+          ...fullNewItem,
+          id: updatedList[existingTitleIndex].id,
+          gridSpan: updatedList[existingTitleIndex].gridSpan || defaultSpan
+        };
+        return this.recalibrateGridSpans(updatedList, screenWidth);
+      }
+    }
 
     const updatedList = [...currentItems, fullNewItem];
     return this.recalibrateGridSpans(updatedList, screenWidth);

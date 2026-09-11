@@ -35,24 +35,30 @@ export function useProjectQuizzes() {
   const [isContinuingId, setIsContinuingId] = useState<string | null>(null);
 
   const pollTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const activeRequestIdRef = useRef<number>(0);
 
   const fetchQuizzes = useCallback(
     async (isBackground: boolean = false) => {
       if (!projectId) return;
+      const reqId = ++activeRequestIdRef.current;
       if (!isBackground) {
         setIsLoading(true);
       }
       setError(null);
       try {
         const data = await projectDetailsApiService.fetchProjectQuizzes(projectId);
-        setQuizzes(data);
+        if (activeRequestIdRef.current === reqId) {
+          setQuizzes(data);
+        }
       } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : 'Failed to load quizzes';
-        if (!isBackground) {
-          setError(msg);
+        if (activeRequestIdRef.current === reqId) {
+          const msg = err instanceof Error ? err.message : 'Failed to load quizzes';
+          if (!isBackground) {
+            setError(msg);
+          }
         }
       } finally {
-        if (!isBackground) {
+        if (activeRequestIdRef.current === reqId && !isBackground) {
           setIsLoading(false);
         }
       }
@@ -64,17 +70,21 @@ export function useProjectQuizzes() {
   useEffect(() => {
     if (projectId) {
       fetchQuizzes(false);
-      // Fetch available sessions for the project
-      projectDetailsApiService
-        .fetchProjectSessions(projectId)
-        .then((data) => setSessions(data || []))
-        .catch((err) => console.warn('Could not load sessions:', err));
+      // Reuse sessions from project if present to avoid extra network request
+      if (project?.sessions && project.sessions.length > 0) {
+        setSessions(project.sessions);
+      } else {
+        projectDetailsApiService
+          .fetchProjectSessions(projectId)
+          .then((data) => setSessions(data || []))
+          .catch((err) => console.warn('Could not load sessions:', err));
+      }
     } else {
       setQuizzes([]);
       setSessions([]);
       setIsLoading(false);
     }
-  }, [projectId, fetchQuizzes]);
+  }, [projectId, project?.sessions, fetchQuizzes]);
 
   // Refresh when trigger fires (e.g. from navbar modal create)
   useEffect(() => {

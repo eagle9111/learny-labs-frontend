@@ -40,7 +40,21 @@ export const ProjectSettingsView = () => {
     setEditingField(null);
   };
 
-  if (!project) {
+  const sessionOptions = useProjectDetailsStore((s) => s.sessionOptions);
+  const analyzerOptions = useProjectDetailsStore((s) => s.analyzerOptions);
+  const availableVoices = useProjectDetailsStore((s) => s.availableVoices);
+  const isLoadingOptions = useProjectDetailsStore((s) => s.isLoadingOptions);
+  const fetchOptions = useProjectDetailsStore((s) => s.fetchOptions);
+
+  React.useEffect(() => {
+    if (!sessionOptions || !analyzerOptions || availableVoices.length === 0) {
+      fetchOptions().catch(() => {});
+    }
+  }, [sessionOptions, analyzerOptions, availableVoices.length, fetchOptions]);
+
+  const areOptionsReady = Boolean(sessionOptions && analyzerOptions && availableVoices.length > 0);
+
+  if (!project || !areOptionsReady || isLoadingOptions) {
     return <ProjectSettingsSkeleton />;
   }
 

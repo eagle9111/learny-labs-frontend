@@ -2,16 +2,22 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import axios from 'axios';
+import { showAlert } from '@/core/shared/alert';
 import { adminSessionService } from '../services/adminSession.service';
 import {
   AdminSessionListItem,
   AdminSessionDetailResponse,
+  AdminSessionStatusFilter,
 } from '../interfaces/adminSession.interface';
 
 export const useAdminSessions = () => {
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [pageSize] = useState(15);
+  const [statusFilter, setStatusFilter] = useState<AdminSessionStatusFilter>(
+    AdminSessionStatusFilter.ALL
+  );
+  const [blockedSessionsCount, setBlockedSessionsCount] = useState(0);
 
   const [sessions, setSessions] = useState<AdminSessionListItem[]>([]);
   const [total, setTotal] = useState(0);
@@ -33,6 +39,7 @@ export const useAdminSessions = () => {
     try {
       const res = await adminSessionService.fetchSessions({
         search: search.trim() || undefined,
+        status: statusFilter,
         page,
         page_size: pageSize,
       });
@@ -42,6 +49,7 @@ export const useAdminSessions = () => {
       setTotalPages(res.total_pages);
       setTotalTokensConsumed(res.total_tokens_consumed || 0);
       setTotalStudyMinutes(res.total_study_minutes || 0);
+      setBlockedSessionsCount(res.blocked_sessions_count || 0);
     } catch (err: unknown) {
       if (axios.isAxiosError(err)) {
         setError(err.response?.data?.detail || 'Failed to load sessions');
@@ -53,7 +61,7 @@ export const useAdminSessions = () => {
     } finally {
       setLoading(false);
     }
-  }, [search, page, pageSize]);
+  }, [search, statusFilter, page, pageSize]);
 
   useEffect(() => {
     fetchSessions();
@@ -61,6 +69,11 @@ export const useAdminSessions = () => {
 
   const handleSearchChange = (val: string) => {
     setSearch(val);
+    setPage(1);
+  };
+
+  const handleStatusFilterChange = (status: AdminSessionStatusFilter) => {
+    setStatusFilter(status);
     setPage(1);
   };
 
@@ -97,10 +110,65 @@ export const useAdminSessions = () => {
     setDetailsError(null);
   };
 
+  const [toggleLoadingId, setToggleLoadingId] = useState<string | null>(null);
+
+  const handleToggleSessionFlag = async (sessionId: string, reason?: string) => {
+    setToggleLoadingId(sessionId);
+    try {
+      const res = await adminSessionService.toggleSessionFlag(sessionId, reason);
+
+      setSessions((prev) =>
+        prev.map((s) =>
+          s.id === sessionId
+            ? {
+                ...s,
+                is_flagged: res.is_flagged,
+                flag_reason: res.flag_reason,
+                flagged_at: res.flagged_at,
+              }
+            : s
+        )
+      );
+
+      setSelectedSessionDetails((prev) => {
+        if (prev && prev.id === sessionId) {
+          return {
+            ...prev,
+            is_flagged: res.is_flagged,
+            flag_reason: res.flag_reason,
+            flagged_at: res.flagged_at,
+          };
+        }
+        return prev;
+      });
+
+      showAlert.success(
+        res.is_flagged
+          ? 'Session paused & banned under Fair Usage protection.'
+          : 'Session unbanned & unflagged. Student can resume.'
+      );
+
+      // Re-fetch to keep tab badge counters and filtered list in sync
+      fetchSessions();
+    } catch (err: unknown) {
+      if (axios.isAxiosError(err)) {
+        showAlert.error(err.response?.data?.detail || 'Failed to toggle session status');
+      } else if (err instanceof Error) {
+        showAlert.error(err.message);
+      } else {
+        showAlert.error('An unexpected error occurred while toggling session status');
+      }
+    } finally {
+      setToggleLoadingId(null);
+    }
+  };
+
   return {
     search,
     page,
     pageSize,
+    statusFilter,
+    blockedSessionsCount,
     sessions,
     total,
     totalPages,
@@ -112,10 +180,13 @@ export const useAdminSessions = () => {
     selectedSessionDetails,
     detailsLoading,
     detailsError,
+    toggleLoadingId,
     fetchSessions,
     handleSearchChange,
+    handleStatusFilterChange,
     handlePageChange,
     handleOpenDetails,
     handleCloseDetails,
+    handleToggleSessionFlag,
   };
 };

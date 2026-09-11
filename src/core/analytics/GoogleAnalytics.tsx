@@ -4,7 +4,7 @@ import Script from 'next/script';
 export const GoogleAnalytics: React.FC = () => {
   const gaId = process.env.NEXT_PUBLIC_GA_ID;
 
-  if (!gaId) {
+  if (!gaId || process.env.NODE_ENV !== 'production') {
     return null;
   }
 

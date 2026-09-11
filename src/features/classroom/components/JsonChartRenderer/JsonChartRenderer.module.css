@@ -1,15 +1,149 @@
+.container {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3, 12px);
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  box-shadow: none;
+}
+
+.chartHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--color-border-hairline, rgba(0, 0, 0, 0.07));
+  padding-bottom: 0.6rem;
+  gap: 8px;
+}
+
+.chartTitle {
+  font-family: var(--font-family-sans, 'Inter', system-ui, -apple-system, sans-serif);
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--color-text-primary, #0f172a);
+  letter-spacing: -0.01em;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chartBadge {
+  font-family: var(--font-family-mono, monospace);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--radius-full, 9999px);
+  background: var(--color-surface-subtle, #f1f5f9);
+  color: var(--color-text-secondary, #64748b);
+  border: 1px solid var(--color-border-hairline, rgba(0, 0, 0, 0.07));
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.chartBadgeMath {
+  background: rgba(15, 23, 42, 0.06);
+  color: var(--color-text-primary, #0f172a);
+  border-color: rgba(15, 23, 42, 0.12);
+}
+
 .chartWrapper {
   width: 100%;
-  height: 100%;
-  min-height: 220px;
-  max-height: 320px;
+  height: 290px;
+  min-height: 270px;
+  position: relative;
+  border-radius: var(--radius-sm, 8px);
+  box-sizing: border-box;
+}
+
+.chartWrapperCartesian {
+  background: var(--color-surface-subtle, #f8fafc);
+  border: 1px solid var(--color-border-hairline, rgba(0, 0, 0, 0.06));
+  border-radius: var(--radius-sm, 8px);
+  padding-top: 0.5rem;
+}
+
+.customTooltip {
+  background: rgba(15, 23, 42, 0.94);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: var(--color-text-inverse, #ffffff);
+  padding: 0.45rem 0.8rem;
+  border-radius: var(--radius-sm, 8px);
+  font-size: 0.8rem;
+  box-shadow: var(--shadow-floating, 0 12px 32px -4px rgba(0, 0, 0, 0.18));
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  pointer-events: none;
+  white-space: nowrap;
+  z-index: 100;
+}
+
+.tooltipLabel {
+  font-family: var(--font-family-sans, 'Inter', system-ui, sans-serif);
+  font-size: 0.7rem;
+  font-weight: 500;
+  margin-bottom: 0.15rem;
+  color: var(--color-text-tertiary, #94a3b8);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.tooltipValue {
+  font-family: var(--font-family-mono, 'JetBrains Mono', monospace);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #ffffff;
 }
 
 .errorMessage {
-  color: #ef4444;
-  font-size: 0.9rem;
+  color: var(--color-destructive, #ef4444);
+  font-size: 0.875rem;
   padding: 1rem;
-  border: 1px solid #fca5a5;
-  border-radius: 8px;
-  background-color: #fef2f2;
+  border: 1px solid rgba(239, 68, 68, 0.2);
+  border-radius: var(--radius-sm, 8px);
+  background-color: rgba(239, 68, 68, 0.05);
 }
+
+/* ── Mobile Optimization (Screens <= 640px) ── */
+@media (max-width: 640px) {
+  .chartHeader {
+    padding-bottom: 0.45rem;
+  }
+
+  .chartTitle {
+    font-size: 0.88rem;
+  }
+
+  .chartBadge {
+    font-size: 0.62rem;
+    padding: 0.15rem 0.5rem;
+  }
+
+  .chartWrapper {
+    height: 310px;
+    min-height: 290px;
+  }
+
+  .chartWrapperCartesian {
+    height: 330px;
+    min-height: 310px;
+    padding-top: 0.25rem;
+  }
+
+  .customTooltip {
+    padding: 0.35rem 0.65rem;
+    font-size: 0.75rem;
+  }
+
+  .tooltipValue {
+    font-size: 0.8rem;
+  }
+}
+
+

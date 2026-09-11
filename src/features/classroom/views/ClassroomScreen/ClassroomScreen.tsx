@@ -12,6 +12,8 @@ import { ClassroomDisplay } from '../../components/ClassroomDisplay/ClassroomDis
 import { ClassroomTranscripts } from '../../components/ClassroomTranscripts/ClassroomTranscripts';
 import { SessionCompletedModal } from '../../components/SessionCompletedModal/SessionCompletedModal';
 import { TokenLimitModal } from '../../components/TokenLimitModal/TokenLimitModal';
+import { FairUsagePausedModal } from '../../components/FairUsagePausedModal/FairUsagePausedModal';
+import { ContactSupportModal } from '@/features/auth/components/ContactSupportModal/ContactSupportModal';
 import { ClassroomHelpModal } from '../../components/ClassroomHelpModal/ClassroomHelpModal';
 import { SessionFileDropzone } from '@/features/session_setup/components/SessionFileDropzone/SessionFileDropzone';
 import { audioRecorderService } from '../../services/audio_recorder.service';
@@ -47,6 +49,24 @@ export const ClassroomScreen: React.FC<ClassroomScreenProps> = ({ sessionId }) =
           onExit={actions.handleExitTokenLimit}
         />
       )}
+
+      {/* Fair Usage Pause Modal */}
+      {state.isFairUsagePaused && !state.isSupportModalOpen && (
+        <FairUsagePausedModal
+          onRequestUnfreeze={actions.handleOpenUnfreezeSupport}
+          onExit={actions.handleExitFairUsage}
+        />
+      )}
+
+      {/* Support Modal for Fair Usage Unfreeze */}
+      <ContactSupportModal
+        isOpen={state.isSupportModalOpen}
+        onClose={actions.handleCloseSupportModal}
+        initialEmail={state.userEmail || ''}
+        initialSubject={`Fair Usage Unfreeze Request - ${state.projectName || 'Project'} / ${state.sessionName || 'Session'}`}
+        initialMessage={`Please review and unfreeze my study session.\n\n• Session Name: ${state.sessionName || 'Current Session'}\n• Project Name: ${state.projectName || 'Current Project'}\n• Session ID: ${sessionId}\n• Student Email: ${state.userEmail || 'N/A'}`}
+        onSuccess={actions.handleUnfreezeSuccess}
+      />
 
       {/* Session Completed Popup Modal */}
       {state.isCompleted && (
@@ -97,38 +117,38 @@ export const ClassroomScreen: React.FC<ClassroomScreenProps> = ({ sessionId }) =
         />
       )}
 
-      {/* ── Real-Time Live Speech Caption Pill (Word-by-Word Streaming Feedback) ── */}
-      {(Boolean(state.interimTranscript) || (state.isSpeechStreaming && state.isUserSpeaking)) && !state.isCompleted && !state.isPaused && (
-        <div
-          className={styles.liveSpeechPill}
-          onClick={actions.finalizeUserSpeech}
-          role="button"
-          tabIndex={0}
-          title="Tap to send speech now"
-        >
-          <div className={styles.speechSoundWave}>
-            <span className={styles.speechWaveBar1} />
-            <span className={styles.speechWaveBar2} />
-            <span className={styles.speechWaveBar3} />
-          </div>
-          <span className={styles.liveSpeechText}>&ldquo;{state.interimTranscript || 'Listening...'}&rdquo;</span>
-        </div>
-      )}
-
-      {/* ── ElevenLabs-Style Clean Floating Thinking Status Pill ── */}
-      {state.aiState === AIState.THINKING && !state.isCompleted && !state.isPaused && !state.interimTranscript && (
-        <div className={styles.thinkingPill}>
-          <div className={styles.thinkingSoundWave}>
-            <span className={styles.thinkingWaveBar1} />
-            <span className={styles.thinkingWaveBar2} />
-            <span className={styles.thinkingWaveBar3} />
-          </div>
-          <span className={styles.thinkingPillText}>{state.pipelineStepLabel || 'Learny Labs Tutor is thinking...'}</span>
-        </div>
-      )}
-
       {/* Main Clean Board Content Area */}
       <div className={styles.displayArea}>
+        {/* ── Real-Time Live Speech Caption Pill (Word-by-Word Streaming Feedback) ── */}
+        {(Boolean(state.interimTranscript) || (state.isSpeechStreaming && state.isUserSpeaking)) && !state.isCompleted && !state.isPaused && (
+          <div
+            className={styles.liveSpeechPill}
+            onClick={actions.finalizeUserSpeech}
+            role="button"
+            tabIndex={0}
+            title="Tap to send speech now"
+          >
+            <div className={styles.speechSoundWave}>
+              <span className={styles.speechWaveBar1} />
+              <span className={styles.speechWaveBar2} />
+              <span className={styles.speechWaveBar3} />
+            </div>
+            <span className={styles.liveSpeechText}>&ldquo;{state.interimTranscript || 'Listening...'}&rdquo;</span>
+          </div>
+        )}
+
+        {/* ── ElevenLabs-Style Clean Floating Thinking Status Pill ── */}
+        {state.aiState === AIState.THINKING && !state.isCompleted && !state.isPaused && !state.interimTranscript && (
+          <div className={styles.thinkingPill}>
+            <div className={styles.thinkingSoundWave}>
+              <span className={styles.thinkingWaveBar1} />
+              <span className={styles.thinkingWaveBar2} />
+              <span className={styles.thinkingWaveBar3} />
+            </div>
+            <span className={styles.thinkingPillText}>{state.pipelineStepLabel || 'Learny Labs Tutor is thinking...'}</span>
+          </div>
+        )}
+
         <ClassroomDisplay 
           sessionId={sessionId} 
           aiState={state.aiState} 
@@ -159,6 +179,7 @@ export const ClassroomScreen: React.FC<ClassroomScreenProps> = ({ sessionId }) =
         onTranscriptPanelToggle={actions.toggleTranscript}
         isTranscriptOpen={state.isTranscriptOpen}
         isCompleted={state.isCompleted}
+        isEndingSession={state.isEndingSession}
         onSendUserMessage={actions.sendUserMessage}
         isSpeechSupported={state.isSpeechSupported}
         onInterruptAi={actions.interruptAi}

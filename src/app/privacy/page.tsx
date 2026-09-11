@@ -1,9 +1,26 @@
-'use client';
-
+import type { Metadata } from 'next';
 import React from 'react';
 import { LegalLayout } from '@/core/shared/components/LegalLayout/LegalLayout';
 import { SUPPORT_EMAIL } from '@/core/utils/support';
 import styles from '@/core/shared/components/LegalLayout/LegalLayout.module.css';
+
+const siteUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://learny-labs.com';
+
+export const metadata: Metadata = {
+  title: 'Privacy Policy & Zero AI Model Training Guarantee',
+  description:
+    'Learn how Learny Labs protects your study data, voice streams, blackboard calculations, and diagnostic records with our zero foundation-model training guarantee.',
+  alternates: {
+    canonical: `${siteUrl}/privacy`,
+  },
+  openGraph: {
+    title: 'Privacy Policy & Zero AI Model Training Guarantee | Learny Labs',
+    description:
+      'Learn how Learny Labs protects your study data, voice streams, blackboard calculations, and diagnostic records.',
+    url: `${siteUrl}/privacy`,
+    type: 'article',
+  },
+};
 
 export default function PrivacyPolicyPage() {
   return (
@@ -76,10 +93,13 @@ export default function PrivacyPolicyPage() {
           </li>
         </ul>
 
-        <h3 className={styles.subHeading}>F. Daily Token Budget &amp; Security Telemetry</h3>
+        <h3 className={styles.subHeading}>F. Daily Token Budget, Fair Usage &amp; Security Telemetry</h3>
         <ul className={styles.bulletList}>
           <li className={styles.listItem}>
             <strong>1.5M Daily Token Accounting:</strong> To enforce the 1,500,000 token daily fair-use ceiling, we log daily input/output token counts per user account.
+          </li>
+          <li className={styles.listItem}>
+            <strong>Fair Usage &amp; Interaction Velocity:</strong> We record conversational turn timestamps within sliding time windows and timer synchronization status strictly to distinguish real human learners from automated scripts, spam loops, or API abuse under our Fair Usage Policy. This telemetry is processed solely for platform security and is never sold, shared, or used for behavioral profiling.
           </li>
           <li className={styles.listItem}>
             <strong>Security Logs:</strong> IP address, browser user-agent, session timestamps, and cryptographic token blocklist hashes used to prevent token replay and unauthorized access.
@@ -95,6 +115,7 @@ export default function PrivacyPolicyPage() {
           <li className={styles.listItem}>Adapting explanation difficulty to match your diagnosed mastery level.</li>
           {/* <li className={styles.listItem}>Enabling organization administrators to manage student rosters and allocate team credits.</li> */}
           <li className={styles.listItem}>Managing credit balances and enforcing the 1.5M daily fair-use token quota.</li>
+          <li className={styles.listItem}>Enforcing our Fair Usage Policy by identifying rapid bot floods and automated script abuse to protect compute availability for all learners.</li>
           <li className={styles.listItem}>Protecting platform infrastructure against malicious bots, automated scraping, and DDoS attacks.</li>
         </ul>
       </section>

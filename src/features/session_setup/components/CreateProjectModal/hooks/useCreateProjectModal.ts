@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   PriorKnowledgeLevel,
@@ -37,9 +37,12 @@ export const useCreateProjectModal = (onClose?: () => void) => {
   const [curriculum, setCurriculum] = useState<string>('');
 
   const [isLoading, setIsLoading] = useState(false);
+  const isSubmittingRef = useRef(false);
   const [options, setOptions] = useState<SessionOptions | undefined>();
+  const [isLoadingOptions, setIsLoadingOptions] = useState(true);
 
   useEffect(() => {
+    setIsLoadingOptions(true);
     sessionSetupApiService
       .fetchSessionOptions()
       .then((data) => {
@@ -53,7 +56,8 @@ export const useCreateProjectModal = (onClose?: () => void) => {
           setCurriculum(typeof item === 'string' ? item : item.value);
         }
       })
-      .catch((err) => console.error('Failed to load session options:', err));
+      .catch((err) => console.error('Failed to load session options:', err))
+      .finally(() => setIsLoadingOptions(false));
   }, []);
 
   const resetForm = useCallback(() => {
@@ -123,6 +127,10 @@ export const useCreateProjectModal = (onClose?: () => void) => {
         return;
       }
 
+      if (isLoading || isSubmittingRef.current) {
+        return;
+      }
+      isSubmittingRef.current = true;
       setIsLoading(true);
 
       try {
@@ -155,6 +163,7 @@ export const useCreateProjectModal = (onClose?: () => void) => {
         console.error('Failed to create project:', err);
         showAlert.error('Failed to create project. Please try again.');
       } finally {
+        isSubmittingRef.current = false;
         setIsLoading(false);
       }
     },
@@ -187,6 +196,7 @@ export const useCreateProjectModal = (onClose?: () => void) => {
       gradeLevel,
       curriculum,
       isLoading,
+      isLoadingOptions,
       isLocked,
       options,
     },

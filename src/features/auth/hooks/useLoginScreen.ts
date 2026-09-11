@@ -29,7 +29,12 @@ export const useLoginScreen = () => {
     }
 
     if (hostname === 'localhost' || hostname.endsWith('.localhost')) {
-      window.location.href = appendConsentParam(`${window.location.protocol}//workspace.localhost${port}/sessions`);
+      window.location.href = '/sessions';
+      return;
+    }
+
+    if (hostname === 'lvh.me' || hostname.endsWith('.lvh.me')) {
+      window.location.href = appendConsentParam(`${window.location.protocol}//workspace.lvh.me${port}/sessions`);
       return;
     }
 
@@ -38,7 +43,7 @@ export const useLoginScreen = () => {
       return;
     }
 
-    window.location.href = '/sessions'
+    window.location.href = '/sessions';
   };
 
   const handleOpenEmailLogin = () => {
