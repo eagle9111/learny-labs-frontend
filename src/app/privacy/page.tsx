@@ -163,10 +163,10 @@ export default function PrivacyPolicyPage() {
         <h2 className={styles.sectionHeading}>6. Your Privacy Rights</h2>
         <ul className={styles.bulletList}>
           <li className={styles.listItem}>
-            <strong>Access &amp; Export:</strong> You can view and export your session transcripts, quiz questions, and study notes at any time.
+            <strong>Access &amp; Data Portability (GDPR Art. 15 &amp; 20):</strong> You can inspect and export your session transcripts (TXT/JSON/MD), MCQ quizzes (PDF worksheets), diagrams, and study notes at any time.
           </li>
           <li className={styles.listItem}>
-            <strong>Correction &amp; Erasure:</strong> You can update your profile information or request the complete permanent deletion of your account and uploaded documents by contacting <a href={`mailto:${SUPPORT_EMAIL}`} className={styles.link}>{SUPPORT_EMAIL}</a>.
+            <strong>Correction &amp; Erasure / &quot;Right to be Forgotten&quot; (GDPR Art. 16 &amp; 17):</strong> You can update your profile information or permanently delete your account, session records, and uploaded files instantly via your in-app User Settings modal, or by contacting <a href={`mailto:${SUPPORT_EMAIL}`} className={styles.link}>{SUPPORT_EMAIL}</a>.
           </li>
         </ul>
       </section>
