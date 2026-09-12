@@ -159,9 +159,8 @@ export const ProjectMediaDiagramsView = () => {
   };
 
   const handleExportSelectedPdf = () => {
-    const itemsToExport = selectedDiagrams.length > 0 ? selectedDiagrams : diagrams;
-    if (itemsToExport.length === 0) return;
-    const cards = itemsToExport.map((d) => {
+    if (selectedDiagrams.length === 0) return;
+    const cards = selectedDiagrams.map((d) => {
       const el = document.getElementById(`diagram-card-${d.id}`);
       const htmlContent = el ? el.innerHTML : `<pre>${d.content}</pre>`;
       const label = CONTENT_TYPE_LABELS[d.content_type] || d.content_type;
@@ -169,6 +168,7 @@ export const ProjectMediaDiagramsView = () => {
     });
     downloadDiagramsAsPdf(cards, 'session_diagrams.pdf');
   };
+
 
   const formatDate = (isoString: string) => {
     try {
@@ -290,30 +290,19 @@ export const ProjectMediaDiagramsView = () => {
                     </button>
                   </div>
                 ) : (
-                  <>
-                    <button
-                      type="button"
-                      className={styles.mediaSelectAllPillBtn}
-                      onClick={toggleSelectAll}
-                      title="Select All Diagrams"
-                    >
-                      <Square size={15} />
-                      <span>Select All</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      className={`${styles.mediaActionPillBtn} ${styles.desktopExportBtn}`}
-                      onClick={handleExportSelectedPdf}
-                      title="Export All to PDF"
-                    >
-                      <FileText size={14} />
-                      <span>To PDF</span>
-                    </button>
-                  </>
+                  <button
+                    type="button"
+                    className={styles.mediaSelectAllPillBtn}
+                    onClick={toggleSelectAll}
+                    title="Select All Diagrams"
+                  >
+                    <Square size={15} />
+                    <span>Select All</span>
+                  </button>
                 )}
               </div>
             )}
+
           </div>
         </div>
 
