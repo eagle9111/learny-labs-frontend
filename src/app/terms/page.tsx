@@ -49,7 +49,7 @@ export default function TermsOfServicePage() {
         <h2 className={styles.sectionHeading}>2. Eligibility &amp; Account Responsibility</h2>
         <ul className={styles.bulletList}>
           <li className={styles.listItem}>
-            <strong>Age Requirements:</strong> You must be at least 13 years of age to register an independent account. If you are under the legal age of majority in your jurisdiction, you confirm that your parent, guardian, or educational instructor has reviewed and consented to these Terms.
+            <strong>Age Requirements &amp; Student Consent (GDPR Art. 8 &amp; COPPA):</strong> You must be at least 13 years of age (or at least 16 in European Union jurisdictions where national law mandates 16, such as Germany and France) to create an independent account. If you are under the applicable age of digital consent, you represent and confirm that your parent, legal guardian, or authorized educational institution has reviewed, approved, and agreed to these Terms on your behalf.
           </li>
           <li className={styles.listItem}>
             <strong>Account Security:</strong> You are solely responsible for maintaining the confidentiality of your authentication credentials. You agree to notify us immediately at <a href={`mailto:${SUPPORT_EMAIL}`} className={styles.link}>{SUPPORT_EMAIL}</a> if you suspect any unauthorized access.

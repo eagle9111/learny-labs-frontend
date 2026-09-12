@@ -191,7 +191,7 @@ export const LoginScreen: React.FC = () => {
               {/* Card Legal Footer */}
               <div className={styles.cardLegalFooter}>
                 <p className={styles.legalText}>
-                  By signing in, you agree to our{' '}
+                  By continuing, you confirm you meet the age requirements and agree to our{' '}
                   <Link href="/terms" className={styles.legalLink} target="_blank">
                     Terms of Service
                   </Link>{' '}
