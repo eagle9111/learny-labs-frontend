@@ -81,6 +81,7 @@ export const QuizDetailsModal: React.FC<QuizDetailsModalProps> = ({
   const scorePct = typeof quiz.percentage === 'number' ? Math.round(quiz.percentage) : details?.percentage ? Math.round(details.percentage) : null;
 
   const handleExportQuestionsOnly = () => {
+    if (!totalQuestions || totalQuestions === 0) return;
     if (details) {
       QuizPdfExportService.exportQuizPdf({
         quiz: details,
@@ -105,6 +106,7 @@ export const QuizDetailsModal: React.FC<QuizDetailsModalProps> = ({
   };
 
   const handleExportWithAnswers = () => {
+    if (!totalQuestions || totalQuestions === 0) return;
     if (details) {
       QuizPdfExportService.exportQuizPdf({
         quiz: details,
@@ -250,7 +252,7 @@ export const QuizDetailsModal: React.FC<QuizDetailsModalProps> = ({
               type="button"
               className={styles.exportBtnSecondary}
               onClick={handleExportQuestionsOnly}
-              disabled={isExportingPdf}
+              disabled={isExportingPdf || !totalQuestions || totalQuestions === 0}
               title="Export printable practice test without answers"
             >
               <FileText size={14} />
@@ -262,7 +264,7 @@ export const QuizDetailsModal: React.FC<QuizDetailsModalProps> = ({
               type="button"
               className={styles.exportBtnSecondary}
               onClick={handleExportWithAnswers}
-              disabled={isExportingPdf}
+              disabled={isExportingPdf || !totalQuestions || totalQuestions === 0}
               title="Export full test with answer key and explanations"
             >
               <FileCheck size={14} />

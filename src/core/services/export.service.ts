@@ -31,6 +31,8 @@ export const exportTranscripts = (
   sessionName: string,
   format: 'txt' | 'json' | 'md'
 ) => {
+  if (!transcripts || transcripts.length === 0) return;
+
   const cleanTranscripts = transcripts
     .filter((t) => !isSystemPrompt(t.text))
     .map((t) => ({
@@ -38,6 +40,8 @@ export const exportTranscripts = (
       text: parseBoardAndCleanText(t.text).cleanText || t.text,
     }))
     .filter((t) => t.text.trim().length > 0);
+
+  if (cleanTranscripts.length === 0) return;
 
   let content = '';
   let mimeType = 'text/plain';

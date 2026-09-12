@@ -12,6 +12,10 @@ export class QuizPdfExportService {
    * Generates a clean, beautifully formatted PDF printable test / answer sheet with KaTeX math formula rendering.
    */
   public static exportQuizPdf({ quiz, withAnswers = false, projectName }: ExportPdfOptions): void {
+    if (!quiz || !Array.isArray(quiz.questions) || quiz.questions.length === 0) {
+      return;
+    }
+
     const isDetailView = (q: any): q is QuizDetailsResponse => {
       return Array.isArray(q.questions) && q.questions.length > 0 && 'explanation' in q.questions[0];
     };

@@ -162,7 +162,7 @@ export const QuizCard: React.FC<QuizCardProps> = ({
                     setIsMenuOpen(false);
                     onExportPdf(quiz, false);
                   }}
-                  disabled={!isReady}
+                  disabled={!isReady || !totalQuestions || totalQuestions === 0}
                 >
                   <FileText size={14} className={styles.menuItemIcon} />
                   <span>Export Worksheet (PDF)</span>
@@ -176,7 +176,7 @@ export const QuizCard: React.FC<QuizCardProps> = ({
                     setIsMenuOpen(false);
                     onExportPdf(quiz, true);
                   }}
-                  disabled={!isReady}
+                  disabled={!isReady || !totalQuestions || totalQuestions === 0}
                   title="Export test with full answer key & explanations"
                 >
                   <FileCheck size={14} className={styles.menuItemIcon} />

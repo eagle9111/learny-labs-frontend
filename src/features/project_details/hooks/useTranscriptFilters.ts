@@ -102,6 +102,10 @@ export const useTranscriptFilters = ({
         order: timeSort === TranscriptTimeSort.NEWEST ? 'desc' : 'asc',
       });
       const allTranscripts = res as SessionTranscript[];
+      if (!allTranscripts || allTranscripts.length === 0) {
+        showAlert.warning('No transcripts found to export');
+        return;
+      }
       exportTranscripts(allTranscripts, currentSession.name, format);
       showAlert.success('Transcript exported successfully');
     } catch (err) {
@@ -117,6 +121,10 @@ export const useTranscriptFilters = ({
     try {
       setIsLoading(true);
       const blob = await downloadSessionTranscriptsExport(sessionId, format);
+      if (!blob || blob.size === 0) {
+        showAlert.warning('No transcripts found to export');
+        return;
+      }
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;

@@ -195,7 +195,9 @@ export function useProjectQuizzes() {
 
   const handleExportPdf = useCallback(
     async (quiz: QuizSummary, withAnswers: boolean) => {
-      if (!projectId) return;
+      if (!projectId || !quiz?.id) return;
+      const totalQ = quiz.total_questions || quiz.max_questions;
+      if (!totalQ || totalQ === 0) return;
 
       try {
         if (withAnswers) {
