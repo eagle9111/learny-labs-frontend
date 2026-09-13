@@ -8,7 +8,7 @@ export const metadata: Metadata = {
     absolute: 'Learny Labs | #1 AI Tutor & Smart Blackboard Learning Platform',
   },
   description:
-    'Experience the premier AI voice tutor with an interactive blackboard. Master STEM, physics simulations, math derivations, and coding with real-time Socratic dialogue.',
+    'Master STEM, physics, and math with an interactive AI voice tutor and smart blackboard. Learn step-by-step with real-time Socratic explanations.',
   keywords: [
     'AI voice tutor',
     'smart blackboard AI',

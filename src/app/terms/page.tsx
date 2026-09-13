@@ -9,7 +9,7 @@ const siteUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://learny-labs.com';
 export const metadata: Metadata = {
   title: 'Terms of Use & Student Service Agreement',
   description:
-    'The operational rules, fair-use daily token limits, credit economy, and binding terms governing your use of the Learny Labs smart blackboard tutoring platform.',
+    'Operational rules, fair-use daily token limits, credit economy, and binding terms governing your use of the Learny Labs AI tutoring platform.',
   alternates: {
     canonical: `${siteUrl}/terms`,
   },

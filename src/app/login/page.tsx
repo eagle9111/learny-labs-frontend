@@ -6,7 +6,7 @@ const siteUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://learny-labs.com';
 export const metadata: Metadata = {
   title: 'Sign In to Your AI Classroom',
   description:
-    'Sign in to your Learny Labs account to access personalized 1-on-1 tutoring sessions, view smart blackboard archives, and continue your learning trajectory.',
+    'Sign in to Learny Labs to launch your AI tutoring sessions, review saved blackboard notes, and track your concept mastery.',
   alternates: {
     canonical: `${siteUrl}/login`,
   },

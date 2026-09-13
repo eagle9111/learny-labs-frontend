@@ -9,7 +9,7 @@ const siteUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://learny-labs.com';
 export const metadata: Metadata = {
   title: 'Privacy Policy & Zero AI Model Training Guarantee',
   description:
-    'Learn how Learny Labs protects your study data, voice streams, blackboard calculations, and diagnostic records with our zero foundation-model training guarantee.',
+    'Learn how Learny Labs protects your study data, voice streams, blackboard calculations, and diagnostic records with our zero-training guarantee.',
   alternates: {
     canonical: `${siteUrl}/privacy`,
   },

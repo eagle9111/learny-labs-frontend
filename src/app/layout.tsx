@@ -86,7 +86,7 @@ export const metadata: Metadata = {
     template: '%s | Learny Labs',
   },
   description:
-    'Learny Labs is the interactive AI voice tutor and smart blackboard that helps students understand concepts deeply, master every subject, and ace exams.',
+    'The interactive AI voice tutor and smart blackboard that helps students understand concepts deeply, master complex subjects, and ace exams.',
   applicationName: 'Learny Labs',
   authors: [{ name: 'Learny Labs', url: siteUrl }],
   generator: 'Next.js',
@@ -133,7 +133,7 @@ export const metadata: Metadata = {
     siteName: 'Learny Labs',
     title: 'Learny Labs | #1 AI Tutor & Smart Blackboard Learning Platform',
     description:
-      'Learny Labs is the interactive AI voice tutor and smart blackboard that helps students understand concepts deeply, master every subject, and ace exams.',
+      'The interactive AI voice tutor and smart blackboard that helps students understand concepts deeply, master complex subjects, and ace exams.',
     images: [
       {
         url: '/icon.png',
@@ -147,7 +147,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Learny Labs | #1 AI Tutor & Smart Blackboard Learning Platform',
     description:
-      'Learny Labs is the interactive AI voice tutor and smart blackboard that helps students understand concepts deeply, master every subject, and ace exams.',
+      'The interactive AI voice tutor and smart blackboard that helps students understand concepts deeply, master complex subjects, and ace exams.',
     images: ['/icon.png'],
     creator: '@learnylabs',
   },
