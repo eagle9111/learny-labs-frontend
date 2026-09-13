@@ -5,8 +5,8 @@ import { Download, ChevronRight, ChevronLeft, FileText, FileCode, FileType } fro
 import styles from './ExportButton.module.css';
 
 export interface ExportButtonProps {
-  onExport: (format: 'txt' | 'json' | 'md') => void;
-  onExportAll: (format: 'txt' | 'json' | 'md') => void;
+  onExport: (format: 'txt' | 'json' | 'md' | 'pdf') => void;
+  onExportAll: (format: 'txt' | 'json' | 'md' | 'pdf') => void;
   disabled?: boolean;
 }
 
@@ -42,7 +42,7 @@ export const ExportButton: React.FC<ExportButtonProps> = ({
     }
   };
 
-  const selectFormat = (type: 'filtered' | 'all', format: 'txt' | 'json' | 'md') => {
+  const selectFormat = (type: 'filtered' | 'all', format: 'txt' | 'json' | 'md' | 'pdf') => {
     if (type === 'filtered') {
       onExport(format);
     } else {
@@ -87,6 +87,10 @@ export const ExportButton: React.FC<ExportButtonProps> = ({
                 <span>Back to options</span>
               </button>
               <div className={styles.divider} />
+              <button className={styles.menuItem} onClick={() => selectFormat('filtered', 'pdf')}>
+                <FileText size={16} className={styles.formatIcon} />
+                <span className={styles.menuItemText}>PDF Document (.pdf)</span>
+              </button>
               <button className={styles.menuItem} onClick={() => selectFormat('filtered', 'txt')}>
                 <FileText size={16} className={styles.formatIcon} />
                 <span className={styles.menuItemText}>Text File (.txt)</span>
@@ -109,6 +113,10 @@ export const ExportButton: React.FC<ExportButtonProps> = ({
                 <span>Back to options</span>
               </button>
               <div className={styles.divider} />
+              <button className={styles.menuItem} onClick={() => selectFormat('all', 'pdf')}>
+                <FileText size={16} className={styles.formatIcon} />
+                <span className={styles.menuItemText}>PDF Document (.pdf)</span>
+              </button>
               <button className={styles.menuItem} onClick={() => selectFormat('all', 'txt')}>
                 <FileText size={16} className={styles.formatIcon} />
                 <span className={styles.menuItemText}>Text File (.txt)</span>

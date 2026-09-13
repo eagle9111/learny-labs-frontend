@@ -82,7 +82,7 @@ export const ProjectTranscriptsView = () => {
     timeFilter !== TranscriptTimeFilter.ALL_TIME ||
     timeSort !== TranscriptTimeSort.OLDEST;
 
-  const handleMobileExportFormat = (type: 'filtered' | 'all', format: 'txt' | 'json' | 'md') => {
+  const handleMobileExportFormat = (type: 'filtered' | 'all', format: 'txt' | 'json' | 'md' | 'pdf') => {
     if (type === 'filtered') {
       handleExport(format);
     } else {
@@ -334,6 +334,13 @@ export const ProjectTranscriptsView = () => {
             {(exportStep === 'filtered' || exportStep === 'all') && (
               <div className={styles.exportModalList}>
                 <p className={styles.exportFormatLabel}>Choose format</p>
+                <button className={styles.exportModalItem} onClick={() => handleMobileExportFormat(exportStep, 'pdf')}>
+                  <FileText size={20} className={styles.exportFormatIcon} />
+                  <div className={styles.exportModalItemContent}>
+                    <span className={styles.exportModalItemTitle}>PDF Document</span>
+                    <span className={styles.exportModalItemSub}>.pdf — formatted printable document</span>
+                  </div>
+                </button>
                 <button className={styles.exportModalItem} onClick={() => handleMobileExportFormat(exportStep, 'txt')}>
                   <FileText size={20} className={styles.exportFormatIcon} />
                   <div className={styles.exportModalItemContent}>

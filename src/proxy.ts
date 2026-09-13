@@ -92,9 +92,14 @@ export function proxy(request: NextRequest) {
 
   // 1. ADMIN SUBDOMAIN (admin.learny-labs.com / admin.localhost:3000)
   if (isAdminSubdomain) {
+    const applyAdminHeaders = (res: NextResponse) => {
+      res.headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
+      return withCors(res, origin);
+    };
+
     if (pathname === '/') {
       url.pathname = '/admin';
-      return withCors(NextResponse.rewrite(url), origin);
+      return applyAdminHeaders(NextResponse.rewrite(url));
     }
     // Skip static assets, manifest, favicons, or api
     if (
@@ -103,25 +108,30 @@ export function proxy(request: NextRequest) {
       pathname.includes('manifest') ||
       pathname.includes('.')
     ) {
-      return withCors(NextResponse.next(), origin);
+      return applyAdminHeaders(NextResponse.next());
     }
     if (!pathname.startsWith('/admin')) {
       url.pathname = `/admin${pathname}`;
-      return withCors(NextResponse.rewrite(url), origin);
+      return applyAdminHeaders(NextResponse.rewrite(url));
     }
-    return withCors(NextResponse.next(), origin);
+    return applyAdminHeaders(NextResponse.next());
   }
 
   // 2. WORKSPACE SUBDOMAIN (workspace.learny-labs.com / workspace.localhost:3000)
   if (isWorkspaceSubdomain) {
+    const applyWorkspaceHeaders = (res: NextResponse) => {
+      res.headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
+      return withCors(res, origin);
+    };
+
     if (pathname === '/') {
       url.pathname = '/sessions';
-      return withCors(NextResponse.rewrite(url), origin);
+      return applyWorkspaceHeaders(NextResponse.rewrite(url));
     }
 
     // Let /login render normally; client-side hooks handle redirect logic
     if (pathname === '/login' || pathname.startsWith('/login/')) {
-      return withCors(NextResponse.next(), origin);
+      return applyWorkspaceHeaders(NextResponse.next());
     }
 
     // /admin on workspace → redirect to admin subdomain (not RSC-sensitive, rare user action)
@@ -129,10 +139,10 @@ export function proxy(request: NextRequest) {
       const subPath = pathname.replace(/^\/admin/, '') || '/';
       const redirectUrl = new URL(subPath, `${request.nextUrl.protocol}//${resolveHost(hostname, 'admin')}`);
       redirectUrl.search = url.search;
-      return withCors(NextResponse.redirect(redirectUrl), origin);
+      return applyWorkspaceHeaders(NextResponse.redirect(redirectUrl));
     }
 
-    return withCors(NextResponse.next(), origin);
+    return applyWorkspaceHeaders(NextResponse.next());
   }
 
   // 3. MAIN DOMAIN (learny-labs.com / localhost:3000)

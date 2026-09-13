@@ -101,6 +101,9 @@ export default function TermsOfServicePage() {
         <p className={styles.paragraph}>
           The platform Operator maintains the right to manage system configurations, review and seed pricing packages, adjust credit allocations, investigate security alerts, and block abusive accounts.
         </p>
+        <p className={styles.paragraph}>
+          <strong>Administrative Data Visibility &amp; Safety Oversight:</strong> You explicitly acknowledge and agree that the Operator and authorized administrative personnel possess complete, direct visibility into all user and session data stored on the platform. This administrative access includes—but is not limited to—live and archived session transcripts, whiteboard notes and drawings, mathematical diagrams, uploaded syllabus PDFs, interaction timestamps, audio transcription logs, and security telemetry. Such visibility is strictly maintained for technical diagnostics, anti-cheat enforcement, platform security, student safety, quality assurance, and legal compliance.
+        </p>
       </section>
 
       {/* 5. Credit Economy, Daily Token Quotas & Fair Usage */}
@@ -139,20 +142,31 @@ export default function TermsOfServicePage() {
         </ul>
       </section>
 
-      {/* 6. Content Ownership */}
+      {/* 6. Content Ownership & Reviews */}
       <section className={styles.legalSection}>
-        <h2 className={styles.sectionHeading}>6. Intellectual Property &amp; Content Ownership</h2>
+        <h2 className={styles.sectionHeading}>6. Intellectual Property, Content Ownership &amp; User Reviews</h2>
         <p className={styles.paragraph}>
-          <strong>You own 100% of your content:</strong> You retain complete ownership over all study notes, handwritten equations, drawings, uploaded PDF documents, and study questions. You grant Learny Labs only a limited, non-exclusive license to process and render your content to deliver tutoring services to you.
+          <strong>You own 100% of your study content:</strong> You retain complete ownership over all study notes, handwritten equations, drawings, uploaded PDF documents, and personal study questions. You grant Learny Labs only a limited, non-exclusive license to process and render your content to deliver tutoring services to you.
         </p>
         <p className={styles.paragraph}>
           The Learny Labs software, user interface design, blackboard algorithms, and visual branding are the property of the Operator.
         </p>
+        <div className={styles.legalNotice}>
+          <strong>User Reviews, Testimonials &amp; Public Attribution:</strong> If you submit, post, or transmit any review, rating, testimonial, or feedback (&quot;Review&quot;) regarding Learny Labs:
+          <ul className={`${styles.bulletList} ${styles.noticeList}`}>
+            <li className={styles.listItem}>
+              You grant Learny Labs an irrevocable, perpetual, royalty-free, worldwide, transferable license to display, publish, distribute, translate, and showcase your Review on the platform, public website, marketing materials, and promotional channels for all users.
+            </li>
+            <li className={styles.listItem}>
+              You expressly grant Learny Labs the right to publicly display your profile information—including your name (or first name), username, and profile picture/avatar—alongside your submitted Review.
+            </li>
+          </ul>
+        </div>
       </section>
 
       {/* 7. Acceptable Use & Academic Integrity */}
       <section className={styles.legalSection}>
-        <h2 className={styles.sectionHeading}>7. Acceptable Use &amp; Academic Integrity</h2>
+        <h2 className={styles.sectionHeading}>7. Acceptable Use, Unilateral Termination &amp; Anti-Abuse Standards</h2>
         <p className={styles.paragraph}>
           You agree not to misuse the platform. Prohibited activities include:
         </p>
@@ -163,6 +177,15 @@ export default function TermsOfServicePage() {
           <li className={styles.listItem}>Attempting SQL injection, token forgery, unauthorized access, or DDoS attacks.</li>
           <li className={styles.listItem}>Uploading unlawful, abusive, defamatory, or copyright-infringing documents.</li>
         </ul>
+        <div className={styles.legalNotice}>
+          <strong>Unilateral Suspension, Blocking &amp; No Right of Appeal:</strong>
+          <p className={`${styles.paragraph} ${styles.noticeParagraph}`}>
+            Learny Labs reserves the absolute, unilateral right to immediately suspend, freeze, block, restrict access to, or permanently terminate any user account, study project, or classroom session at any time, with or without prior notice, if the Operator detects, suspects, or determines in its sole discretion that an account has violated these Terms, engaged in prohibited or abusive activity, compromised system security, or where the Operator deems action necessary for safety or operational integrity.
+          </p>
+          <p className={`${styles.paragraph} ${styles.noticeParagraphLast}`}>
+            <strong>No Right of Appeal &amp; Forfeiture of Credits:</strong> Any termination, ban, or account restriction under this section is final and carries <strong>no right of appeal</strong>. If your account or session is terminated or blocked for cause or policy violations, <strong>no refunds, reimbursements, or credit restorations will be granted under any circumstances, even if you have paid for active subscriptions or credit packs</strong>.
+          </p>
+        </div>
       </section>
 
       {/* 8. AI Disclaimers */}

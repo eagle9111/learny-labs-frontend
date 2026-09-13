@@ -105,6 +105,22 @@ export default function PrivacyPolicyPage() {
             <strong>Security Logs:</strong> IP address, browser user-agent, session timestamps, and cryptographic token blocklist hashes used to prevent token replay and unauthorized access.
           </li>
         </ul>
+        <h3 className={styles.subHeading}>G. User Reviews &amp; Public Testimonials</h3>
+        <ul className={styles.bulletList}>
+          <li className={styles.listItem}>
+            <strong>Testimonial Data:</strong> If you voluntarily submit a review, testimonial, rating, or feedback regarding Learny Labs, we collect your written comments, star rating, and associated profile information (such as your display name or first name, username, and profile picture/avatar).
+          </li>
+          <li className={styles.listItem}>
+            <strong>Public Display:</strong> In accordance with our Terms of Use, submitted reviews and their accompanying profile attributes may be displayed publicly across the platform and website to help other students discover authentic learning experiences.
+          </li>
+        </ul>
+
+        <h3 className={styles.subHeading}>H. Administrative Inspection &amp; Moderation Data</h3>
+        <ul className={styles.bulletList}>
+          <li className={styles.listItem}>
+            <strong>Safety &amp; Compliance Audit Logs:</strong> All session records—including live dialogue transcripts, whiteboard cards, uploaded lecture notes, and system telemetry—are accessible via administrative consoles by the Operator for anti-cheat verification, security incident response, technical troubleshooting, and student safety monitoring.
+          </li>
+        </ul>
       </section>
 
       {/* 3. How We Use Information */}
@@ -115,6 +131,8 @@ export default function PrivacyPolicyPage() {
           <li className={styles.listItem}>Adapting explanation difficulty to match your diagnosed mastery level.</li>
           {/* <li className={styles.listItem}>Enabling organization administrators to manage student rosters and allocate team credits.</li> */}
           <li className={styles.listItem}>Managing credit balances and enforcing the 1.5M daily fair-use token quota.</li>
+          <li className={styles.listItem}>Administrative oversight: Auditing session transcripts, whiteboard cards, and security logs to verify academic integrity, resolve technical anomalies, and maintain platform safety.</li>
+          <li className={styles.listItem}>Public review showcases: Featuring user-submitted reviews, testimonials, ratings, student names, and profile pictures publicly across our website and application to showcase authentic learner feedback.</li>
           <li className={styles.listItem}>Enforcing our Fair Usage Policy by identifying rapid bot floods and automated script abuse to protect compute availability for all learners.</li>
           <li className={styles.listItem}>Protecting platform infrastructure against malicious bots, automated scraping, and DDoS attacks.</li>
         </ul>
@@ -163,10 +181,13 @@ export default function PrivacyPolicyPage() {
         <h2 className={styles.sectionHeading}>6. Your Privacy Rights</h2>
         <ul className={styles.bulletList}>
           <li className={styles.listItem}>
-            <strong>Access &amp; Data Portability (GDPR Art. 15 &amp; 20):</strong> You can inspect and export your session transcripts (TXT/JSON/MD), MCQ quizzes (PDF worksheets), diagrams, and study notes at any time.
+            <strong>Access &amp; Data Portability (GDPR Art. 15 &amp; 20):</strong> You can inspect and export your session transcripts (PDF/TXT/JSON/MD), MCQ quizzes (PDF worksheets), diagrams, and study notes at any time.
           </li>
           <li className={styles.listItem}>
             <strong>Correction &amp; Erasure / &quot;Right to be Forgotten&quot; (GDPR Art. 16 &amp; 17):</strong> You can update your profile information or permanently delete your account, session records, and uploaded files instantly via your in-app User Settings modal, or by contacting <a href={`mailto:${SUPPORT_EMAIL}`} className={styles.link}>{SUPPORT_EMAIL}</a>.
+          </li>
+          <li className={styles.listItem}>
+            <strong>Review Removal &amp; Anonymization:</strong> If you have previously submitted a review featuring your name or profile picture and wish to remove or anonymize it from public displays, you can email your request to <a href={`mailto:${SUPPORT_EMAIL}`} className={styles.link}>{SUPPORT_EMAIL}</a>, and we will promptly unpublish or anonymize the attribution.
           </li>
         </ul>
       </section>

@@ -92,7 +92,7 @@ export const useTranscriptFilters = ({
   }, [totalCount, pageSize]);
 
   // Export functionality using dedicated export service
-  const handleExport = async (format: 'txt' | 'json' | 'md') => {
+  const handleExport = async (format: 'txt' | 'json' | 'md' | 'pdf') => {
     if (!currentSession || !sessionId) return;
     try {
       setIsLoading(true);
@@ -101,7 +101,7 @@ export const useTranscriptFilters = ({
         time_filter: timeFilter,
         order: timeSort === TranscriptTimeSort.NEWEST ? 'desc' : 'asc',
       });
-      const allTranscripts = res as SessionTranscript[];
+      const allTranscripts = (res as PaginatedTranscriptsResponse)?.items || (res as SessionTranscript[]) || [];
       if (!allTranscripts || allTranscripts.length === 0) {
         showAlert.warning('No transcripts found to export');
         return;
@@ -116,10 +116,30 @@ export const useTranscriptFilters = ({
     }
   };
 
-  const handleExportAll = async (format: 'txt' | 'json' | 'md') => {
+  const handleExportAll = async (format: 'txt' | 'json' | 'md' | 'pdf') => {
     if (!currentSession || !sessionId) return;
     try {
       setIsLoading(true);
+      const safeSessionName = currentSession.name.replace(/[^\w\s-]/g, '').trim().replace(/\s+/g, '_') || 'Session';
+
+      if (format === 'pdf') {
+        const res = await fetchSessionTranscripts(sessionId, {
+          sender: TranscriptSenderFilter.BOTH,
+          time_filter: TranscriptTimeFilter.ALL_TIME,
+          order: 'asc',
+          page: 1,
+          page_size: 1000,
+        });
+        const allTranscripts = (res as PaginatedTranscriptsResponse)?.items || (res as SessionTranscript[]) || [];
+        if (!allTranscripts || allTranscripts.length === 0) {
+          showAlert.warning('No transcripts found to export');
+          return;
+        }
+        exportTranscripts(allTranscripts, currentSession.name, 'pdf');
+        showAlert.success('Entire chat transcript exported as PDF successfully');
+        return;
+      }
+
       const blob = await downloadSessionTranscriptsExport(sessionId, format);
       if (!blob || blob.size === 0) {
         showAlert.warning('No transcripts found to export');
@@ -128,7 +148,7 @@ export const useTranscriptFilters = ({
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `transcript_${currentSession.name.replace(/\s+/g, '_').toLowerCase()}.${format}`;
+      link.download = `${safeSessionName}_Transcripts.${format}`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);

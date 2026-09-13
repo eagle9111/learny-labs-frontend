@@ -58,6 +58,17 @@ export const ProjectMediaImagesView = () => {
     }
   };
 
+  const currentSession = useMemo(() => {
+    return project?.sessions?.find((s) => s.id === selectedSessionId);
+  }, [project?.sessions, selectedSessionId]);
+
+  const sessionPrefix = useMemo(() => {
+    return (currentSession?.name || project?.name || 'Session')
+      .replace(/[^\w\s-]/g, '')
+      .trim()
+      .replace(/\s+/g, '_');
+  }, [currentSession?.name, project?.name]);
+
   const selectedImages = useMemo(() => {
     return images.filter((img) => selectedImageIds.includes(img.id));
   }, [images, selectedImageIds]);
@@ -131,12 +142,13 @@ export const ProjectMediaImagesView = () => {
 
   const handlePdfSingle = (img: SessionImage, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
-    downloadImagesAsPdf([img], `${img.title}.pdf`);
+    const cleanImgTitle = img.title.replace(/[^\w\s-]/g, '').trim().replace(/\s+/g, '_');
+    downloadImagesAsPdf([img], `${sessionPrefix}_${cleanImgTitle || 'Image'}.pdf`);
   };
 
   const handlePdfSelected = () => {
     if (selectedImages.length === 0) return;
-    downloadImagesAsPdf(selectedImages, 'selected_session_images.pdf');
+    downloadImagesAsPdf(selectedImages, `${sessionPrefix}_Images.pdf`);
   };
 
   const formatDate = (isoString: string) => {
@@ -394,7 +406,10 @@ export const ProjectMediaImagesView = () => {
                 <button
                   type="button"
                   className={styles.lightboxBtn}
-                  onClick={() => downloadImagesAsPdf([lightboxImage], `${lightboxImage.title}.pdf`)}
+                  onClick={() => {
+                    const cleanImgTitle = lightboxImage.title.replace(/[^\w\s-]/g, '').trim().replace(/\s+/g, '_');
+                    downloadImagesAsPdf([lightboxImage], `${sessionPrefix}_${cleanImgTitle || 'Image'}.pdf`);
+                  }}
                   title="Turn into PDF"
                 >
                   <FileText size={18} />

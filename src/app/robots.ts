@@ -1,13 +1,30 @@
 import { MetadataRoute } from 'next';
+import { headers } from 'next/headers';
 
-export default function robots(): MetadataRoute.Robots {
+export default async function robots(): Promise<MetadataRoute.Robots> {
+  const headersList = await headers();
+  const host = headersList.get('host') || '';
+  const isWorkspace = host.startsWith('workspace.') || host.startsWith('workspace:');
+  const isAdmin = host.startsWith('admin.') || host.startsWith('admin:');
+
+  if (isWorkspace || isAdmin) {
+    return {
+      rules: [
+        {
+          userAgent: '*',
+          disallow: ['/'],
+        },
+      ],
+    };
+  }
+
   const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://learny-labs.com';
 
   return {
     rules: [
       {
         userAgent: '*',
-        allow: ['/', '/login', '/privacy', '/terms'],
+        allow: ['/', '/login', '/privacy', '/terms', '/*.txt'],
         disallow: ['/classroom/', '/sessions/', '/admin/', '/api/'],
       },
       {

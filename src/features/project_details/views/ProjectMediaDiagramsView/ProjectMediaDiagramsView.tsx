@@ -148,13 +148,24 @@ export const ProjectMediaDiagramsView = () => {
     );
   };
 
+  const currentSession = useMemo(() => {
+    return project?.sessions?.find((s) => s.id === selectedSessionId);
+  }, [project?.sessions, selectedSessionId]);
+
+  const sessionPrefix = useMemo(() => {
+    return (currentSession?.name || project?.name || 'Session')
+      .replace(/[^\w\s-]/g, '')
+      .trim()
+      .replace(/\s+/g, '_');
+  }, [currentSession?.name, project?.name]);
+
   const handleExportSinglePdf = (d: SessionDiagram) => {
     const el = document.getElementById(`diagram-card-${d.id}`);
     const htmlContent = el ? el.innerHTML : `<pre>${d.content}</pre>`;
     const label = CONTENT_TYPE_LABELS[d.content_type] || d.content_type;
     downloadDiagramsAsPdf(
       [{ id: d.id, title: label, htmlContent }],
-      `${label}_${d.id.slice(0, 6)}.pdf`
+      `${sessionPrefix}_Diagram_${label}_${d.id.slice(0, 6)}.pdf`
     );
   };
 
@@ -166,7 +177,7 @@ export const ProjectMediaDiagramsView = () => {
       const label = CONTENT_TYPE_LABELS[d.content_type] || d.content_type;
       return { id: d.id, title: label, htmlContent };
     });
-    downloadDiagramsAsPdf(cards, 'session_diagrams.pdf');
+    downloadDiagramsAsPdf(cards, `${sessionPrefix}_Diagrams.pdf`);
   };
 
 

@@ -12,9 +12,10 @@ function escapeHtml(text: string): string {
 
 /**
  * Cleanly prints HTML content by injecting it into a hidden off-screen iframe.
- * This triggers the browser's native PDF print dialog without opening an `about:blank` tab.
+ * Temporarily sets document.title so modern browsers (Chrome, Edge, Safari)
+ * default the "Save as PDF" dialog filename to the target title instead of page metadata.
  */
-function printHtmlContent(html: string): void {
+export function printHtmlContent(html: string, pdfTitle?: string): void {
   const iframe = document.createElement('iframe');
   iframe.style.position = 'fixed';
   iframe.style.left = '-9999px';
@@ -32,6 +33,23 @@ function printHtmlContent(html: string): void {
   iframeDoc.write(html);
   iframeDoc.close();
 
+  const originalTitle = document.title;
+  if (pdfTitle) {
+    const cleanTitle = pdfTitle.replace(/\.pdf$/i, '').trim();
+    if (cleanTitle) {
+      document.title = cleanTitle;
+    }
+  }
+
+  let restored = false;
+  const restoreTitle = () => {
+    if (restored) return;
+    restored = true;
+    document.title = originalTitle;
+  };
+
+  window.addEventListener('afterprint', restoreTitle, { once: true });
+
   let hasPrinted = false;
   const handlePrint = () => {
     if (hasPrinted) return;
@@ -43,6 +61,7 @@ function printHtmlContent(html: string): void {
       console.error('Print failed:', e);
     } finally {
       setTimeout(() => {
+        restoreTitle();
         iframe.remove();
       }, 1000);
     }
@@ -181,7 +200,7 @@ export async function downloadImagesAsPdf(
     </html>
   `;
 
-  printHtmlContent(html);
+  printHtmlContent(html, pdfTitle);
 }
 
 export async function downloadDiagramsAsPdf(
@@ -258,5 +277,5 @@ export async function downloadDiagramsAsPdf(
     </html>
   `;
 
-  printHtmlContent(html);
+  printHtmlContent(html, pdfTitle);
 }

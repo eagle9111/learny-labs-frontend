@@ -221,6 +221,20 @@
   color: #1d1d1f;
 }
 
+.noticeList {
+  margin-top: 0.5rem;
+}
+
+.noticeParagraph {
+  margin-top: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.noticeParagraphLast {
+  margin-top: 0.5rem;
+  margin-bottom: 0;
+}
+
 .link {
   color: #0066cc;
   text-decoration: none;
