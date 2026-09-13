@@ -102,7 +102,6 @@ export const ContactSupportModal: React.FC<ContactSupportModalProps> = ({
                 className={styles.input}
                 maxLength={255}
                 required
-                autoFocus
               />
             </div>
 

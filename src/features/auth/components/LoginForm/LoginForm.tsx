@@ -57,7 +57,6 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onSuccess, onForgotPasswor
           placeholder="you@example.com"
           maxLength={255}
           required
-          autoFocus
           autoComplete="email"
         />
       </div>

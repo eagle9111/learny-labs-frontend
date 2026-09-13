@@ -6,6 +6,7 @@ import { classroomService } from '../services/classroom.service';
 import { ProjectDocument } from '@/core/interfaces/session.interface';
 import { ConnectionStatus, AIState } from '../interfaces/classroom.interface';
 import { projectDetailsApiService } from '@/features/project_details/services/project_details_api.service';
+import { userTokenStorage } from '@/core/utils/tokenStorage';
 
 interface UseClassroomTimerProps {
   sessionId: string;
@@ -178,7 +179,7 @@ export const useClassroomTimer = ({
       if (minutes > lastSyncedMinutesRef.current && sessionId) {
         lastSyncedMinutesRef.current = minutes;
         try {
-          const token = localStorage.getItem('access_token');
+          const token = userTokenStorage.get();
           const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api/v1';
           fetch(`${apiUrl}/sessions/${sessionId}`, {
             method: 'PATCH',
@@ -187,7 +188,8 @@ export const useClassroomTimer = ({
               ...(token ? { Authorization: `Bearer ${token}` } : {})
             },
             body: JSON.stringify({ time_consumed_minutes: minutes }),
-            keepalive: true
+            keepalive: true,
+            credentials: 'include'
           }).catch(() => {});
         } catch {}
       }

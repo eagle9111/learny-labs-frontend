@@ -29,7 +29,6 @@ export const ForgotPasswordForm: React.FC<ForgotPasswordFormProps> = ({ onBackTo
           placeholder="you@example.com"
           maxLength={255}
           required
-          autoFocus
         />
       </div>
 

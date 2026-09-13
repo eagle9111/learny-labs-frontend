@@ -123,10 +123,6 @@ class ClassroomService {
       const res = await fetch(healthUrl, {
         method: 'GET',
         cache: 'no-store',
-        credentials: 'include',
-        headers: {
-          'X-Requested-With': 'XMLHttpRequest',
-        },
         signal: controller.signal,
       });
       clearTimeout(timeoutId);
@@ -443,10 +439,13 @@ class ClassroomService {
       if (
         trimmedCheck.startsWith('[SESSION_') ||
         trimmedCheck.startsWith('[SYSTEM EVENT') ||
-        trimmedCheck.startsWith('[SIMULATION CREATED]') ||
-        trimmedCheck.startsWith('[BOARD ADD]') ||
-        trimmedCheck.startsWith('[BOARD RESTORE]') ||
-        trimmedCheck.startsWith('[Visual Rendered:')
+        trimmedCheck.startsWith('[CODE NODE') ||
+        trimmedCheck.startsWith('[SIMULATION') ||
+        trimmedCheck.startsWith('[BOARD') ||
+        trimmedCheck.startsWith('[Visual Rendered:') ||
+        trimmedCheck.startsWith('[QUIZ') ||
+        trimmedCheck.startsWith('[THINKING') ||
+        trimmedCheck.startsWith('[THOUGHT')
       ) {
         return;
       }

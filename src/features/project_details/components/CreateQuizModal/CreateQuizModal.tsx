@@ -234,7 +234,6 @@ export const CreateQuizModal: React.FC<CreateQuizModalProps> = ({
                       formErrors.name ? styles.inputError : ''
                     }`}
                     required
-                    autoFocus
                   />
                   {formErrors.name && (
                     <span className={styles.errorText}>{formErrors.name}</span>

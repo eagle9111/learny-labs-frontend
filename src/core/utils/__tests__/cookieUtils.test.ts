@@ -35,33 +35,31 @@ describe('Cross-Subdomain Cookie & Token Storage', () => {
     });
   });
 
-  describe('userTokenStorage with resilient hybrid storage', () => {
+  describe('userTokenStorage secure in-memory token storage', () => {
     beforeEach(() => {
       localStorage.clear();
       document.cookie = '';
       userTokenStorage.remove();
     });
 
-    it('stores token in memory and persists to localStorage and cookie for reload resilience', () => {
+    it('stores access token in-memory and NEVER persists ANY token to localStorage or document.cookie', () => {
       userTokenStorage.set('access_123', 'refresh_456');
 
       expect(userTokenStorage.get()).toBe('access_123');
-      expect(userTokenStorage.getRefreshToken()).toBe('refresh_456');
-      expect(localStorage.getItem('learny_access_token')).toBe('access_123');
-      expect(localStorage.getItem('learny_refresh_token')).toBe('refresh_456');
+      expect(userTokenStorage.getRefreshToken()).toBeNull();
+      // Zero tokens in localStorage
+      expect(localStorage.getItem('learny_access_token')).toBeNull();
+      expect(localStorage.getItem('access_token')).toBeNull();
+      expect(localStorage.getItem('learny_refresh_token')).toBeNull();
+      expect(localStorage.getItem('refresh_token')).toBeNull();
 
       // Simulate a page reload where in-memory state is cleared
       userTokenStorage.remove();
-      // But user had localStorage or cookie:
-      localStorage.setItem('learny_access_token', 'access_recovered');
-      localStorage.setItem('learny_refresh_token', 'refresh_recovered');
-
-      expect(userTokenStorage.get()).toBe('access_recovered');
-      expect(userTokenStorage.getRefreshToken()).toBe('refresh_recovered');
+      expect(userTokenStorage.get()).toBeNull();
     });
 
-    it('removes tokens from memory, localStorage, and cookies on logout', () => {
-      userTokenStorage.set('access_123', 'refresh_456');
+    it('removes tokens from memory and purges any legacy keys on logout', () => {
+      userTokenStorage.set('access_123');
       userTokenStorage.remove();
 
       expect(userTokenStorage.get()).toBeNull();
@@ -71,20 +69,24 @@ describe('Cross-Subdomain Cookie & Token Storage', () => {
     });
   });
 
-  describe('adminTokenStorage with resilient hybrid storage', () => {
+  describe('adminTokenStorage secure in-memory token storage', () => {
     beforeEach(() => {
       localStorage.clear();
       document.cookie = '';
       adminTokenStorage.remove();
     });
 
-    it('stores admin token in memory, localStorage, and cookie', () => {
+    it('stores admin access token in-memory and NEVER persists ANY token to localStorage or document.cookie', () => {
       adminTokenStorage.set('admin_access_123', 'admin_refresh_456');
 
       expect(adminTokenStorage.get()).toBe('admin_access_123');
-      expect(adminTokenStorage.getRefreshToken()).toBe('admin_refresh_456');
-      expect(localStorage.getItem('learny_admin_token')).toBe('admin_access_123');
-      expect(localStorage.getItem('learny_admin_refresh_token')).toBe('admin_refresh_456');
+      expect(adminTokenStorage.getRefreshToken()).toBeNull();
+      // Zero admin tokens in localStorage
+      expect(localStorage.getItem('learny_admin_token')).toBeNull();
+      expect(localStorage.getItem('admin_access_token')).toBeNull();
+      expect(localStorage.getItem('learny_admin_refresh_token')).toBeNull();
+      expect(localStorage.getItem('admin_refresh_token')).toBeNull();
     });
   });
 });
+

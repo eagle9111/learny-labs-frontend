@@ -90,7 +90,6 @@ export const CreateSessionModal: React.FC<CreateSessionModalProps> = ({
                 className={styles.modalInput}
                 maxLength={100}
                 required
-                autoFocus
               />
             </div>
             <div className={styles.modalFormGroupGap8}>

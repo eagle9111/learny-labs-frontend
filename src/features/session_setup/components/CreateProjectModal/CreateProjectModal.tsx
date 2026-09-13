@@ -123,7 +123,6 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                   placeholder="e.g. Calculus Midterm Study"
                   maxLength={100}
                   required
-                  autoFocus
                 />
               </div>
 

@@ -68,7 +68,6 @@ export const PersonalRegisterForm: React.FC<PersonalRegisterFormProps> = ({
             placeholder="Alex Morgan"
             maxLength={100}
             required
-            autoFocus
             autoComplete="name"
           />
         </div>

@@ -166,7 +166,6 @@ export const OrgRegistrationForm: React.FC<OrgRegistrationFormProps> = ({
                 placeholder="e.g. Stanford University"
                 maxLength={150}
                 required
-                autoFocus
               />
             </div>
 
@@ -235,7 +234,6 @@ export const OrgRegistrationForm: React.FC<OrgRegistrationFormProps> = ({
                 placeholder="stanford"
                 maxLength={100}
                 required
-                autoFocus
               />
               <span className={styles.slugDomain}>@learny-labs.com</span>
             </div>
@@ -366,7 +364,6 @@ export const OrgRegistrationForm: React.FC<OrgRegistrationFormProps> = ({
                   placeholder="At least 8 characters"
                   maxLength={128}
                   required
-                  autoFocus
                 />
                 <button
                   type="button"

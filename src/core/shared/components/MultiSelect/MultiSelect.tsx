@@ -52,7 +52,12 @@ export const MultiSelect: React.FC<MultiSelectProps> = ({
 
   useEffect(() => {
     if (isOpen && searchInputRef.current) {
-      setTimeout(() => searchInputRef.current?.focus(), 50);
+      const isTouchOrMobile =
+        typeof window !== 'undefined' &&
+        ('ontouchstart' in window || navigator.maxTouchPoints > 0 || window.innerWidth <= 768);
+      if (!isTouchOrMobile) {
+        setTimeout(() => searchInputRef.current?.focus(), 50);
+      }
     }
   }, [isOpen]);
 

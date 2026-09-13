@@ -44,7 +44,6 @@ export const StudentLoginForm: React.FC<StudentLoginFormProps> = ({ onSuccess })
           placeholder="name@example.com"
           maxLength={255}
           required
-          autoFocus
         />
       </div>
 

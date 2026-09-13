@@ -1,7 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, Building2, Layers, LogOut, X, Bell, Tag, Star } from 'lucide-react';
+import { LayoutDashboard, Building2, Layers, LogOut, X, Bell, Tag, Star, Coins } from 'lucide-react';
 import { useAdminAuthStore } from '../../store/adminAuthStore';
 import styles from './AdminLayout.module.css';
 
@@ -18,6 +18,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({ isOpen, onClose }) =
   const isOrganizations = pathname.startsWith('/admin/organizations');
   const isNotifications = pathname.startsWith('/admin/notifications');
   const isSessions = pathname.startsWith('/admin/sessions');
+  const isSessionCosts = pathname.startsWith('/admin/session-costs');
   const isPrices = pathname.startsWith('/admin/prices');
   const isUserRates = pathname.startsWith('/admin/user-rates');
 
@@ -75,6 +76,15 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({ isOpen, onClose }) =
           >
             <Layers size={16} />
             <span>Session Management</span>
+          </Link>
+
+          <Link
+            href="/admin/session-costs"
+            className={`${styles.navItem} ${isSessionCosts ? styles.navItemActive : ''}`}
+            onClick={onClose}
+          >
+            <Coins size={16} />
+            <span>Unit Economics</span>
           </Link>
 
           <Link

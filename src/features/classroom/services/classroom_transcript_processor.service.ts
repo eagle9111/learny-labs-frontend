@@ -17,11 +17,11 @@ export class ClassroomTranscriptProcessorService {
       if (
         cleanT.startsWith('[SESSION_') ||
         cleanT.startsWith('[SYSTEM EVENT') ||
-        cleanT.startsWith('[SIMULATION CREATED]') ||
-        cleanT.startsWith('[BOARD ADD]') ||
-        cleanT.startsWith('[BOARD RESTORE]') ||
+        cleanT.startsWith('[CODE NODE') ||
+        cleanT.startsWith('[SIMULATION') ||
+        cleanT.startsWith('[BOARD') ||
         cleanT.startsWith('[Visual Rendered:') ||
-        cleanT.startsWith('[QUIZ RESPONSE') ||
+        cleanT.startsWith('[QUIZ') ||
         cleanT.startsWith('[THINKING') ||
         cleanT.startsWith('[THOUGHT') ||
         cleanT.toLowerCase().startsWith('<think') ||

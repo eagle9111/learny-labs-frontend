@@ -393,7 +393,6 @@ export const ProjectDashboardView = () => {
             <div className={styles.modalContent}>
               <h3 className={styles.modalTitle}>Rename Session</h3>
               <input
-                autoFocus
                 className={styles.modalInput}
                 value={renameSessionName}
                 onChange={(e) => setRenameSessionName(e.target.value)}

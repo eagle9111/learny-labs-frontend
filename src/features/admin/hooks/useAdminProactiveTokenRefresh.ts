@@ -55,8 +55,11 @@ export const useAdminProactiveTokenRefresh = (): void => {
       isRefreshingRef.current = true;
 
       try {
-        const refreshToken = adminTokenStorage.getRefreshToken();
-        if (!refreshToken) {
+        const hasAdminCookie =
+          typeof document !== 'undefined' &&
+          document.cookie.includes('admin_logged_in=true');
+        const hasToken = !!adminTokenStorage.get();
+        if (!hasAdminCookie && !hasToken) {
           isRefreshingRef.current = false;
           return false;
         }
@@ -64,12 +67,10 @@ export const useAdminProactiveTokenRefresh = (): void => {
         const res = await postRequest<{
           access_token?: string;
           refresh_token?: string;
-        }>('/admin/auth/refresh', {
-          refresh_token: refreshToken,
-        });
+        }>('/admin/auth/refresh', {});
 
         if (res?.access_token) {
-          adminTokenStorage.set(res.access_token, res.refresh_token || refreshToken);
+          adminTokenStorage.set(res.access_token);
           failedAttemptsRef.current = 0;
           isRefreshingRef.current = false;
           return true;

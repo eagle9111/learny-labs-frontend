@@ -19,7 +19,7 @@ export const useAdminAuthStore = create<AdminAuthState>((set) => ({
   setAdminUser: (user) => set({ adminUser: user, loading: false }),
 
   fetchAdminUser: async () => {
-    const token = adminTokenStorage.get();
+    let token = adminTokenStorage.get();
     const hasCookie =
       typeof document !== 'undefined' &&
       document.cookie.includes('admin_logged_in=true');
@@ -31,9 +31,33 @@ export const useAdminAuthStore = create<AdminAuthState>((set) => ({
 
     try {
       set({ loading: true });
+
+      if (!token && hasCookie) {
+        try {
+          const refreshRes = await adminAuthService.refresh();
+          if (refreshRes?.access_token) {
+            token = refreshRes.access_token;
+          }
+        } catch {
+          // Continue to attempt getCurrentAdmin or catch block
+        }
+      }
+
       const user = await adminAuthService.getCurrentAdmin();
       set({ adminUser: user, loading: false });
     } catch {
+      // Fallback: try refresh once if initial fetch failed
+      if (hasCookie) {
+        try {
+          const refreshRes = await adminAuthService.refresh();
+          if (refreshRes?.access_token) {
+            const user = await adminAuthService.getCurrentAdmin();
+            set({ adminUser: user, loading: false });
+            return;
+          }
+        } catch {}
+      }
+
       adminTokenStorage.remove();
       set({ adminUser: null, loading: false });
     }

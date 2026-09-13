@@ -1,79 +1,87 @@
-import { getCookie, setCookie, clearCookie, clearAllAuthCookies, setLoginCookie } from './cookieUtils';
+import { clearCookie, clearAllAuthCookies, setLoginCookie } from './cookieUtils';
 
 const USER_TOKEN_KEY = 'learny_access_token';
 const USER_REFRESH_TOKEN_KEY = 'learny_refresh_token';
 
 let inMemoryAccessToken: string | null = null;
-let inMemoryRefreshToken: string | null = null;
+
+// IMMEDIATE SECURITY PURGE:
+// In Tier 2 security architecture, tokens must NEVER be persisted in localStorage,
+// sessionStorage, or JavaScript-accessible document.cookie.
+// Access tokens reside ONLY in-memory (RAM) and are restored via silent HttpOnly cookie refresh.
+// Purge any legacy tokens immediately on module load so client storage remains 100% clean.
+if (typeof window !== 'undefined') {
+  try {
+    const staleTokenKeys = [
+      USER_TOKEN_KEY,
+      USER_REFRESH_TOKEN_KEY,
+      'access_token',
+      'refresh_token',
+      'learny_admin_token',
+      'learny_admin_refresh_token',
+      'admin_access_token',
+      'admin_refresh_token',
+      'token',
+      'auth_token',
+      'token_type',
+    ];
+    staleTokenKeys.forEach((key) => {
+      localStorage.removeItem(key);
+      sessionStorage.removeItem(key);
+      clearCookie(key);
+    });
+  } catch {
+    // Ignore environments where storage is restricted
+  }
+}
 
 export const userTokenStorage = {
+  /**
+   * Returns the current access token from JavaScript memory only.
+   * Never reads from localStorage or document.cookie.
+   */
   get: (): string | null => {
-    if (inMemoryAccessToken) return inMemoryAccessToken;
-    if (typeof window === 'undefined') return null;
-
-    let token = localStorage.getItem(USER_TOKEN_KEY) || localStorage.getItem('access_token');
-    if (!token) {
-      token = getCookie(USER_TOKEN_KEY) || getCookie('access_token');
-      if (token) {
-        try {
-          localStorage.setItem(USER_TOKEN_KEY, token);
-        } catch {
-          // Ignore localStorage disabled / quota exceeded
-        }
-      }
-    }
-    if (token) {
-      inMemoryAccessToken = token;
-    }
-    return token;
+    return inMemoryAccessToken;
   },
 
+  /**
+   * Refresh tokens are stored exclusively in HttpOnly cookies managed by the browser.
+   * This always returns null to ensure JavaScript never reads or transmits refresh tokens manually.
+   */
   getRefreshToken: (): string | null => {
-    if (inMemoryRefreshToken) return inMemoryRefreshToken;
-    if (typeof window === 'undefined') return null;
-
-    let refreshToken = localStorage.getItem(USER_REFRESH_TOKEN_KEY) || localStorage.getItem('refresh_token');
-    if (!refreshToken) {
-      refreshToken = getCookie(USER_REFRESH_TOKEN_KEY) || getCookie('refresh_token');
-      if (refreshToken) {
-        try {
-          localStorage.setItem(USER_REFRESH_TOKEN_KEY, refreshToken);
-        } catch {
-          // Ignore
-        }
-      }
-    }
-    if (refreshToken) {
-      inMemoryRefreshToken = refreshToken;
-    }
-    return refreshToken;
+    return null;
   },
 
-  set: (accessToken: string, refreshToken?: string): void => {
+  /**
+   * Stores the access token strictly in JavaScript memory.
+   * Actively ensures no tokens leak to localStorage, sessionStorage, or document.cookie.
+   */
+  set: (accessToken: string, _refreshToken?: string): void => {
     inMemoryAccessToken = accessToken || null;
-    if (refreshToken) {
-      inMemoryRefreshToken = refreshToken;
-    }
     if (typeof window === 'undefined') return;
 
     try {
-      if (accessToken) {
-        localStorage.setItem(USER_TOKEN_KEY, accessToken);
-        setCookie(USER_TOKEN_KEY, accessToken, 2592000);
-      }
-      if (refreshToken) {
-        localStorage.setItem(USER_REFRESH_TOKEN_KEY, refreshToken);
-        setCookie(USER_REFRESH_TOKEN_KEY, refreshToken, 2592000);
-      }
+      localStorage.removeItem(USER_TOKEN_KEY);
+      localStorage.removeItem('access_token');
+      localStorage.removeItem(USER_REFRESH_TOKEN_KEY);
+      localStorage.removeItem('refresh_token');
+      sessionStorage.removeItem(USER_TOKEN_KEY);
+      sessionStorage.removeItem('access_token');
+      sessionStorage.removeItem(USER_REFRESH_TOKEN_KEY);
+      sessionStorage.removeItem('refresh_token');
+      clearCookie(USER_TOKEN_KEY);
+      clearCookie('access_token');
+      clearCookie(USER_REFRESH_TOKEN_KEY);
+      clearCookie('refresh_token');
     } catch {
       // Storage unavailable or disabled
     }
+    // Maintain non-sensitive indicator cookie so the app knows a session exists on page reload
     setLoginCookie('logged_in', 2592000);
   },
 
   remove: (): void => {
     inMemoryAccessToken = null;
-    inMemoryRefreshToken = null;
     if (typeof window === 'undefined') return;
 
     const keysToRemove = [
@@ -104,76 +112,54 @@ const ADMIN_TOKEN_KEY = 'learny_admin_token';
 const ADMIN_REFRESH_TOKEN_KEY = 'learny_admin_refresh_token';
 
 let inMemoryAdminToken: string | null = null;
-let inMemoryAdminRefreshToken: string | null = null;
 
 export const adminTokenStorage = {
+  /**
+   * Returns the current admin access token from JavaScript memory only.
+   * Never reads from localStorage or document.cookie.
+   */
   get: (): string | null => {
-    if (inMemoryAdminToken) return inMemoryAdminToken;
-    if (typeof window === 'undefined') return null;
-
-    let token = localStorage.getItem(ADMIN_TOKEN_KEY);
-    if (!token) {
-      token = getCookie(ADMIN_TOKEN_KEY);
-      if (token) {
-        try {
-          localStorage.setItem(ADMIN_TOKEN_KEY, token);
-        } catch {
-          // Ignore
-        }
-      }
-    }
-    if (token) {
-      inMemoryAdminToken = token;
-    }
-    return token;
+    return inMemoryAdminToken;
   },
 
+  /**
+   * Admin refresh tokens are stored exclusively in HttpOnly cookies managed by the browser.
+   * This always returns null to ensure JavaScript never reads or transmits admin refresh tokens manually.
+   */
   getRefreshToken: (): string | null => {
-    if (inMemoryAdminRefreshToken) return inMemoryAdminRefreshToken;
-    if (typeof window === 'undefined') return null;
-
-    let refreshToken = localStorage.getItem(ADMIN_REFRESH_TOKEN_KEY) || localStorage.getItem('admin_refresh_token');
-    if (!refreshToken) {
-      refreshToken = getCookie(ADMIN_REFRESH_TOKEN_KEY) || getCookie('admin_refresh_token');
-      if (refreshToken) {
-        try {
-          localStorage.setItem(ADMIN_REFRESH_TOKEN_KEY, refreshToken);
-        } catch {
-          // Ignore
-        }
-      }
-    }
-    if (refreshToken) {
-      inMemoryAdminRefreshToken = refreshToken;
-    }
-    return refreshToken;
+    return null;
   },
 
-  set: (token: string, refreshToken?: string | null): void => {
+  /**
+   * Stores the admin access token strictly in JavaScript memory.
+   * Actively ensures no admin tokens leak to localStorage, sessionStorage, or document.cookie.
+   */
+  set: (token: string, _refreshToken?: string | null): void => {
     inMemoryAdminToken = token || null;
-    if (refreshToken) {
-      inMemoryAdminRefreshToken = refreshToken;
-    }
     if (typeof window === 'undefined') return;
 
     try {
-      if (token) {
-        localStorage.setItem(ADMIN_TOKEN_KEY, token);
-        setCookie(ADMIN_TOKEN_KEY, token, 2592000);
-      }
-      if (refreshToken) {
-        localStorage.setItem(ADMIN_REFRESH_TOKEN_KEY, refreshToken);
-        setCookie(ADMIN_REFRESH_TOKEN_KEY, refreshToken, 2592000);
-      }
+      localStorage.removeItem(ADMIN_TOKEN_KEY);
+      localStorage.removeItem('admin_access_token');
+      localStorage.removeItem(ADMIN_REFRESH_TOKEN_KEY);
+      localStorage.removeItem('admin_refresh_token');
+      sessionStorage.removeItem(ADMIN_TOKEN_KEY);
+      sessionStorage.removeItem('admin_access_token');
+      sessionStorage.removeItem(ADMIN_REFRESH_TOKEN_KEY);
+      sessionStorage.removeItem('admin_refresh_token');
+      clearCookie(ADMIN_TOKEN_KEY);
+      clearCookie('admin_access_token');
+      clearCookie(ADMIN_REFRESH_TOKEN_KEY);
+      clearCookie('admin_refresh_token');
     } catch {
       // Ignore
     }
+    // Maintain non-sensitive indicator cookie so the admin app knows a session exists on reload
     setLoginCookie('admin_logged_in', 2592000);
   },
 
   remove: (): void => {
     inMemoryAdminToken = null;
-    inMemoryAdminRefreshToken = null;
     if (typeof window === 'undefined') return;
 
     const keysToRemove = [

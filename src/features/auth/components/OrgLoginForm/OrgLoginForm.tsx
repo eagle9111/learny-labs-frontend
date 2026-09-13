@@ -47,7 +47,6 @@ export const OrgLoginForm: React.FC<OrgLoginFormProps> = ({ onSuccess, onForgotP
           placeholder="org@learny-labs.com"
           maxLength={255}
           required
-          autoFocus
         />
       </div>
 

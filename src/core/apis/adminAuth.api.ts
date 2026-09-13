@@ -13,7 +13,15 @@ export const adminAuthApi = {
   login: async (credentials: AdminLoginRequest): Promise<AdminLoginResponse> => {
     const res = await postRequest<AdminLoginResponse>('/admin/auth/login', credentials);
     if (res.access_token) {
-      adminTokenStorage.set(res.access_token, res.refresh_token);
+      adminTokenStorage.set(res.access_token);
+    }
+    return res;
+  },
+
+  refresh: async (): Promise<AdminLoginResponse> => {
+    const res = await postRequest<AdminLoginResponse>('/admin/auth/refresh', {});
+    if (res?.access_token) {
+      adminTokenStorage.set(res.access_token);
     }
     return res;
   },

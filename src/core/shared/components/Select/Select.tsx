@@ -51,7 +51,12 @@ export const Select: React.FC<SelectProps> = ({
 
   useEffect(() => {
     if (isOpen && searchable && searchInputRef.current) {
-      setTimeout(() => searchInputRef.current?.focus(), 50);
+      const isTouchOrMobile =
+        typeof window !== 'undefined' &&
+        ('ontouchstart' in window || navigator.maxTouchPoints > 0 || window.innerWidth <= 768);
+      if (!isTouchOrMobile) {
+        setTimeout(() => searchInputRef.current?.focus(), 50);
+      }
     }
   }, [isOpen, searchable]);
 
@@ -166,7 +171,6 @@ export const Select: React.FC<SelectProps> = ({
             }
           }}
           className={styles.customWriteInInput}
-          autoFocus
         />
       )}
 

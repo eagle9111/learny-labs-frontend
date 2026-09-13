@@ -19,7 +19,7 @@ export const authService = {
     const res = await postRequest<LoginResponse>('/auth/google/login', { token });
     if (res?.access_token) {
       invalidatePendingAuthFetches();
-      userTokenStorage.set(res.access_token, res.refresh_token || undefined);
+      userTokenStorage.set(res.access_token);
       setLoginCookie('logged_in');
     }
     return res;
@@ -28,7 +28,7 @@ export const authService = {
     const res = await postRequest<LoginResponse>('/auth/jwt/login', data);
     if (res?.access_token) {
       invalidatePendingAuthFetches();
-      userTokenStorage.set(res.access_token, res.refresh_token || undefined);
+      userTokenStorage.set(res.access_token);
       setLoginCookie('logged_in');
     }
     return res;
@@ -37,7 +37,7 @@ export const authService = {
     const res = await postRequest<LoginResponse>('/auth/jwt/register/personal', data);
     if (res?.access_token) {
       invalidatePendingAuthFetches();
-      userTokenStorage.set(res.access_token, res.refresh_token || undefined);
+      userTokenStorage.set(res.access_token);
       setLoginCookie('logged_in');
     }
     return res;
@@ -73,14 +73,17 @@ export const authService = {
   getCurrentUser: async () => {
     return await getRequest<User>('/auth/me');
   },
-  syncSession: async (refreshToken: string) => {
-    return await postRequest<LoginResponse>('/auth/refresh', { refresh_token: refreshToken });
+  syncSession: async () => {
+    const res = await postRequest<LoginResponse>('/auth/refresh', {});
+    if (res?.access_token) {
+      userTokenStorage.set(res.access_token);
+    }
+    return res;
   },
   contactSupport: async (data: { email: string; subject: string; message: string }) => {
     return await postRequest<{ message: string }>('/auth/contact-support', data);
   },
   logout: async () => {
-    const refreshToken = userTokenStorage.getRefreshToken();
-    return await postRequest('/auth/logout', { refresh_token: refreshToken || undefined });
+    return await postRequest('/auth/logout', {});
   }
 };

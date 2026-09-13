@@ -306,7 +306,6 @@ export const AccountSecurityTab: React.FC = () => {
                             value={currentVerificationCode}
                             onChange={(e) => setCurrentVerificationCode(e.target.value.replace(/\D/g, ''))}
                             required
-                            autoFocus
                             disabled={isVerifyingCurrentCode}
                           />
                         </div>
@@ -560,7 +559,6 @@ export const AccountSecurityTab: React.FC = () => {
                         value={newEmailCode}
                         onChange={(e) => setNewEmailCode(e.target.value.replace(/\D/g, ''))}
                         required
-                        autoFocus
                         disabled={isVerifyingNewCode}
                       />
                     </div>

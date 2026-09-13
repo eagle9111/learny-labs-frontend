@@ -16,7 +16,7 @@ export const useLoginScreen = () => {
     if (typeof window === 'undefined') return;
 
     if (loginData?.access_token) {
-      userTokenStorage.set(loginData.access_token, loginData.refresh_token || undefined);
+      userTokenStorage.set(loginData.access_token);
       setLoginCookie('logged_in');
     }
 

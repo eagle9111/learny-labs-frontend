@@ -6,6 +6,10 @@ import {
   AdminSessionListParams,
   AdminSessionToggleFlagResponse,
 } from '@/features/admin/interfaces/adminSession.interface';
+import {
+  AdminSessionEconomicsParams,
+  AdminSessionEconomicsResponse,
+} from '@/features/admin/interfaces/adminEconomics.interface';
 
 export const adminSessionApi = {
   getSessions: async (params?: AdminSessionListParams): Promise<AdminSessionListResponse> => {
@@ -23,6 +27,25 @@ export const adminSessionApi = {
     const queryString = query.toString();
     const url = `/admin/sessions${queryString ? `?${queryString}` : ''}`;
     return await getRequest<AdminSessionListResponse>(url, config);
+  },
+
+  getSessionEconomics: async (
+    params: AdminSessionEconomicsParams
+  ): Promise<AdminSessionEconomicsResponse> => {
+    const token = adminTokenStorage.get();
+    const config = token ? { headers: { Authorization: `Bearer ${token}` } } : undefined;
+
+    const query = new URLSearchParams();
+    query.set('input_cost_per_m', String(params.input_cost_per_m));
+    query.set('output_cost_per_m', String(params.output_cost_per_m));
+    query.set('full_hour_session_cost', String(params.full_hour_session_cost));
+    if (params.search) query.set('search', params.search);
+    if (params.page) query.set('page', String(params.page));
+    if (params.page_size) query.set('page_size', String(params.page_size));
+
+    const queryString = query.toString();
+    const url = `/admin/sessions/economics?${queryString}`;
+    return await getRequest<AdminSessionEconomicsResponse>(url, config);
   },
 
   getSessionDetails: async (sessionId: string): Promise<AdminSessionDetailResponse> => {

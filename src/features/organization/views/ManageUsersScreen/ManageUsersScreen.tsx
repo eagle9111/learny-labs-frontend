@@ -345,7 +345,6 @@ export const ManageUsersScreen: React.FC = () => {
                     onChange={(e) => setAddForm({ ...addForm, full_name: e.target.value })}
                     className={styles.input}
                     maxLength={100}
-                    autoFocus
                   />
                 </div>
 
@@ -436,7 +435,6 @@ export const ManageUsersScreen: React.FC = () => {
                     onChange={(e) => setEditForm({ ...editForm, full_name: e.target.value })}
                     className={styles.input}
                     maxLength={100}
-                    autoFocus
                   />
                 </div>
 

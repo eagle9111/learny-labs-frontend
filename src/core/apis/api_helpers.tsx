@@ -293,22 +293,15 @@ const uploadRequestWithXHR = async <T,>(
         isRefreshing = true;
         try {
           const refreshEndpoint = isAdmin ? '/admin/auth/refresh' : '/auth/refresh';
-          const storedRefreshToken = isAdmin
-            ? adminTokenStorage.getRefreshToken()
-            : userTokenStorage.getRefreshToken();
-          const refreshConfig: AxiosRequestConfig = storedRefreshToken
-            ? { headers: { 'X-Refresh-Token': storedRefreshToken } }
-            : {};
           const refreshRes = await postRequest<{ access_token?: string; refresh_token?: string }>(
             refreshEndpoint,
-            storedRefreshToken ? { refresh_token: storedRefreshToken } : {},
-            refreshConfig
+            {}
           );
           if (isAdmin && refreshRes?.access_token) {
-            adminTokenStorage.set(refreshRes.access_token, refreshRes.refresh_token);
+            adminTokenStorage.set(refreshRes.access_token);
             setLoginCookie('admin_logged_in');
           } else if (!isAdmin && refreshRes?.access_token) {
-            userTokenStorage.set(refreshRes.access_token, refreshRes.refresh_token);
+            userTokenStorage.set(refreshRes.access_token);
             setLoginCookie('logged_in');
           }
           onRefreshComplete(true);
@@ -491,22 +484,15 @@ const request = async <T,>(
       isRefreshing = true;
       try {
         const refreshEndpoint = isAdmin ? '/admin/auth/refresh' : '/auth/refresh';
-        const storedRefreshToken = isAdmin
-          ? adminTokenStorage.getRefreshToken()
-          : userTokenStorage.getRefreshToken();
-        const refreshConfig: AxiosRequestConfig = storedRefreshToken
-          ? { headers: { 'X-Refresh-Token': storedRefreshToken } }
-          : {};
         const refreshRes = await postRequest<{ access_token?: string; refresh_token?: string }>(
           refreshEndpoint,
-          storedRefreshToken ? { refresh_token: storedRefreshToken } : {},
-          refreshConfig
+          {}
         );
         if (isAdmin && refreshRes?.access_token) {
-          adminTokenStorage.set(refreshRes.access_token, refreshRes.refresh_token);
+          adminTokenStorage.set(refreshRes.access_token);
           setLoginCookie('admin_logged_in');
         } else if (!isAdmin && refreshRes?.access_token) {
-          userTokenStorage.set(refreshRes.access_token, refreshRes.refresh_token);
+          userTokenStorage.set(refreshRes.access_token);
           setLoginCookie('logged_in');
         }
         onRefreshComplete(true);
@@ -648,17 +634,12 @@ export const postStreamRequest = async (url: string, data?: unknown, signal?: Ab
 
     isRefreshing = true;
     try {
-      const storedRefreshToken = userTokenStorage.getRefreshToken();
-      const refreshConfig: AxiosRequestConfig = storedRefreshToken
-        ? { headers: { 'X-Refresh-Token': storedRefreshToken } }
-        : {};
       const refreshRes = await postRequest<{ access_token?: string; refresh_token?: string }>(
         '/auth/refresh',
-        storedRefreshToken ? { refresh_token: storedRefreshToken } : {},
-        refreshConfig
+        {}
       );
       if (refreshRes?.access_token) {
-        userTokenStorage.set(refreshRes.access_token, refreshRes.refresh_token);
+        userTokenStorage.set(refreshRes.access_token);
       }
       onRefreshComplete(true);
       isRefreshing = false;

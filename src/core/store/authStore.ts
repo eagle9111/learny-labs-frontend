@@ -31,7 +31,7 @@ export const useAuthStore = create<AuthState>((set) => ({
 
   fetchUser: async () => {
     const fetchId = ++currentFetchId;
-    const accessToken = userTokenStorage.get();
+    let accessToken = userTokenStorage.get();
     const hasCookie =
       typeof document !== 'undefined' && document.cookie.includes('logged_in=true');
 
@@ -48,7 +48,20 @@ export const useAuthStore = create<AuthState>((set) => ({
         set({ loading: true });
       }
 
-      // 1. First attempt: fetch current user profile using active credentials / HttpOnly cookies
+      // If in-memory access token was cleared on page reload, but logged_in cookie indicates
+      // an active session, silently refresh to populate in-memory state before fetching profile!
+      if (!accessToken && hasCookie) {
+        try {
+          const refreshRes = await authService.syncSession();
+          if (refreshRes?.access_token) {
+            accessToken = refreshRes.access_token;
+          }
+        } catch {
+          // If refresh failed, continue to getCurrentUser attempt or fallback
+        }
+      }
+
+      // Fetch current user profile using in-memory Bearer token or active credentials
       const user = await authService.getCurrentUser();
       if (fetchId !== currentFetchId) return;
 
@@ -57,23 +70,13 @@ export const useAuthStore = create<AuthState>((set) => ({
     } catch {
       if (fetchId !== currentFetchId) return;
 
-      // 2. Fallback: if fetch failed, attempt a silent token refresh via HttpOnly cookie or stored refresh token
-      const storedRefreshToken = userTokenStorage.getRefreshToken();
-      if (hasCookie || storedRefreshToken) {
+      // Fallback: if initial fetch failed (e.g. token expired mid-flight), attempt silent refresh
+      if (hasCookie) {
         try {
-          const refreshConfig = storedRefreshToken
-            ? { headers: { 'X-Refresh-Token': storedRefreshToken } }
-            : undefined;
-          const refreshRes = await postRequest<{ access_token?: string; refresh_token?: string }>(
-            '/auth/refresh',
-            storedRefreshToken ? { refresh_token: storedRefreshToken } : {},
-            refreshConfig
-          );
-
+          const refreshRes = await authService.syncSession();
           if (fetchId !== currentFetchId) return;
 
           if (refreshRes?.access_token) {
-            userTokenStorage.set(refreshRes.access_token, refreshRes.refresh_token);
             setLoginCookie('logged_in');
             const user = await authService.getCurrentUser();
             if (fetchId !== currentFetchId) return;

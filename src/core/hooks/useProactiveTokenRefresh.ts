@@ -72,27 +72,19 @@ export const useProactiveTokenRefresh = (): void => {
 
       activeRefreshPromise = (async () => {
         try {
-          const storedRefreshToken = userTokenStorage.getRefreshToken();
           const hasCookie = typeof document !== 'undefined' && document.cookie.includes('logged_in=true');
-          if (!hasCookie && !storedRefreshToken) {
+          const hasToken = !!userTokenStorage.get();
+          if (!hasCookie && !hasToken) {
             return false;
           }
-
-          const refreshConfig = storedRefreshToken
-            ? { headers: { 'X-Refresh-Token': storedRefreshToken } }
-            : undefined;
 
           const res = await postRequest<{
             access_token?: string;
             refresh_token?: string;
-          }>(
-            '/auth/refresh',
-            storedRefreshToken ? { refresh_token: storedRefreshToken } : {},
-            refreshConfig
-          );
+          }>('/auth/refresh', {});
 
           if (res?.access_token) {
-            userTokenStorage.set(res.access_token, res.refresh_token || storedRefreshToken || undefined);
+            userTokenStorage.set(res.access_token);
             setLoginCookie('logged_in');
             failedAttemptsRef.current = 0;
             return true;

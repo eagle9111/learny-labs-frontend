@@ -10,6 +10,10 @@ export const adminAuthService = {
     return await adminAuthApi.login(credentials);
   },
 
+  refresh: async (): Promise<AdminLoginResponse> => {
+    return await adminAuthApi.refresh();
+  },
+
   getCurrentAdmin: async (): Promise<AdminUser> => {
     return await adminAuthApi.getCurrentAdmin();
   },

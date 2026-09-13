@@ -17,6 +17,14 @@ const cleanPseudoCallTags = (text: string): string => {
   s = s.replace(/<\s*call(?::\w+)?(?:\s+[^>]*)?>[\s\S]*?(?:<\/\s*call(?::\w+)?\s*>|$)/gi, '');
   s = s.replace(/<\s*call(?::\w+)?(?:\s+[^>]*)?\/>/gi, '');
   s = s.replace(/<\/?\s*call(?::\w+)?(?:\s+[^>]*)?>/gi, '');
+
+  // Strip code node, simulation, and system event markers
+  s = s.replace(/\[CODE NODE(?: CREATED)?\][\s\S]*?(?:\[\/CODE NODE(?: CREATED)?\]|$)/gi, '');
+  s = s.replace(/\[\/?CODE NODE(?: CREATED)?\]/gi, '');
+  s = s.replace(/\[SIMULATION(?: CREATED)?\][\s\S]*?(?:\[\/SIMULATION(?: CREATED)?\]|$)/gi, '');
+  s = s.replace(/\[\/?SIMULATION(?: CREATED)?\]/gi, '');
+  s = s.replace(/\[Visual Rendered:[^\]]*\]/gi, '');
+  s = s.replace(/\[SYSTEM EVENT:[^\]]*\]/gi, '');
   
   // Strip question, section, topic, and prompt structure tags while keeping inner text intact
   s = s.replace(/<\/?\s*(?:question|section|topic|identity|session_state|pedagogy|pipeline|mission|scope|memory|docs|time)\b[^>]*>/gi, '');
