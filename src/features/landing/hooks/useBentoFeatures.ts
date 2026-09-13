@@ -25,7 +25,7 @@ export const SHOWCASE_CARDS: {
     id: 'screen-recording',
     type: ShowcaseCardType.GRADIENT,
     title: 'Screen & Audio Recording',
-    subtitle: 'Captures every spoken explanation and chalkboard step so you can replay any moment.',
+    subtitle: 'Captures every spoken explanation and visual step so you can replay any moment.',
   },
   col1Bottom: {
     id: 'col1-bottom-peek',

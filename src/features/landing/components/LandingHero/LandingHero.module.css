@@ -39,36 +39,47 @@
 }
 
 /* Floating Tilted 1:1 Side Image Cards */
-.heroSideCard {
+.heroSideCardOuter {
   position: absolute;
   z-index: 3;
   width: clamp(190px, 14.5vw, 240px);
   aspect-ratio: 1 / 1;
+  pointer-events: auto;
+}
+
+.heroSideCardOuterLeft {
+  left: clamp(0.75rem, 3.5vw, 3.5rem);
+  top: clamp(5rem, 9.5vw, 8.5rem);
+}
+
+.heroSideCardOuterRight {
+  right: clamp(0.75rem, 3.5vw, 3.5rem);
+  top: clamp(7.5rem, 13.5vw, 12.5rem);
+}
+
+.heroSideCard {
+  width: 100%;
+  height: 100%;
   background: #ffffff;
   padding: 8px;
   border-radius: 24px;
   border: 1px solid rgba(226, 232, 240, 0.85);
-  box-shadow: 
+  box-shadow:
     0 28px 50px -12px rgba(15, 23, 42, 0.2),
     0 12px 28px -8px rgba(15, 23, 42, 0.1);
   transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease;
   user-select: none;
-  pointer-events: auto;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
 }
 
 .heroSideCardLeft {
-  left: clamp(0.75rem, 3.5vw, 3.5rem);
-  top: clamp(5rem, 9.5vw, 8.5rem);
   transform: rotate(-2.5deg) translateY(-6px);
   animation: floatLeftCard 6s ease-in-out infinite;
 }
 
 .heroSideCardRight {
-  right: clamp(0.75rem, 3.5vw, 3.5rem);
-  top: clamp(7.5rem, 13.5vw, 12.5rem);
   transform: rotate(2.5deg) translateY(-6px);
   animation: floatRightCard 6.5s ease-in-out infinite 0.5s;
 }
@@ -76,7 +87,7 @@
 .heroSideCardLeft:hover {
   animation-play-state: paused;
   transform: rotate(-0.5deg) scale(1.04) translateY(-12px);
-  box-shadow: 
+  box-shadow:
     0 34px 64px -14px rgba(15, 23, 42, 0.25),
     0 16px 32px -8px rgba(15, 23, 42, 0.12);
 }
@@ -84,7 +95,7 @@
 .heroSideCardRight:hover {
   animation-play-state: paused;
   transform: rotate(0.5deg) scale(1.04) translateY(-12px);
-  box-shadow: 
+  box-shadow:
     0 34px 64px -14px rgba(15, 23, 42, 0.25),
     0 16px 32px -8px rgba(15, 23, 42, 0.12);
 }
@@ -110,18 +121,24 @@
 }
 
 @keyframes floatLeftCard {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: rotate(-2.5deg) translateY(-6px);
   }
+
   50% {
     transform: rotate(-1.5deg) translateY(-13px);
   }
 }
 
 @keyframes floatRightCard {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: rotate(2.5deg) translateY(-6px);
   }
+
   50% {
     transform: rotate(1.5deg) translateY(-13px);
   }
@@ -244,8 +261,14 @@
   align-items: center;
   justify-content: center;
   pointer-events: auto;
-  cursor: none;
+  cursor: none !important;
   box-sizing: border-box;
+}
+
+/* Completely hide native system cursor across showcase so custom pill acts as the cursor */
+.showcaseInteractiveStage,
+.showcaseInteractiveStage * {
+  cursor: none !important;
 }
 
 /* Antigravity-Style Smooth Lerp Custom Cursor Pill */
@@ -256,8 +279,7 @@
   pointer-events: none;
   z-index: 80;
   will-change: transform;
-  transform: translate3d(-50%, -50%, 0);
-  transition: opacity 0.15s ease;
+  transition: opacity 0.15s ease, visibility 0.15s ease;
 }
 
 .cursorPill {
@@ -275,6 +297,8 @@
   font-size: 15px;
   letter-spacing: -0.01em;
   user-select: none;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
 }
 
 .playIconFilled {
@@ -296,6 +320,7 @@
   will-change: transform, border-radius;
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.06);
   position: relative;
+  cursor: none !important;
 }
 
 .boardRealImageWrapper {
@@ -312,23 +337,25 @@
   width: 100%;
   height: 100%;
 }
- 
+
 /* Classroom Topbar */
 .boardTopbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.75rem 1.5rem;
+  padding: 0.65rem 1.25rem;
   background: #ffffff;
   border-bottom: 1px solid #f1f5f9;
   font-size: 0.82rem;
   flex-shrink: 0;
+  gap: 0.75rem;
 }
 
 .topbarLeft {
   display: flex;
   align-items: center;
   gap: 0.65rem;
+  flex-shrink: 0;
 }
 
 .boardLogo {
@@ -337,7 +364,7 @@
 
 .boardBrandName {
   font-weight: 700;
-  color: #0f172a;
+  color: #1d1d1f;
   font-size: 0.88rem;
   letter-spacing: -0.01em;
 }
@@ -349,47 +376,35 @@
 }
 
 .sessionBreadcrumb {
-  color: #64748b;
+  color: #6e6e73;
   font-size: 0.8rem;
   font-weight: 500;
 }
 
+
 .topbarRight {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.65rem;
+  flex-shrink: 0;
 }
 
-.liveBadge {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.15rem 0.55rem;
-  background: rgba(16, 185, 129, 0.08);
-  border: 1px solid rgba(16, 185, 129, 0.2);
-  border-radius: 999px;
-  color: #059669;
-  font-size: 0.74rem;
+.sessionStatusText {
+  color: #1d1d1f;
+  font-size: 0.76rem;
   font-weight: 600;
-}
-
-.liveDot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #10b981;
-  box-shadow: 0 0 6px rgba(16, 185, 129, 0.5);
 }
 
 .timerBadge {
-  color: #64748b;
-  font-size: 0.78rem;
-  font-weight: 600;
+  color: #6e6e73;
+  font-size: 0.76rem;
+  font-weight: 500;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 .dateBadge {
-  color: #94a3b8;
-  font-size: 0.76rem;
+  color: #6e6e73;
+  font-size: 0.74rem;
   font-weight: 500;
 }
 
@@ -430,7 +445,7 @@
   flex: 1;
   min-height: 0;
   background-color: #fafbfc;
-  background-image: 
+  background-image:
     linear-gradient(to right, rgba(226, 232, 240, 0.6) 1px, transparent 1px),
     linear-gradient(to bottom, rgba(226, 232, 240, 0.6) 1px, transparent 1px);
   background-size: 24px 24px;
@@ -458,6 +473,8 @@
   box-sizing: border-box;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
   transition: opacity 0.2s ease, transform 0.2s ease;
+  cursor: default;
+  pointer-events: auto;
 }
 
 .contentFading {
@@ -583,10 +600,22 @@
 .rendererContainer {
   flex: 1;
   min-height: 0;
+  height: 100%;
   display: flex;
   flex-direction: column;
-  justify-content: center;
   overflow: hidden;
+}
+
+.rendererContainer iframe,
+.rendererContainer * {
+  pointer-events: none !important;
+}
+
+.rendererContainer > div {
+  flex: 1;
+  height: 100% !important;
+  max-height: 100% !important;
+  min-height: 0 !important;
 }
 
 .rendererContainer :global(.simulationContainer),
@@ -637,8 +666,8 @@
   align-items: center;
   gap: 0.35rem;
   padding: 0.35rem 0.85rem;
-  background: #ef4444;
-  border: none;
+  background: #1d1d1f;
+  border: 1px solid #1d1d1f;
   border-radius: 999px;
   color: #ffffff;
   font-size: 0.75rem;
@@ -648,7 +677,8 @@
 }
 
 .dockEndBtn:hover {
-  background: #dc2626;
+  background: #2d2d30;
+  border-color: #2d2d30;
   transform: translateY(-1px);
 }
 
@@ -668,6 +698,7 @@
 }
 
 @media (max-width: 1080px) {
+
   /* Hide side cards on smaller laptop/tablet so headline has plenty of breathing room */
   .heroSideCard {
     display: none;
@@ -728,4 +759,3 @@
     display: none !important;
   }
 }
-

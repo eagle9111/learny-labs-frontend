@@ -82,18 +82,18 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: 'Learny Labs | #1 AI Tutor & Smart Blackboard Learning Platform',
+    default: 'Learny Labs | #1 AI Tutor & Interactive Learning Platform',
     template: '%s | Learny Labs',
   },
   description:
-    'The interactive AI voice tutor and smart blackboard that helps students understand concepts deeply, master complex subjects, and ace exams.',
+    'The interactive AI voice tutor that helps students understand concepts deeply through step-by-step derivations, live simulations, and adaptive quizzes.',
   applicationName: 'Learny Labs',
   authors: [{ name: 'Learny Labs', url: siteUrl }],
   generator: 'Next.js',
   keywords: [
     'AI tutor',
     'AI education',
-    'smart blackboard AI',
+    'interactive AI learning canvas',
     'interactive AI tutor',
     'voice AI tutor',
     'study AI',
@@ -110,7 +110,7 @@ export const metadata: Metadata = {
     'college study AI',
     'high school AI tutor',
     'personalized learning AI',
-    'AI whiteboard teacher',
+    'AI step-by-step derivation tutor',
     'smart classroom AI',
     'ace every subject',
     'get better grades with AI',
@@ -131,23 +131,23 @@ export const metadata: Metadata = {
     locale: 'en_US',
     url: siteUrl,
     siteName: 'Learny Labs',
-    title: 'Learny Labs | #1 AI Tutor & Smart Blackboard Learning Platform',
+    title: 'Learny Labs | #1 AI Tutor & Interactive Learning Platform',
     description:
-      'The interactive AI voice tutor and smart blackboard that helps students understand concepts deeply, master complex subjects, and ace exams.',
+      'The interactive AI voice tutor that helps students understand concepts deeply through step-by-step derivations, live simulations, and adaptive quizzes.',
     images: [
       {
         url: '/icon.png',
         width: 512,
         height: 512,
-        alt: 'Learny Labs - AI Tutor & Smart Blackboard',
+        alt: 'Learny Labs - AI Tutor & Interactive Learning Platform',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Learny Labs | #1 AI Tutor & Smart Blackboard Learning Platform',
+    title: 'Learny Labs | #1 AI Tutor & Interactive Learning Platform',
     description:
-      'The interactive AI voice tutor and smart blackboard that helps students understand concepts deeply, master complex subjects, and ace exams.',
+      'The interactive AI voice tutor that helps students understand concepts deeply through step-by-step derivations, live simulations, and adaptive quizzes.',
     images: ['/icon.png'],
     creator: '@learnylabs',
   },

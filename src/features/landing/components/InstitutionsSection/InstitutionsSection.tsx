@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
+import { LANDING_ANIMATION, getLandingTransition } from '../../constants/animation.constants';
 import styles from './InstitutionsSection.module.css';
 
 export const InstitutionsSection: React.FC = () => {
@@ -15,14 +16,14 @@ export const InstitutionsSection: React.FC = () => {
         {/* Left Column: Text & Register Action */}
         <motion.div
           className={styles.headerColumn}
-          initial={{ opacity: 0, x: -25 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, ease: 'easeOut' }}
+          initial={LANDING_ANIMATION.initial}
+          whileInView={LANDING_ANIMATION.whileInView}
+          viewport={LANDING_ANIMATION.viewport}
+          transition={getLandingTransition(0)}
         >
           <h2 className={styles.title}>Built for Schools, Academies & Learning Centers.</h2>
           <p className={styles.subtitle}>
-            Deploy dedicated Socratic AI tutors across your classrooms, track student comprehension gaps in real time, and empower educators with actionable learning insights.
+            Deploy dedicated Socratic tutors across your classrooms, track student comprehension gaps in real time, and empower educators with actionable learning insights.
           </p>
 
           <div className={styles.ctaRow}>
@@ -36,10 +37,10 @@ export const InstitutionsSection: React.FC = () => {
         {/* Right Column: Image Card Beside Text */}
         <motion.div
           className={styles.imageColumn}
-          initial={{ opacity: 0, x: 25 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, ease: 'easeOut', delay: 0.1 }}
+          initial={LANDING_ANIMATION.initial}
+          whileInView={LANDING_ANIMATION.whileInView}
+          viewport={LANDING_ANIMATION.viewport}
+          transition={getLandingTransition(0.12)}
         >
           <div className={styles.imageCardContainer}>
             <Image

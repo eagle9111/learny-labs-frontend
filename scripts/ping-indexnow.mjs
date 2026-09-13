@@ -8,7 +8,9 @@ const KEY_LOCATION = `https://${HOST}/${KEY}.txt`;
 
 const URLS = [
   `https://${HOST}/`,
+  `https://${HOST}/pricing`,
   `https://${HOST}/login`,
+  `https://${HOST}/contact`,
   `https://${HOST}/terms`,
   `https://${HOST}/privacy`,
 ];

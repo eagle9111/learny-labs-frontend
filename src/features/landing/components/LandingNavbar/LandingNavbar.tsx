@@ -33,37 +33,30 @@ export const LandingNavbar: React.FC = () => {
         {/* Center Navigation Links (Desktop) */}
         <nav className={styles.navLinksDesktop}>
           <Link
-            href="#features"
+            href="/#features"
             className={styles.navLink}
             onClick={(e) => handleNavClick(e, '#features')}
           >
             Features
           </Link>
           <Link
-            href="#why-learny-labs"
+            href="/#why-learny-labs"
             className={styles.navLink}
             onClick={(e) => handleNavClick(e, '#why-learny-labs')}
           >
             Why Learny Labs
           </Link>
-          {/* <Link
-            href="#institutions"
-            className={styles.navLink}
-            onClick={(e) => handleNavClick(e, '#institutions')}
-          >
-            Institutions
-          </Link> */}
           <Link
-            href="#pricing"
+            href="/pricing"
             className={styles.navLink}
-            onClick={(e) => handleNavClick(e, '#pricing')}
+            onClick={(e) => handleNavClick(e, '/pricing')}
           >
             Pricing
           </Link>
           <Link
-            href="#contact"
+            href="/contact"
             className={styles.navLink}
-            onClick={(e) => handleNavClick(e, '#contact')}
+            onClick={(e) => handleNavClick(e, '/contact')}
           >
             Contact
           </Link>
@@ -106,37 +99,30 @@ export const LandingNavbar: React.FC = () => {
           <div className={styles.mobileDrawer}>
             <nav className={styles.mobileNavList}>
               <Link
-                href="#features"
+                href="/#features"
                 className={styles.mobileNavLink}
                 onClick={(e) => handleNavClick(e, '#features')}
               >
                 Features
               </Link>
               <Link
-                href="#why-learny-labs"
+                href="/#why-learny-labs"
                 className={styles.mobileNavLink}
                 onClick={(e) => handleNavClick(e, '#why-learny-labs')}
               >
                 Why Learny Labs
               </Link>
-              {/* <Link
-                href="#institutions"
-                className={styles.mobileNavLink}
-                onClick={(e) => handleNavClick(e, '#institutions')}
-              >
-                Institutions
-              </Link> */}
               <Link
-                href="#pricing"
+                href="/pricing"
                 className={styles.mobileNavLink}
-                onClick={(e) => handleNavClick(e, '#pricing')}
+                onClick={(e) => handleNavClick(e, '/pricing')}
               >
                 Pricing
               </Link>
               <Link
-                href="#contact"
+                href="/contact"
                 className={styles.mobileNavLink}
-                onClick={(e) => handleNavClick(e, '#contact')}
+                onClick={(e) => handleNavClick(e, '/contact')}
               >
                 Contact
               </Link>

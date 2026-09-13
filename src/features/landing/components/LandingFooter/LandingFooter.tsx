@@ -4,6 +4,8 @@ import React from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { FooterContactForm } from '../FooterContactForm/FooterContactForm';
+import { TypewriterText } from '../TypewriterText/TypewriterText';
+import { LANDING_ANIMATION, getLandingTransition } from '../../constants/animation.constants';
 import styles from './LandingFooter.module.css';
 
 export const LandingFooter: React.FC = () => {
@@ -15,25 +17,30 @@ export const LandingFooter: React.FC = () => {
           {/* Left Column: Heading & Subtitle */}
           <motion.div
             className={styles.contactInfoCol}
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, ease: 'easeOut' }}
+            initial={LANDING_ANIMATION.initial}
+            whileInView={LANDING_ANIMATION.whileInView}
+            viewport={LANDING_ANIMATION.viewport}
+            transition={getLandingTransition(0)}
           >
-            <h2 className={styles.contactTitle}>Have questions or need assistance?</h2>
+            <h2 className={styles.contactTitle}>
+              Have questions or need assistance?
+            </h2>
             <p className={styles.contactSubtitle}>
-              {/* Original: Reach out to our team directly. Whether you have questions about institutional plans, feedback on our Socratic engine, or need technical support, we're here to help. */}
-              Reach out to our team directly. Whether you have questions about our plans, feedback on our Socratic engine, or need technical support, we&apos;re here to help.
+              <TypewriterText
+                text="Reach out to our team directly. Whether you have questions about our plans, feedback on our Socratic engine, or need technical support, we're here to help."
+                speed={8}
+                delay={40}
+              />
             </p>
           </motion.div>
 
           {/* Right Column: Embedded Support Form Card */}
           <motion.div
             className={styles.formCol}
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, ease: 'easeOut', delay: 0.1 }}
+            initial={LANDING_ANIMATION.initial}
+            whileInView={LANDING_ANIMATION.whileInView}
+            viewport={LANDING_ANIMATION.viewport}
+            transition={getLandingTransition(0.12)}
           >
             <FooterContactForm />
           </motion.div>
@@ -44,10 +51,10 @@ export const LandingFooter: React.FC = () => {
       <div className={styles.giantTitleWrap}>
         <motion.span
           className={styles.giantBrandText}
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, ease: 'easeOut' }}
+          initial={LANDING_ANIMATION.initial}
+          whileInView={LANDING_ANIMATION.whileInView}
+          viewport={LANDING_ANIMATION.viewport}
+          transition={getLandingTransition(0.1)}
         >
           LEARNY LABS
         </motion.span>
@@ -60,7 +67,15 @@ export const LandingFooter: React.FC = () => {
           <span className={styles.shortCopyright}>© 2026 Learny Labs</span>
         </span>
 
-        <div className={styles.linksRow}>
+        <nav className={styles.linksRow} aria-label="Footer navigation">
+          <Link href="/#features" className={styles.footerLink}>
+            Features
+          </Link>
+          <span className={styles.divider}>/</span>
+          <Link href="/pricing" className={styles.footerLink}>
+            Pricing
+          </Link>
+          <span className={styles.divider}>/</span>
           <Link
             href="/privacy"
             className={styles.footerLink}
@@ -81,7 +96,7 @@ export const LandingFooter: React.FC = () => {
             <span className={styles.shortLabel}>Terms</span>
           </Link>
           <span className={styles.divider}>/</span>
-          <Link href="#contact" className={styles.footerLink}>
+          <Link href="/contact" className={styles.footerLink}>
             <span className={styles.fullLabel}>Contact &amp; Support</span>
             <span className={styles.shortLabel}>Contact</span>
           </Link>
@@ -89,7 +104,7 @@ export const LandingFooter: React.FC = () => {
           <Link href="/login" className={styles.footerLink}>
             Portal
           </Link>
-        </div>
+        </nav>
       </div>
     </footer>
   );

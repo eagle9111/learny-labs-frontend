@@ -38,7 +38,7 @@ export const DEFAULT_LANGUAGE_OPTIONS: Record<LanguageId, LanguageVoiceOption> =
     label: 'English',
     tutorName: 'Aria',
     voiceName: 'Lessac (Female, Piper)',
-    transcript: "Welcome to Learny Labs. I'm your AI tutor, ready to explore any concept with you step by step.",
+    transcript: "Welcome to Learny Labs. I'm your personal tutor, ready to explore any concept with you step by step.",
     locale: 'en-US',
   },
   es: {

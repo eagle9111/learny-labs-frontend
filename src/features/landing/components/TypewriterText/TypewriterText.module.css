@@ -1,0 +1,33 @@
+.typewriterContainer {
+  display: inline;
+}
+
+.textSpan {
+  display: inline;
+}
+
+.cursor {
+  display: inline-block;
+  width: 2px;
+  height: 0.82em;
+  margin-left: 2px;
+  background-color: currentColor;
+  vertical-align: baseline;
+}
+
+.cursorBlinking {
+  animation: cursorBlink 0.9s infinite;
+}
+
+.cursorTyping {
+  opacity: 1;
+}
+
+@keyframes cursorBlink {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}

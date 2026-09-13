@@ -13,6 +13,8 @@ import {
   LanguageVoiceOption,
   SubFeatureItem,
 } from '../../hooks/useWhyLearnyLabs';
+import { TypewriterText } from '../TypewriterText/TypewriterText';
+import { LANDING_ANIMATION, getLandingTransition } from '../../constants/animation.constants';
 import styles from './WhyLearnyLabs.module.css';
 
 export const WhyLearnyLabs: React.FC = () => {
@@ -32,29 +34,35 @@ export const WhyLearnyLabs: React.FC = () => {
       {/* Section Header */}
       <motion.div
         className={styles.header}
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.5, ease: 'easeOut' }}
+        initial={LANDING_ANIMATION.initial}
+        whileInView={LANDING_ANIMATION.whileInView}
+        viewport={LANDING_ANIMATION.viewport}
+        transition={getLandingTransition(0)}
       >
-        <h2 className={styles.title}>The tutor built around how your mind works.</h2>
+        <h2 className={styles.title}>
+          The tutor built around how your mind works.
+        </h2>
         <p className={styles.subtitle}>
-          Multimodal intelligence designed to adapt to your personality, pace, and language.
+          <TypewriterText
+            text="Multimodal intelligence designed to adapt to your personality, pace, and language."
+            speed={8}
+            delay={40}
+          />
         </p>
       </motion.div>
 
       {/* 1. Large High-End Voice Showcase Stage */}
       <motion.div
         className={styles.mainShowcaseScreen}
-        initial={{ opacity: 0, y: 25 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.6, ease: 'easeOut' }}
+        initial={LANDING_ANIMATION.initial}
+        whileInView={LANDING_ANIMATION.whileInView}
+        viewport={LANDING_ANIMATION.viewport}
+        transition={getLandingTransition(0.1)}
       >
         {/* Clean Screen Top Bar */}
         <div className={styles.screenHeader}>
           <div className={styles.voiceMetaLeft}>
-          
+
             <span className={styles.voiceStatusText}>
               Multilingual Voice Tutor
             </span>
@@ -64,9 +72,8 @@ export const WhyLearnyLabs: React.FC = () => {
 
         {/* 24-Bar Soundwave Equalizer */}
         <div
-          className={`${styles.audioWaveContainer} ${
-            isPlaying ? styles.audioWavePlaying : styles.audioWaveStatic
-          }`}
+          className={`${styles.audioWaveContainer} ${isPlaying ? styles.audioWavePlaying : styles.audioWaveStatic
+            }`}
         >
           {Array.from({ length: 24 }).map((_, i) => (
             <div
@@ -79,9 +86,8 @@ export const WhyLearnyLabs: React.FC = () => {
         {/* Large Socratic Speech Quote Bubble */}
         <div className={styles.speechBox}>
           <p
-            className={`${styles.speechText} ${
-              activeLanguage === 'ar' ? styles.speechTextArabic : ''
-            }`}
+            className={`${styles.speechText} ${activeLanguage === 'ar' ? styles.speechTextArabic : ''
+              }`}
             dir={activeLanguage === 'ar' ? 'rtl' : 'ltr'}
           >
             {activeLanguage === 'ar' ? (
@@ -96,9 +102,8 @@ export const WhyLearnyLabs: React.FC = () => {
         <div className={styles.screenFooterControls}>
           <button
             type="button"
-            className={`${styles.playAudioBtn} ${
-              isPlaying ? styles.playAudioBtnActive : ''
-            }`}
+            className={`${styles.playAudioBtn} ${isPlaying ? styles.playAudioBtnActive : ''
+              }`}
             onClick={togglePlayCurrentVoice}
             disabled={isAudioLoading}
             aria-label={isPlaying ? 'Stop audio' : 'Play voice sample'}
@@ -110,7 +115,7 @@ export const WhyLearnyLabs: React.FC = () => {
             ) : (
               <Play size={14} className={styles.btnIconFill} />
             )}
-            <span>{isPlaying ? 'Stop Voice' : 'Listen to AI Tutor'}</span>
+            <span>{isPlaying ? 'Stop Voice' : 'Listen to Voice Tutor'}</span>
           </button>
 
           <div className={styles.languagePillsRow} role="tablist" aria-label="Select voice language">
@@ -120,9 +125,8 @@ export const WhyLearnyLabs: React.FC = () => {
                 type="button"
                 role="tab"
                 aria-selected={activeLanguage === lang.id}
-                className={`${styles.langBtn} ${
-                  activeLanguage === lang.id ? styles.langBtnActive : ''
-                }`}
+                className={`${styles.langBtn} ${activeLanguage === lang.id ? styles.langBtnActive : ''
+                  }`}
                 onClick={() => selectLanguage(lang.id)}
               >
                 {lang.label}
@@ -139,10 +143,10 @@ export const WhyLearnyLabs: React.FC = () => {
             <motion.div
               key={feat.id}
               className={styles.appleCard}
-              initial={{ opacity: 0, y: 18 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-20px' }}
-              transition={{ delay: idx * 0.06, duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+              initial={LANDING_ANIMATION.initial}
+              whileInView={LANDING_ANIMATION.whileInView}
+              viewport={LANDING_ANIMATION.viewport}
+              transition={getLandingTransition(0.1 + idx * 0.08)}
             >
               {/* Upper Card: Visual Image with soft shades */}
               <div className={styles.cardImageStage}>

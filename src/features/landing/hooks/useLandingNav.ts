@@ -2,24 +2,57 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { useAuthStore } from '@/core/store/authStore';
-import { extractRootDomain, appendConsentParam } from '@/core/utils/cookieUtils';
+import { appendConsentParam } from '@/core/utils/cookieUtils';
 
 export const useLandingNav = () => {
-  const [isVisible] = useState(true);
+  const [isVisible, setIsVisible] = useState(true);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
-    setIsMounted(true);
+    const checkShouldHideNav = () => {
+      // In the hero top area, the navbar must ALWAYS be visible
+      if (typeof window !== 'undefined' && window.scrollY < 120) {
+        return false;
+      }
+
+      const targets = document.querySelectorAll(
+        '[data-hide-nav="true"], #showcase, #ace-every-subject'
+      );
+
+      for (let i = 0; i < targets.length; i++) {
+        const el = targets[i];
+        const rect = el.getBoundingClientRect();
+        // Only hide when the target actively reaches or covers the top navbar zone
+        if (rect.top <= 64 && rect.bottom >= 64) {
+          return true;
+        }
+      }
+      return false;
+    };
+
     const handleScroll = () => {
       const currentScrollY = window.scrollY;
       setIsScrolled(currentScrollY > 20);
+
+      const shouldHide = checkShouldHideNav();
+      setIsVisible(!shouldHide);
     };
 
     handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    window.addEventListener('resize', handleScroll, { passive: true });
+
+    // Catch initial layout shifts & image loads
+    const t1 = setTimeout(handleScroll, 50);
+    const t2 = setTimeout(handleScroll, 200);
+
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
+    };
   }, []);
 
   const toggleMobileMenu = useCallback(() => {
@@ -33,7 +66,7 @@ export const useLandingNav = () => {
   }, []);
 
   const getWorkspaceUrl = useCallback(() => {
-    if (!isMounted || typeof window === 'undefined') return '/sessions';
+    if (typeof window === 'undefined') return '/sessions';
     const hostname = window.location.hostname;
     const port = window.location.port ? `:${window.location.port}` : '';
 
@@ -50,11 +83,11 @@ export const useLandingNav = () => {
       return appendConsentParam(`${window.location.protocol}//workspace.learny-labs.com${port}/sessions`);
     }
     return '/sessions';
-  }, [isMounted]);
+  }, []);
 
   const getWorkspaceLoginUrl = useCallback((mode?: string) => {
     const fallback = mode ? `/login?mode=${mode}` : '/login';
-    if (!isMounted || typeof window === 'undefined') return fallback;
+    if (typeof window === 'undefined') return fallback;
     const hostname = window.location.hostname;
     const port = window.location.port ? `:${window.location.port}` : '';
     const query = mode ? `?mode=${mode}` : '';
@@ -72,21 +105,23 @@ export const useLandingNav = () => {
       return appendConsentParam(`${window.location.protocol}//workspace.learny-labs.com${port}/login${query}`);
     }
     return fallback;
-  }, [isMounted]);
+  }, []);
 
   const handleNavClick = useCallback((e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-    if (href.startsWith('#')) {
-      e.preventDefault();
-      const targetId = href.replace('#', '');
+    if (typeof window !== 'undefined' && window.location.pathname === '/') {
+      const targetId = href.startsWith('/') ? href.replace(/^\//, '') : href.replace('#', '');
       const element = document.getElementById(targetId);
       if (element) {
+        e.preventDefault();
         element.scrollIntoView({
           behavior: 'smooth',
           block: 'start',
         });
+        setIsMobileMenuOpen(false);
+        return;
       }
-      setIsMobileMenuOpen(false);
     }
+    setIsMobileMenuOpen(false);
   }, []);
 
   return {

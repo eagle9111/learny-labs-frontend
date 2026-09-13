@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Plus, ArrowRight } from 'lucide-react';
 import { useFAQ, FAQItem } from '../../hooks/useFAQ';
+import { TypewriterText } from '../TypewriterText/TypewriterText';
+import { LANDING_ANIMATION, getLandingTransition } from '../../constants/animation.constants';
 import styles from './FAQSection.module.css';
 
 export const FAQSection: React.FC = () => {
@@ -16,14 +18,20 @@ export const FAQSection: React.FC = () => {
         {/* Left Column: Heading, Subtitle & Action CTA (Zero Badges) */}
         <motion.div
           className={styles.leftColumn}
-          initial={{ opacity: 0, x: -20 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5, ease: 'easeOut' }}
+          initial={LANDING_ANIMATION.initial}
+          whileInView={LANDING_ANIMATION.whileInView}
+          viewport={LANDING_ANIMATION.viewport}
+          transition={getLandingTransition(0)}
         >
-          <h2 className={styles.title}>Frequently Asked Questions</h2>
+          <h2 className={styles.title}>
+            Frequently Asked Questions
+          </h2>
           <p className={styles.subtitle}>
-            Explore how Learny Labs combines real-time Socratic voice tutoring, automatic session memory, weakness diagnostics, and flexible credit packs.
+            <TypewriterText
+              text="Explore how Learny Labs combines real-time Socratic voice tutoring, automatic session memory, weakness diagnostics, and flexible credit packs."
+              speed={8}
+              delay={40}
+            />
           </p>
 
           <div className={styles.ctaRow}>
@@ -37,10 +45,10 @@ export const FAQSection: React.FC = () => {
         {/* Right Column: Clean Accordion Stack (Zero Badges) */}
         <motion.div
           className={styles.rightColumn}
-          initial={{ opacity: 0, x: 20 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5, ease: 'easeOut', delay: 0.1 }}
+          initial={LANDING_ANIMATION.initial}
+          whileInView={LANDING_ANIMATION.whileInView}
+          viewport={LANDING_ANIMATION.viewport}
+          transition={getLandingTransition(0.12)}
         >
           <div className={styles.accordionList}>
             {faqs.map((faq: FAQItem) => {

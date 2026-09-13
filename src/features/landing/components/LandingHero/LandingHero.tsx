@@ -12,15 +12,8 @@ import {
   BookOpen,
   Video,
   PhoneOff,
-  Send,
-  Trash2,
   Maximize2,
-  Sparkles,
   Play,
-  Folder,
-  ArrowRightToLine,
-  Network,
-  Search,
 } from 'lucide-react';
 import learnyLogo from '@/assets/logo/learny_labs_icon.png';
 import girlLearningImg from '@/assets/images/girl-teeage-learning.jpeg';
@@ -31,18 +24,19 @@ import { CodeContainerMode } from '@/features/classroom/components/CodeNodeRende
 import { SimulationRenderer } from '@/features/classroom/components/SimulationRenderer/SimulationRenderer';
 import { JsonQuizRenderer } from '@/features/classroom/components/JsonQuizRenderer/JsonQuizRenderer';
 import { MermaidRenderer } from '@/features/classroom/components/MermaidRenderer/MermaidRenderer';
+import { motion } from 'framer-motion';
+import { TypewriterText } from '../TypewriterText/TypewriterText';
 import { useShowcaseInteractiveFeatures } from '../../hooks/useShowcaseInteractiveFeatures';
+import { LANDING_ANIMATION, getLandingTransition } from '../../constants/animation.constants';
 import styles from './LandingHero.module.css';
 
 export const LandingHero: React.FC = () => {
   const {
     activeSlide,
-    activeSlideIndex,
-    totalSlides,
     isTransitioning,
-    scrollFactor,
+    cursorRef,
+    boardWindowRef,
     showcaseTrackRef,
-    cursorPos,
     isCursorHovering,
     handleMouseMove,
     handleMouseEnter,
@@ -56,58 +50,91 @@ export const LandingHero: React.FC = () => {
         {/* Hero Top Content Header with Angled Side Image Cards */}
         <div className={styles.heroHeader}>
           {/* Left Angled Image Card */}
-          <div className={`${styles.heroSideCard} ${styles.heroSideCardLeft}`}>
-            <div className={styles.imageCardWrapper}>
-              <Image
-                src={girlLearningImg}
-                alt="Student learning with AI"
-                fill
-                sizes="(max-width: 1200px) 180px, 230px"
-                className={styles.sideCardImg}
-                priority
-              />
+          <motion.div
+            className={`${styles.heroSideCardOuter} ${styles.heroSideCardOuterLeft}`}
+            initial={{ opacity: 0, scale: 0.84, y: 36 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ duration: 0.75, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
+          >
+            <div className={`${styles.heroSideCard} ${styles.heroSideCardLeft}`}>
+              <div className={styles.imageCardWrapper}>
+                <Image
+                  src={girlLearningImg}
+                  alt="Student exploring interactive concept"
+                  fill
+                  sizes="(max-width: 1200px) 180px, 230px"
+                  className={styles.sideCardImg}
+                  priority
+                />
+              </div>
             </div>
-          </div>
+          </motion.div>
 
           {/* Center Main Editorial Headline & CTA */}
-          <div className={styles.heroCenterContent}>
+          <motion.div
+            className={styles.heroCenterContent}
+            initial={LANDING_ANIMATION.initial}
+            animate={LANDING_ANIMATION.animate}
+            transition={getLandingTransition(0)}
+          >
             <div className={styles.titleWrap}>
               <h1 className={styles.heroHeadline}>
-                The AI Tutor and Smart Blackboard that adapts to how you think.
+                The personal AI tutor that adapts to how you think.
               </h1>
               <p className={styles.heroSubtitle}>
-                Experience real-time Socratic voice tutoring, automated blackboard derivations, visual concept maps, and adaptive quizzes.
+                <TypewriterText
+                  text="Experience real-time Socratic voice tutoring, step-by-step mathematical derivations, visual concept maps, and adaptive quizzes."
+                  speed={8}
+                  delay={40}
+                />
               </p>
             </div>
 
-            <div className={styles.ctaWrap}>
+            <motion.div
+              className={styles.ctaWrap}
+              initial={LANDING_ANIMATION.initial}
+              animate={LANDING_ANIMATION.animate}
+              transition={getLandingTransition(0.12)}
+            >
               <Link href="/login" className={styles.primaryPillBtn}>
                 <span>Start learning now</span>
                 <ArrowRight size={15} className={styles.btnArrow} />
               </Link>
-            </div>
-          </div>
+            </motion.div>
+          </motion.div>
 
           {/* Right Angled Image Card */}
-          <div className={`${styles.heroSideCard} ${styles.heroSideCardRight}`}>
-            <div className={styles.imageCardWrapper}>
-              <Image
-                src={boyLearningImg}
-                alt="Student exploring concepts"
-                fill
-                sizes="(max-width: 1200px) 180px, 230px"
-                className={styles.sideCardImg}
-                priority
-              />
+          <motion.div
+            className={`${styles.heroSideCardOuter} ${styles.heroSideCardOuterRight}`}
+            initial={{ opacity: 0, scale: 0.84, y: 36 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ duration: 0.75, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
+          >
+            <div className={`${styles.heroSideCard} ${styles.heroSideCardRight}`}>
+              <div className={styles.imageCardWrapper}>
+                <Image
+                  src={boyLearningImg}
+                  alt="Student mastering complex topics"
+                  fill
+                  sizes="(max-width: 1200px) 180px, 230px"
+                  className={styles.sideCardImg}
+                  priority
+                />
+              </div>
             </div>
-          </div>
+          </motion.div>
         </div>
 
         {/* Interactive Scroll Animation Track */}
-        <div
+        <motion.div
           id="showcase"
+          data-hide-nav="true"
           ref={showcaseTrackRef}
           className={styles.showcaseTrack}
+          initial={LANDING_ANIMATION.initial}
+          whileInView={LANDING_ANIMATION.whileInView}
+          viewport={LANDING_ANIMATION.viewport}
+          transition={getLandingTransition(0.1)}
         >
           {/* Sticky Viewport Stage: Pinned Perfectly (100% Uncropped Guarantee) */}
           <div className={styles.stickyViewport}>
@@ -121,24 +148,20 @@ export const LandingHero: React.FC = () => {
               {/* Antigravity-Style Smooth Lerp Floating Cursor Pill */}
               {isCursorHovering && (
                 <div
+                  ref={cursorRef}
                   className={styles.customCursor}
-                  style={{
-                    transform: `translate3d(${cursorPos.x}px, ${cursorPos.y}px, 0)`,
-                  }}
                 >
                   <div className={styles.cursorPill}>
-                    <Play size={12} fill="#000000" color="#000000" className={styles.playIconFilled} />
+                    <Play size={12} className={styles.playIconFilled} />
                     <span>Explore features</span>
                   </div>
                 </div>
               )}
 
               <div
+                ref={boardWindowRef}
                 className={styles.boardWindow}
-                style={{
-                  transform: `scale(${0.55 + scrollFactor * 0.45})`,
-                  borderRadius: `${Math.max(16, 28 - scrollFactor * 12)}px`,
-                }}
+                onClick={nextSlide}
               >
                 {/* Classroom Minimal Top Bar */}
                 <div className={styles.boardTopbar}>
@@ -150,13 +173,9 @@ export const LandingHero: React.FC = () => {
                   </div>
 
                   <div className={styles.topbarRight}>
-                    <span className={styles.liveBadge}>
-                      <span className={styles.liveDot} />
-                      Live
-                    </span>
-                    <span className={styles.timerBadge}>Remaining: {activeSlide.timer}</span>
+                    <span className={styles.sessionStatusText}>Live Session</span>
                     <span className={styles.topbarDivider} />
-                    <span className={styles.dateBadge}>Sunday, August 30, 2026</span>
+                    <span className={styles.timerBadge}>{activeSlide.timer}</span>
                   </div>
                 </div>
 
@@ -164,11 +183,7 @@ export const LandingHero: React.FC = () => {
                 <div className={styles.questionSubheader}>
                   <span className={styles.questionMark}>QUESTION</span>
                   <span className={styles.questionText}>
-                    {activeSlide.id === 'tables' && 'Quick check : which ion influx triggers the rapid depolarization phase of the action potential ?'}
-                    {activeSlide.id === 'code' && 'Quick check : why do we rollback local state immediately when the server mutation rejects ?'}
-                    {activeSlide.id === 'simulation' && 'Quick check : at the apex of the harmonic wavepacket, what happens to the velocity amplitude ?'}
-                    {activeSlide.id === 'quizzes' && 'Quick check : what is the minimum LTV to CAC ratio required for venture-scalable SaaS businesses ?'}
-                    {activeSlide.id === 'mermaid' && 'Quick check : how does the streaming broker eliminate turn-taking latency for student audio ?'}
+                    {activeSlide.question}
                   </span>
                 </div>
 
@@ -270,7 +285,7 @@ export const LandingHero: React.FC = () => {
               </div>
             </div>
           </div>
-        </div>
+        </motion.div>
       </div>
     </section>
   );

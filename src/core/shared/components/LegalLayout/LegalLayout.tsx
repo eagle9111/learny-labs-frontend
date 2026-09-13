@@ -86,7 +86,7 @@ export const LegalLayout: React.FC<LegalLayoutProps> = ({
             <Link href="/login" className={styles.footerLink}>Sign In</Link>
           </div>
           <p className={styles.copyrightText}>
-            Copyright &copy; {new Date().getFullYear()} Learny Labs Inc. All rights reserved.
+            Copyright &copy; {new Date().getFullYear()} Learny Labs. All rights reserved.
           </p>
         </div>
       </footer>

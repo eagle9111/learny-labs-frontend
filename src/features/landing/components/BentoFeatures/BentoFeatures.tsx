@@ -4,6 +4,9 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { Video } from 'lucide-react';
 import { useBentoFeatures } from '../../hooks/useBentoFeatures';
+import { TypewriterText } from '../TypewriterText/TypewriterText';
+import { ACE_FEATURES, AceFeatureItem } from '../../constants/ace-features.constants';
+import { LANDING_ANIMATION, getLandingTransition } from '../../constants/animation.constants';
 import styles from './BentoFeatures.module.css';
 
 export const BentoFeatures: React.FC = () => {
@@ -16,17 +19,20 @@ export const BentoFeatures: React.FC = () => {
         {/* Left: Editorial Headline */}
         <motion.div
           className={styles.headlineColumn}
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, ease: 'easeOut' }}
+          initial={LANDING_ANIMATION.initial}
+          whileInView={LANDING_ANIMATION.whileInView}
+          viewport={LANDING_ANIMATION.viewport}
+          transition={getLandingTransition(0)}
         >
           <h2 className={styles.mainTitle}>
-            The trusted AI learning platform for students.
+            The trusted learning platform for students.
           </h2>
           <p className={styles.headlineSubtitle}>
-            From conversational real-time voice tutoring to interactive chalkboard simulations,
-            Learny Labs empowers students with personalized Socratic learning that never gets tired.
+            <TypewriterText
+              text="From conversational real-time voice tutoring to interactive visual simulations, Learny Labs empowers students with personalized Socratic learning that never gets tired."
+              speed={8}
+              delay={40}
+            />
           </p>
         </motion.div>
 
@@ -35,10 +41,10 @@ export const BentoFeatures: React.FC = () => {
           {/* Column 1 */}
           <motion.div
             className={styles.galleryCol1}
-            initial={{ opacity: 0, y: 28 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.1, ease: 'easeOut' }}
+            initial={LANDING_ANIMATION.initial}
+            whileInView={LANDING_ANIMATION.whileInView}
+            viewport={LANDING_ANIMATION.viewport}
+            transition={getLandingTransition(0.1)}
           >
             {/* Top Amber Gradient Card: Screen & Audio Recording */}
             <div className={styles.gradientCard}>
@@ -58,10 +64,10 @@ export const BentoFeatures: React.FC = () => {
           {/* Column 2: Staggered Down (Adaptive Learning) */}
           <motion.div
             className={styles.galleryCol2}
-            initial={{ opacity: 0, y: 36 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.65, delay: 0.22, ease: 'easeOut' }}
+            initial={LANDING_ANIMATION.initial}
+            whileInView={LANDING_ANIMATION.whileInView}
+            viewport={LANDING_ANIMATION.viewport}
+            transition={getLandingTransition(0.18)}
           >
             {/* Full-Bleed Portrait Card */}
             <div className={styles.portraitCard}>
@@ -84,10 +90,10 @@ export const BentoFeatures: React.FC = () => {
           {/* Column 3: Staggered (Smart MCQ Quizzes) */}
           <motion.div
             className={styles.galleryCol3}
-            initial={{ opacity: 0, y: 28 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.34, ease: 'easeOut' }}
+            initial={LANDING_ANIMATION.initial}
+            whileInView={LANDING_ANIMATION.whileInView}
+            viewport={LANDING_ANIMATION.viewport}
+            transition={getLandingTransition(0.26)}
           >
             {/* Top Rounded Pill Card */}
             <div className={styles.pillCardCol3} aria-hidden="true" />
@@ -112,21 +118,47 @@ export const BentoFeatures: React.FC = () => {
         </div>
       </section>
 
-      {/* 2. Massive 2-Line "Ace every subject." Wordmark on Deep Midnight Canvas */}
-      <section className={styles.fullScreenTextSection}>
-        <div className={styles.textBgGrid} />
+      {/* 2. Massive "Ace every subject." on Deep Midnight Canvas */}
+      <section
+        id="ace-every-subject"
+        data-hide-nav="true"
+        className={styles.fullScreenTextSection}
+      >
+        {/* Big On Top: Monumental Statement */}
+        <div className={styles.aceTopBlock}>
+          <motion.h2
+            className={styles.extraLargeStatement}
+            initial={LANDING_ANIMATION.initial}
+            whileInView={LANDING_ANIMATION.whileInView}
+            viewport={LANDING_ANIMATION.viewport}
+            transition={getLandingTransition(0.1)}
+          >
+            <span className={styles.statementLine}>Ace every</span>
+            <span className={styles.statementLine}>subject.</span>
+          </motion.h2>
+        </div>
 
-        <motion.h2
-          className={styles.extraLargeStatement}
-          initial={{ opacity: 0, y: 35 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-60px' }}
-          transition={{ duration: 0.75, ease: 'easeOut' }}
-        >
-          <span className={styles.statementLine}>Ace every</span>
-          <span className={styles.statementLine}>subject.</span>
-        </motion.h2>
+        {/* On Scroll: Small, Clean, Well-Separated Feature Cards */}
+        <div className={styles.aceCardsBlock}>
+          <div className={styles.aceCardsGrid}>
+            {ACE_FEATURES.map((item: AceFeatureItem, idx: number) => (
+              <motion.div
+                key={item.id}
+                className={styles.aceSmallCard}
+                initial={LANDING_ANIMATION.initial}
+                whileInView={LANDING_ANIMATION.whileInView}
+                viewport={LANDING_ANIMATION.viewport}
+                transition={getLandingTransition(0.06 * idx)}
+              >
+                <h3 className={styles.aceCardTitle}>{item.title}</h3>
+                <p className={styles.aceCardDesc}>{item.description}</p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
       </section>
     </div>
   );
 };
+
+

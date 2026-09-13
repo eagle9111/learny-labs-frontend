@@ -87,12 +87,12 @@
 }
 
 .pulseDotActive {
-  background: #10b981;
-  box-shadow: 0 0 12px rgba(16, 185, 129, 0.6);
-  animation: pulseGreen 1.5s infinite ease-in-out;
+  background: #1d1d1f;
+  box-shadow: 0 0 8px rgba(0, 0, 0, 0.25);
+  animation: pulseDark 1.5s infinite ease-in-out;
 }
 
-@keyframes pulseGreen {
+@keyframes pulseDark {
 
   0%,
   100% {
@@ -130,7 +130,7 @@
 
 .waveBar {
   width: 5px;
-  background: linear-gradient(to top, #0f172a, #3b82f6);
+  background: #1d1d1f;
   border-radius: 999px;
   transition: transform 0.25s ease, opacity 0.25s ease;
 }
@@ -278,14 +278,14 @@
 }
 
 .playAudioBtnActive {
-  background: #e11d48;
-  border-color: #e11d48;
+  background: #1d1d1f;
+  border-color: #1d1d1f;
   color: #ffffff;
 }
 
 .playAudioBtnActive:hover:not(:disabled) {
-  background: #be123c;
-  border-color: #be123c;
+  background: #2d2d30;
+  border-color: #2d2d30;
 }
 
 .playAudioBtn:disabled {

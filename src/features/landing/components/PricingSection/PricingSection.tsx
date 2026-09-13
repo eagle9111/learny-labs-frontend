@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowRight, Mic, ListChecks } from 'lucide-react';
 import { usePricing, PricingPack } from '../../hooks/usePricing';
+import { LANDING_ANIMATION, getLandingTransition } from '../../constants/animation.constants';
 import styles from './PricingSection.module.css';
 
 export const PricingSection: React.FC = () => {
@@ -23,10 +24,10 @@ export const PricingSection: React.FC = () => {
         {/* Clean Header with Title & Simple Switch on the Right */}
         <motion.div
           className={styles.header}
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5, ease: 'easeOut' }}
+          initial={LANDING_ANIMATION.initial}
+          whileInView={LANDING_ANIMATION.whileInView}
+          viewport={LANDING_ANIMATION.viewport}
+          transition={getLandingTransition(0)}
         >
           <h2 className={styles.title}>Pricing</h2>
 
@@ -88,9 +89,9 @@ export const PricingSection: React.FC = () => {
                   <motion.div
                     key={pack.id}
                     className={styles.packCard}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.35, ease: 'easeOut', delay: idx * 0.05 }}
+                    initial={LANDING_ANIMATION.initial}
+                    animate={LANDING_ANIMATION.animate}
+                    transition={getLandingTransition(idx * 0.08)}
                   >
                     {/* Promotional Sale Badge */}
                     {isSale && (pack.badgeText || pack.saleDiscountPercent) && (
@@ -150,10 +151,10 @@ export const PricingSection: React.FC = () => {
         {packs.length > 0 && (
           <motion.div
             className={styles.noteContainer}
-            initial={{ opacity: 0, y: 12 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.4, ease: 'easeOut', delay: 0.2 }}
+            initial={LANDING_ANIMATION.initial}
+            whileInView={LANDING_ANIMATION.whileInView}
+            viewport={LANDING_ANIMATION.viewport}
+            transition={getLandingTransition(0.15)}
           >
             <p className={styles.noteText}>
               Live sessions and MCQ estimates represent standalone usage. You can mix and match services freely — each service is billed separately based on your actual usage.

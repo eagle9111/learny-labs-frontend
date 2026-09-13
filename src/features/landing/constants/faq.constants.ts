@@ -7,7 +7,7 @@ export interface FAQItem {
 export const FAQ_ITEMS: FAQItem[] = [
   {
     id: 'faq_1',
-    question: 'How is a Socratic tutor different from standard AI chatbots?',
+    question: 'How is a Socratic tutor different from standard chatbots?',
     answer:
       'Instead of generating quick answers for you to copy, our Socratic tutor speaks with you in real time to guide your thinking. It asks clarifying questions, breaks down complex problems into manageable steps, and ensures you understand the underlying concepts before moving forward.',
   },
@@ -15,7 +15,7 @@ export const FAQ_ITEMS: FAQItem[] = [
     id: 'faq_2',
     question: 'How long can a live voice session last?',
     answer:
-      'You can hold continuous live voice sessions for up to 1 hour with persistent memory. The AI remembers every equation, question, and topic covered in the session and automatically saves all notes, blackboard drawings, and summaries to your library.',
+      'You can hold continuous live voice sessions for up to 1 hour with persistent memory. Learny Labs remembers every equation, question, and topic covered in the session and automatically saves all notes, interactive canvas drawings, and summaries to your library.',
   },
   {
     id: 'faq_3',
