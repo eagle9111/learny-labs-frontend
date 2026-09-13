@@ -24,12 +24,12 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
     rules: [
       {
         userAgent: '*',
-        allow: ['/', '/features', '/pricing', '/contact', '/login', '/privacy', '/terms', '/*.txt'],
+        allow: ['/', '/pricing', '/contact', '/login', '/privacy', '/terms', '/*.txt'],
         disallow: ['/classroom/', '/sessions/', '/admin/', '/api/'],
       },
       {
         userAgent: ['GPTBot', 'ChatGPT-User', 'PerplexityBot', 'ClaudeBot', 'Google-Extended', 'Applebot-Extended'],
-        allow: ['/', '/features', '/pricing', '/contact', '/login', '/privacy', '/terms'],
+        allow: ['/', '/pricing', '/contact', '/login', '/privacy', '/terms'],
         disallow: ['/classroom/', '/sessions/', '/admin/', '/api/'],
       },
     ],
