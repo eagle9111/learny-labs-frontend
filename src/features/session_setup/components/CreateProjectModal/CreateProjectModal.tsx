@@ -217,38 +217,6 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                     }
                   />
                 </div>
-
-                <div className={styles.gridTwoColumns}>
-                  <Select
-                    label="Curriculum"
-                    tooltip="Regional curriculum standards applied to tutoring."
-                    value={state.curriculum}
-                    required
-                    onChange={(e) => actions.setCurriculum(e.target.value)}
-                    options={
-                      state.options?.curriculums?.map((c) =>
-                        typeof c === 'string'
-                          ? { value: c, label: c }
-                          : { value: c.value, label: c.label }
-                      ) || []
-                    }
-                  />
-
-                  <Select
-                    label="Grade Level"
-                    tooltip="Target academic difficulty level."
-                    value={state.gradeLevel}
-                    required
-                    onChange={(e) => actions.setGradeLevel(e.target.value)}
-                    options={
-                      state.options?.grade_levels?.map((g) =>
-                        typeof g === 'string'
-                          ? { value: g, label: g }
-                          : { value: g.value, label: g.label }
-                      ) || []
-                    }
-                  />
-                </div>
               </div>
             )
           )}
