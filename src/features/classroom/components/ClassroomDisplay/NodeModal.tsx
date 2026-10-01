@@ -15,7 +15,8 @@ import { MermaidRenderer } from '../MermaidRenderer/MermaidRenderer';
 import { SimulationRenderer } from '../SimulationRenderer/SimulationRenderer';
 import { CodeNodeRenderer } from '../CodeNodeRenderer/CodeNodeRenderer';
 import { TextFormattingService } from '@/core/services/text_formatting.service';
-import { resolveBoardImageUrl } from '../../utils/boardImageUtils';
+import { resolveBoardImageUrl, isProtectedDocumentUrl } from '../../utils/boardImageUtils';
+import { AuthenticatedBoardImage } from '../AuthenticatedBoardImage/AuthenticatedBoardImage';
 import { formatApiUrl } from '@/core/apis/api_helpers';
 import styles from './ClassroomDisplay.module.css';
 
@@ -85,13 +86,22 @@ export const NodeModal: React.FC<NodeModalProps> = ({ item, onClose }) => {
         <div className={styles.nodeModalBody}>
           {item.contentType === 'image' || /^\/(?:api\/v1\/|images\/)/i.test(item.content.trim()) || /^https?:\/\/[^\s)]+(\.(png|jpg|jpeg|webp|gif|svg|avif)|\/(images|uploads)\/)/i.test(item.content.trim()) ? (
             <div className={styles.imageCardWrapper}>
-              <img
-                src={resolveBoardImageUrl(item.content)}
-                alt={item.title || 'Educational Image'}
-                className={styles.boardImageModal}
-                referrerPolicy="no-referrer"
-                onError={onClose}
-              />
+              {isProtectedDocumentUrl(item.content) ? (
+                <AuthenticatedBoardImage
+                  src={resolveBoardImageUrl(item.content)}
+                  alt={item.title || 'Document Page'}
+                  className={styles.boardImageModal}
+                  onError={onClose}
+                />
+              ) : (
+                <img
+                  src={resolveBoardImageUrl(item.content)}
+                  alt={item.title || 'Educational Image'}
+                  className={styles.boardImageModal}
+                  referrerPolicy="no-referrer"
+                  onError={onClose}
+                />
+              )}
               {item.title && !['null', 'undefined', 'none'].includes(item.title.trim().toLowerCase()) && (
                 <div className={styles.imageTitle}>{item.title}</div>
               )}

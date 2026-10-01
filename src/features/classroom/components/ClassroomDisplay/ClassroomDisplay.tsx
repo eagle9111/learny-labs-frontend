@@ -45,10 +45,17 @@ export const ClassroomDisplay: React.FC<ClassroomDisplayProps> = ({
     markItemFailed
   } = useClassroomDisplay(gridItems);
 
-  // Stable per-item error handler — prevents recreating a new function every render,
-  // which would cause AuthenticatedBoardImage to re-fetch in an infinite loop.
-  const makeErrorHandler = useCallback(
-    (itemId: string) => () => markItemFailed(itemId),
+  // Truly stable per-item error handler cache — prevents recreating closures across renders
+  const errorHandlerMapRef = React.useRef<Map<string, () => void>>(new Map());
+  const getErrorHandler = useCallback(
+    (itemId: string) => {
+      let handler = errorHandlerMapRef.current.get(itemId);
+      if (!handler) {
+        handler = () => markItemFailed(itemId);
+        errorHandlerMapRef.current.set(itemId, handler);
+      }
+      return handler;
+    },
     [markItemFailed]
   );
 
@@ -129,7 +136,7 @@ export const ClassroomDisplay: React.FC<ClassroomDisplayProps> = ({
                               src={resolveBoardImageUrl(item.content)}
                               alt={item.title || 'Document Page'}
                               className={styles.boardImage}
-                              onError={makeErrorHandler(item.id)}
+                              onError={getErrorHandler(item.id)}
                             />
                           ) : (
                             <img
