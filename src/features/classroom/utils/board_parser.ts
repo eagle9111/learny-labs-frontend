@@ -27,7 +27,7 @@ const cleanPseudoCallTags = (text: string): string => {
   s = s.replace(/\[SYSTEM EVENT:[^\]]*\]/gi, '');
   
   // Strip question, section, topic, and prompt structure tags while keeping inner text intact
-  s = s.replace(/<\/?\s*(?:question|section|topic|identity|session_state|pedagogy|pipeline|mission|scope|memory|docs|time)\b[^>]*>/gi, '');
+  s = s.replace(/<[\s\u061b;،,.\-_/]*\/?[\s\u061b;،,.\-_]*(?:question|section|topic|identity|session_state|pedagogy|pipeline|mission|scope|memory|docs|time|voice|tools)\b[^>]*>/gi, '');
 
   // Strip Google Gemini internal function call hallucination leaks
   s = s.replace(/call:defaultapi:\S+/gi, '');

@@ -19,7 +19,7 @@ import {
   Compass,
   FileText
 } from 'lucide-react';
-import { Select } from '@/core/shared/components/Select/Select';
+import { SessionFilterPill } from '../../components/SessionFilterPill/SessionFilterPill';
 import { useProjectReports } from '../../hooks/useProjectReports';
 import { ProjectReportsSkeleton } from '../../components/skeletons/ProjectReportsSkeleton/ProjectReportsSkeleton';
 import projectStyles from '../ProjectViews.module.css';
@@ -30,18 +30,19 @@ export const ProjectReportsView: React.FC = () => {
   const searchParams = useSearchParams();
   const querySessionId = searchParams.get('session_id');
 
+  const selectedMediaSessionId = useProjectDetailsStore((state) => state.selectedMediaSessionId);
+  const setSelectedMediaSessionId = useProjectDetailsStore((state) => state.setSelectedMediaSessionId);
+
   const {
     data,
     isLoading,
     error,
-    selectedSessionId,
-    setSelectedSessionId,
     activeSession,
     activeReport,
     sessionMasteredTopics,
     combinedReviewItems,
     quizAccuracyPercent,
-  } = useProjectReports(project, querySessionId);
+  } = useProjectReports(project, querySessionId, selectedMediaSessionId, setSelectedMediaSessionId);
 
   if (!project || isLoading) {
     return <ProjectReportsSkeleton />;
@@ -66,35 +67,14 @@ export const ProjectReportsView: React.FC = () => {
   return (
     <div className={projectStyles.transcriptsTabContent}>
       <div className={projectStyles.transcriptsSidebarCard}>
-        {/* Unified Header & Controls Bar */}
-        <div className={projectStyles.mediaUnifiedHeader}>
-          <div className={projectStyles.mediaHeaderTitleSection}>
-            <div className={projectStyles.mediaHeaderIconBadge}>
-              <PieChart size={18} />
-            </div>
-            <div className={projectStyles.mediaHeaderMeta}>
-              <h3 className={projectStyles.mediaHeaderHeading}>
-                {activeSession ? `${activeSession.name} Performance Report` : 'Session Performance Report'}
-              </h3>
-              <span className={projectStyles.mediaHeaderSubtext}>
-                {activeSession
-                  ? `Performance analytics, topic mastery & review points for ${activeSession.name}`
-                  : 'Select a session to view its performance report'}
-              </span>
-            </div>
-          </div>
-
-          <div className={projectStyles.mediaHeaderControlsSection}>
-            <div className={projectStyles.mediaSessionSelectWrapper}>
-              <Select
-                options={[
-                  { value: '', label: 'Select session...' },
-                  ...(project?.sessions || []).map((s) => ({ value: s.id, label: s.name })),
-                ]}
-                value={selectedSessionId}
-                onChange={(e) => setSelectedSessionId(e.target.value)}
-                searchable={false}
-                variant="sm"
+        {/* Apple-Style Unified Filter Bar */}
+        <div className={projectStyles.appleFilterBar}>
+          <div className={projectStyles.appleFilterControls}>
+            <div className={projectStyles.appleFilterScopeSection}>
+              <SessionFilterPill
+                sessions={project.sessions || []}
+                selectedSessionId={selectedMediaSessionId}
+                onSelectSession={setSelectedMediaSessionId}
               />
             </div>
           </div>
@@ -327,10 +307,10 @@ export const ProjectReportsView: React.FC = () => {
             <div className={styles.emptyState}>
               <Layers size={36} className={styles.emptyIcon} />
               <h4 className={styles.emptyStateTitle}>
-                {selectedSessionId ? 'No Report Found for this Session' : 'Select a Session'}
+                {selectedMediaSessionId ? 'No Report Found for this Session' : 'Select a Session'}
               </h4>
               <p className={styles.emptyStateText}>
-                {selectedSessionId
+                {selectedMediaSessionId
                   ? 'A detailed performance report will be automatically generated once you complete this tutoring session.'
                   : 'Choose a session from the dropdown above to view its performance report and topic breakdown.'}
               </p>

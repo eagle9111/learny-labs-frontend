@@ -22,7 +22,7 @@ export const SessionFileDropzone: React.FC<SessionFileDropzoneProps> = ({
     <div className={styles.formGroup}>
       <div className={styles.headerRow}>
         <label className={styles.label}>Study Materials</label>
-        <InfoTooltip content="Supported formats: Images (PNG/JPG up to 3MB), Documents (PDF/CSV/MD/TXT/DOCX up to 10MB). Max 50MB total." />
+        <InfoTooltip content="Supported formats: Images (PNG/JPG up to 3MB), Documents (PDF/CSV/MD/TXT/DOCX up to 10MB). Max 10 docs (50MB total)." />
       </div>
       <div 
         className={`${styles.fileDropZone} ${state.isUploading ? styles.fileDropZoneUploading : ''}`}
@@ -36,7 +36,7 @@ export const SessionFileDropzone: React.FC<SessionFileDropzoneProps> = ({
         <span className={styles.fileText}>
           {state.isUploading ? 'Uploading...' : 'Click or drag to upload files'}
         </span>
-        <span className={styles.fileSubtext}>Max {state.MAX_TOTAL_SIZE_MB}MB total</span>
+        <span className={styles.fileSubtext}>Max 10 docs &bull; {state.MAX_TOTAL_SIZE_MB}MB total</span>
         <input
           type="file"
           multiple

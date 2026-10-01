@@ -101,7 +101,7 @@ export default function PrivacyPolicyPage() {
         <h3 className={styles.subHeading}>F. Daily Token Budget, Fair Usage &amp; Operational Telemetry</h3>
         <ul className={styles.bulletList}>
           <li className={styles.listItem}>
-            <strong>1.5M Daily Token Budget:</strong> To manage compute capacity fairly across all users, we record daily input and output token tallies per account. Token counters reset automatically every 24 hours at 00:00 UTC.
+            <strong>4M Daily Token Budget:</strong> To manage compute capacity fairly across all users, we record daily input and output token tallies per account. Token counters reset automatically every 24 hours at 00:00 UTC.
           </li>
           <li className={styles.listItem}>
             <strong>Fair Usage Safeguards:</strong> We track conversational turn frequencies within sliding 60-second time windows and monitor session timer synchronization strictly to detect scripted spam loops, headless bot attacks, or automated API abuse.
@@ -148,7 +148,7 @@ export default function PrivacyPolicyPage() {
         <ul className={styles.bulletList}>
           <li className={styles.listItem}>Delivering real-time voice tutoring, blackboard problem derivations, and practice quizzes.</li>
           <li className={styles.listItem}>Adapting question difficulty and conversational hints based on your diagnostic learning profile.</li>
-          <li className={styles.listItem}>Enforcing the 1,500,000 daily token fair-use budget and verifying credit account balances.</li>
+          <li className={styles.listItem}>Enforcing the 4,000,000 daily token fair-use budget and verifying credit account balances.</li>
           <li className={styles.listItem}>Processing credit package purchases, issuing transactional confirmations, and reconciling account balances through Whish Money.</li>
           <li className={styles.listItem}>Detecting and mitigating automated bot floods, script loops, and unauthorized access attempts.</li>
           <li className={styles.listItem}>Delivering transactional emails, account verification messages, password reset links, and technical support responses via Zoho Mail.</li>

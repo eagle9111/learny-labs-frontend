@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { useProjectDetailsStore } from '../store/projectDetailsStore';
 import { projectDetailsApiService } from '../services/project_details_api.service';
@@ -33,6 +33,7 @@ export function useProjectQuizzes() {
   const [isDeletingId, setIsDeletingId] = useState<string | null>(null);
   const [isRetryingId, setIsRetryingId] = useState<string | null>(null);
   const [isContinuingId, setIsContinuingId] = useState<string | null>(null);
+  const [isSolvingId, setIsSolvingId] = useState<string | null>(null);
 
   const pollTimerRef = useRef<NodeJS.Timeout | null>(null);
   const activeRequestIdRef = useRef<number>(0);
@@ -135,7 +136,7 @@ export function useProjectQuizzes() {
       const titleToDisplay = quizTitle ? `"${quizTitle}"` : 'this quiz';
       await confirm({
         title: 'Delete MCQ Quiz',
-        message: `Are you sure you want to delete ${titleToDisplay}? All generated practice questions and student performance records will be permanently removed.`,
+        message: `Are you sure you want to delete ${titleToDisplay}? All generated practice questions and student performance records will be permanently removed. Paid credits won't be restored.`,
         confirmText: 'Delete Quiz',
         cancelText: 'Keep Quiz',
         isDestructive: true,
@@ -224,6 +225,7 @@ export function useProjectQuizzes() {
 
   const openTakeModal = useCallback(
     (quizId: string, initialView?: 'take' | 'results') => {
+      setIsSolvingId(quizId);
       const query = initialView ? `?view=${initialView}` : '';
       if (projectId) {
         router.push(`/sessions/${projectId}/quizzes/${quizId}${query}`);
@@ -313,6 +315,7 @@ export function useProjectQuizzes() {
     isDeletingId,
     isRetryingId,
     isContinuingId,
+    isSolvingId,
     openCreateModal,
     closeCreateModal,
     openDetailsModal,

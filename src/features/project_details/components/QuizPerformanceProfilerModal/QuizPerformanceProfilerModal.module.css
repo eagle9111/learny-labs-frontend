@@ -307,6 +307,19 @@
   background: var(--color-brand-primary-hover, #374151);
 }
 
+.actionTh,
+.actionTd {
+  text-align: right;
+}
+
+.desktopTableWrapper {
+  display: block;
+}
+
+.mobileCardsList {
+  display: none;
+}
+
 .sheetGrabHandle {
   display: none;
   width: 36px;
@@ -327,7 +340,7 @@
   gap: 0.5rem;
 }
 
-/* Mobile Bottom Sheet */
+/* Mobile Bottom Sheet & Responsive Layout */
 @media (max-width: 640px) {
   .modalOverlay {
     align-items: flex-end;
@@ -360,11 +373,198 @@
   }
 
   .modalBody {
-    padding: 1rem 1.15rem;
-    gap: 1rem;
+    padding: 0.85rem 1.15rem 1.5rem 1.15rem;
+    gap: 1.15rem;
   }
 
-  .tableWrapper {
-    overflow-x: auto;
+  .kpiGrid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.65rem;
+  }
+
+  .kpiCard {
+    padding: 0.75rem 0.85rem;
+  }
+
+  .kpiValue {
+    font-size: 1.25rem;
+  }
+
+  .kpiLabel {
+    font-size: 0.68rem;
+  }
+
+  .kpiSubtext {
+    font-size: 0.68rem;
+  }
+
+  /* Hide raw table on mobile, show clean mobile cards */
+  .desktopTableWrapper {
+    display: none;
+  }
+
+  .mobileCardsList {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    width: 100%;
+  }
+
+  .mobileQuizCard {
+    background: var(--color-surface-base, #ffffff);
+    border: 1px solid var(--color-border-strong, #e5e7eb);
+    border-radius: 14px;
+    padding: 0.95rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    box-sizing: border-box;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  }
+
+  .mobileQuizCardTop {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .mobileQuizTitleArea {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .mobileQuizTitleArea .quizTitleText {
+    font-size: 0.96rem;
+    line-height: 1.3;
+    word-break: break-word;
+  }
+
+  .mobileBadgeRow {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+  }
+
+  .mobileQuizPromptText {
+    margin: 0;
+    font-size: 0.78rem;
+    color: var(--color-text-secondary, #6b7280);
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .mobileQuizCardFooter {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 0.6rem;
+    border-top: 1px solid var(--color-border-subtle, #f3f4f6);
+    gap: 0.5rem;
+  }
+
+  .mobileQuizStats {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.78rem;
+    color: var(--color-text-secondary, #6b7280);
+  }
+
+  .mobileScoreText strong {
+    color: var(--color-text-primary, #111827);
+    font-weight: 700;
+  }
+
+  .mobileDateText {
+    color: var(--color-text-secondary, #9ca3af);
+    font-size: 0.72rem;
+  }
+
+  .mobileActionBtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.42rem 0.85rem;
+    border-radius: 8px;
+    background: var(--color-brand-primary, #111827);
+    color: #ffffff;
+    font-size: 0.78rem;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    flex-shrink: 0;
+  }
+
+  .mobileActionBtn:active {
+    transform: scale(0.97);
   }
 }
+
+:global([data-theme='dark']) .modalContent {
+  background: #0f172a;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+:global([data-theme='dark']) .modalHeader {
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+:global([data-theme='dark']) .kpiCard {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+:global([data-theme='dark']) .tableWrapper {
+  background: #0f172a;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+:global([data-theme='dark']) .profilerTable th {
+  background: rgba(255, 255, 255, 0.03);
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+:global([data-theme='dark']) .profilerTable td {
+  border-bottom-color: rgba(255, 255, 255, 0.05);
+}
+
+:global([data-theme='dark']) .mobileQuizCard {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+:global([data-theme='dark']) .mobileQuizCardFooter {
+  border-top-color: rgba(255, 255, 255, 0.06);
+}
+
+:global([data-theme='dark']) .mobileScoreText strong {
+  color: #ffffff;
+}
+
+:global([data-theme='dark']) .mobileQuizPromptText {
+  color: #94a3b8;
+}
+
+.spinningIcon {
+  animation: spin 1s linear infinite;
+  flex-shrink: 0;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+

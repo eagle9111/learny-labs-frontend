@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { classroomService } from '../../services/classroom.service';
+import { audioPlayerService } from '../../services/audio_player.service';
 import styles from './JsonQuizRenderer.module.css';
 
 interface QuizData {
@@ -33,12 +34,16 @@ export const JsonQuizRenderer: React.FC<JsonQuizRendererProps> = ({ jsonString }
     setSelectedIndex(index);
     setSubmitted(true);
 
+    // Immediately stop currently playing TTS audio and discard queued chunks
+    audioPlayerService.stopAndClear();
+    classroomService.interruptCurrentResponse();
+
     const selectedText = quiz.options[index] || `Option ${String.fromCharCode(65 + index)}`;
     const isCorrect = index === quiz.correct_index;
     
     const message = isCorrect
-      ? `[QUIZ RESPONSE: I selected Option ${String.fromCharCode(65 + index)} ("${selectedText}") and got it RIGHT! Briefly validate my choice and proceed to the next lesson step.]`
-      : `[QUIZ RESPONSE: I selected Option ${String.fromCharCode(65 + index)} ("${selectedText}") and got it INCORRECT. The correct answer was Option ${String.fromCharCode(65 + quiz.correct_index)} ("${quiz.options[quiz.correct_index]}"). YOU MUST: (1) Briefly explain why Option ${String.fromCharCode(65 + index)} was mistaken, and (2) IMMEDIATELY CALL manage_board_grid with a NEW follow-up practice quiz (content_type="json_quiz") to test me again!]`;
+      ? `[QUIZ RESPONSE: I selected Option ${String.fromCharCode(65 + index)} ("${selectedText}") and got it RIGHT! Briefly validate my choice in 1 sentence and proceed to the next analysis step within our attached study document.]`
+      : `[QUIZ RESPONSE: I selected Option ${String.fromCharCode(65 + index)} ("${selectedText}") and got it INCORRECT. The correct answer was Option ${String.fromCharCode(65 + quiz.correct_index)} ("${quiz.options[quiz.correct_index]}"). YOU MUST: (1) Briefly explain why Option ${String.fromCharCode(65 + index)} was mistaken in 1 sentence, and (2) IMMEDIATELY CALL manage_board_grid with a NEW follow-up practice quiz (content_type="json_quiz") on this document to test me again!]`;
     
     classroomService.sendUserText(message);
   };

@@ -6,15 +6,8 @@ import styles from './ProjectReportsSkeleton.module.css';
 export const ProjectReportsSkeleton: React.FC = () => {
   return (
     <div className={styles.container} aria-label="Loading performance report...">
-      {/* Header */}
+      {/* Controls Bar */}
       <div className={styles.headerCard}>
-        <div className={styles.headerLeft}>
-          <div className={`${styles.headerIcon} ${styles.shimmerBase}`} />
-          <div className={styles.headerInfo}>
-            <div className={`${styles.headerTitle} ${styles.shimmerBase}`} />
-            <div className={`${styles.headerSubtitle} ${styles.shimmerBase}`} />
-          </div>
-        </div>
         <div className={`${styles.sessionSelectPlaceholder} ${styles.shimmerBase}`} />
       </div>
 

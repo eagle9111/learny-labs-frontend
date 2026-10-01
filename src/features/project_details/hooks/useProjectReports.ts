@@ -45,13 +45,24 @@ export interface ProjectReportData {
   session_reports: SessionReportSummary[];
 }
 
-export const useProjectReports = (project: Project | null, querySessionId?: string | null) => {
+export const useProjectReports = (
+  project: Project | null,
+  querySessionId?: string | null,
+  externalSessionId?: string,
+  onSessionChange?: (id: string) => void
+) => {
   const [timeFilter, setTimeFilter] = useState<string>('all_time');
   const [sortOrder, setSortOrder] = useState<string>('newest');
   const [data, setData] = useState<ProjectReportData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [selectedSessionId, setSelectedSessionId] = useState<string>('');
+  const [internalSessionId, setInternalSessionId] = useState<string>('');
+
+  const selectedSessionId = externalSessionId || internalSessionId;
+  const setSelectedSessionId = useCallback((id: string) => {
+    setInternalSessionId(id);
+    onSessionChange?.(id);
+  }, [onSessionChange]);
 
   const activeRequestIdRef = useRef<number>(0);
 
@@ -98,7 +109,7 @@ export const useProjectReports = (project: Project | null, querySessionId?: stri
       );
       setSelectedSessionId(sorted[0].id);
     }
-  }, [querySessionId, project?.sessions, selectedSessionId]);
+  }, [querySessionId, project?.sessions, selectedSessionId, setSelectedSessionId]);
 
   const activeSession: Session | null = useMemo(() => {
     return project?.sessions?.find((s) => s.id === selectedSessionId) || null;

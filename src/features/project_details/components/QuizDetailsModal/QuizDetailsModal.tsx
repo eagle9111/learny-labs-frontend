@@ -47,8 +47,12 @@ export const QuizDetailsModal: React.FC<QuizDetailsModalProps> = ({
   const [details, setDetails] = useState<QuizDetailsResponse | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isExportingPdf, setIsExportingPdf] = useState(false);
+  const [isSolving, setIsSolving] = useState(false);
 
   useEffect(() => {
+    if (isOpen) {
+      setIsSolving(false);
+    }
     if (isOpen && quiz && projectId) {
       let isMounted = true;
       setIsLoading(true);
@@ -308,13 +312,22 @@ export const QuizDetailsModal: React.FC<QuizDetailsModalProps> = ({
                   type="button"
                   className={styles.startQuizPrimaryBtn}
                   onClick={() => {
-                    onClose();
+                    setIsSolving(true);
                     onTakeQuiz(quiz.id);
                   }}
-                  disabled={quiz.status !== 'ready'}
+                  disabled={quiz.status !== 'ready' || isSolving}
                 >
-                  <Play size={15} fill="currentColor" />
-                  <span>{isCompletedOnce ? 'Practice Again' : 'Start Practice Quiz'}</span>
+                  {isSolving ? (
+                    <>
+                      <Loader2 size={15} className={styles.spinningLoader} />
+                      <span>Opening Quiz...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Play size={15} fill="currentColor" />
+                      <span>{isCompletedOnce ? 'Practice Again' : 'Start Practice Quiz'}</span>
+                    </>
+                  )}
                 </button>
               </>
             )}

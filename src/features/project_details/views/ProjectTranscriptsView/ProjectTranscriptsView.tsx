@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import { Files, User, SlidersHorizontal, X, Download, ChevronRight, ChevronLeft, FileText, FileCode, FileType } from 'lucide-react';
 import { useProjectDetailsStore } from '../../store/projectDetailsStore';
-import { Select } from '@/core/shared/components/Select/Select';
+import { SessionFilterPill } from '../../components/SessionFilterPill/SessionFilterPill';
 import { TranscriptFilters } from '@/core/shared/components/TranscriptFilters/TranscriptFilters';
 import { ExportButton } from '@/core/shared/components/ExportButton/ExportButton';
 import { Pagination } from '@/core/shared/components/Pagination/Pagination';
@@ -109,38 +109,20 @@ export const ProjectTranscriptsView = () => {
   return (
     <div className={styles.transcriptsTabContent}>
       <div className={styles.transcriptsSidebarCard}>
-        {/* Unified Header & Controls Bar */}
-        <div className={styles.mediaUnifiedHeader}>
-          <div className={styles.mediaHeaderTitleSection}>
-            <div className={styles.mediaHeaderIconBadge}>
-              <Files size={18} />
-            </div>
-            <div className={styles.mediaHeaderMeta}>
-              <h3 className={styles.mediaHeaderHeading}>Transcript Logs</h3>
-              <span className={styles.mediaHeaderSubtext}>
-                {selectedTranscriptSessionId && hasTranscripts
-                  ? 'Conversation history & dialogue logs'
-                  : selectedTranscriptSessionId
-                  ? 'No transcript records'
-                  : 'Select a session'}
-              </span>
-            </div>
-          </div>
-
-          <div className={styles.mediaHeaderControlsSection}>
-            <div className={styles.mediaSessionSelectWrapper}>
-              <Select
-                options={[{ value: '', label: 'Select session...' }, ...(project?.sessions || []).map(s => ({ value: s.id, label: s.name }))]}
-                value={selectedTranscriptSessionId}
-                onChange={(e) => setSelectedTranscriptSessionId(e.target.value)}
-                searchable={false}
-                variant="sm"
+        {/* Apple-Style Unified Filter Bar */}
+        <div className={styles.appleFilterBar}>
+          <div className={styles.appleFilterControls}>
+            <div className={styles.appleFilterScopeSection}>
+              <SessionFilterPill
+                sessions={project.sessions || []}
+                selectedSessionId={selectedTranscriptSessionId}
+                onSelectSession={setSelectedTranscriptSessionId}
               />
             </div>
-            
+
             {selectedTranscriptSessionId && (
               <>
-                {/* Desktop-only Inline Filters */}
+                <div className={styles.appleFilterDivider} />
                 <div className={styles.desktopFiltersContainer}>
                   <TranscriptFilters
                     senderFilter={senderFilter}
@@ -153,42 +135,43 @@ export const ProjectTranscriptsView = () => {
                     variant="sm"
                   />
                 </div>
-                
-                {/* Actions Toolbar */}
-                <div className={styles.toolbarActions}>
-                  {/* Filter button — mobile only */}
-                  <button
-                    className={`${styles.mobileFilterBtn} ${isAnyFilterActive ? styles.mobileFilterBtnActive : ''}`}
-                    onClick={() => setIsMobileFilterOpen(true)}
-                    aria-label="Filter transcripts"
-                  >
-                    <SlidersHorizontal size={16} />
-                    <span>Filter</span>
-                  </button>
-
-                  {/* Desktop export button */}
-                  <div className={styles.desktopExportBtn}>
-                    <ExportButton
-                      onExport={handleExport}
-                      onExportAll={handleExportAll}
-                      disabled={isLoading || transcripts.length === 0}
-                    />
-                  </div>
-
-                  {/* Mobile export button */}
-                  <button
-                    className={styles.mobileExportBtn}
-                    onClick={openMobileExport}
-                    disabled={isLoading || transcripts.length === 0}
-                    aria-label="Export chat"
-                  >
-                    <Download size={16} />
-                    <span>Export</span>
-                  </button>
-                </div>
               </>
             )}
           </div>
+
+          {selectedTranscriptSessionId && (
+            <div className={styles.appleFilterActions}>
+              {/* Filter button — mobile only */}
+              <button
+                className={`${styles.mobileFilterBtn} ${isAnyFilterActive ? styles.mobileFilterBtnActive : ''}`}
+                onClick={() => setIsMobileFilterOpen(true)}
+                aria-label="Filter transcripts"
+              >
+                <SlidersHorizontal size={15} />
+                <span>Filter</span>
+              </button>
+
+              {/* Desktop export button */}
+              <div className={styles.desktopExportBtn}>
+                <ExportButton
+                  onExport={handleExport}
+                  onExportAll={handleExportAll}
+                  disabled={isLoading || transcripts.length === 0}
+                />
+              </div>
+
+              {/* Mobile export button */}
+              <button
+                className={styles.mobileExportBtn}
+                onClick={openMobileExport}
+                disabled={isLoading || transcripts.length === 0}
+                aria-label="Export chat"
+              >
+                <Download size={15} />
+                <span>Export</span>
+              </button>
+            </div>
+          )}
         </div>
 
         <div className={styles.transcriptsSidebarCardBody}>

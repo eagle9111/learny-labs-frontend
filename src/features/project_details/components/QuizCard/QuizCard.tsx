@@ -30,6 +30,7 @@ export interface QuizCardProps {
   isDeleting?: boolean;
   isRetrying?: boolean;
   isContinuing?: boolean;
+  isSolving?: boolean;
 }
 
 export const QuizCard: React.FC<QuizCardProps> = ({
@@ -43,9 +44,18 @@ export const QuizCard: React.FC<QuizCardProps> = ({
   isDeleting = false,
   isRetrying = false,
   isContinuing = false,
+  isSolving = false,
 }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isLocalSolving, setIsLocalSolving] = useState(false);
   const menuRef = useRef<HTMLDivElement | null>(null);
+
+  const isSolvingActive = isSolving || isLocalSolving;
+
+  const handleTakeQuiz = (initialView?: 'take' | 'results') => {
+    setIsLocalSolving(true);
+    onTakeQuiz(quiz.id, initialView);
+  };
 
   const isGenerating = quiz.status === QuizStatus.GENERATING || quiz.status === QuizStatus.PENDING;
   const isFailed = quiz.status === QuizStatus.FAILED;
@@ -146,10 +156,15 @@ export const QuizCard: React.FC<QuizCardProps> = ({
                     className={styles.menuItem}
                     onClick={() => {
                       setIsMenuOpen(false);
-                      onTakeQuiz(quiz.id, 'results');
+                      handleTakeQuiz('results');
                     }}
+                    disabled={isSolvingActive}
                   >
-                    <Award size={14} className={styles.menuItemIcon} />
+                    {isSolvingActive ? (
+                      <Loader2 size={14} className={`${styles.menuItemIcon} ${styles.spinningIcon}`} />
+                    ) : (
+                      <Award size={14} className={styles.menuItemIcon} />
+                    )}
                     <span>Go to Results</span>
                   </button>
                 )}
@@ -257,11 +272,21 @@ export const QuizCard: React.FC<QuizCardProps> = ({
             <button
               type="button"
               className={styles.primaryActionButton}
-              onClick={() => onTakeQuiz(quiz.id, 'take')}
+              onClick={() => handleTakeQuiz('take')}
+              disabled={isSolvingActive}
               title="Practice this quiz again from question 1"
             >
-              <RotateCcw size={14} />
-              <span>Practice Again</span>
+              {isSolvingActive ? (
+                <>
+                  <Loader2 size={14} className={styles.spinningIcon} />
+                  <span>Opening Quiz...</span>
+                </>
+              ) : (
+                <>
+                  <RotateCcw size={14} />
+                  <span>Practice Again</span>
+                </>
+              )}
             </button>
             {totalQuestions < quiz.max_questions && onContinueQuiz && (
               <button
@@ -281,10 +306,20 @@ export const QuizCard: React.FC<QuizCardProps> = ({
             <button
               type="button"
               className={styles.primaryActionButton}
-              onClick={() => onTakeQuiz(quiz.id)}
+              onClick={() => handleTakeQuiz()}
+              disabled={isSolvingActive}
             >
-              <Play size={14} fill="currentColor" />
-              <span>Start Practice Quiz</span>
+              {isSolvingActive ? (
+                <>
+                  <Loader2 size={14} className={styles.spinningIcon} />
+                  <span>Opening Quiz...</span>
+                </>
+              ) : (
+                <>
+                  <Play size={14} fill="currentColor" />
+                  <span>Start Practice Quiz</span>
+                </>
+              )}
             </button>
             {totalQuestions < quiz.max_questions && onContinueQuiz && (
               <button

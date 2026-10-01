@@ -403,5 +403,84 @@
     line-height: 1.5;
     margin: 0;
   }
+
+  .mobileNotificationsHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.85rem 1rem;
+    background: var(--color-surface-elevated, #ffffff);
+    border-bottom: 1px solid var(--color-border-subtle, #f1f5f9);
+    position: sticky;
+    top: 0;
+    z-index: 5;
+  }
+
+  .mobileNotificationsTitleGroup {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .mobileNotificationsIcon {
+    color: var(--color-brand-primary, #0f172a);
+  }
+
+  .mobileNotificationsTitle {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--color-text-primary, #0f172a);
+    margin: 0;
+    letter-spacing: -0.01em;
+  }
+
+  .mobileUnreadBadge {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--color-brand-primary, #0f172a);
+    background: var(--color-brand-secondary, #f1f5f9);
+    padding: 0.2rem 0.55rem;
+    border-radius: 9999px;
+    border: 1px solid var(--color-border-strong, #e2e8f0);
+  }
+
+  .desktopOnlyText {
+    display: none;
+  }
+
+  .mobileOnlyText {
+    display: inline;
+  }
+}
+
+.mobileNotificationsHeader {
+  display: none;
+}
+
+.desktopOnlyText {
+  display: inline;
+}
+
+.mobileOnlyText {
+  display: none;
+}
+
+:global([data-theme='dark']) .mobileNotificationsHeader {
+  background: rgba(15, 23, 42, 0.95);
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+:global([data-theme='dark']) .mobileNotificationsIcon {
+  color: #ffffff;
+}
+
+:global([data-theme='dark']) .mobileNotificationsTitle {
+  color: #ffffff;
+}
+
+:global([data-theme='dark']) .mobileUnreadBadge {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
 }
 

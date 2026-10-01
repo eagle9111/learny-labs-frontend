@@ -17,6 +17,7 @@ export class AudioPlayerService {
   // Pending queue for audio arriving while AudioContext is suspended (iOS autoplay policy)
   private pendingBase64Chunks: string[] = [];
   private unlockListenersAttached: boolean = false;
+  private playEpoch: number = 0;
 
   public subscribePlaying(listener: (isPlaying: boolean) => void): () => void {
     this.playingListeners.add(listener);
@@ -97,6 +98,7 @@ export class AudioPlayerService {
 
   public async playBase64Audio(base64Data: string): Promise<void> {
     if (this.isMuted || !base64Data) return;
+    const epoch = this.playEpoch;
     
     try {
       const ctx = this.getAudioContext();
@@ -109,6 +111,8 @@ export class AudioPlayerService {
           console.warn('[AudioPlayerService] AudioContext resume blocked:', e);
         }
       }
+
+      if (this.playEpoch !== epoch) return;
 
       // If on iOS and context is still suspended (waiting for user tap):
       // Queue the audio and ensure unlock listeners are armed so it plays immediately on tap
@@ -130,6 +134,10 @@ export class AudioPlayerService {
 
       const bufferCopy = bytes.buffer.slice(0);
       const audioBuffer = await ctx.decodeAudioData(bufferCopy);
+      if (this.playEpoch !== epoch) {
+        console.log('[AudioPlayerService] Discarded decoded audio chunk from interrupted epoch.');
+        return;
+      }
       this.scheduleAudioBuffer(audioBuffer);
     } catch (err) {
       console.warn('[AudioPlayerService] Failed to play base64 audio chunk:', err);
@@ -181,6 +189,17 @@ export class AudioPlayerService {
   }
 
   public stopAndClear(): void {
+    this.playEpoch++;
+    this.pendingBase64Chunks = [];
+
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      try {
+        window.speechSynthesis.cancel();
+      } catch (e) {
+        // Ignore speech synthesis cancel errors
+      }
+    }
+
     if (this.playingTimeout) {
       clearTimeout(this.playingTimeout);
       this.playingTimeout = null;

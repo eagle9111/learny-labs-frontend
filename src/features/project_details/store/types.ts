@@ -19,6 +19,10 @@ export interface CoreSlice {
 export interface UiSlice {
   selectedTranscriptSessionId: string;
   setSelectedTranscriptSessionId: (id: string) => void;
+  selectedMediaSessionId: string;
+  setSelectedMediaSessionId: (id: string) => void;
+  isFilterDrawerOpen: boolean;
+  setIsFilterDrawerOpen: (isOpen: boolean) => void;
   isDocsSidebarOpen: boolean;
   setIsDocsSidebarOpen: (isOpen: boolean) => void;
   isQuizModalOpen: boolean;
@@ -29,6 +33,8 @@ export interface UiSlice {
   setIsAnyQuizGenerating: (isGenerating: boolean) => void;
   quizRefreshTrigger: number;
   triggerQuizRefresh: () => void;
+  isProfilerModalOpen: boolean;
+  setIsProfilerModalOpen: (isOpen: boolean) => void;
 }
 
 export interface TitleSlice {

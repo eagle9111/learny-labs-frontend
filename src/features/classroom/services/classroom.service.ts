@@ -149,6 +149,9 @@ class ClassroomService {
     const trimmed = text.trim().slice(0, 2000);
     if (!this.activeSessionId || !trimmed || this.isDestroyed) return;
 
+    // Immediately stop and clear any ongoing audio playback / queued TTS from prior turns
+    audioPlayerService.stopAndClear();
+
     // 1. Atomic request sequence increment and abort of prior stream
     const requestId = ++this.currentRequestId;
     this.abortActiveStream();
@@ -414,7 +417,11 @@ class ClassroomService {
     if (!data || !data.type) return;
 
     if (data.type === 'error') {
-      this.emitSystemError(data.message || 'AI service is temporarily resting due to high load. Please try again in a few minutes.');
+      const msg = data.message || 'AI service is temporarily resting due to high load. Please try again in a few minutes.';
+      this.emitSystemError(msg);
+      if (msg.includes('Session limit reached') || msg.includes('$0.50') || msg.toLowerCase().includes('fair usage')) {
+        this.notifyFairUsageListeners();
+      }
       return;
     }
 
@@ -433,7 +440,7 @@ class ClassroomService {
     } else if (data.type === 'transcript' && data.text) {
       this.notifyStateListeners(AIState.SPEAKING);
       let cleanText = data.text.replace(/<intent\b[^>]*>[\s\S]*?<\/intent>/gi, '');
-      cleanText = cleanText.replace(/<\/?\s*(?:question|section|topic|identity|session_state|pedagogy|pipeline|mission|scope|memory|docs|time)\b[^>]*>/gi, '');
+      cleanText = cleanText.replace(/<[\s\u061b;،,.\-_/]*\/?[\s\u061b;،,.\-_]*(?:question|section|topic|identity|session_state|pedagogy|pipeline|mission|scope|memory|docs|time|voice|tools)\b[^>]*>/gi, '');
       const trimmedCheck = cleanText.trim();
       if (!trimmedCheck) return;
       if (

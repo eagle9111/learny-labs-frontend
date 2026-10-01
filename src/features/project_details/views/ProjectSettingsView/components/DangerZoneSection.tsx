@@ -13,24 +13,19 @@ export const DangerZoneSection: React.FC = () => {
   const deleteProject = useProjectDetailsStore((s) => s.deleteProject);
 
   const handleDeleteProject = async () => {
-    const isConfirmed = await confirm({
+    await confirm({
       title: 'Delete Project',
       message:
-        'Are you sure you want to completely delete this project and all its settings?',
+        'Are you sure you want to completely delete this project and all its sessions and materials? Paid credits won\'t be restored.',
       confirmText: 'Delete Project',
       cancelText: 'Keep Project',
       isDestructive: true,
       requiredInputText: 'DELETE',
-    });
-
-    if (isConfirmed) {
-      try {
+      action: async () => {
         await deleteProject();
         router.push('/');
-      } catch (err) {
-        // API interceptor handles errors
-      }
-    }
+      },
+    });
   };
 
   return (

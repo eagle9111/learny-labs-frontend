@@ -86,13 +86,13 @@ export const ClassroomScreen: React.FC<ClassroomScreenProps> = ({ sessionId }) =
       <button 
         className={styles.sideHelpBtn} 
         onClick={actions.toggleHelp}
-        aria-label="Open Learny Labs Guide & Tips"
-        title="Learny Labs Tutor Guide & Tips"
+        aria-label="Open Classroom Board & AI Guide"
+        title="Classroom Board & AI Guide"
       >
         <span className={styles.sideHelpBtnIcon}>
           <HelpCircle size={20} />
         </span>
-        <span>Learny Labs Guide</span>
+        <span>Board & AI Guide</span>
       </button>
 
       {/* White Border Board & Real Top Status with Ping */}

@@ -1,21 +1,23 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { Image as ImageIcon, Download, FileText, Trash2, CheckSquare, Square, X, Eye, Check, Loader2 } from 'lucide-react';
+import { Image as ImageIcon, Download, FileText, Trash2, CheckSquare, Square, X, Eye, Check, Loader2, ChevronDown, SlidersHorizontal, Calendar } from 'lucide-react';
 import { useProjectDetailsStore } from '../../store/projectDetailsStore';
-import { Select } from '@/core/shared/components/Select/Select';
 import { useSessionMedia } from '../../hooks/useSessionMedia';
 import { useConfirmDialogStore } from '@/core/store/confirmDialogStore';
 import { downloadSingleImage, downloadMultipleImages, downloadImagesAsPdf } from '@/core/utils/imageToPdf';
 import { SessionImage } from '@/core/interfaces/session.interface';
+import { SessionFilterPill } from '../../components/SessionFilterPill/SessionFilterPill';
 import { ProjectMediaSkeleton } from '../../components/skeletons/ProjectMediaSkeleton/ProjectMediaSkeleton';
 import styles from '../ProjectViews.module.css';
 
 export const ProjectMediaImagesView = () => {
   const project = useProjectDetailsStore((s) => s.project);
-  const [selectedSessionId, setSelectedSessionId] = useState('');
+  const selectedSessionId = useProjectDetailsStore((s) => s.selectedMediaSessionId);
+  const setSelectedSessionId = useProjectDetailsStore((s) => s.setSelectedMediaSessionId);
   const [selectedImageIds, setSelectedImageIds] = useState<string[]>([]);
   const [lightboxImage, setLightboxImage] = useState<SessionImage | null>(null);
+  const [isMobileSelectionSheetOpen, setIsMobileSelectionSheetOpen] = useState(false);
   
   const confirm = useConfirmDialogStore((state) => state.confirm);
   const {
@@ -37,7 +39,7 @@ export const ProjectMediaImagesView = () => {
       );
       setSelectedSessionId(sorted[0].id);
     }
-  }, [project?.sessions, selectedSessionId]);
+  }, [project?.sessions, selectedSessionId, setSelectedSessionId]);
 
   useEffect(() => {
     if (selectedSessionId) {
@@ -167,44 +169,27 @@ export const ProjectMediaImagesView = () => {
   return (
     <div className={styles.transcriptsTabContent}>
       <div className={styles.transcriptsSidebarCard}>
-        {/* Unified Header & Controls Bar */}
-        <div className={styles.mediaUnifiedHeader}>
-          <div className={styles.mediaHeaderTitleSection}>
-            <div className={styles.mediaHeaderIconBadge}>
-              <ImageIcon size={18} />
-            </div>
-            <div className={styles.mediaHeaderMeta}>
-              <h3 className={styles.mediaHeaderHeading}>Session Images</h3>
-              <span className={styles.mediaHeaderSubtext}>
-                {selectedSessionId && images.length > 0
-                  ? `${images.length} board image${images.length > 1 ? 's' : ''}`
-                  : selectedSessionId
-                  ? 'No board images'
-                  : 'Select a session'}
-              </span>
+        {/* Apple-Style Unified Filter Bar */}
+        <div className={styles.appleFilterBar}>
+          <div className={styles.appleFilterControls}>
+            <div className={styles.appleFilterScopeSection}>
+              <SessionFilterPill
+                sessions={project.sessions || []}
+                selectedSessionId={selectedSessionId}
+                onSelectSession={setSelectedSessionId}
+              />
             </div>
           </div>
 
-          <div className={`${styles.mediaHeaderControlsSection} ${selectedImageIds.length > 0 ? styles.mediaHeaderControlsWithSelection : ''}`}>
-            <div className={styles.mediaSessionSelectWrapper}>
-              <Select
-                options={[
-                  { value: '', label: 'Select session...' },
-                  ...(project?.sessions || []).map((s) => ({ value: s.id, label: s.name })),
-                ]}
-                value={selectedSessionId}
-                onChange={(e) => setSelectedSessionId(e.target.value)}
-                searchable={false}
-                variant="sm"
-              />
-            </div>
-
-            {selectedSessionId && images.length > 0 && (
-              <div className={styles.mediaHeaderActions}>
+          {selectedSessionId && images.length > 0 && (
+            <div className={styles.appleFilterActions}>
+              {/* Desktop Selection Controls */}
+              <div className={styles.desktopOnlySelectionBar}>
                 {selectedImageIds.length > 0 ? (
                   <div className={styles.mediaActiveSelectionBar}>
                     <span className={styles.mediaSelectedCountBadge}>
-                      {selectedImageIds.length} Selected
+                      {selectedImageIds.length}
+                      <span className={styles.desktopOnlyText}> Selected</span>
                     </span>
 
                     <button
@@ -214,7 +199,7 @@ export const ProjectMediaImagesView = () => {
                       title="Save Selected Images"
                     >
                       <Download size={14} />
-                      <span>Save</span>
+                      <span className={styles.desktopOnlyText}>Save</span>
                     </button>
 
                     <button
@@ -224,7 +209,7 @@ export const ProjectMediaImagesView = () => {
                       title="Export Selected to PDF"
                     >
                       <FileText size={14} />
-                      <span>To PDF</span>
+                      <span className={styles.desktopOnlyText}>To PDF</span>
                     </button>
 
                     <button
@@ -234,7 +219,7 @@ export const ProjectMediaImagesView = () => {
                       title="Delete Selected Images"
                     >
                       <Trash2 size={14} />
-                      <span>Delete</span>
+                      <span className={styles.desktopOnlyText}>Delete</span>
                     </button>
 
                     <button
@@ -251,15 +236,41 @@ export const ProjectMediaImagesView = () => {
                     type="button"
                     className={styles.mediaSelectAllPillBtn}
                     onClick={toggleSelectAll}
-                    title="Select All Images"
+                    title={isAllSelected ? 'Deselect All' : 'Select All Images'}
                   >
-                    <Square size={15} />
+                    {isAllSelected ? <CheckSquare size={14} /> : <Square size={14} />}
                     <span>Select All</span>
                   </button>
                 )}
               </div>
-            )}
-          </div>
+
+              {/* Mobile Selection Action Sheet Trigger */}
+              {selectedImageIds.length > 0 ? (
+                <button
+                  type="button"
+                  className={`${styles.mobileSelectedBadgePill} ${styles.mobileSelectionSheetTrigger}`}
+                  onClick={() => setIsMobileSelectionSheetOpen(true)}
+                  title="Manage Selected Images"
+                  aria-label="Manage selected images"
+                >
+                  <CheckSquare size={14} />
+                  <span>{selectedImageIds.length} Selected</span>
+                  <ChevronDown size={13} />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className={`${styles.mediaSelectAllPillBtn} ${styles.mobileSelectionSheetTrigger}`}
+                  onClick={() => setIsMobileSelectionSheetOpen(true)}
+                  title="Selection Actions"
+                  aria-label="Selection actions"
+                >
+                  <Square size={14} />
+                  <span>Select</span>
+                </button>
+              )}
+            </div>
+          )}
         </div>
 
         <div className={styles.transcriptsSidebarCardBody}>
@@ -446,6 +457,117 @@ export const ProjectMediaImagesView = () => {
             </div>
           </div>
         </>
+      )}
+
+      {/* Mobile Selection Action Bottom Sheet */}
+      {isMobileSelectionSheetOpen && (
+        <div
+          className={styles.filterModalOverlay}
+          onClick={() => setIsMobileSelectionSheetOpen(false)}
+        >
+          <div
+            className={styles.filterModalContent}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className={styles.filterModalHeader}>
+              <div>
+                <h4>Image Actions</h4>
+                <p className={styles.filterModalSubtext}>
+                  {selectedImageIds.length > 0
+                    ? `${selectedImageIds.length} of ${images.length} images selected`
+                    : `${images.length} images in session`}
+                </p>
+              </div>
+              <button
+                type="button"
+                className={styles.closeModalBtn}
+                onClick={() => setIsMobileSelectionSheetOpen(false)}
+                aria-label="Close image actions"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            <div className={styles.filterModalBody}>
+              {/* Selection and Batch Actions Section */}
+              <h5 className={styles.sheetSectionHeading}>Selection & Actions</h5>
+              <div className={styles.mobileActionSheetList}>
+                <button
+                  type="button"
+                  className={styles.mobileActionSheetItem}
+                  onClick={() => {
+                    toggleSelectAll();
+                  }}
+                >
+                  {isAllSelected ? <Square size={17} /> : <CheckSquare size={17} />}
+                  <span>{isAllSelected ? 'Deselect All Images' : 'Select All Images'}</span>
+                </button>
+
+                {selectedImageIds.length > 0 && (
+                  <>
+                    <button
+                      type="button"
+                      className={styles.mobileActionSheetItem}
+                      onClick={() => {
+                        handleDownloadSelected();
+                        setIsMobileSelectionSheetOpen(false);
+                      }}
+                    >
+                      <Download size={17} />
+                      <span>Save {selectedImageIds.length} {selectedImageIds.length === 1 ? 'Image' : 'Images'}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      className={styles.mobileActionSheetItem}
+                      onClick={() => {
+                        handlePdfSelected();
+                        setIsMobileSelectionSheetOpen(false);
+                      }}
+                    >
+                      <FileText size={17} />
+                      <span>Export {selectedImageIds.length} to PDF</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      className={`${styles.mobileActionSheetItem} ${styles.mobileActionSheetItemDestructive}`}
+                      onClick={() => {
+                        setIsMobileSelectionSheetOpen(false);
+                        handleDeleteBatch();
+                      }}
+                    >
+                      <Trash2 size={17} />
+                      <span>Delete {selectedImageIds.length} {selectedImageIds.length === 1 ? 'Image' : 'Images'}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      className={styles.mobileActionSheetItem}
+                      onClick={() => {
+                        setSelectedImageIds([]);
+                        setIsMobileSelectionSheetOpen(false);
+                      }}
+                    >
+                      <X size={17} />
+                      <span>Clear Selection</span>
+                    </button>
+                  </>
+                )}
+              </div>
+            </div>
+
+            <div className={styles.filterModalFooter}>
+              <button
+                type="button"
+                className={styles.applyFiltersBtn}
+                onClick={() => setIsMobileSelectionSheetOpen(false)}
+              >
+                Done
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

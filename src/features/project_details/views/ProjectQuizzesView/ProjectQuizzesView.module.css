@@ -5,15 +5,14 @@
   gap: 1.25rem;
 }
 
-/* Quizzes Dedicated Pro Header */
 .quizzesUnifiedHeader {
   position: sticky;
   top: 0;
-  z-index: 10;
+  z-index: 60;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  padding: 1.1rem 1.5rem;
+  justify-content: flex-end;
+  padding: 0.75rem 1.5rem;
   background: var(--color-surface-elevated, #ffffff);
   border-bottom: 1px solid var(--color-border-subtle, #f1f5f9);
   gap: 1rem;
@@ -286,6 +285,10 @@
   transform: scale(0.98);
 }
 
+.mobileActionsToolbar {
+  display: none !important;
+}
+
 @media (max-width: 768px) {
   .quizzesUnifiedHeader {
     padding: 0.75rem 1rem;
@@ -384,4 +387,92 @@
     justify-content: center;
     height: 40px;
   }
+
+  .mobileActionsToolbar {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 10px 14px;
+    background: var(--color-surface-elevated, #ffffff);
+    border-bottom: 1px solid var(--color-border-subtle, #f1f5f9);
+    box-sizing: border-box;
+    width: 100%;
+    align-items: center;
+  }
+
+  .mobileProfilerBtn,
+  .mobileHardcoreBtn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 38px;
+    width: 100%;
+    min-width: 0;
+    padding: 0 8px;
+    border-radius: 9px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    box-sizing: border-box;
+    user-select: none;
+    transition: all 0.15s ease;
+  }
+
+  .mobileProfilerBtn span,
+  .mobileHardcoreBtn span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .mobileProfilerBtn svg,
+  .mobileHardcoreBtn svg {
+    flex-shrink: 0;
+  }
+
+  .mobileProfilerBtn {
+    background: var(--color-surface-elevated, #ffffff);
+    border: 1px solid var(--color-border-strong, #e2e8f0);
+    color: var(--color-text-primary, #0f172a);
+  }
+
+  .mobileProfilerBtn:hover {
+    background: var(--color-surface-hover, #f8fafc);
+    border-color: var(--color-border-focus, #cbd5e1);
+  }
+
+  .mobileProfilerBtn:active {
+    transform: scale(0.98);
+  }
+
+  .mobileHardcoreBtn {
+    background: var(--color-brand-primary, #0f172a);
+    border: 1px solid var(--color-brand-primary, #0f172a);
+    color: #ffffff;
+  }
+
+  .mobileHardcoreBtn:hover {
+    background: #1e293b;
+    border-color: #1e293b;
+  }
+
+  .mobileHardcoreBtn:active {
+    transform: scale(0.98);
+  }
+}
+
+:global([data-theme='dark']) .mobileActionsToolbar {
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+:global([data-theme='dark']) .mobileProfilerBtn {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+:global([data-theme='dark']) .mobileProfilerBtn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.2);
 }

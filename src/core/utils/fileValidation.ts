@@ -1,6 +1,7 @@
 export const MAX_TOTAL_SIZE_MB = 50;
 export const MAX_TOTAL_SIZE_BYTES = MAX_TOTAL_SIZE_MB * 1024 * 1024;
 export const MAX_DOCUMENT_PAGES = 30;
+export const MAX_PROJECT_DOCUMENTS = 10;
 
 interface FileValidationRules {
   types: string[];

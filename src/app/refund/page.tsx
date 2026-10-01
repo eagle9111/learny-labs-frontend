@@ -126,7 +126,7 @@ export default function RefundPolicyPage() {
         <ul className={styles.bulletList}>
           <li className={styles.listItem}>Automated bot queries, scripting attacks, or artificial burst traffic attempting to exploit rate limits.</li>
           <li className={styles.listItem}>Fraudulent chargeback claims or submission of doctored/manipulated transaction screenshots.</li>
-          <li className={styles.listItem}>Violations of the 1,500,000 daily fair-use token budget or general Terms of Use.</li>
+          <li className={styles.listItem}>Violations of the 4,000,000 daily fair-use token budget or general Terms of Use.</li>
         </ul>
         <p className={styles.paragraph}>
           Accounts terminated for fraudulent or abusive conduct forfeit all accumulated credits without right of reinstatement or financial compensation.

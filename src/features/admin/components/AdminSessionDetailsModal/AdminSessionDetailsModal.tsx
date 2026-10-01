@@ -122,7 +122,7 @@ export const AdminSessionDetailsModal: React.FC<AdminSessionDetailsModalProps> =
                   <span>&bull;</span>
                   <span>Out: {formatTokens(session.output_tokens)}</span>
                   <span>&bull;</span>
-                  <span>Cap: {formatTokens(2000000 + (session.token_allowance_addon || 0))}</span>
+                  <span>Cap: $0.50{session.token_allowance_addon ? ` (+${formatTokens(session.token_allowance_addon)})` : ''}</span>
                 </div>
               </div>
 

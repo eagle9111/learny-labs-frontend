@@ -6,12 +6,6 @@ import styles from './ProjectOverviewSkeleton.module.css';
 export const ProjectOverviewSkeleton: React.FC = () => {
   return (
     <div className={styles.container} aria-label="Loading project overview...">
-      {/* Header Skeleton */}
-      <div className={styles.headerCard}>
-        <div className={`${styles.titleShimmer} ${styles.shimmerBase}`} />
-        <div className={`${styles.subtitleShimmer} ${styles.shimmerBase}`} />
-      </div>
-
       {/* Configuration Section Skeleton */}
       <div className={styles.sectionCard}>
         <div className={styles.sectionHeader}>

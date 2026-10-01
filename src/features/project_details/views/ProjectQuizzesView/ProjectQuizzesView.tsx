@@ -1,18 +1,20 @@
 'use client';
 
-import React, { useState } from 'react';
-import { ListChecks, Plus, BarChart3 } from 'lucide-react';
+import React from 'react';
+import { ListChecks, Plus, Flame, BarChart3 } from 'lucide-react';
 import { useProjectQuizzes } from '../../hooks/useProjectQuizzes';
 import { QuizCard } from '../../components/QuizCard/QuizCard';
 import { QuizDetailsModal } from '../../components/QuizDetailsModal/QuizDetailsModal';
 import { QuizPerformanceProfilerModal } from '../../components/QuizPerformanceProfilerModal/QuizPerformanceProfilerModal';
 import { HardcoreQuizLauncherModal } from '../../components/HardcoreQuizLauncherModal/HardcoreQuizLauncherModal';
+import { useProjectDetailsStore } from '../../store/projectDetailsStore';
 import { ProjectQuizzesSkeleton } from '../../components/skeletons/ProjectQuizzesSkeleton/ProjectQuizzesSkeleton';
 import globalStyles from '../ProjectViews.module.css';
 import styles from './ProjectQuizzesView.module.css';
 
 export const ProjectQuizzesView: React.FC = () => {
-  const [isProfilerModalOpen, setIsProfilerModalOpen] = useState<boolean>(false);
+  const isProfilerModalOpen = useProjectDetailsStore((s) => s.isProfilerModalOpen);
+  const setIsProfilerModalOpen = useProjectDetailsStore((s) => s.setIsProfilerModalOpen);
 
   const {
     project,
@@ -24,6 +26,7 @@ export const ProjectQuizzesView: React.FC = () => {
     selectedQuizForDetails,
     isDetailsModalOpen,
     isHardcoreModalOpen,
+    openHardcoreModal,
     openCreateModal,
     openTakeModal,
     openDetailsModal,
@@ -35,6 +38,7 @@ export const ProjectQuizzesView: React.FC = () => {
     handleRetryQuiz,
     handleContinueQuiz,
     isContinuingId,
+    isSolvingId,
   } = useProjectQuizzes();
 
   if (!project || (isLoading && quizzes.length === 0)) {
@@ -44,36 +48,29 @@ export const ProjectQuizzesView: React.FC = () => {
   return (
     <div className={globalStyles.transcriptsTabContent}>
       <div className={globalStyles.transcriptsSidebarCard}>
-        {/* Unified Top Header Bar */}
-        <div className={styles.quizzesUnifiedHeader}>
-          <div className={styles.headerTitleSection}>
-            <div className={styles.headerIconBadge}>
-              <ListChecks size={18} />
-            </div>
-            <div className={styles.headerMeta}>
-              <div className={styles.headerHeadingRow}>
-                <h3 className={styles.headerHeading}>MCQ Practice Quizzes</h3>
-               
-              </div>
-              <span className={styles.headerSubtext}>
-                Formative assessments and AI-grounded quizzes for {project.name}
-              </span>
-            </div>
-          </div>
-
-          <div className={styles.headerControls}>
+        {/* Mobile Toolbar (Hard Core & Performance Profiler visible on mobile) */}
+        {quizzes.length > 0 && (
+          <div className={styles.mobileActionsToolbar}>
             <button
               type="button"
-              className={styles.profilerHeaderBtn}
+              className={styles.mobileProfilerBtn}
               onClick={() => setIsProfilerModalOpen(true)}
-              aria-label="View performance analytics"
-              title="Performance Analytics"
+              title="Student Performance Profiler"
             >
-              <BarChart3 size={16} />
-              <span className={styles.btnLabelDesktop}>Performance Profiler</span>
+              <BarChart3 size={15} />
+              <span>Performance Profiler</span>
+            </button>
+            <button
+              type="button"
+              className={styles.mobileHardcoreBtn}
+              onClick={openHardcoreModal}
+              title="Hard Core Quiz Challenge"
+            >
+              <Flame size={15} />
+              <span>Hard Core Quiz</span>
             </button>
           </div>
-        </div>
+        )}
 
         {/* Content Body Area */}
         <div className={globalStyles.transcriptsSidebarCardBody}>
@@ -115,6 +112,7 @@ export const ProjectQuizzesView: React.FC = () => {
                     isDeleting={isDeletingId === quiz.id}
                     isRetrying={isRetryingId === quiz.id}
                     isContinuing={isContinuingId === quiz.id}
+                    isSolving={isSolvingId === quiz.id}
                   />
                 ))}
               </div>
@@ -146,7 +144,7 @@ export const ProjectQuizzesView: React.FC = () => {
         onViewDetails={openDetailsModal}
       />
 
-      {/* Hardcore Quiz Launcher & Info Modal (Triggered from Topbar Hard Core Quiz button) */}
+      {/* Hardcore Quiz Launcher & Info Modal */}
       <HardcoreQuizLauncherModal
         isOpen={isHardcoreModalOpen}
         onClose={closeHardcoreModal}

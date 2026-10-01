@@ -17,6 +17,7 @@ import { ProjectDetailsFormatterService } from '../../services/project_details_f
 import { ProjectOverviewSkeleton } from '../../components/skeletons/ProjectOverviewSkeleton/ProjectOverviewSkeleton';
 import { AppReviewModal } from '@/features/review/components/AppReviewModal/AppReviewModal';
 import { useOverviewReviewPrompt } from '@/features/review/hooks/useOverviewReviewPrompt';
+import { showAlert } from '@/core/shared/alert';
 import styles from '../ProjectViews.module.css';
 
 export const ProjectDashboardView = () => {
@@ -36,6 +37,7 @@ export const ProjectDashboardView = () => {
   const [menuOpenId, setMenuOpenId] = React.useState<string | null>(null);
   const [renameSessionId, setRenameSessionId] = React.useState<string | null>(null);
   const [renameSessionName, setRenameSessionName] = React.useState('');
+  const [deletingSessionId, setDeletingSessionId] = React.useState<string | null>(null);
 
   // Auto-refresh sessions time consumed/remaining when returning from a session
   React.useEffect(() => {
@@ -112,18 +114,6 @@ export const ProjectDashboardView = () => {
   return (
     <div className={styles.transcriptsTabContent}>
       <div className={styles.transcriptsSidebarCard}>
-        {/* Unified Top Header Bar */}
-        <div className={styles.mediaUnifiedHeader}>
-          <div className={styles.mediaHeaderTitleSection}>
-            <div className={styles.mediaHeaderMeta}>
-              <h3 className={styles.mediaHeaderHeading}>Project Overview</h3>
-              <span className={styles.mediaHeaderSubtext}>
-                Sessions & study configuration for {project.name}
-              </span>
-            </div>
-          </div>
-        </div>
-
         {/* Scrollable Dashboard Body */}
         <div className={styles.transcriptsSidebarCardBody}>
           <div className={styles.dashboardBodyContainer}>
@@ -335,9 +325,14 @@ export const ProjectDashboardView = () => {
                                     e.stopPropagation();
                                     setMenuOpenId(menuOpenId === s.id ? null : s.id);
                                   }}
+                                  disabled={deletingSessionId === s.id}
                                   aria-label="More options"
                                 >
-                                  <MoreVertical size={16} />
+                                  {deletingSessionId === s.id ? (
+                                    <Loader2 size={16} className="animate-spin" />
+                                  ) : (
+                                    <MoreVertical size={16} />
+                                  )}
                                 </button>
                                 {menuOpenId === s.id && (
                                   <div className={styles.dropdownMenu}>
@@ -354,20 +349,31 @@ export const ProjectDashboardView = () => {
                                     </button>
                                     <button
                                       className={`${styles.dropdownItem} ${styles.dangerItem}`}
+                                      disabled={deletingSessionId === s.id}
                                       onClick={async (e) => {
                                         e.stopPropagation();
                                         setMenuOpenId(null);
-                                        const isConfirmed = await confirm({
+                                        await confirm({
                                           title: 'Delete Session',
-                                          message: 'Are you sure you want to completely delete this session and all its data?',
+                                          message: 'Are you sure you want to completely delete this session and all its data? Paid credits won\'t be restored.',
                                           confirmText: 'Delete Session',
                                           cancelText: 'Keep Session',
                                           isDestructive: true,
                                           requiredInputText: s.name,
+                                          action: async () => {
+                                            setDeletingSessionId(s.id);
+                                            try {
+                                              await deleteSession(s.id);
+                                              showAlert.success('Session deleted successfully');
+                                            } catch (err: unknown) {
+                                              const msg = err instanceof Error ? err.message : 'Failed to delete session';
+                                              showAlert.error(msg);
+                                              throw err;
+                                            } finally {
+                                              setDeletingSessionId(null);
+                                            }
+                                          },
                                         });
-                                        if (isConfirmed) {
-                                          deleteSession(s.id);
-                                        }
                                       }}
                                     >
                                       Delete

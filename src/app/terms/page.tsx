@@ -110,14 +110,13 @@ export default function TermsOfServicePage() {
             <strong>Pay-Once Session Guarantee:</strong> When you start a tutoring session, your purchased minutes are protected against arbitrary interruptions, provided your interactions follow authentic human study behavior and comply with our fair-usage rules.
           </li>
           <li className={styles.listItem}>
-            <strong>1.5 Million Daily Token Fair-Use Ceiling:</strong> To ensure high-speed response times and protect shared server capacity, each user account is allocated a daily fair-use budget of <strong>1,500,000 (1.5 Million) AI tokens per 24-hour UTC day</strong>. Your token budget automatically resets every day at <code>00:00 UTC</code>. Token counters track input prompts, retrieved syllabus excerpts, blackboard card operations, and AI responses.
+            <strong>4 Million Daily Token Fair-Use Ceiling:</strong> To ensure high-speed response times and protect shared server capacity, each user account is allocated a daily fair-use budget of <strong>4,000,000 (4 Million) AI tokens per 24-hour UTC day</strong>. Your token budget automatically resets every day at <code>00:00 UTC</code>. Token counters track input prompts, retrieved syllabus excerpts, blackboard card operations, and AI responses.
           </li>
           <li className={styles.listItem}>
-            <strong>Automated Anti-Abuse Rules:</strong> To protect compute infrastructure against denial-of-service, automated scraping bots, or script loops, sessions are continuously evaluated by three algorithmic safeguards:
+            <strong>Automated Anti-Abuse Rules:</strong> To protect compute infrastructure against denial-of-service, automated scraping bots, or script loops, sessions are continuously evaluated by two algorithmic safeguards:
             <ul className={styles.bulletList}>
-              <li className={styles.listItem}><strong>Burst Velocity:</strong> Generating more than 8 conversational turns within any 60-second sliding window.</li>
-              <li className={styles.listItem}><strong>Timer Evasion:</strong> Consuming over 200,000 tokens while bypassing, halting, or running less than 5 minutes of session timer duration.</li>
-              <li className={styles.listItem}><strong>Extreme Token Lifetime:</strong> A single session exceeding 2,000,000 total tokens (more than five times typical full-session consumption).</li>
+              <li className={styles.listItem}><strong>Burst Velocity:</strong> Generating more than 15 conversational turns within any 60-second sliding window.</li>
+              <li className={styles.listItem}><strong>Session Compute Cap:</strong> A standard single-session compute allowance of $0.50 (50 cents) calculated from input and output tokens at current DeepSeek rates. When a session is near completion, an automatic grace allowance expands this up to $0.52 (52 cents) so legitimate students finish their session smoothly without interruption.</li>
             </ul>
           </li>
           <li className={styles.listItem}>
@@ -160,7 +159,7 @@ export default function TermsOfServicePage() {
         <ul className={styles.bulletList}>
           <li className={styles.listItem}>Using the live voice tutor to cheat during active, proctored examinations in violation of academic honor codes.</li>
           <li className={styles.listItem}>Automated bot scraping, reverse engineering system prompts, or exploiting API endpoints.</li>
-          <li className={styles.listItem}>Deploying automated loop scripts, timer evasion tools, or rapid burst queries designed to circumvent rate limits.</li>
+          <li className={styles.listItem}>Deploying automated loop scripts, bot scrapers, or rapid burst queries designed to circumvent rate limits.</li>
           <li className={styles.listItem}>Attempting SQL injection, token forgery, unauthorized access, or denial-of-service attacks.</li>
           <li className={styles.listItem}>Uploading unlawful, malicious, or copyright-infringing documents.</li>
         </ul>

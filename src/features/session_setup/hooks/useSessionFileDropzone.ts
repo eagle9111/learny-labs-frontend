@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { MAX_TOTAL_SIZE_BYTES, MAX_TOTAL_SIZE_MB, validateFile, validateDocumentLength } from '@/core/utils/fileValidation';
+import { MAX_TOTAL_SIZE_BYTES, MAX_TOTAL_SIZE_MB, MAX_PROJECT_DOCUMENTS, validateFile, validateDocumentLength } from '@/core/utils/fileValidation';
 import { sessionSetupApiService } from '../services/session_setup_api.service';
 import { SessionFileService } from '../services/session_file.service';
 import { uploadProjectDocument } from '@/core/services/project.service';
@@ -23,6 +23,11 @@ export const useSessionFileDropzone = (
 
     try {
       for (const file of files) {
+        if (documents.length >= MAX_PROJECT_DOCUMENTS) {
+          showAlert.error(`Project document limit reached. You can attach at most ${MAX_PROJECT_DOCUMENTS} documents.`);
+          break;
+        }
+
         const errorMsg = validateFile(file);
         if (errorMsg) {
           showAlert.error(errorMsg);

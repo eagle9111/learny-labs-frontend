@@ -1,0 +1,118 @@
+.container {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  background: var(--color-surface-subtle, rgba(0, 0, 0, 0.05));
+  border-radius: 10px;
+  user-select: none;
+  border: 1px solid var(--color-border-subtle, rgba(0, 0, 0, 0.04));
+  box-sizing: border-box;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.container::-webkit-scrollbar {
+  display: none;
+}
+
+:global([data-theme='dark']) .container {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.containerSm {
+  padding: 2px;
+  border-radius: 8px;
+}
+
+.segmentBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 7px;
+  border: none;
+  background: transparent;
+  color: var(--color-text-secondary, #64748b);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+  outline: none;
+  line-height: 1.2;
+}
+
+.segmentBtnSm {
+  padding: 4px 10px;
+  font-size: 12px;
+  border-radius: 6px;
+  gap: 5px;
+}
+
+.segmentBtn:hover:not(:disabled) {
+  color: var(--color-text-primary, #0f172a);
+}
+
+.segmentBtnActive {
+  background: var(--color-surface-elevated, #ffffff) !important;
+  color: var(--color-text-primary, #0f172a) !important;
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 1px rgba(0, 0, 0, 0.04);
+}
+
+:global([data-theme='dark']) .segmentBtnActive {
+  background: rgba(255, 255, 255, 0.16) !important;
+  color: #ffffff !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+.segmentBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.iconWrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+.label {
+  letter-spacing: -0.01em;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 6px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--color-brand-secondary, rgba(0, 0, 0, 0.06));
+  color: var(--color-text-secondary, #64748b);
+  margin-left: 2px;
+  transition: all 0.15s ease;
+}
+
+:global([data-theme='dark']) .badge {
+  background: rgba(255, 255, 255, 0.1);
+  color: #94a3b8;
+}
+
+.badgeActive {
+  background: var(--color-brand-primary, #0f172a);
+  color: #ffffff;
+}
+
+:global([data-theme='dark']) .badgeActive {
+  background: #ffffff;
+  color: #0f172a;
+}

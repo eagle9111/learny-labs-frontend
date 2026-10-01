@@ -32,7 +32,7 @@ export const PricingPageView: React.FC = () => {
             animate={LANDING_ANIMATION.animate}
             transition={getLandingTransition(0.08)}
           >
-            Purchase flexible credit packs for live Socratic voice tutoring and on-demand MCQ question generation, with every account protected by a 1,500,000 daily token fair-use budget.
+            Purchase flexible credit packs for live Socratic voice tutoring and on-demand MCQ question generation, with every account protected by a 4,000,000 daily token fair-use budget.
           </motion.p>
         </header>
 

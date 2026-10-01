@@ -11,6 +11,7 @@ import {
   Play,
   FileCheck,
   TrendingUp,
+  Loader2,
 } from 'lucide-react';
 import { QuizSummary, QuizStatus } from '@/core/interfaces/quiz.interface';
 import styles from './QuizPerformanceProfilerModal.module.css';
@@ -30,6 +31,7 @@ export const QuizPerformanceProfilerModal: React.FC<QuizPerformanceProfilerModal
   onTakeQuiz,
   onViewDetails,
 }) => {
+  const [solvingQuizId, setSolvingQuizId] = React.useState<string | null>(null);
   const readyQuizzes = useMemo(() => {
     return quizzes.filter((q) => q.status === QuizStatus.READY);
   }, [quizzes]);
@@ -152,98 +154,188 @@ export const QuizPerformanceProfilerModal: React.FC<QuizPerformanceProfilerModal
           {/* Detailed Table Section */}
           <div className={styles.tableSection}>
             <h4 className={styles.tableSectionTitle}>Assessed MCQ Quizzes</h4>
-            <div className={styles.tableWrapper}>
-              {readyQuizzes.length === 0 ? (
+            {readyQuizzes.length === 0 ? (
+              <div className={styles.tableWrapper}>
                 <div className={styles.emptyState}>
                   <p>No MCQ quizzes found in this workspace.</p>
                 </div>
-              ) : (
-                <table className={styles.profilerTable}>
-                  <thead>
-                    <tr>
-                      <th>Quiz Name</th>
-                      <th>Difficulty</th>
-                      <th>Correct / Total</th>
-                      <th>Accuracy</th>
-                      <th>Date</th>
-                      <th style={{ textAlign: 'right' }}>Action</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {readyQuizzes.map((q) => {
-                      const isAttempted = q.is_completed || q.has_completed_once || q.score !== null;
-                      const qTotal = q.total_questions || q.max_questions || 10;
-                      const score = q.score ?? 0;
-                      const pct = q.percentage ?? (isAttempted ? Math.round((score / qTotal) * 100) : null);
+              </div>
+            ) : (
+              <>
+                {/* Desktop Table View */}
+                <div className={`${styles.tableWrapper} ${styles.desktopTableWrapper}`}>
+                  <table className={styles.profilerTable}>
+                    <thead>
+                      <tr>
+                        <th>Quiz Name</th>
+                        <th>Difficulty</th>
+                        <th>Correct / Total</th>
+                        <th>Accuracy</th>
+                        <th>Date</th>
+                        <th className={styles.actionTh}>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {readyQuizzes.map((q) => {
+                        const isAttempted = q.is_completed || q.has_completed_once || q.score !== null;
+                        const qTotal = q.total_questions || q.max_questions || 10;
+                        const score = q.score ?? 0;
+                        const pct = q.percentage ?? (isAttempted ? Math.round((score / qTotal) * 100) : null);
 
-                      let accuracyClass = styles.accuracyNotAttempted;
-                      if (pct !== null) {
-                        if (pct >= 80) accuracyClass = styles.accuracyHigh;
-                        else if (pct >= 50) accuracyClass = styles.accuracyMedium;
-                        else accuracyClass = styles.accuracyLow;
-                      }
+                        let accuracyClass = styles.accuracyNotAttempted;
+                        if (pct !== null) {
+                          if (pct >= 80) accuracyClass = styles.accuracyHigh;
+                          else if (pct >= 50) accuracyClass = styles.accuracyMedium;
+                          else accuracyClass = styles.accuracyLow;
+                        }
 
-                      return (
-                        <tr key={q.id}>
-                          <td>
-                            <div className={styles.quizTitleCol}>
-                              <span className={styles.quizTitleText}>{q.title}</span>
-                              {q.prompt && (
-                                <span className={styles.quizTopicText}>
-                                  {q.prompt.length > 55 ? `${q.prompt.slice(0, 55)}...` : q.prompt}
-                                </span>
-                              )}
+                        return (
+                          <tr key={q.id}>
+                            <td>
+                              <div className={styles.quizTitleCol}>
+                                <span className={styles.quizTitleText}>{q.title}</span>
+                                {q.prompt && (
+                                  <span className={styles.quizTopicText}>
+                                    {q.prompt.length > 55 ? `${q.prompt.slice(0, 55)}...` : q.prompt}
+                                  </span>
+                                )}
+                              </div>
+                            </td>
+                            <td>
+                              <span className={styles.difficultyTag}>{q.difficulty}</span>
+                            </td>
+                            <td>
+                              <span className={styles.scorePill}>
+                                {isAttempted ? `${score} / ${qTotal}` : `— / ${qTotal}`}
+                              </span>
+                            </td>
+                            <td>
+                              <span className={`${styles.accuracyBadge} ${accuracyClass}`}>
+                                {pct !== null ? `${pct}%` : 'Unsolved'}
+                              </span>
+                            </td>
+                            <td>
+                              <span className={styles.kpiSubtext}>{formatDate(q.created_at)}</span>
+                            </td>
+                            <td className={styles.actionTd}>
+                              <button
+                                type="button"
+                                className={styles.actionBtn}
+                                disabled={solvingQuizId === q.id}
+                                onClick={() => {
+                                  if (isAttempted) {
+                                    onClose();
+                                    onViewDetails(q);
+                                  } else {
+                                    setSolvingQuizId(q.id);
+                                    onTakeQuiz(q.id);
+                                  }
+                                }}
+                              >
+                                {isAttempted ? (
+                                  <>
+                                    <FileCheck size={12} />
+                                    <span>Review</span>
+                                  </>
+                                ) : solvingQuizId === q.id ? (
+                                  <>
+                                    <Loader2 size={12} className={styles.spinningIcon} />
+                                    <span>Loading...</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <Play size={12} fill="currentColor" />
+                                    <span>Solve</span>
+                                  </>
+                                )}
+                              </button>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+
+                {/* Mobile Responsive Cards List */}
+                <div className={styles.mobileCardsList}>
+                  {readyQuizzes.map((q) => {
+                    const isAttempted = q.is_completed || q.has_completed_once || q.score !== null;
+                    const qTotal = q.total_questions || q.max_questions || 10;
+                    const score = q.score ?? 0;
+                    const pct = q.percentage ?? (isAttempted ? Math.round((score / qTotal) * 100) : null);
+
+                    let accuracyClass = styles.accuracyNotAttempted;
+                    if (pct !== null) {
+                      if (pct >= 80) accuracyClass = styles.accuracyHigh;
+                      else if (pct >= 50) accuracyClass = styles.accuracyMedium;
+                      else accuracyClass = styles.accuracyLow;
+                    }
+
+                    return (
+                      <div key={q.id} className={styles.mobileQuizCard}>
+                        <div className={styles.mobileQuizCardTop}>
+                          <div className={styles.mobileQuizTitleArea}>
+                            <span className={styles.quizTitleText}>{q.title}</span>
+                            <div className={styles.mobileBadgeRow}>
+                              <span className={styles.difficultyTag}>{q.difficulty}</span>
+                              <span className={`${styles.accuracyBadge} ${accuracyClass}`}>
+                                {pct !== null ? `${pct}%` : 'Unsolved'}
+                              </span>
                             </div>
-                          </td>
-                          <td>
-                            <span className={styles.difficultyTag}>{q.difficulty}</span>
-                          </td>
-                          <td>
-                            <span className={styles.scorePill}>
-                              {isAttempted ? `${score} / ${qTotal}` : `— / ${qTotal}`}
+                          </div>
+                        </div>
+
+                        {q.prompt && (
+                          <p className={styles.mobileQuizPromptText}>{q.prompt}</p>
+                        )}
+
+                        <div className={styles.mobileQuizCardFooter}>
+                          <div className={styles.mobileQuizStats}>
+                            <span className={styles.mobileScoreText}>
+                              <strong>{isAttempted ? `${score} / ${qTotal}` : `— / ${qTotal}`}</strong> correct
                             </span>
-                          </td>
-                          <td>
-                            <span className={`${styles.accuracyBadge} ${accuracyClass}`}>
-                              {pct !== null ? `${pct}%` : 'Unsolved'}
-                            </span>
-                          </td>
-                          <td>
-                            <span className={styles.kpiSubtext}>{formatDate(q.created_at)}</span>
-                          </td>
-                          <td style={{ textAlign: 'right' }}>
-                            <button
-                              type="button"
-                              className={styles.actionBtn}
-                              onClick={() => {
+                            <span className={styles.mobileDateText}>• {formatDate(q.created_at)}</span>
+                          </div>
+
+                          <button
+                            type="button"
+                            className={styles.mobileActionBtn}
+                            disabled={solvingQuizId === q.id}
+                            onClick={() => {
+                              if (isAttempted) {
                                 onClose();
-                                if (isAttempted) {
-                                  onViewDetails(q);
-                                } else {
-                                  onTakeQuiz(q.id);
-                                }
-                              }}
-                            >
-                              {isAttempted ? (
-                                <>
-                                  <FileCheck size={12} />
-                                  <span>Review</span>
-                                </>
-                              ) : (
-                                <>
-                                  <Play size={12} fill="currentColor" />
-                                  <span>Solve</span>
-                                </>
-                              )}
-                            </button>
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              )}
-            </div>
+                                onViewDetails(q);
+                              } else {
+                                setSolvingQuizId(q.id);
+                                onTakeQuiz(q.id);
+                              }
+                            }}
+                          >
+                            {isAttempted ? (
+                              <>
+                                <FileCheck size={13} />
+                                <span>Review</span>
+                              </>
+                            ) : solvingQuizId === q.id ? (
+                              <>
+                                <Loader2 size={13} className={styles.spinningIcon} />
+                                <span>Loading...</span>
+                              </>
+                            ) : (
+                              <>
+                                <Play size={13} fill="currentColor" />
+                                <span>Solve</span>
+                              </>
+                            )}
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </>
+            )}
           </div>
         </div>
       </div>

@@ -5,6 +5,7 @@ import { deleteSessionAPI, updateSession } from '@/core/services/session.service
 import { deleteProjectAPI } from '@/core/services/project.service';
 import { showAlert } from '@/core/shared/alert';
 import { useAuthStore } from '@/core/store/authStore';
+import { usePaymentStore } from '@/features/payment/store/paymentStore';
 
 export const createSessionSlice: StateCreator<
   ProjectDetailsState,
@@ -47,6 +48,12 @@ export const createSessionSlice: StateCreator<
       updateProjectInState({ sessions: [...(project.sessions || []), newSession] });
       set({ isNewSessionModalOpen: false, newSessionGoal: '' });
       showAlert.success("Session created successfully!");
+
+      // Immediately deduct credits from paymentStore and sync with backend
+      const paymentStore = usePaymentStore.getState();
+      const currentCredits = paymentStore.funds?.credits ?? useAuthStore.getState().user?.credits ?? 0;
+      paymentStore.updateCredits(Math.max(0, currentCredits - newSessionTime));
+      paymentStore.fetchFunds(true).catch(() => {});
       useAuthStore.getState().fetchUser().catch(() => {});
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Failed to create session';

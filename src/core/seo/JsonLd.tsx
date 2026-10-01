@@ -82,7 +82,7 @@ export const JsonLd: React.FC = () => {
         '@type': 'SiteNavigationElement',
         position: 1,
         name: 'Pricing',
-        description: 'Flexible credit packs, pay-once session guarantees, and 1,500,000 daily fair-use tokens.',
+        description: 'Flexible credit packs, pay-once session guarantees, and 4,000,000 daily fair-use tokens.',
         url: `${baseUrl}/pricing`,
       },
       {

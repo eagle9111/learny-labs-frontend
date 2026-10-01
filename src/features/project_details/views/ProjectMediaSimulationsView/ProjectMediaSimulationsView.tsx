@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { Atom, Loader2 } from 'lucide-react';
 import { useProjectDetailsStore } from '../../store/projectDetailsStore';
-import { Select } from '@/core/shared/components/Select/Select';
+import { SessionFilterPill } from '../../components/SessionFilterPill/SessionFilterPill';
 import { useSessionMedia } from '../../hooks/useSessionMedia';
 import { SimulationRenderer } from '@/features/classroom/components/SimulationRenderer/SimulationRenderer';
 import { ProjectMediaSkeleton } from '../../components/skeletons/ProjectMediaSkeleton/ProjectMediaSkeleton';
@@ -11,7 +11,8 @@ import styles from '../ProjectViews.module.css';
 
 export const ProjectMediaSimulationsView = () => {
   const project = useProjectDetailsStore((s) => s.project);
-  const [selectedSessionId, setSelectedSessionId] = useState('');
+  const selectedSessionId = useProjectDetailsStore((s) => s.selectedMediaSessionId);
+  const setSelectedSessionId = useProjectDetailsStore((s) => s.setSelectedMediaSessionId);
   
   const {
     simulations,
@@ -30,7 +31,7 @@ export const ProjectMediaSimulationsView = () => {
       );
       setSelectedSessionId(sorted[0].id);
     }
-  }, [project?.sessions, selectedSessionId]);
+  }, [project?.sessions, selectedSessionId, setSelectedSessionId]);
 
   // Load simulations via dedicated /sessions/{id}/media/simulations endpoint
   useEffect(() => {
@@ -73,38 +74,14 @@ export const ProjectMediaSimulationsView = () => {
   return (
     <div className={styles.transcriptsTabContent}>
       <div className={styles.transcriptsSidebarCard}>
-        {/* Unified Header & Controls Bar */}
-        <div className={styles.mediaUnifiedHeader}>
-          <div className={styles.mediaHeaderTitleSection}>
-            <div className={styles.mediaHeaderIconBadge}>
-              <Atom size={18} />
-            </div>
-            <div className={styles.mediaHeaderMeta}>
-              <h3 className={styles.mediaHeaderHeading}>Interactive Simulations</h3>
-              <span className={styles.mediaHeaderSubtext}>
-                {selectedSessionId && simulations.length > 0
-                  ? `${simulationTotal || simulations.length} interactive simulation${
-                      (simulationTotal || simulations.length) > 1 ? 's' : ''
-                    }`
-                  : selectedSessionId
-                  ? 'No simulations'
-                  : 'Select a session'}
-              </span>
-            </div>
-          </div>
-
-          <div className={styles.mediaHeaderControlsSection}>
-            {/* Session Selector */}
-            <div className={styles.mediaSessionSelectWrapper}>
-              <Select
-                options={[
-                  { value: '', label: 'Select session...' },
-                  ...(project?.sessions || []).map((s) => ({ value: s.id, label: s.name })),
-                ]}
-                value={selectedSessionId}
-                onChange={(e) => setSelectedSessionId(e.target.value)}
-                searchable={false}
-                variant="sm"
+        {/* Apple-Style Unified Filter Bar */}
+        <div className={styles.appleFilterBar}>
+          <div className={styles.appleFilterControls}>
+            <div className={styles.appleFilterScopeSection}>
+              <SessionFilterPill
+                sessions={project.sessions || []}
+                selectedSessionId={selectedSessionId}
+                onSelectSession={setSelectedSessionId}
               />
             </div>
           </div>

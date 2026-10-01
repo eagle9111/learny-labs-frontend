@@ -61,21 +61,6 @@ export const ProjectSettingsView = () => {
   return (
     <div className={styles.transcriptsTabContent}>
       <div className={styles.transcriptsSidebarCard}>
-        {/* Unified Header & Controls Bar */}
-        <div className={styles.mediaUnifiedHeader}>
-          <div className={styles.mediaHeaderTitleSection}>
-            <div className={styles.mediaHeaderIconBadge}>
-              <Settings2 size={18} />
-            </div>
-            <div className={styles.mediaHeaderMeta}>
-              <h3 className={styles.mediaHeaderHeading}>Project Config</h3>
-              <span className={styles.mediaHeaderSubtext}>
-                Configure project options, AI tutor persona & voice defaults
-              </span>
-            </div>
-          </div>
-        </div>
-
         <div className={styles.transcriptsSidebarCardBody}>
           <div className={styles.settingsBodyContainer}>
             <ProjectConfigurationSection

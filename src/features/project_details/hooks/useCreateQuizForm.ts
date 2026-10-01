@@ -12,6 +12,7 @@ import {
 } from '@/core/interfaces/quiz.interface';
 import { calculateQuizCredits, QuizCreditBreakdown } from '@/core/utils/pricingCalculator';
 import { useAuthStore } from '@/core/store/authStore';
+import { usePaymentStore } from '@/features/payment/store/paymentStore';
 
 const MAX_PROMPT_LENGTH = 1000;
 const MIN_QUESTIONS = 10;
@@ -420,7 +421,11 @@ export function useCreateQuizForm({
           document_ids: uploadedDocIds.length > 0 ? uploadedDocIds : null,
         });
 
-        // 3. Refresh user profile to immediately reflect deducted credits
+        // 3. Immediately reflect deducted credits in payment store and auth store
+        const paymentStore = usePaymentStore.getState();
+        const currentCredits = paymentStore.funds?.credits ?? useAuthStore.getState().user?.credits ?? 0;
+        paymentStore.updateCredits(Math.max(0, currentCredits - costBreakdown.totalCredits));
+        paymentStore.fetchFunds(true).catch(() => {});
         useAuthStore.getState().fetchUser().catch(() => {});
 
         if (onSuccess) {

@@ -42,37 +42,44 @@ export const OrgNotificationsView: React.FC = () => {
 
   return (
     <div className={styles.container}>
-      <Navbar title="Notifications" hideMenuOnDesktop={false} showProjectSelector={false} />
+      <Navbar
+        title="Notifications"
+        hideMenuOnDesktop={false}
+        showProjectSelector={false}
+        actions={
+          unreadCount > 0 ? (
+            <button
+              type="button"
+              className={styles.markAllReadBtn}
+              onClick={markAllAsRead}
+              title="Mark all notifications as read"
+            >
+              <CheckCheck size={14} />
+              <span>
+                <span className={styles.desktopOnlyText}>Mark all as read </span>
+                <span className={styles.mobileOnlyText}>Read all </span>
+                ({unreadCount})
+              </span>
+            </button>
+          ) : null
+        }
+      />
 
       <div className={styles.mainArea}>
         <div className={styles.scrollArea}>
           <div className={styles.contentWrapper}>
             <div className={styles.tabContent}>
               <div className={styles.sidebarCard}>
-                {/* Unified Header & Controls Bar */}
-                <div className={styles.mediaUnifiedHeader}>
-                  <div className={styles.mediaHeaderTitleSection}>
-                    <div className={styles.mediaHeaderIconBadge}>
-                      <Bell size={18} />
-                    </div>
-                    <div className={styles.mediaHeaderMeta}>
-                      <h3 className={styles.mediaHeaderHeading}>Notifications</h3>
-                      <span className={styles.mediaHeaderSubtext}>
-                        Official platform communications, admin responses, and system updates
-                      </span>
-                    </div>
+                {/* Mobile Top Notifications Header */}
+                <div className={styles.mobileNotificationsHeader}>
+                  <div className={styles.mobileNotificationsTitleGroup}>
+                    <Bell size={18} className={styles.mobileNotificationsIcon} />
+                    <h2 className={styles.mobileNotificationsTitle}>Notifications</h2>
                   </div>
-
                   {unreadCount > 0 && (
-                    <button
-                      type="button"
-                      className={styles.markAllReadBtn}
-                      onClick={markAllAsRead}
-                      title="Mark all notifications as read"
-                    >
-                      <CheckCheck size={14} />
-                      <span>Mark all as read ({unreadCount})</span>
-                    </button>
+                    <span className={styles.mobileUnreadBadge}>
+                      {unreadCount} unread
+                    </span>
                   )}
                 </div>
 

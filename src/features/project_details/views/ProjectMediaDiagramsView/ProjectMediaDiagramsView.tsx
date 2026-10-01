@@ -1,9 +1,9 @@
 'use client';
-
 import React, { useState, useEffect, useMemo } from 'react';
-import { Workflow, Table2, BarChart3, PencilRuler, FileText, Square, CheckSquare, X, Check, Loader2, SlidersHorizontal } from 'lucide-react';
+import { Workflow, Table2, BarChart3, PencilRuler, FileText, Square, CheckSquare, X, Check, Loader2, SlidersHorizontal, ChevronDown, Calendar } from 'lucide-react';
 import { useProjectDetailsStore } from '../../store/projectDetailsStore';
-import { Select } from '@/core/shared/components/Select/Select';
+import { SessionFilterPill } from '../../components/SessionFilterPill/SessionFilterPill';
+import { SegmentedControl } from '@/core/shared/components/SegmentedControl/SegmentedControl';
 import { useSessionMedia } from '../../hooks/useSessionMedia';
 import { DiagramContentType, SessionDiagram } from '@/core/interfaces/session.interface';
 import { JsonTableRenderer } from '@/features/classroom/components/JsonTableRenderer/JsonTableRenderer';
@@ -82,10 +82,11 @@ const renderDiagramContent = (contentType: string, content: string) => {
 
 export const ProjectMediaDiagramsView = () => {
   const project = useProjectDetailsStore((s) => s.project);
-  const [selectedSessionId, setSelectedSessionId] = useState('');
+  const selectedSessionId = useProjectDetailsStore((s) => s.selectedMediaSessionId);
+  const setSelectedSessionId = useProjectDetailsStore((s) => s.setSelectedMediaSessionId);
   const [typeFilter, setTypeFilter] = useState('all');
   const [selectedDiagramIds, setSelectedDiagramIds] = useState<string[]>([]);
-  const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
+  const [isMobileFilterSheetOpen, setIsMobileFilterSheetOpen] = useState(false);
   
   const {
     diagrams,
@@ -104,7 +105,7 @@ export const ProjectMediaDiagramsView = () => {
       );
       setSelectedSessionId(sorted[0].id);
     }
-  }, [project?.sessions, selectedSessionId]);
+  }, [project?.sessions, selectedSessionId, setSelectedSessionId]);
 
   // Load diagrams when session or typeFilter changes
   useEffect(() => {
@@ -197,11 +198,11 @@ export const ProjectMediaDiagramsView = () => {
   };
 
   const filterOptions = [
-    { value: 'all', label: 'All Diagram Types' },
-    { value: 'json_table', label: 'Tables Only' },
-    { value: 'json_chart', label: 'Charts Only' },
-    { value: 'mermaid_diagram', label: 'Mermaid Diagrams' },
-    { value: 'drawing_graph', label: 'Drawings & Graphs' },
+    { value: 'all', label: 'All' },
+    { value: 'json_table', label: 'Tables', icon: <Table2 size={13} /> },
+    { value: 'json_chart', label: 'Charts', icon: <BarChart3 size={13} /> },
+    { value: 'mermaid_diagram', label: 'Diagrams', icon: <Workflow size={13} /> },
+    { value: 'drawing_graph', label: 'Drawings', icon: <PencilRuler size={13} /> },
   ];
 
   if (!project) {
@@ -211,74 +212,38 @@ export const ProjectMediaDiagramsView = () => {
   return (
     <div className={styles.transcriptsTabContent}>
       <div className={styles.transcriptsSidebarCard}>
-        {/* Unified Header & Controls Bar */}
-        <div className={styles.mediaUnifiedHeader}>
-          <div className={styles.mediaHeaderTitleSection}>
-            <div className={styles.mediaHeaderIconBadge}>
-              <Workflow size={18} />
-            </div>
-            <div className={styles.mediaHeaderMeta}>
-              <h3 className={styles.mediaHeaderHeading}>Session Diagrams</h3>
-              <span className={styles.mediaHeaderSubtext}>
-                {selectedSessionId && diagrams.length > 0
-                  ? `${diagramTotal || diagrams.length} formatted diagram${
-                      (diagramTotal || diagrams.length) > 1 ? 's' : ''
-                    }`
-                  : selectedSessionId
-                  ? 'No diagrams'
-                  : 'Select a session'}
-              </span>
-            </div>
-          </div>
-
-          <div className={`${styles.mediaHeaderControlsSection} ${selectedDiagramIds.length > 0 ? styles.mediaHeaderControlsWithSelection : ''}`}>
-            {/* Session Selector */}
-            <div className={styles.mediaSessionSelectWrapper}>
-              <Select
-                options={[
-                  { value: '', label: 'Select session...' },
-                  ...(project?.sessions || []).map((s) => ({ value: s.id, label: s.name })),
-                ]}
-                value={selectedSessionId}
-                onChange={(e) => setSelectedSessionId(e.target.value)}
-                searchable={false}
-                variant="sm"
+        {/* Apple-Style Unified Filter Bar */}
+        <div className={styles.appleFilterBar}>
+          <div className={styles.appleFilterControls}>
+            <div className={styles.appleFilterScopeSection}>
+              <SessionFilterPill
+                sessions={project.sessions || []}
+                selectedSessionId={selectedSessionId}
+                onSelectSession={setSelectedSessionId}
               />
             </div>
 
-            {/* Desktop Type Filter Selector */}
-            {selectedSessionId && (
-              <div className={`${styles.mediaSessionSelectWrapper} ${styles.desktopDiagramFilter}`}>
-                <Select
-                  options={filterOptions}
-                  value={typeFilter}
-                  onChange={(e) => setTypeFilter(e.target.value)}
-                  searchable={false}
-                  variant="sm"
-                />
-              </div>
-            )}
+            <div className={styles.appleFilterDivider} />
 
-            {/* Mobile Filter Button (Bottom Sheet Trigger) */}
-            {selectedSessionId && (
-              <button
-                type="button"
-                className={`${styles.mobileFilterBtn} ${typeFilter !== 'all' ? styles.mobileFilterBtnActive : ''} ${styles.mobileDiagramFilterBtn}`}
-                onClick={() => setIsMobileFilterOpen(true)}
-                title="Filter Diagrams"
-              >
-                <SlidersHorizontal size={15} />
-                <span>Filter</span>
-              </button>
-            )}
+            <div className={styles.appleFilterSegmentedSection}>
+              <SegmentedControl
+                options={filterOptions}
+                value={typeFilter}
+                onChange={setTypeFilter}
+                size="sm"
+              />
+            </div>
+          </div>
 
-            {/* Select All & Action Buttons */}
-            {selectedSessionId && diagrams.length > 0 && (
-              <div className={styles.mediaHeaderActions}>
+          {selectedSessionId && diagrams.length > 0 && (
+            <div className={styles.appleFilterActions}>
+              {/* Desktop Selection Controls */}
+              <div className={styles.desktopOnlySelectionBar}>
                 {selectedDiagramIds.length > 0 ? (
                   <div className={styles.mediaActiveSelectionBar}>
                     <span className={styles.mediaSelectedCountBadge}>
-                      {selectedDiagramIds.length} Selected
+                      {selectedDiagramIds.length}
+                      <span className={styles.desktopOnlyText}> Selected</span>
                     </span>
 
                     <button
@@ -288,7 +253,7 @@ export const ProjectMediaDiagramsView = () => {
                       title="Export Selected Diagrams to PDF"
                     >
                       <FileText size={14} />
-                      <span>To PDF</span>
+                      <span className={styles.desktopOnlyText}>To PDF</span>
                     </button>
 
                     <button
@@ -305,55 +270,42 @@ export const ProjectMediaDiagramsView = () => {
                     type="button"
                     className={styles.mediaSelectAllPillBtn}
                     onClick={toggleSelectAll}
-                    title="Select All Diagrams"
+                    title={isAllSelected ? 'Deselect All' : 'Select All Diagrams'}
                   >
-                    <Square size={15} />
+                    {isAllSelected ? <CheckSquare size={14} /> : <Square size={14} />}
                     <span>Select All</span>
                   </button>
                 )}
               </div>
-            )}
 
-          </div>
-        </div>
-
-        {/* Mobile Filter Bottom Sheet */}
-        {isMobileFilterOpen && (
-          <>
-            <div className={styles.filterModalOverlay} onClick={() => setIsMobileFilterOpen(false)} />
-            <div className={styles.filterModalContent}>
-              <div className={styles.filterModalHeader}>
-                <h4>Filter Diagrams</h4>
-                <button className={styles.closeModalBtn} onClick={() => setIsMobileFilterOpen(false)} aria-label="Close modal">
-                  <X size={20} />
+              {/* Mobile Filter & Actions Sheet Trigger */}
+              {selectedDiagramIds.length > 0 ? (
+                <button
+                  type="button"
+                  className={`${styles.mobileSelectedBadgePill} ${styles.mobileSelectionSheetTrigger}`}
+                  onClick={() => setIsMobileFilterSheetOpen(true)}
+                  title="Manage Selected Diagrams"
+                  aria-label="Manage selected diagrams"
+                >
+                  <CheckSquare size={14} />
+                  <span>{selectedDiagramIds.length} Selected</span>
+                  <ChevronDown size={13} />
                 </button>
-              </div>
-              <div className={styles.filterModalBody}>
-                <div className={styles.exportModalList}>
-                  {filterOptions.map((opt) => {
-                    const isActive = typeFilter === opt.value;
-                    return (
-                      <button
-                        key={opt.value}
-                        type="button"
-                        className={`${styles.exportModalItem} ${isActive ? styles.diagramFilterItemActive : ''}`}
-                        onClick={() => {
-                          setTypeFilter(opt.value);
-                          setIsMobileFilterOpen(false);
-                        }}
-                      >
-                        <div className={styles.exportModalItemContent}>
-                          <span className={styles.exportModalItemTitle}>{opt.label}</span>
-                        </div>
-                        {isActive && <Check size={18} color="var(--color-brand-primary)" />}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
+              ) : (
+                <button
+                  type="button"
+                  className={`${styles.mediaSelectAllPillBtn} ${styles.mobileSelectionSheetTrigger}`}
+                  onClick={() => setIsMobileFilterSheetOpen(true)}
+                  title="Filter and Selection Actions"
+                  aria-label="Filter and selection actions"
+                >
+                  <SlidersHorizontal size={14} />
+                  <span>{typeFilter === 'all' ? 'Filters' : filterOptions.find((o) => o.value === typeFilter)?.label || 'Filters'}</span>
+                </button>
+              )}
             </div>
-          </>
-        )}
+          )}
+        </div>
 
         <div className={styles.transcriptsSidebarCardBody}>
           {/* Diagrams Content */}
@@ -454,6 +406,117 @@ export const ProjectMediaDiagramsView = () => {
           </div>
         </div>
       </div>
+
+      {/* Mobile Unified Filters & Actions Bottom Sheet */}
+      {isMobileFilterSheetOpen && (
+        <div
+          className={styles.filterModalOverlay}
+          onClick={() => setIsMobileFilterSheetOpen(false)}
+        >
+          <div
+            className={styles.filterModalContent}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className={styles.filterModalHeader}>
+              <div>
+                <h4>Filters & Actions</h4>
+                <p className={styles.filterModalSubtext}>
+                  {selectedDiagramIds.length > 0
+                    ? `${selectedDiagramIds.length} of ${diagrams.length} diagrams selected`
+                    : `${diagrams.length} diagrams in session`}
+                </p>
+              </div>
+              <button
+                type="button"
+                className={styles.closeModalBtn}
+                onClick={() => setIsMobileFilterSheetOpen(false)}
+                aria-label="Close filters and actions"
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            <div className={styles.filterModalBody}>
+              {/* Content Type Filter Section */}
+              <h5 className={styles.sheetSectionHeading}>Content Type</h5>
+              <div className={styles.sheetTypeGrid}>
+                {filterOptions.map((opt) => {
+                  const isActive = typeFilter === opt.value;
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      className={`${styles.sheetTypeBtn} ${isActive ? styles.sheetTypeBtnActive : ''}`}
+                      onClick={() => setTypeFilter(opt.value)}
+                    >
+                      <div className={styles.sheetTypeBtnContent}>
+                        {opt.icon}
+                        <span>{opt.label}</span>
+                      </div>
+                      {isActive && <Check size={14} />}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className={styles.sheetDivider} />
+
+              {/* Selection and Batch Actions Section */}
+              <h5 className={styles.sheetSectionHeading}>Selection & Actions</h5>
+              <div className={styles.mobileActionSheetList}>
+                <button
+                  type="button"
+                  className={styles.mobileActionSheetItem}
+                  onClick={() => {
+                    toggleSelectAll();
+                  }}
+                >
+                  {isAllSelected ? <Square size={17} /> : <CheckSquare size={17} />}
+                  <span>{isAllSelected ? 'Deselect All Diagrams' : 'Select All Diagrams'}</span>
+                </button>
+
+                {selectedDiagramIds.length > 0 && (
+                  <>
+                    <button
+                      type="button"
+                      className={styles.mobileActionSheetItem}
+                      onClick={() => {
+                        handleExportSelectedPdf();
+                        setIsMobileFilterSheetOpen(false);
+                      }}
+                    >
+                      <FileText size={17} />
+                      <span>Export {selectedDiagramIds.length} to PDF</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      className={styles.mobileActionSheetItem}
+                      onClick={() => {
+                        setSelectedDiagramIds([]);
+                        setIsMobileFilterSheetOpen(false);
+                      }}
+                    >
+                      <X size={17} />
+                      <span>Clear Selection</span>
+                    </button>
+                  </>
+                )}
+              </div>
+            </div>
+
+            <div className={styles.filterModalFooter}>
+              <button
+                type="button"
+                className={styles.applyFiltersBtn}
+                onClick={() => setIsMobileFilterSheetOpen(false)}
+              >
+                Done
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -79,7 +79,11 @@ export const Navbar: React.FC<NavbarProps> = ({
 
         {/* Optional Title Container */}
         {title && (
-          <div className={styles.titleContainer}>
+          <div
+            className={`${styles.titleContainer} ${
+              !showProjectSelector ? styles.titleVisibleOnMobile : ''
+            }`}
+          >
             {typeof title === 'string' ? (
               <h1 className={styles.title}>{title}</h1>
             ) : (
