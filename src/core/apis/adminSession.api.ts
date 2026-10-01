@@ -56,13 +56,17 @@ export const adminSessionApi = {
 
   toggleSessionFlag: async (
     sessionId: string,
-    reason?: string
+    reason?: string,
+    addonTokens?: number
   ): Promise<AdminSessionToggleFlagResponse> => {
     const token = adminTokenStorage.get();
     const config = token ? { headers: { Authorization: `Bearer ${token}` } } : undefined;
-    return await patchRequest<AdminSessionToggleFlagResponse, { reason?: string }>(
+    return await patchRequest<AdminSessionToggleFlagResponse, { reason?: string; addon_tokens?: number }>(
       `/admin/sessions/${sessionId}/toggle-flag`,
-      reason ? { reason } : {},
+      {
+        ...(reason ? { reason } : {}),
+        ...(addonTokens !== undefined ? { addon_tokens: addonTokens } : {}),
+      },
       config
     );
   },

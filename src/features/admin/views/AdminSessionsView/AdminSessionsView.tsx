@@ -257,6 +257,7 @@ export const AdminSessionsView: React.FC = () => {
                         <span className={styles.totalTokensBadge}>
                           <Zap size={12} />
                           {formatTokens(s.total_tokens)}
+                          {s.token_allowance_addon ? ` (+${formatTokens(s.token_allowance_addon)})` : ''}
                         </span>
                         <span className={styles.tokenDetailSub}>
                           In: {formatTokens(s.input_tokens)} &bull; Out: {formatTokens(s.output_tokens)}

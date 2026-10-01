@@ -111,11 +111,18 @@ export const AdminSessionDetailsModal: React.FC<AdminSessionDetailsModalProps> =
                 </span>
                 <span className={styles.metricValue}>
                   {formatTokens(session.total_tokens)}
+                  {session.token_allowance_addon ? (
+                    <span className={styles.addonBadge}>
+                      +{formatTokens(session.token_allowance_addon)} addon
+                    </span>
+                  ) : null}
                 </span>
                 <div className={styles.tokenBreakdown}>
                   <span>In: {formatTokens(session.input_tokens)}</span>
                   <span>&bull;</span>
                   <span>Out: {formatTokens(session.output_tokens)}</span>
+                  <span>&bull;</span>
+                  <span>Cap: {formatTokens(2000000 + (session.token_allowance_addon || 0))}</span>
                 </div>
               </div>
 
@@ -153,6 +160,12 @@ export const AdminSessionDetailsModal: React.FC<AdminSessionDetailsModalProps> =
                       'Normal student pacing. Session can connect and stream dialogue.'
                     )}
                   </div>
+                  {session.unbanned_at && (
+                    <div className={styles.unbanInfo}>
+                      <ShieldCheck size={13} />
+                      <span>Last unbanned on {formatDate(session.unbanned_at)} (granted +{formatTokens(session.token_allowance_addon || 0)} addon)</span>
+                    </div>
+                  )}
                 </div>
               </div>
               {onToggleFlag && (
@@ -197,7 +210,7 @@ export const AdminSessionDetailsModal: React.FC<AdminSessionDetailsModalProps> =
 
                 {session.organization_name && (
                   <span className={styles.orgBadge}>
-                    <Building2 size={12} style={{ display: 'inline', marginRight: '4px' }} />
+                    <Building2 size={12} className={styles.orgIcon} />
                     {session.organization_name}
                   </span>
                 )}
@@ -223,7 +236,7 @@ export const AdminSessionDetailsModal: React.FC<AdminSessionDetailsModalProps> =
                 <div className={styles.reportCard}>
                   {session.mastery_score !== null && (
                     <div className={styles.reportHeader}>
-                      <span style={{ fontSize: '0.82rem', fontWeight: 600, color: '#92400e' }}>
+                      <span className={styles.reportTitle}>
                         Knowledge Mastery
                       </span>
                       <span className={styles.masteryBadge}>

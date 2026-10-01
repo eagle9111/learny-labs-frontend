@@ -29,6 +29,8 @@ export interface AdminSessionListItem {
   is_flagged?: boolean;
   flag_reason?: string | null;
   flagged_at?: string | null;
+  token_allowance_addon?: number;
+  unbanned_at?: string | null;
   created_at?: string | null;
   last_resumed_at?: string | null;
 }
@@ -71,6 +73,9 @@ export interface AdminSessionDetailResponse {
   is_flagged?: boolean;
   flag_reason?: string | null;
   flagged_at?: string | null;
+  token_allowance_addon?: number;
+  unbanned_token_floor?: number;
+  unbanned_at?: string | null;
   created_at?: string | null;
   last_resumed_at?: string | null;
   has_report: boolean;
@@ -87,6 +92,9 @@ export interface AdminSessionToggleFlagResponse {
   is_flagged: boolean;
   flag_reason?: string | null;
   flagged_at?: string | null;
+  token_allowance_addon?: number;
+  unbanned_at?: string | null;
+  message?: string | null;
 }
 
 export interface AdminSessionListParams {

@@ -112,10 +112,10 @@ export const useAdminSessions = () => {
 
   const [toggleLoadingId, setToggleLoadingId] = useState<string | null>(null);
 
-  const handleToggleSessionFlag = async (sessionId: string, reason?: string) => {
+  const handleToggleSessionFlag = async (sessionId: string, reason?: string, addonTokens?: number) => {
     setToggleLoadingId(sessionId);
     try {
-      const res = await adminSessionService.toggleSessionFlag(sessionId, reason);
+      const res = await adminSessionService.toggleSessionFlag(sessionId, reason, addonTokens);
 
       setSessions((prev) =>
         prev.map((s) =>
@@ -125,6 +125,8 @@ export const useAdminSessions = () => {
                 is_flagged: res.is_flagged,
                 flag_reason: res.flag_reason,
                 flagged_at: res.flagged_at,
+                token_allowance_addon: res.token_allowance_addon,
+                unbanned_at: res.unbanned_at,
               }
             : s
         )
@@ -137,6 +139,8 @@ export const useAdminSessions = () => {
             is_flagged: res.is_flagged,
             flag_reason: res.flag_reason,
             flagged_at: res.flagged_at,
+            token_allowance_addon: res.token_allowance_addon,
+            unbanned_at: res.unbanned_at,
           };
         }
         return prev;
@@ -145,7 +149,7 @@ export const useAdminSessions = () => {
       showAlert.success(
         res.is_flagged
           ? 'Session paused & banned under Fair Usage protection.'
-          : 'Session unbanned & unflagged. Student can resume.'
+          : res.message || 'Session unbanned & pardoned. Token allowance extended by +2M tokens!'
       );
 
       // Re-fetch to keep tab badge counters and filtered list in sync
@@ -183,7 +187,7 @@ export const useAdminSessions = () => {
         return prev;
       });
 
-      showAlert.success('Session unbanned. Student can resume immediately.');
+      showAlert.success('Session unbanned. Granted +2M token allowance and reset fair usage metrics.');
       fetchSessions();
     } catch (err: unknown) {
       if (axios.isAxiosError(err)) {

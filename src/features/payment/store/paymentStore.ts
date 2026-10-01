@@ -44,6 +44,17 @@ export const usePaymentStore = create<PaymentState>((set, get) => ({
           usd_value_estimate: `$${(newCredits / 60.0).toFixed(2)} USD`,
         },
       });
+    } else {
+      set({
+        funds: {
+          credits: newCredits,
+          session_minutes_estimate: `~${newCredits} Minutes Live Voice Tutoring`,
+          mcq_questions_estimate: `~${(newCredits * 6).toLocaleString()} MCQ Questions`,
+          usd_value_estimate: `$${(newCredits / 60.0).toFixed(2)} USD`,
+          total_spent_usd: 0,
+          total_purchases_count: 0,
+        },
+      });
     }
 
     // Also sync with authStore user if available

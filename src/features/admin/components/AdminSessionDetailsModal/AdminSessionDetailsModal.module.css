@@ -427,3 +427,36 @@
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+.orgIcon {
+  display: inline;
+  margin-right: 4px;
+}
+
+.reportTitle {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #92400e;
+}
+
+.addonBadge {
+  background: #e0e7ff;
+  color: #3730a3;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.15rem 0.5rem;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.unbanInfo {
+  font-size: 0.75rem;
+  color: #15803d;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 0.25rem;
+}
