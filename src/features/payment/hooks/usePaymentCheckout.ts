@@ -79,7 +79,7 @@ export const usePaymentCheckout = () => {
     try {
       setIsCheckingOut(true);
       const redirectUrl = typeof window !== 'undefined'
-        ? `${window.location.origin}/payment?status=checkout_return`
+        ? `${window.location.origin}/sessions?payment=success`
         : undefined;
 
       const idempotencyKey = `whish_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;

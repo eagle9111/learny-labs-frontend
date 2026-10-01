@@ -7,6 +7,13 @@ import { usePaymentStore } from '@/features/payment/store/paymentStore';
 import { PaymentStatus } from '../enums/payment.enums';
 import { showAlert } from '@/core/shared/alert';
 
+/**
+ * Module-level dedup guard. Prevents double-alerting when this hook is
+ * mounted in multiple layout variants or when the component remounts.
+ * The ref-based guard only protects within a single instance lifecycle.
+ */
+const globalHandledKeys = new Set<string>();
+
 export const usePaymentReturnHandler = () => {
   const searchParams = useSearchParams();
   const refreshFunds = usePaymentStore((state) => state.fetchFunds);
@@ -26,6 +33,13 @@ export const usePaymentReturnHandler = () => {
       searchParams.get('result') ||
       ''
     ).toLowerCase();
+
+    // Build a unique dedup key for this specific return event
+    const dedupKey = `${txId || 'none'}_${resultParam}`;
+    if (globalHandledKeys.has(dedupKey)) {
+      handledRef.current = true;
+      return;
+    }
 
     const isFailure =
       resultParam === 'failure' ||
@@ -57,10 +71,12 @@ export const usePaymentReturnHandler = () => {
 
     if (isFailure) {
       handledRef.current = true;
+      globalHandledKeys.add(dedupKey);
       showAlert.info('Payment was cancelled or rejected. No charges were made to your account.');
       cleanupUrlParams();
     } else if (txId) {
       handledRef.current = true;
+      globalHandledKeys.add(dedupKey);
       paymentApi
         .reconcileStatus(txId)
         .then((res) => {
@@ -81,9 +97,11 @@ export const usePaymentReturnHandler = () => {
         });
     } else if (isSuccess) {
       handledRef.current = true;
+      globalHandledKeys.add(dedupKey);
       refreshFunds(true).catch(() => {});
       showAlert.success('Payment completed successfully! Your study credits have been added.');
       cleanupUrlParams();
     }
   }, [searchParams, refreshFunds, updateCredits]);
 };
+

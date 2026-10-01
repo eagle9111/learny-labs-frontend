@@ -43,8 +43,6 @@ export interface PaymentReconcileResponse {
 
 export interface PaymentTransactionItem {
   id: string;
-  user_id: string;
-  user_email: string;
   plan_name?: string | null;
   external_id: string;
   provider: PaymentProvider | string;
@@ -52,6 +50,9 @@ export interface PaymentTransactionItem {
   currency: PaymentCurrency | string;
   status: PaymentStatus | string;
   credits: number;
+  invoice?: string | null;
+  error_message?: string | null;
+  settled_at?: string | null;
   created_at: string;
 }
 

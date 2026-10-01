@@ -128,7 +128,7 @@ export const useCheckoutPage = () => {
       setIsProcessing(true);
       const redirectUrl =
         typeof window !== 'undefined'
-          ? `${window.location.origin}/pricing?status=success`
+          ? `${window.location.origin}/sessions?payment=success`
           : undefined;
 
       const idempotencyKey = `whish_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;

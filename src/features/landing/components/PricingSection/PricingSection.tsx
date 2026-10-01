@@ -8,7 +8,7 @@ import { ArrowRight, Mic, ListChecks, Loader2 } from 'lucide-react';
 import { usePricing, PricingPack } from '../../hooks/usePricing';
 import { useAuthStore } from '@/core/store/authStore';
 import { usePaymentFunds } from '@/features/payment/hooks/usePaymentFunds';
-import { usePaymentReturnHandler } from '@/features/payment/hooks/usePaymentReturnHandler';
+
 import { usePaymentStore } from '@/features/payment/store/paymentStore';
 import { BillingModal } from '@/features/payment/components/BillingModal/BillingModal';
 import { WhishIcon } from '@/features/payment/components/WhishIcon/WhishIcon';
@@ -37,8 +37,7 @@ export const PricingSection: React.FC = () => {
     isLoading,
   } = usePricing();
 
-  // Reconcile return from payment gateway (success or failure)
-  usePaymentReturnHandler();
+
 
   const handleOpenCheckoutModal = (pack: PricingPack) => {
     if (!user) {
@@ -56,7 +55,7 @@ export const PricingSection: React.FC = () => {
       setCheckingOutPackId(packId);
       const redirectUrl =
         typeof window !== 'undefined'
-          ? `${window.location.origin}/pricing?status=success`
+          ? `${window.location.origin}/sessions?payment=success`
           : undefined;
 
       const idempotencyKey = `whish_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
