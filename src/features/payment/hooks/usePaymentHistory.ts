@@ -28,6 +28,20 @@ export const usePaymentHistory = (initialPage = 1, limit = 20) => {
     loadHistory(page).catch(() => {});
   }, [loadHistory, page]);
 
+  // Auto-refresh if any recent transaction is still in pending state
+  useEffect(() => {
+    const hasPending = transactions.some(
+      (tx) => tx.status && tx.status.toLowerCase() === 'pending'
+    );
+    if (!hasPending) return;
+
+    const timer = setTimeout(() => {
+      loadHistory(page).catch(() => {});
+    }, 4000);
+
+    return () => clearTimeout(timer);
+  }, [transactions, loadHistory, page]);
+
   const refreshHistory = useCallback(() => {
     return loadHistory(page);
   }, [loadHistory, page]);

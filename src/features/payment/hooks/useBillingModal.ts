@@ -86,6 +86,14 @@ export const useBillingModal = () => {
     };
   }, [isOpen]);
 
+  // Auto-refresh funds and purchase history whenever the modal is opened
+  useEffect(() => {
+    if (isOpen) {
+      fetchFunds(true).catch(() => {});
+      refreshPurchases();
+    }
+  }, [isOpen, fetchFunds, refreshPurchases]);
+
   // Handle escape key
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {

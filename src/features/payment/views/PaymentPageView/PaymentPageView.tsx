@@ -36,7 +36,7 @@ export const PaymentPageView: React.FC = () => {
   const [activeTab, setActiveTab] = useState<PaymentPageTab>(PaymentPageTab.BUY);
   const [isConfirmModalOpen, setIsConfirmModalOpen] = useState<boolean>(false);
 
-  const { credits, funds } = usePaymentFunds();
+  const { credits, funds, refreshFunds } = usePaymentFunds();
   const {
     plans,
     isLoadingPlans,
@@ -66,7 +66,7 @@ export const PaymentPageView: React.FC = () => {
     minCredits,
   } = useCreditTransfer(credits);
 
-  const { transactions, isLoading: isLoadingTx } = usePaymentHistory(1, 20);
+  const { transactions, isLoading: isLoadingTx, refreshHistory } = usePaymentHistory(1, 20);
 
   // Check URL params for checkout returns or tab switches
   useEffect(() => {
@@ -77,11 +77,14 @@ export const PaymentPageView: React.FC = () => {
       setActiveTab(PaymentPageTab.HISTORY);
     }
 
-    const txId = searchParams.get('transaction_id');
+    const txId = searchParams.get('transaction_id') || searchParams.get('externalId') || searchParams.get('external_id');
     if (txId) {
-      reconcileTransaction(txId);
+      reconcileTransaction(txId).then(() => {
+        refreshHistory();
+        refreshFunds();
+      });
     }
-  }, [searchParams, reconcileTransaction]);
+  }, [searchParams, reconcileTransaction, refreshHistory, refreshFunds]);
 
   const formatDate = (iso: string) => {
     try {

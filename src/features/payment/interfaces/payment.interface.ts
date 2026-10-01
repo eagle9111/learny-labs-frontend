@@ -38,7 +38,9 @@ export interface PaymentReconcileResponse {
   status: PaymentStatus;
   credits: number;
   user_current_credits: number;
-  reconciled_at: string;
+  message?: string;
+  error_message?: string;
+  reconciled_at?: string;
 }
 
 export interface PaymentTransactionItem {
