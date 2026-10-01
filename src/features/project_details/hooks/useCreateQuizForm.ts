@@ -10,6 +10,8 @@ import {
   QuizDifficulty,
   QuizUploadedDoc,
 } from '@/core/interfaces/quiz.interface';
+import { calculateQuizCredits, QuizCreditBreakdown } from '@/core/utils/pricingCalculator';
+import { useAuthStore } from '@/core/store/authStore';
 
 const MAX_PROMPT_LENGTH = 1000;
 const MIN_QUESTIONS = 10;
@@ -68,6 +70,21 @@ export function useCreateQuizForm({
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isDragOver, setIsDragOver] = useState(false);
+
+  // Credit calculation & balance check
+  const user = useAuthStore((s) => s.user);
+  const userCredits = user?.credits ?? 0;
+  const isSuperAdmin = user?.role === 'super_admin';
+
+  const costBreakdown: QuizCreditBreakdown = useMemo(() => {
+    return calculateQuizCredits(
+      maxQuestions || 0,
+      Boolean(selectedSessionId),
+      uploadedDocs.length > 0
+    );
+  }, [maxQuestions, selectedSessionId, uploadedDocs.length]);
+
+  const hasSufficientCredits = isSuperAdmin || userCredits >= costBreakdown.totalCredits;
 
   // Synchronize defaults with project and options
   useEffect(() => {
@@ -365,6 +382,14 @@ export function useCreateQuizForm({
       if (!validateStep1() || !validateStep2()) return;
       if (!project?.id) return;
 
+      if (!hasSufficientCredits) {
+        setFormErrors((prev) => ({
+          ...prev,
+          submit: `Insufficient credits. You need ${costBreakdown.totalCredits} credits to generate this quiz (balance: ${userCredits}).`,
+        }));
+        return;
+      }
+
       setIsSubmitting(true);
       try {
         // 1. Upload any attached documents first
@@ -395,6 +420,9 @@ export function useCreateQuizForm({
           document_ids: uploadedDocIds.length > 0 ? uploadedDocIds : null,
         });
 
+        // 3. Refresh user profile to immediately reflect deducted credits
+        useAuthStore.getState().fetchUser().catch(() => {});
+
         if (onSuccess) {
           onSuccess();
         }
@@ -414,6 +442,9 @@ export function useCreateQuizForm({
       validateStep1,
       validateStep2,
       project?.id,
+      hasSufficientCredits,
+      costBreakdown.totalCredits,
+      userCredits,
       uploadedDocs,
       name,
       prompt,
@@ -477,6 +508,9 @@ export function useCreateQuizForm({
     isLoadingOptions,
     isDragOver,
     setIsDragOver,
+    costBreakdown,
+    userCredits,
+    hasSufficientCredits,
     handleSubmit,
   };
 }

@@ -41,13 +41,54 @@ export function calculateDynamicPrice(credits: number): DynamicPriceResult {
   };
 }
 
+export function calculateDashboardCredits(durationMinutes: number): number {
+  if (durationMinutes <= 0) return 0;
+  return Math.ceil(durationMinutes);
+}
+
 export function calculateMcqCredits(questionCount: number): number {
-  if (!questionCount || questionCount <= 0) return 0;
+  if (questionCount <= 0) return 0;
   return Math.ceil((questionCount * 25) / 150);
 }
 
-export function calculateDashboardCredits(minutes: number): number {
-  if (!minutes || minutes <= 0) return 0;
-  return Math.ceil(minutes);
+export const MCQ_SESSION_GROUNDING_CREDITS = 5;
+export const MCQ_DOCUMENT_GROUNDING_CREDITS = 5;
+
+export interface QuizCostBreakdown {
+  questionCount: number;
+  baseCredits: number;
+  sessionCredits: number;
+  documentCredits: number;
+  sessionExtraCredits: number;
+  documentExtraCredits: number;
+  totalCredits: number;
 }
+
+export type QuizCreditBreakdown = QuizCostBreakdown;
+
+export function calculateQuizCredits(
+  questionCount: number,
+  hasSession: boolean = false,
+  hasDocument: boolean = false
+): QuizCostBreakdown {
+  const baseCredits = calculateMcqCredits(questionCount);
+  const sessionCredits = hasSession ? MCQ_SESSION_GROUNDING_CREDITS : 0;
+  const documentCredits = hasDocument ? MCQ_DOCUMENT_GROUNDING_CREDITS : 0;
+  const totalCredits = baseCredits + sessionCredits + documentCredits;
+
+  return {
+    questionCount,
+    baseCredits,
+    sessionCredits,
+    documentCredits,
+    sessionExtraCredits: sessionCredits,
+    documentExtraCredits: documentCredits,
+    totalCredits,
+  };
+}
+
+export function calculateSessionCredits(durationMinutes: number): number {
+  return calculateDashboardCredits(durationMinutes);
+}
+
 

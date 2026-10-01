@@ -1,7 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, Building2, Layers, LogOut, X, Bell, Tag, Star, Coins } from 'lucide-react';
+import { LayoutDashboard, Building2, Layers, LogOut, X, Bell, Tag, Star, Coins, ReceiptText, Mail } from 'lucide-react';
 import { useAdminAuthStore } from '../../store/adminAuthStore';
 import styles from './AdminLayout.module.css';
 
@@ -15,8 +15,10 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({ isOpen, onClose }) =
   const logoutAdmin = useAdminAuthStore((state) => state.logoutAdmin);
 
   const isOverview = pathname === '/admin/overview' || pathname === '/admin';
+  const isTransactions = pathname.startsWith('/admin/transactions');
   const isOrganizations = pathname.startsWith('/admin/organizations');
   const isNotifications = pathname.startsWith('/admin/notifications');
+  const isEmails = pathname.startsWith('/admin/emails');
   const isSessions = pathname.startsWith('/admin/sessions');
   const isSessionCosts = pathname.startsWith('/admin/session-costs');
   const isPrices = pathname.startsWith('/admin/prices');
@@ -52,6 +54,15 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({ isOpen, onClose }) =
           </Link>
 
           <Link
+            href="/admin/transactions"
+            className={`${styles.navItem} ${isTransactions ? styles.navItemActive : ''}`}
+            onClick={onClose}
+          >
+            <ReceiptText size={16} />
+            <span>Billing & Transactions</span>
+          </Link>
+
+          <Link
             href="/admin/organizations"
             className={`${styles.navItem} ${isOrganizations ? styles.navItemActive : ''}`}
             onClick={onClose}
@@ -67,6 +78,15 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({ isOpen, onClose }) =
           >
             <Bell size={16} />
             <span>Notifications & Requests</span>
+          </Link>
+
+          <Link
+            href="/admin/emails"
+            className={`${styles.navItem} ${isEmails ? styles.navItemActive : ''}`}
+            onClick={onClose}
+          >
+            <Mail size={16} />
+            <span>Email Dispatcher</span>
           </Link>
 
           <Link

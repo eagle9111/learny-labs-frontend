@@ -43,6 +43,7 @@ export const AdminSessionsView: React.FC = () => {
     handleOpenDetails,
     handleCloseDetails,
     handleToggleSessionFlag,
+    handleUnflagSession,
   } = useAdminSessions();
 
   const formatDate = (dateStr?: string | null) => {
@@ -311,7 +312,7 @@ export const AdminSessionsView: React.FC = () => {
                           <button
                             type="button"
                             className={styles.unbanBtn}
-                            onClick={() => handleToggleSessionFlag(s.id)}
+                            onClick={() => handleUnflagSession(s.id)}
                             disabled={toggleLoadingId === s.id}
                             title="Unban session & allow student to resume"
                           >
@@ -373,7 +374,13 @@ export const AdminSessionsView: React.FC = () => {
         loading={detailsLoading}
         error={detailsError}
         onClose={handleCloseDetails}
-        onToggleFlag={handleToggleSessionFlag}
+        onToggleFlag={(sessionId, reason) => {
+          if (selectedSessionDetails?.is_flagged) {
+            handleUnflagSession(sessionId);
+          } else {
+            handleToggleSessionFlag(sessionId, reason);
+          }
+        }}
         isToggleLoading={toggleLoadingId === (selectedSessionDetails?.id || null)}
       />
     </div>

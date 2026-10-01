@@ -80,7 +80,7 @@ export const RootLandingScreen: React.FC = () => {
               </div>
               <h3 className={styles.featureTitle}>Diagnostic MCQ Quizzes</h3>
               <p className={styles.featureDescription}>
-                Automated 10–200 question assessments strictly grounded in your study materials and session logs.
+                Automated 10 to 200 question assessments strictly grounded in your study materials and session logs.
               </p>
             </div>
           </div>

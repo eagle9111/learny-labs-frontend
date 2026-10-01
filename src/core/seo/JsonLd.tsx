@@ -50,7 +50,7 @@ export const JsonLd: React.FC = () => {
   const webPageSchema = {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
-    name: 'Learny Labs — AI Tutor & Interactive Learning Platform',
+    name: 'Learny Labs : AI Tutor & Interactive Learning Platform',
     url: baseUrl,
     description:
       'The interactive AI voice tutor that helps students understand concepts deeply through step-by-step derivations, live simulations, and adaptive quizzes.',

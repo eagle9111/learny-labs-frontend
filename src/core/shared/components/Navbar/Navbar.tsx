@@ -6,6 +6,7 @@ import { useProjectStore } from '@/core/store/projectStore';
 import { useNotificationStore } from '@/core/store/notificationStore';
 import { ArrowLeft, Menu } from 'lucide-react';
 import { UserProfileMenu } from '@/features/user_profile/components/UserProfileMenu/UserProfileMenu';
+import { CreditPill } from '@/features/payment/components/CreditPill/CreditPill';
 import { ProjectSelector } from '@/core/shared/components/ProjectSelector/ProjectSelector';
 import styles from './Navbar.module.css';
 
@@ -91,6 +92,9 @@ export const Navbar: React.FC<NavbarProps> = ({
       <div className={styles.rightSection}>
         {/* Actions (Files, New Session, etc.) */}
         {actions && <div className={styles.navbarActions}>{actions}</div>}
+
+        {/* Study Credits Pill with + */}
+        <CreditPill />
 
         {/* Profile Section */}
         <UserProfileMenu />

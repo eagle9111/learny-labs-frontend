@@ -23,11 +23,34 @@
   box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
   min-width: 280px;
   width: 280px;
+  max-height: calc(100vh - 75px);
+  max-height: calc(100dvh - 75px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
   padding: 0.25rem 0 0.5rem 0;
   z-index: 1000;
   display: flex;
   flex-direction: column;
-  overflow: hidden; /* Prevent items from spilling out of rounded corners */
+  scrollbar-width: thin;
+  scrollbar-color: rgba(156, 163, 175, 0.4) transparent;
+}
+
+.menu::-webkit-scrollbar {
+  width: 5px;
+}
+
+.menu::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.menu::-webkit-scrollbar-thumb {
+  background-color: rgba(156, 163, 175, 0.35);
+  border-radius: 9999px;
+}
+
+.menu::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(107, 114, 128, 0.55);
 }
 
 .menuHeader {

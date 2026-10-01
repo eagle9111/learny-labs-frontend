@@ -4,6 +4,7 @@ import { projectDetailsApiService } from '../../services/project_details_api.ser
 import { deleteSessionAPI, updateSession } from '@/core/services/session.service';
 import { deleteProjectAPI } from '@/core/services/project.service';
 import { showAlert } from '@/core/shared/alert';
+import { useAuthStore } from '@/core/store/authStore';
 
 export const createSessionSlice: StateCreator<
   ProjectDetailsState,
@@ -46,6 +47,10 @@ export const createSessionSlice: StateCreator<
       updateProjectInState({ sessions: [...(project.sessions || []), newSession] });
       set({ isNewSessionModalOpen: false, newSessionGoal: '' });
       showAlert.success("Session created successfully!");
+      useAuthStore.getState().fetchUser().catch(() => {});
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Failed to create session';
+      showAlert.error(msg);
     } finally {
       set({ isCreatingSession: false });
     }

@@ -1093,3 +1093,141 @@
     transform: rotate(360deg);
   }
 }
+
+/* ==========================================================================
+   Credit Cost & Grounding Surcharge Breakdown
+   ========================================================================== */
+.costBadgeRow {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+  color: var(--color-text-secondary, #6b7280);
+  background: var(--color-surface, #f9fafb);
+  border: 1px solid var(--color-border-subtle, #e5e7eb);
+  border-radius: 8px;
+  padding: 0.4rem 0.65rem;
+  margin-top: 0.35rem;
+}
+
+.costBadgeRow strong {
+  color: var(--color-text-primary, #111827);
+}
+
+.costBadgeIcon {
+  color: var(--color-brand-primary, #111827);
+  flex-shrink: 0;
+}
+
+.creditCostCard {
+  background: var(--color-surface, #f9fafb);
+  border: 1px solid var(--color-border-subtle, #e5e7eb);
+  border-radius: 12px;
+  padding: 0.9rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+.creditCostHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--color-border-subtle, #e5e7eb);
+}
+
+.creditCostHeaderTitle {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--color-text-primary, #111827);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.creditCostTotalBadge {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--color-brand-primary, #111827);
+}
+
+.creditBreakdownList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.creditBreakdownItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.76rem;
+  color: var(--color-text-secondary, #6b7280);
+}
+
+.creditBreakdownItemActive {
+  color: var(--color-text-primary, #111827);
+  font-weight: 500;
+}
+
+.creditBreakdownValue {
+  font-weight: 600;
+}
+
+.creditBalanceRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.76rem;
+  color: var(--color-text-tertiary, #9ca3af);
+  padding-top: 0.45rem;
+  border-top: 1px dashed var(--color-border-subtle, #e5e7eb);
+}
+
+.creditBalanceValue {
+  font-weight: 600;
+  color: var(--color-text-secondary, #4b5563);
+}
+
+.creditBalanceLow {
+  color: #ef4444;
+}
+
+.insufficientAlert {
+  background: rgba(239, 68, 68, 0.08);
+  border: 1px solid rgba(239, 68, 68, 0.25);
+  border-radius: 8px;
+  padding: 0.65rem 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.25rem;
+}
+
+.insufficientText {
+  font-size: 0.78rem;
+  color: #b91c1c;
+  line-height: 1.35;
+  margin: 0;
+}
+
+.topUpBtn {
+  background: #111827;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  padding: 0.35rem 0.65rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.topUpBtn:hover {
+  background: #1f2937;
+  transform: translateY(-1px);
+}

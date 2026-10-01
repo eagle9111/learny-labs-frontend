@@ -1,3 +1,4 @@
+import React, { useCallback } from 'react';
 import { Maximize2, ChevronUp } from 'lucide-react';
 import appIcon from '@/assets/logo/learny_labs_icon.png';
 import { DrawingRenderer } from './DrawingRenderer';
@@ -11,7 +12,8 @@ import { GridItemTypewriter } from './GridItemTypewriter';
 import { NodeModal } from './NodeModal';
 import { ClassroomDisplayProps } from './interfaces/classroom-display.interface';
 import { useClassroomDisplay } from '../../hooks/useClassroomDisplay';
-import { resolveBoardImageUrl } from '../../utils/boardImageUtils';
+import { resolveBoardImageUrl, isProtectedDocumentUrl } from '../../utils/boardImageUtils';
+import { AuthenticatedBoardImage } from '../AuthenticatedBoardImage/AuthenticatedBoardImage';
 import styles from './ClassroomDisplay.module.css';
 
 import { Chip } from '@/core/shared/components/Chip/Chip';
@@ -42,6 +44,13 @@ export const ClassroomDisplay: React.FC<ClassroomDisplayProps> = ({
     handleTypewriterProgress,
     markItemFailed
   } = useClassroomDisplay(gridItems);
+
+  // Stable per-item error handler — prevents recreating a new function every render,
+  // which would cause AuthenticatedBoardImage to re-fetch in an infinite loop.
+  const makeErrorHandler = useCallback(
+    (itemId: string) => () => markItemFailed(itemId),
+    [markItemFailed]
+  );
 
   const hasContent = orderedItems.length > 0 || Boolean(activeQuestion && activeQuestion.trim().length > 0 && !['null', 'undefined', 'none'].includes(activeQuestion.trim().toLowerCase()));
 
@@ -115,16 +124,25 @@ export const ClassroomDisplay: React.FC<ClassroomDisplayProps> = ({
 
                       {item.contentType === 'image' || /^\/(?:api\/v1\/|images\/)/i.test(item.content.trim()) || /^https?:\/\/[^\s)]+(\.(png|jpg|jpeg|webp|gif|svg|avif)|\/(images|uploads)\/)/i.test(item.content.trim()) ? (
                         <div className={styles.imageCardWrapper}>
-                          <img
-                            src={resolveBoardImageUrl(item.content)}
-                            alt={item.title || 'Educational Image'}
-                            className={styles.boardImage}
-                            loading="lazy"
-                            referrerPolicy="no-referrer"
-                            onError={() => {
-                              markItemFailed(item.id);
-                            }}
-                          />
+                          {isProtectedDocumentUrl(item.content) ? (
+                            <AuthenticatedBoardImage
+                              src={resolveBoardImageUrl(item.content)}
+                              alt={item.title || 'Document Page'}
+                              className={styles.boardImage}
+                              onError={makeErrorHandler(item.id)}
+                            />
+                          ) : (
+                            <img
+                              src={resolveBoardImageUrl(item.content)}
+                              alt={item.title || 'Educational Image'}
+                              className={styles.boardImage}
+                              loading="lazy"
+                              referrerPolicy="no-referrer"
+                              onError={() => {
+                                markItemFailed(item.id);
+                              }}
+                            />
+                          )}
                           {item.title && !['null', 'undefined', 'none'].includes(item.title.trim().toLowerCase()) && (
                             <div className={styles.imageTitle}>{item.title}</div>
                           )}

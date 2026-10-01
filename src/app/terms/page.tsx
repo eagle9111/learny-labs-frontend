@@ -34,13 +34,13 @@ export default function TermsOfServicePage() {
       <section className={styles.legalSection}>
         <h2 className={styles.sectionHeading}>1. Agreement to Terms &amp; Operator Status</h2>
         <p className={styles.paragraph}>
-          These Terms of Use (&quot;Terms&quot;) constitute a legally binding agreement between you (&quot;Student,&quot; &quot;User,&quot; or &quot;you&quot;) and <strong>Learny Labs</strong> (operated as an independent educational software business by a sole proprietor and software developer, &quot;the Operator,&quot; &quot;we,&quot; &quot;us,&quot; or &quot;our&quot;).
+          These Terms of Use (&quot;Terms&quot;) constitute a legally binding agreement between you (&quot;Student,&quot; &quot;User,&quot; or &quot;you&quot;) and <strong>Learny Labs</strong>, founded, developed, and owned by <strong>ALHASSAN KHALIL</strong> (&quot;the Owner,&quot; &quot;the Operator,&quot; &quot;we,&quot; &quot;us,&quot; or &quot;our&quot;), operating as an independent educational software enterprise based in Lebanon.
         </p>
         <p className={styles.paragraph}>
-          By creating an account, accessing the website, or using any part of the interactive Socratic blackboard tutoring platform, you agree to be bound by these Terms and our Privacy Policy. If you do not agree, you must discontinue using the platform immediately.
+          By creating an account, accessing the website, or using any part of the interactive Socratic blackboard tutoring platform, you agree to be bound by these Terms, our Privacy Policy, and our Refund Policy. If you do not agree, you must discontinue using the platform immediately.
         </p>
         <div className={styles.legalNotice}>
-          <strong>Independent Business Disclosure:</strong> Learny Labs is developed, hosted, and operated as an independent software business by a sole proprietor based in Lebanon. It is not an incorporated enterprise, registered corporation, or accredited educational institution.
+          <strong>Independent Business Disclosure:</strong> Learny Labs is developed, hosted, and operated as an independent software business by owner ALHASSAN KHALIL based in Lebanon. It is not an incorporated enterprise, registered corporation, or accredited educational institution.
         </div>
       </section>
 
@@ -98,13 +98,13 @@ export default function TermsOfServicePage() {
         <h2 className={styles.sectionHeading}>5. Credit Economy, Token Quotas &amp; Fair Usage Policy</h2>
         <ul className={styles.bulletList}>
           <li className={styles.listItem}>
-            <strong>Digital Utility Credits:</strong> Learny Labs operates on a digital credit system. Credits are consumed on a per-service basis:
+            <strong>Digital Utility Credits &amp; Strict No-Cash-Refund Policy:</strong> Learny Labs operates on a digital credit system. Credits are consumed on a per-service basis:
             <ul className={styles.bulletList}>
               <li className={styles.listItem}>1 credit = 1 minute of live interactive blackboard tutoring.</li>
               <li className={styles.listItem}>25 credits = 150 generated multiple-choice quiz questions.</li>
               <li className={styles.listItem}>Baseline credit rate: 60 credits = $1.00 USD (with tiered volume discounts on larger credit packages).</li>
             </ul>
-            Credits represent a limited digital license for platform utility; they hold no monetary cash value, cannot be redeemed for fiat currency, and are non-refundable once consumed or activated.
+            Purchased credits are delivered directly to your account balance upon payment and become your immediate property. Credits represent a digital utility license for on-platform learning. <strong>All purchases are final, and we do not issue monetary or fiat cash refunds under any circumstance.</strong> Used credits cannot be refunded or reversed. If a verified technical error occurs, we return study credits directly to your account (never cash), upon submission of a support ticket and a verifiable screenshot of your history. For full terms, review our <a href="/refund" className={styles.link}>Refund Policy</a>.
           </li>
           <li className={styles.listItem}>
             <strong>Pay-Once Session Guarantee:</strong> When you start a tutoring session, your purchased minutes are protected against arbitrary interruptions, provided your interactions follow authentic human study behavior and comply with our fair-usage rules.
@@ -121,7 +121,7 @@ export default function TermsOfServicePage() {
             </ul>
           </li>
           <li className={styles.listItem}>
-            <strong>Protective Session Pause (Zero Data Loss):</strong> If a session triggers an automated abuse threshold, it is placed in a temporary paused state—<strong>your session is never deleted or canceled</strong>. All whiteboard notes, equations, transcripts, and unused purchased minutes are saved. You can request an immediate unfreeze directly through the in-session dialog or by emailing <a href={`mailto:${SUPPORT_EMAIL}`} className={styles.link}>{SUPPORT_EMAIL}</a>, where an operator will review and reactivate legitimate sessions promptly.
+            <strong>Protective Session Pause (Zero Data Loss):</strong> If a session triggers an automated abuse threshold, it is placed in a temporary paused state; <strong>your session is never deleted or canceled</strong>. All whiteboard notes, equations, transcripts, and unused purchased minutes are saved. You can request an immediate unfreeze directly through the in-session dialog or by emailing <a href={`mailto:${SUPPORT_EMAIL}`} className={styles.link}>{SUPPORT_EMAIL}</a>, where an operator will review and reactivate legitimate sessions promptly.
           </li>
           <li className={styles.listItem}>
             <strong>Promotional Pricing &amp; Checkout Grace Window:</strong> Promotional discounts and sale prices on credit packages apply only during their published promotional windows. To prevent unexpected price changes during active checkouts, our system provides a 5-minute validation grace window honoring the displayed promotional rate.
@@ -212,7 +212,8 @@ export default function TermsOfServicePage() {
           For questions, legal notices, or support regarding these Terms, contact:
         </p>
         <p className={styles.paragraph}>
-          <strong>Learny Labs (Sole Proprietorship)</strong><br />
+          <strong>Learny Labs</strong><br />
+          Owner: <strong>ALHASSAN KHALIL</strong><br />
           Email: <a href={`mailto:${SUPPORT_EMAIL}`} className={styles.link}>{SUPPORT_EMAIL}</a><br />
           Location: Lebanon
         </p>

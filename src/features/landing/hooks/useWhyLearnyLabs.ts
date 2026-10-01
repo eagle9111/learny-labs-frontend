@@ -82,7 +82,7 @@ export const SUB_FEATURES: SubFeatureItem[] = [
     eyebrow: 'Diagnostics',
     name: 'Weakness & Gap Diagnosis.',
     shortDescription:
-      'Spots exactly where you get stuck or confused, then explains things from a fresh angle until it finally clicks — with zero judgment.',
+      'Spots exactly where you get stuck or confused, then explains things from a fresh angle until it finally clicks, with zero judgment.',
     icon: 'brain',
     imageSrc: '/images/feat_diagnosis.jpg',
   },
@@ -100,7 +100,7 @@ export const SUB_FEATURES: SubFeatureItem[] = [
     eyebrow: 'Unbounded',
     name: 'Learn Any Subject.',
     shortDescription:
-      'Whether it’s calculus, coding, history, or chess — just upload your slides, notes, or textbook, and your tutor is ready to teach your exact class.',
+      'Whether it’s calculus, coding, history, or chess, just upload your slides, notes, or textbook, and your tutor is ready to teach your exact class.',
     icon: 'sparkles',
     imageSrc: '/images/Learn Any Subject..jpeg',
   },

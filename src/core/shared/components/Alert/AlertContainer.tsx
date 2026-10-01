@@ -1,72 +1,98 @@
 'use client';
-import React, { useEffect, useState } from 'react';
-import styles from './Alert.module.css';
-import { AlertCircle, CheckCircle, Info, AlertTriangle } from 'lucide-react';
-import { AlertType } from '@/core/shared/alert';
 
-interface AlertData {
-  id: string;
-  message: string;
-  type: AlertType;
-}
+import React from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { AlertCircle, CheckCircle2, Info, AlertTriangle, X } from 'lucide-react';
+import { AlertType } from '@/core/shared/alert';
+import { useAlertContainer } from './useAlertContainer';
+import styles from './Alert.module.css';
+
+const getEyebrow = (type: AlertType): string => {
+  switch (type) {
+    case 'success':
+      return 'Success';
+    case 'error':
+      return 'Error';
+    case 'warning':
+      return 'Attention';
+    case 'info':
+    default:
+      return 'Notice';
+  }
+};
+
+const renderIcon = (type: AlertType) => {
+  switch (type) {
+    case 'error':
+      return <AlertCircle size={17} strokeWidth={2.2} />;
+    case 'success':
+      return <CheckCircle2 size={17} strokeWidth={2.2} />;
+    case 'warning':
+      return <AlertTriangle size={17} strokeWidth={2.2} />;
+    case 'info':
+    default:
+      return <Info size={17} strokeWidth={2.2} />;
+  }
+};
 
 export const AlertContainer: React.FC = () => {
-  const [alerts, setAlerts] = useState<AlertData[]>([]);
-
-  useEffect(() => {
-    const processNewAlert = (e: Event) => {
-      const customEvent = e as CustomEvent<{ message?: unknown; type?: AlertType }>;
-      const id = Math.random().toString(36).substring(7);
-      const rawMsg = customEvent.detail?.message;
-      const formattedMessage =
-        typeof rawMsg === 'string'
-          ? rawMsg
-          : Array.isArray(rawMsg)
-          ? rawMsg
-              .map((m) => {
-                if (typeof m === 'object' && m !== null) {
-                  const item = m as Record<string, unknown>;
-                  return (item.msg as string) || (item.detail as string) || JSON.stringify(m);
-                }
-                return String(m);
-              })
-              .join(', ')
-          : typeof rawMsg === 'object' && rawMsg !== null
-          ? ((rawMsg as Record<string, unknown>).msg as string) ||
-            ((rawMsg as Record<string, unknown>).detail as string) ||
-            JSON.stringify(rawMsg)
-          : String(rawMsg || '');
-
-      const newAlert: AlertData = {
-        id,
-        message: formattedMessage,
-        type: customEvent.detail?.type || 'info',
-      };
-      
-      setAlerts(prev => [...prev, newAlert]);
-      
-      setTimeout(() => {
-        setAlerts(prev => prev.filter(a => a.id !== id));
-      }, 4000);
-    };
-
-    window.addEventListener('app-alert', processNewAlert);
-    return () => window.removeEventListener('app-alert', processNewAlert);
-  }, []);
+  const { alerts, dismissAlert, pauseAlert, resumeAlert } = useAlertContainer();
 
   return (
-    <div className={styles.container}>
-      {alerts.map(alert => (
-        <div key={alert.id} className={`${styles.alert} ${styles[alert.type]}`}>
-          <div className={styles.icon}>
-            {alert.type === 'error' && <AlertCircle size={18} />}
-            {alert.type === 'success' && <CheckCircle size={18} />}
-            {alert.type === 'warning' && <AlertTriangle size={18} />}
-            {alert.type === 'info' && <Info size={18} />}
-          </div>
-          <span className={styles.message}>{alert.message}</span>
-        </div>
-      ))}
-    </div>
+    <aside className={styles.container} aria-live="polite" aria-atomic="true">
+      <AnimatePresence mode="popLayout">
+        {alerts.map((alert) => (
+          <motion.div
+            key={alert.id}
+            layout
+            initial={{ opacity: 0, y: -14, scale: 0.94 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{
+              opacity: 0,
+              scale: 0.92,
+              transition: { duration: 0.18, ease: 'easeOut' },
+            }}
+            transition={{
+              type: 'spring',
+              stiffness: 420,
+              damping: 30,
+            }}
+            className={`${styles.alert} ${styles[alert.type] || styles.info}`}
+            onMouseEnter={() => pauseAlert(alert.id)}
+            onMouseLeave={() => resumeAlert(alert.id)}
+            role="alert"
+          >
+            {/* Ambient Icon Badge */}
+            <div className={styles.iconBadge} aria-hidden="true">
+              {renderIcon(alert.type)}
+            </div>
+
+            {/* Content Body */}
+            <div className={styles.body}>
+              <div className={styles.headerRow}>
+                <span className={styles.eyebrow}>{getEyebrow(alert.type)}</span>
+              </div>
+              <span className={styles.message}>{alert.message}</span>
+            </div>
+
+            {/* Quick Dismiss Button */}
+            <button
+              type="button"
+              className={styles.dismissBtn}
+              onClick={() => dismissAlert(alert.id)}
+              aria-label="Dismiss notification"
+              title="Dismiss"
+            >
+              <X size={15} />
+            </button>
+
+            {/* Auto-Dismiss Countdown Progress Bar */}
+            <div className={styles.progressBarTrack} aria-hidden="true">
+              <div className={styles.progressBar} />
+            </div>
+          </motion.div>
+        ))}
+      </AnimatePresence>
+    </aside>
   );
 };

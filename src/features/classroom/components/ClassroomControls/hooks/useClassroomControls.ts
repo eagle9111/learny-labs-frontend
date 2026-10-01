@@ -116,7 +116,7 @@ export const useClassroomControls = (
     : isSpeechStreaming
     ? 'Streaming speech... (Click to mute)'
     : !isMuted
-    ? 'Listening in standby — Speak anytime (Click to mute)'
+    ? 'Listening in standby: Speak anytime (Click to mute)'
     : 'Unmute Mic';
 
   const aiVoiceTooltipText = isAiMuted ? 'Unmute AI' : 'Mute AI Voice';

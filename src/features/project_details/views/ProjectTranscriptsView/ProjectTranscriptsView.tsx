@@ -338,28 +338,28 @@ export const ProjectTranscriptsView = () => {
                   <FileText size={20} className={styles.exportFormatIcon} />
                   <div className={styles.exportModalItemContent}>
                     <span className={styles.exportModalItemTitle}>PDF Document</span>
-                    <span className={styles.exportModalItemSub}>.pdf — formatted printable document</span>
+                    <span className={styles.exportModalItemSub}>.pdf : formatted printable document</span>
                   </div>
                 </button>
                 <button className={styles.exportModalItem} onClick={() => handleMobileExportFormat(exportStep, 'txt')}>
                   <FileText size={20} className={styles.exportFormatIcon} />
                   <div className={styles.exportModalItemContent}>
                     <span className={styles.exportModalItemTitle}>Text File</span>
-                    <span className={styles.exportModalItemSub}>.txt — plain readable text</span>
+                    <span className={styles.exportModalItemSub}>.txt : plain readable text</span>
                   </div>
                 </button>
                 <button className={styles.exportModalItem} onClick={() => handleMobileExportFormat(exportStep, 'md')}>
                   <FileType size={20} className={styles.exportFormatIcon} />
                   <div className={styles.exportModalItemContent}>
                     <span className={styles.exportModalItemTitle}>Markdown</span>
-                    <span className={styles.exportModalItemSub}>.md — formatted document</span>
+                    <span className={styles.exportModalItemSub}>.md : formatted document</span>
                   </div>
                 </button>
                 <button className={styles.exportModalItem} onClick={() => handleMobileExportFormat(exportStep, 'json')}>
                   <FileCode size={20} className={styles.exportFormatIcon} />
                   <div className={styles.exportModalItemContent}>
                     <span className={styles.exportModalItemTitle}>JSON</span>
-                    <span className={styles.exportModalItemSub}>.json — structured data</span>
+                    <span className={styles.exportModalItemSub}>.json : structured data</span>
                   </div>
                 </button>
               </div>

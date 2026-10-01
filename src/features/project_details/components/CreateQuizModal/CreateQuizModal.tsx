@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   X,
   ListChecks,
@@ -25,6 +25,7 @@ import {
 import { Select } from '@/core/shared/components/Select/Select';
 import { useCreateQuizForm } from '../../hooks/useCreateQuizForm';
 import { useKeyboardAvoidance } from '../../hooks/useKeyboardAvoidance';
+import { InsufficientCreditsModal } from '@/features/payment/components/InsufficientCreditsModal/InsufficientCreditsModal';
 import styles from './CreateQuizModal.module.css';
 
 export interface CreateQuizModalProps {
@@ -40,6 +41,7 @@ export const CreateQuizModal: React.FC<CreateQuizModalProps> = ({
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { containerRef } = useKeyboardAvoidance(isOpen);
+  const [showInsufficientModal, setShowInsufficientModal] = useState<boolean>(false);
 
   const {
     step,
@@ -89,6 +91,9 @@ export const CreateQuizModal: React.FC<CreateQuizModalProps> = ({
     isLoadingOptions,
     isDragOver,
     setIsDragOver,
+    costBreakdown,
+    userCredits,
+    hasSufficientCredits,
     handleSubmit,
   } = useCreateQuizForm({
     onSuccess: () => {
@@ -247,7 +252,7 @@ export const CreateQuizModal: React.FC<CreateQuizModalProps> = ({
                       Number of Questions <span className={styles.requiredStar}>*</span>
                     </label>
                     <span className={styles.inputHelperText}>
-                      ({minQuestions} – {maxQuestionsLimit})
+                      ({minQuestions} to {maxQuestionsLimit})
                     </span>
                   </div>
                   <div className={styles.stepperControlRow}>
@@ -607,7 +612,13 @@ export const CreateQuizModal: React.FC<CreateQuizModalProps> = ({
             ) : (
               <button
                 type="button"
-                onClick={() => handleSubmit()}
+                onClick={() => {
+                  if (!hasSufficientCredits) {
+                    setShowInsufficientModal(true);
+                    return;
+                  }
+                  handleSubmit();
+                }}
                 className={`${styles.navBtn} ${styles.btnPrimary}`}
                 disabled={
                   isSubmitting ||
@@ -617,6 +628,7 @@ export const CreateQuizModal: React.FC<CreateQuizModalProps> = ({
                   maxQuestions < minQuestions ||
                   maxQuestions > maxQuestionsLimit
                 }
+                title={`Pay ${costBreakdown.totalCredits} Credits`}
               >
                 {isSubmitting ? (
                   <>
@@ -625,8 +637,7 @@ export const CreateQuizModal: React.FC<CreateQuizModalProps> = ({
                   </>
                 ) : (
                   <>
-                    <Sparkles size={16} />
-                    <span>Generate</span>
+                    <span>Pay {costBreakdown.totalCredits} Credits</span>
                   </>
                 )}
               </button>
@@ -634,6 +645,14 @@ export const CreateQuizModal: React.FC<CreateQuizModalProps> = ({
           </div>
         </form>
       </div>
+
+      <InsufficientCreditsModal
+        isOpen={showInsufficientModal}
+        onClose={() => setShowInsufficientModal(false)}
+        requiredCredits={costBreakdown.totalCredits}
+        currentCredits={userCredits}
+        serviceTitle={`generating this ${maxQuestions}-question quiz`}
+      />
     </div>
   );
 };

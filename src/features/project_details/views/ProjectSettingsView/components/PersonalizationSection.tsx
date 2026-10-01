@@ -73,7 +73,7 @@ export const PersonalizationSection: React.FC<PersonalizationSectionProps> = ({
     isEmptyPing
       ? null
       : Number.isNaN(numPing) || numPing < PING_MIN || numPing > PING_MAX
-      ? `Must be ${PING_MIN}–${PING_MAX}s`
+      ? `Must be ${PING_MIN} to ${PING_MAX}s`
       : !Number.isNaN(numSession) && numPing >= numSession
       ? `Must be less than session timeout (< ${numSession}s)`
       : null;
@@ -82,7 +82,7 @@ export const PersonalizationSection: React.FC<PersonalizationSectionProps> = ({
     isEmptySession
       ? null
       : Number.isNaN(numSession) || numSession < SESSION_MIN || numSession > SESSION_MAX
-      ? `Must be ${SESSION_MIN}–${SESSION_MAX}s`
+      ? `Must be ${SESSION_MIN} to ${SESSION_MAX}s`
       : !Number.isNaN(numPing) && numSession <= numPing
       ? `Must be greater than ping timeout (> ${numPing}s)`
       : null;
@@ -131,7 +131,7 @@ export const PersonalizationSection: React.FC<PersonalizationSectionProps> = ({
             <div className={styles.metaListLabel}>
               <Globe size={16} /> <span>Inactivity Ping Timeout (s)</span>
               <InfoTooltip
-                content={`Seconds of inactivity before the AI checks in. Range: ${PING_MIN}–${PING_MAX}s.`}
+                content={`Seconds of inactivity before the AI checks in. Range: ${PING_MIN} to ${PING_MAX}s.`}
               />
             </div>
             <div className={styles.metaListValueArea}>
@@ -140,7 +140,7 @@ export const PersonalizationSection: React.FC<PersonalizationSectionProps> = ({
                   <input
                     type="number"
                     value={editedPingTimeout}
-                    placeholder={`e.g. ${DEFAULT_PING_TIMEOUT} (${PING_MIN}–${PING_MAX}s)`}
+                    placeholder={`e.g. ${DEFAULT_PING_TIMEOUT} (${PING_MIN} to ${PING_MAX}s)`}
                     onChange={(e) => {
                       const val = e.target.value;
                       setEditedPingTimeout(val === '' ? '' : parseInt(val, 10));
@@ -169,7 +169,7 @@ export const PersonalizationSection: React.FC<PersonalizationSectionProps> = ({
             <div className={styles.metaListLabel}>
               <Globe size={16} /> <span>Session Auto-close Timeout (s)</span>
               <InfoTooltip
-                content={`Total idle seconds before session closes. Range: ${SESSION_MIN}–${SESSION_MAX}s (must be at least 3× ping timeout).`}
+                content={`Total idle seconds before session closes. Range: ${SESSION_MIN} to ${SESSION_MAX}s (must be at least 3× ping timeout).`}
               />
             </div>
             <div className={styles.metaListValueArea}>
@@ -178,7 +178,7 @@ export const PersonalizationSection: React.FC<PersonalizationSectionProps> = ({
                   <input
                     type="number"
                     value={editedSessionTimeout}
-                    placeholder={`e.g. ${DEFAULT_SESSION_TIMEOUT} (${SESSION_MIN}–${SESSION_MAX}s)`}
+                    placeholder={`e.g. ${DEFAULT_SESSION_TIMEOUT} (${SESSION_MIN} to ${SESSION_MAX}s)`}
                     onChange={(e) => {
                       const val = e.target.value;
                       setEditedSessionTimeout(val === '' ? '' : parseInt(val, 10));

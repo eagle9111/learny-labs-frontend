@@ -30,7 +30,7 @@ export const resolveBoardImageUrl = (rawContent: string): string => {
   }
 
   // Match standalone URL (absolute or relative)
-  const urlMatch = trimmed.match(/(https?:\/\/[^\s'"><]+|\/(?:api\/v1\/|documents\/|images\/|uploads\/)[^\s'"><]+)/i);
+  const urlMatch = trimmed.match(/(https?:\/\/[^\s'"<>]+|\/(?:api\/v1\/|documents\/|images\/|uploads\/)[^\s'"<>]+)/i);
   if (urlMatch && urlMatch[1]) {
     const url = urlMatch[1];
     const resolved = url.startsWith('/') ? formatApiUrl(url) : url;
@@ -42,4 +42,18 @@ export const resolveBoardImageUrl = (rawContent: string): string => {
   }
 
   return attachToken(trimmed);
+};
+
+/**
+ * Returns true if the URL is a protected backend document page endpoint.
+ * These endpoints require an Authorization header and cannot be loaded
+ * with a plain <img src> if the in-memory token is null.
+ */
+export const isProtectedDocumentUrl = (rawContent: string): boolean => {
+  if (!rawContent) return false;
+  const trimmed = rawContent.trim();
+  return (
+    /\/api\/v1\/documents\/[a-f0-9-]+\/pages\/\d+/i.test(trimmed) ||
+    trimmed.includes('/api/v1/documents/')
+  );
 };

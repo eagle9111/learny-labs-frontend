@@ -4,8 +4,10 @@ import React from 'react';
 import { Info, X, ShieldAlert } from 'lucide-react';
 import Image from 'next/image';
 import learnyLabsIcon from '@/assets/logo/learny_labs_icon.png';
+import { useRouter } from 'next/navigation';
 import { useTokenArcAvatar } from '../../hooks/useTokenArcAvatar';
 import { useTokenBudgetCard } from '../../hooks/useTokenBudgetCard';
+import { usePaymentFunds } from '@/features/payment/hooks/usePaymentFunds';
 import styles from './TokenArcAvatar.module.css';
 
 interface TokenArcAvatarProps {
@@ -117,6 +119,8 @@ export const TokenArcAvatar: React.FC<TokenArcAvatarProps> = ({
 };
 
 export const TokenBudgetHeaderCard: React.FC = () => {
+  const router = useRouter();
+  const { credits: studyCredits } = usePaymentFunds();
   const {
     percentage,
     used,
@@ -131,10 +135,29 @@ export const TokenBudgetHeaderCard: React.FC = () => {
   return (
     <>
       <div className={styles.headerCard}>
-        {/* Top Header Row */}
+        {/* Purchased Study Credits Row */}
+        <div className={styles.studyCreditsRow}>
+          <div className={styles.studyCreditsMeta}>
+            <span className={styles.studyCreditsTitle}>Credits</span>
+            <span className={styles.studyCreditsCount}>{studyCredits.toLocaleString()}</span>
+          </div>
+          <button
+            type="button"
+            className={styles.topUpPillBtn}
+            onClick={(e) => {
+              e.stopPropagation();
+              window.open('/pricing', '_blank', 'noopener,noreferrer');
+            }}
+            title="Top up credits in new tab"
+          >
+            + Top Up
+          </button>
+        </div>
+
+        {/* Daily Quota Header Row */}
         <div className={styles.headerTitleRow}>
           <div className={styles.headerTitleGroup}>
-            <span className={styles.headerTitleText}>Balance</span>
+            <span className={styles.headerTitleText}>Daily AI Quota</span>
           </div>
 
           <button

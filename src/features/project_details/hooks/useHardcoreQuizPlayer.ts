@@ -17,7 +17,7 @@ export function useHardcoreQuizPlayer({
   projectId,
   quizIds,
   sessionIds,
-  maxQuestions = 50,
+  maxQuestions = 30,
 }: UseHardcoreQuizPlayerProps) {
   const router = useRouter();
 

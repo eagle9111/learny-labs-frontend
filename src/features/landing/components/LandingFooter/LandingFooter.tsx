@@ -96,6 +96,16 @@ export const LandingFooter: React.FC = () => {
             <span className={styles.shortLabel}>Terms</span>
           </Link>
           <span className={styles.divider}>/</span>
+          <Link
+            href="/refund"
+            className={styles.footerLink}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span className={styles.fullLabel}>Refund Policy</span>
+            <span className={styles.shortLabel}>Refund</span>
+          </Link>
+          <span className={styles.divider}>/</span>
           <Link href="/contact" className={styles.footerLink}>
             <span className={styles.fullLabel}>Contact &amp; Support</span>
             <span className={styles.shortLabel}>Contact</span>

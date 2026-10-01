@@ -23,7 +23,7 @@ export const PricingPageView: React.FC = () => {
             animate={LANDING_ANIMATION.animate}
             transition={getLandingTransition(0)}
           >
-            Simple, pay-as-you-go study credits.
+            Simple, pay-as-you-go credits.
           </motion.h1>
 
           <motion.p

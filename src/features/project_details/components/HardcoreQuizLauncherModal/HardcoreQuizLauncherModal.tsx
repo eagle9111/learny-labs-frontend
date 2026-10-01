@@ -160,9 +160,9 @@ export const HardcoreQuizLauncherModal: React.FC<HardcoreQuizLauncherModalProps>
               <div className={styles.infoCard}>
                 <span className={styles.infoCardLabel}>How It Works</span>
                 <p className={styles.infoCardText}>
-                  Up to 50 questions are pooled from your quizzes, shuffled and weighted towards
-                  concepts you previously struggled with. Each question has a calibrated countdown
-                  — expired questions auto-skip as incorrect.
+                  Up to 30 questions are pooled from your quizzes, shuffled and weighted towards
+                  concepts you previously struggled with. Each question has a calibrated countdown,
+                  and expired questions auto-skip as incorrect.
                 </p>
               </div>
             </div>

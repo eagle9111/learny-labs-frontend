@@ -4,7 +4,7 @@ import { ContactPageView } from '@/features/landing/views/ContactPageView/Contac
 const siteUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://learny-labs.com';
 
 export const metadata: Metadata = {
-  title: 'Contact & Support — Get Help from Learny Labs',
+  title: 'Contact & Support: Get Help from Learny Labs',
   description:
     'Have questions about Learny Labs? Reach out directly for technical support, feature requests, or feedback on the Socratic AI tutoring engine.',
   alternates: {

@@ -1,6 +1,6 @@
 import React from 'react';
 import { useRouter } from 'next/navigation';
-import { LogOut, ChevronDown, User as UserIcon, Building2, Users, BarChart2, ShieldCheck, FileText, Copy, Check, Bell, LifeBuoy, Star } from 'lucide-react';
+import { LogOut, ChevronDown, User as UserIcon, Building2, Users, BarChart2, ShieldCheck, FileText, Copy, Check, Bell, LifeBuoy, Star, CreditCard } from 'lucide-react';
 import Image from 'next/image';
 import learnyLabsLogo from '@/assets/logo/learny_labs_icon.png';
 import { DropdownMenu } from '@/core/shared/components/DropdownMenu/DropdownMenu';
@@ -9,6 +9,8 @@ import { OrganizationSettingsModal } from '../OrganizationSettingsModal/Organiza
 import { HelpReportsModal } from '../HelpReportsModal/HelpReportsModal';
 import { AppReviewModal } from '@/features/review/components/AppReviewModal/AppReviewModal';
 import { TokenArcAvatar, TokenBudgetHeaderCard } from '../TokenArcAvatar/TokenArcAvatar';
+import { BillingModal } from '@/features/payment/components/BillingModal/BillingModal';
+import { usePaymentStore } from '@/features/payment/store/paymentStore';
 import { useUserProfileMenu } from '../../hooks/useUserProfileMenu';
 import styles from './UserProfileMenu.module.css';
 
@@ -39,6 +41,7 @@ export const UserProfileMenu: React.FC = () => {
     handleCopyUserId,
     logoutUser,
   } = useUserProfileMenu();
+  const openBillingModal = usePaymentStore((state) => state.openBillingModal);
 
   if (!user) return null;
 
@@ -163,6 +166,11 @@ export const UserProfileMenu: React.FC = () => {
               onClick: openProfileModal,
             },
             {
+              label: 'Credits & Billing',
+              icon: <CreditCard size={16} />,
+              onClick: () => openBillingModal(),
+            },
+            {
               label: 'Notifications',
               icon: <Bell size={16} />,
               onClick: () => router.push('/notifications'),
@@ -248,6 +256,9 @@ export const UserProfileMenu: React.FC = () => {
         isOpen={isReviewModalOpen}
         onClose={closeReviewModal}
       />
+
+      {/* Global Billing & Transactions Modal */}
+      <BillingModal />
     </>
   );
 };

@@ -17,12 +17,14 @@ const inter = Inter({
   subsets: ['latin'],
   variable: '--font-inter',
   display: 'swap',
+  preload: false,
 });
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
   variable: '--font-plus-jakarta',
   display: 'swap',
+  preload: false,
 });
 
 const lexend = Lexend({
@@ -139,7 +141,7 @@ export const metadata: Metadata = {
         url: '/icon.png',
         width: 512,
         height: 512,
-        alt: 'Learny Labs - AI Tutor & Interactive Learning Platform',
+        alt: 'Learny Labs : AI Tutor & Interactive Learning Platform',
       },
     ],
   },

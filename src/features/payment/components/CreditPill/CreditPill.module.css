@@ -1,0 +1,98 @@
+.creditPillBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 12px 0 16px;
+  border-radius: var(--radius-full, 9999px);
+  background: var(--color-surface-card, #ffffff);
+  border: 1px solid var(--color-border-strong, #e5e7eb);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+  text-decoration: none;
+  font-family: inherit;
+  outline: none;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+.creditPillBtn:hover {
+  background: var(--color-surface-subtle, #f8fafc);
+  border-color: var(--color-border-focus, #111827);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  transform: translateY(-1px);
+}
+
+.creditPillBtn:active {
+  transform: translateY(0);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+
+:global([data-theme='dark']) .creditPillBtn {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+:global([data-theme='dark']) .creditPillBtn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.25);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+}
+
+.creditAmount {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--color-text-primary, #0f172a);
+  letter-spacing: -0.01em;
+  line-height: 1;
+}
+
+:global([data-theme='dark']) .creditAmount {
+  color: #ffffff;
+}
+
+.creditLabel {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--color-text-secondary, #64748b);
+  line-height: 1;
+}
+
+:global([data-theme='dark']) .creditLabel {
+  color: #94a3b8;
+}
+
+.plusBadge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--color-accent, #0f172a);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  transition: all 0.15s ease;
+  margin-left: 2px;
+}
+
+.creditPillBtn:hover .plusBadge {
+  transform: scale(1.08);
+}
+
+:global([data-theme='dark']) .plusBadge {
+  background: #ffffff;
+  color: #0f172a;
+}
+
+/* Hide on mobile (< 768px), display ONLY on PCs and big screens like iPads (>= 768px) */
+@media (max-width: 767px) {
+  .creditPillBtn {
+    display: none !important;
+  }
+}

@@ -65,6 +65,21 @@ const nextConfig: NextConfig = {
       },
     ];
   },
+
+  async redirects() {
+    return [
+      {
+        source: '/refunds',
+        destination: '/refund',
+        permanent: true,
+      },
+      {
+        source: '/api/v1/auth/unsubscribe',
+        destination: '/unsubscribe',
+        permanent: false,
+      },
+    ];
+  },
 };
 
 export default nextConfig;

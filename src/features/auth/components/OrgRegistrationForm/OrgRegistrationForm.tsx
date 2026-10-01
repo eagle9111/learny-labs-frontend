@@ -295,7 +295,7 @@ export const OrgRegistrationForm: React.FC<OrgRegistrationFormProps> = ({
               required
             />
             <span className={styles.hintText}>
-              Security code sent to your email. Valid for 5 days.
+              Security code sent to your email. Valid for 10 minutes.
             </span>
           </div>
 

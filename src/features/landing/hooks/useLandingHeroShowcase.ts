@@ -16,7 +16,7 @@ export const SHOWCASE_SCENARIOS: ShowcaseScenario[] = [
   {
     id: 'engineering-tables',
     topicTitle: 'Tables in Engineering',
-    sessionBreadcrumb: 'Grade GENERAL - AI Tutor Session | tables structure in engineering',
+    sessionBreadcrumb: 'Grade GENERAL: AI Tutor Session | tables structure in engineering',
     goal: "Today's Goal: Tables in Engineering",
     heading: 'Engineers turn messy data into organized tables so they can:',
     bulletPoints: [
@@ -26,13 +26,13 @@ export const SHOWCASE_SCENARIOS: ShowcaseScenario[] = [
     ],
     exampleText: 'A lookup table of I-beam sizes vs. maximum load capacity.',
     tutorSpeech:
-      "Welcome! I'm your AI tutor, and today we're exploring tables in engineering — how engineers organize complex data so it's clear and actionable. When you hear 'engineering table,' what comes to mind first? A material spec sheet or a stress matrix?",
+      "Welcome! I'm your AI tutor, and today we're exploring tables in engineering, how engineers organize complex data so it is clear and actionable. When you hear 'engineering table,' what comes to mind first? A material spec sheet or a stress matrix?",
     timer: '59:35',
   },
   {
     id: 'quantum-computing',
     topicTitle: 'Quantum Superposition',
-    sessionBreadcrumb: 'Calculus IV & Physics - AI Session | quantum state evolution',
+    sessionBreadcrumb: 'Calculus IV & Physics: AI Session | quantum state evolution',
     goal: "Today's Goal: Wavefunction Superposition & Dirac Notation",
     heading: 'Quantum states combine as coherent linear superpositions:',
     bulletPoints: [
@@ -48,7 +48,7 @@ export const SHOWCASE_SCENARIOS: ShowcaseScenario[] = [
   {
     id: 'differential-geometry',
     topicTitle: 'Gauss-Bonnet Theorem',
-    sessionBreadcrumb: 'Advanced Mathematics - AI Session | differential geometry & topology',
+    sessionBreadcrumb: 'Advanced Mathematics: AI Session | differential geometry & topology',
     goal: "Today's Goal: Topological Invariants on 2D Manifolds",
     heading: 'Curvature and topology link seamlessly via integral geometry:',
     bulletPoints: [

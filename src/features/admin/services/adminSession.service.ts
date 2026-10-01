@@ -21,4 +21,9 @@ export const adminSessionService = {
   ): Promise<AdminSessionToggleFlagResponse> => {
     return await adminSessionApi.toggleSessionFlag(sessionId, reason);
   },
+
+  unflagSession: async (sessionId: string): Promise<{ status: string; session_id: string }> => {
+    return await adminSessionApi.unflagSession(sessionId);
+  },
 };
+

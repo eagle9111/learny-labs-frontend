@@ -43,7 +43,7 @@ export function useHardcoreQuizLauncher({
       .reduce((acc, q) => acc + (q.total_questions || q.max_questions || 10), 0);
   }, [readyQuizzes, selectedQuizIds]);
 
-  const cappedQuestionsCount = Math.min(50, estimatedPoolQuestions);
+  const cappedQuestionsCount = Math.min(30, estimatedPoolQuestions);
   const estimatedTimeMinutes = Math.max(1, Math.round((cappedQuestionsCount * 60) / 60));
   const isAllSelected = readyQuizzes.length > 0 && selectedQuizIds.length === readyQuizzes.length;
 

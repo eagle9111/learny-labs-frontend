@@ -4,6 +4,8 @@ import React, { ReactNode } from 'react';
 import { useAppLayout, UseAppLayoutProps } from './useAppLayout';
 import { SideNav } from '../SideNav/SideNav';
 import { CreateProjectModal } from '@/features/session_setup/components/CreateProjectModal/CreateProjectModal';
+import { BillingModal } from '@/features/payment/components/BillingModal/BillingModal';
+import { PaymentReturnListener } from '@/features/payment/components/PaymentReturnListener/PaymentReturnListener';
 import styles from './AppLayout.module.css';
 
 export interface AppLayoutProps extends UseAppLayoutProps {
@@ -25,18 +27,27 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
   } = useAppLayout({ isWorkspaceSubdomain });
 
   if (shouldBypassLayout) {
-    return <>{children}</>;
+    return (
+      <>
+        <PaymentReturnListener />
+        {children}
+      </>
+    );
   }
 
   if (!showSidebar) {
     return (
       <>
+        <PaymentReturnListener />
         {children}
         {Boolean(user) && (
-          <CreateProjectModal
-            isOpen={isCreateProjectModalOpen}
-            onClose={closeCreateProjectModal}
-          />
+          <>
+            <CreateProjectModal
+              isOpen={isCreateProjectModalOpen}
+              onClose={closeCreateProjectModal}
+            />
+            <BillingModal />
+          </>
         )}
       </>
     );
@@ -44,6 +55,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
 
   return (
     <div className={styles.layout}>
+      <PaymentReturnListener />
       <SideNav
         isOpen={isMobileNavOpen}
         onClose={closeMobileNav}
@@ -54,10 +66,13 @@ export const AppLayout: React.FC<AppLayoutProps> = ({
 
       {/* Global Create Project Modal */}
       {Boolean(user) && (
-        <CreateProjectModal
-          isOpen={isCreateProjectModalOpen}
-          onClose={closeCreateProjectModal}
-        />
+        <>
+          <CreateProjectModal
+            isOpen={isCreateProjectModalOpen}
+            onClose={closeCreateProjectModal}
+          />
+          <BillingModal />
+        </>
       )}
     </div>
   );

@@ -1,0 +1,183 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  max-width: 1280px;
+  width: 100%;
+  box-sizing: border-box;
+  color: #09090b;
+}
+
+/* Header Section */
+.headerSection {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.headerTitles {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.title {
+  font-family: var(--font-family-display, var(--font-plus-jakarta), sans-serif);
+  font-size: 1.45rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #09090b;
+  margin: 0;
+}
+
+.subtitle {
+  font-size: 0.85rem;
+  color: #71717a;
+  margin: 0;
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.dateRangeSelect {
+  background: #ffffff;
+  border: 1px solid #d4d4d8;
+  border-radius: 8px;
+  padding: 0.525rem 0.85rem;
+  font-size: 0.825rem;
+  font-weight: 500;
+  color: #09090b;
+  outline: none;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.dateRangeSelect:focus {
+  border-color: #2563eb;
+}
+
+.customDateRangeWrapper {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: #ffffff;
+  border: 1px solid #d4d4d8;
+  border-radius: 8px;
+  padding: 0.25rem 0.5rem;
+  flex-wrap: wrap;
+}
+
+.dateInputGroup {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.775rem;
+  color: #71717a;
+  font-weight: 500;
+}
+
+.dateInput {
+  border: 1px solid #e4e4e7;
+  border-radius: 6px;
+  padding: 0.35rem 0.55rem;
+  font-size: 0.8125rem;
+  color: #09090b;
+  outline: none;
+  background: #fafafa;
+}
+
+.dateInput:focus {
+  border-color: #2563eb;
+  background: #ffffff;
+}
+
+.applyDateBtn {
+  background: #09090b;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  padding: 0.38rem 0.75rem;
+  font-size: 0.775rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.applyDateBtn:hover {
+  background: #27272a;
+}
+
+.refreshAllBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: #ffffff;
+  border: 1px solid #d4d4d8;
+  border-radius: 8px;
+  padding: 0.525rem 0.95rem;
+  font-size: 0.825rem;
+  font-weight: 600;
+  color: #3f3f46;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.refreshAllBtn:hover {
+  background: #f4f4f5;
+  color: #09090b;
+}
+
+/* Tabs Navigation */
+.tabsContainer {
+  display: flex;
+  border-bottom: 1px solid #e4e4e7;
+  gap: 0.5rem;
+}
+
+.tabBtn {
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 0.75rem 1.15rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #71717a;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.tabBtn:hover {
+  color: #09090b;
+}
+
+.tabBtnActive {
+  color: #09090b;
+  border-bottom-color: #09090b;
+}
+
+.tabCountBadge {
+  background: #f4f4f5;
+  color: #71717a;
+  padding: 0.15rem 0.5rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.tabBtnActive .tabCountBadge {
+  background: #09090b;
+  color: #ffffff;
+}
+
+.tabContent {
+  width: 100%;
+}

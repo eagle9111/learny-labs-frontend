@@ -9,7 +9,7 @@ interface LegalLayoutProps {
   title: string;
   description: string;
   lastUpdated: string;
-  activeTab: 'privacy' | 'terms';
+  activeTab: 'privacy' | 'terms' | 'refund';
   children: ReactNode;
 }
 
@@ -29,25 +29,6 @@ export const LegalLayout: React.FC<LegalLayoutProps> = ({
             <ArrowLeft size={16} />
             <span>Learny Labs</span>
           </Link>
-
-          <nav className={styles.tabToggle} aria-label="Legal document switcher">
-            <Link
-              href="/privacy"
-              className={`${styles.tabBtn} ${
-                activeTab === 'privacy' ? styles.tabBtnActive : ''
-              }`}
-            >
-              Privacy Policy
-            </Link>
-            <Link
-              href="/terms"
-              className={`${styles.tabBtn} ${
-                activeTab === 'terms' ? styles.tabBtnActive : ''
-              }`}
-            >
-              Terms of Use
-            </Link>
-          </nav>
         </div>
       </header>
 
@@ -82,6 +63,8 @@ export const LegalLayout: React.FC<LegalLayoutProps> = ({
             <Link href="/privacy" className={styles.footerLink}>Privacy Policy</Link>
             <span className={styles.footerDot}>/</span>
             <Link href="/terms" className={styles.footerLink}>Terms of Use</Link>
+            <span className={styles.footerDot}>/</span>
+            <Link href="/refund" className={styles.footerLink}>Refund Policy</Link>
             <span className={styles.footerDot}>/</span>
             <Link href="/login" className={styles.footerLink}>Sign In</Link>
           </div>

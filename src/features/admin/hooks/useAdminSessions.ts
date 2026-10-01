@@ -163,6 +163,41 @@ export const useAdminSessions = () => {
     }
   };
 
+  const handleUnflagSession = async (sessionId: string) => {
+    setToggleLoadingId(sessionId);
+    try {
+      await adminSessionService.unflagSession(sessionId);
+
+      // Optimistically update UI
+      setSessions((prev) =>
+        prev.map((s) =>
+          s.id === sessionId
+            ? { ...s, is_flagged: false, flag_reason: null, flagged_at: null }
+            : s
+        )
+      );
+      setSelectedSessionDetails((prev) => {
+        if (prev && prev.id === sessionId) {
+          return { ...prev, is_flagged: false, flag_reason: null, flagged_at: null };
+        }
+        return prev;
+      });
+
+      showAlert.success('Session unbanned. Student can resume immediately.');
+      fetchSessions();
+    } catch (err: unknown) {
+      if (axios.isAxiosError(err)) {
+        showAlert.error(err.response?.data?.detail || 'Failed to unban session');
+      } else if (err instanceof Error) {
+        showAlert.error(err.message);
+      } else {
+        showAlert.error('An unexpected error occurred while unbanning the session');
+      }
+    } finally {
+      setToggleLoadingId(null);
+    }
+  };
+
   return {
     search,
     page,
@@ -188,5 +223,6 @@ export const useAdminSessions = () => {
     handleOpenDetails,
     handleCloseDetails,
     handleToggleSessionFlag,
+    handleUnflagSession,
   };
 };

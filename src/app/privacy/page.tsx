@@ -34,7 +34,7 @@ export default function PrivacyPolicyPage() {
       <section className={styles.legalSection}>
         <h2 className={styles.sectionHeading}>1. Platform Operator &amp; Core Commitments</h2>
         <p className={styles.paragraph}>
-          Learny Labs (&quot;we,&quot; &quot;us,&quot; or &quot;the Operator&quot;) is an independent educational technology service operated by a sole proprietor and software developer based in Lebanon. It is an independent software business and not an incorporated company, enterprise, or certified academic institution.
+          Learny Labs (&quot;we,&quot; &quot;us,&quot; or &quot;the Operator&quot;) is founded, developed, and owned by <strong>ALHASSAN KHALIL</strong>, operating as an independent educational technology software enterprise based in Lebanon. It is an independent software business and not an incorporated company, enterprise, or certified academic institution.
         </p>
         <p className={styles.paragraph}>
           This Privacy Policy explains how we collect, use, store, and disclose information when you access our website, use our interactive classroom, upload course materials, or communicate with our services.
@@ -127,6 +127,19 @@ export default function PrivacyPolicyPage() {
             <strong>Administrative Access:</strong> The platform Operator and designated system administrators maintain administrative console access to session transcripts, whiteboard items, uploaded files, and operational telemetry. This access is exercised exclusively for platform security, bug diagnostics, anti-abuse investigations, and student safety.
           </li>
         </ul>
+
+        <h3 className={styles.subHeading}>I. Billing &amp; Payment Transactions (Whish Money)</h3>
+        <ul className={styles.bulletList}>
+          <li className={styles.listItem}>
+            <strong>Secure Payment Processing:</strong> All credit package purchases and financial transactions are processed securely through our authorized payment processor, Whish Money (Whish Pay).
+          </li>
+          <li className={styles.listItem}>
+            <strong>Zero Financial Credential Storage:</strong> Learny Labs never collects, handles, or stores your credit card numbers, debit card details, bank account credentials, or Whish wallet PINs on our servers. All sensitive financial transactions occur exclusively on Whish Pay&apos;s encrypted, PCI-DSS compliant infrastructure.
+          </li>
+          <li className={styles.listItem}>
+            <strong>Transaction Records Retained:</strong> We retain only non-sensitive transactional metadata, including the external transaction reference ID, currency, payment status (Completed, Pending, or Failed), timestamp, and the credit package amount deposited into your account.
+          </li>
+        </ul>
       </section>
 
       {/* 3. How We Use Information */}
@@ -136,6 +149,7 @@ export default function PrivacyPolicyPage() {
           <li className={styles.listItem}>Delivering real-time voice tutoring, blackboard problem derivations, and practice quizzes.</li>
           <li className={styles.listItem}>Adapting question difficulty and conversational hints based on your diagnostic learning profile.</li>
           <li className={styles.listItem}>Enforcing the 1,500,000 daily token fair-use budget and verifying credit account balances.</li>
+          <li className={styles.listItem}>Processing credit package purchases, issuing transactional confirmations, and reconciling account balances through Whish Money.</li>
           <li className={styles.listItem}>Detecting and mitigating automated bot floods, script loops, and unauthorized access attempts.</li>
           <li className={styles.listItem}>Delivering transactional emails, account verification messages, password reset links, and technical support responses via Zoho Mail.</li>
           <li className={styles.listItem}>Featuring user-submitted testimonials and ratings on our public website.</li>
@@ -166,6 +180,9 @@ export default function PrivacyPolicyPage() {
           </li>
           <li className={styles.listItem}>
             <strong>Zoho Corporation (Zoho Mail):</strong> Secure SMTP infrastructure for transactional system notifications, password resets, and support correspondence.
+          </li>
+          <li className={styles.listItem}>
+            <strong>Whish Money (Whish Pay):</strong> Authorized payment processing provider for credit pack purchases. When you initiate a payment, your transaction is processed securely through Whish Pay&apos;s infrastructure. We do not store your card numbers or full payment credentials on our servers.
           </li>
         </ul>
       </section>
@@ -250,7 +267,8 @@ export default function PrivacyPolicyPage() {
           For privacy inquiries, data deletion requests, or questions regarding this policy, contact:
         </p>
         <p className={styles.paragraph}>
-          <strong>Learny Labs (Sole Proprietorship)</strong><br />
+          <strong>Learny Labs</strong><br />
+          Owner: <strong>ALHASSAN KHALIL</strong><br />
           Email: <a href={`mailto:${SUPPORT_EMAIL}`} className={styles.link}>{SUPPORT_EMAIL}</a><br />
           Jurisdiction: Lebanon
         </p>

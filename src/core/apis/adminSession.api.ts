@@ -66,4 +66,14 @@ export const adminSessionApi = {
       config
     );
   },
+
+  unflagSession: async (sessionId: string): Promise<{ status: string; session_id: string }> => {
+    const token = adminTokenStorage.get();
+    const config = token ? { headers: { Authorization: `Bearer ${token}` } } : undefined;
+    return await patchRequest<{ status: string; session_id: string }, Record<string, never>>(
+      `/admin/sessions/${sessionId}/unflag`,
+      {},
+      config
+    );
+  },
 };

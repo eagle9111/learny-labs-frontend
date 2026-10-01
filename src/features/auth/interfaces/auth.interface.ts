@@ -19,6 +19,7 @@ export interface User {
   role?: string;
   organization_id?: string | null;
   organization?: Organization | null;
+  credits?: number;
 }
 
 export interface LoginResponse {
@@ -60,7 +61,8 @@ export interface PersonalRegistrationRequest {
 export interface SendVerificationCodeResponse {
   message: string;
   cooldown_seconds: number;
-  expires_in_days: number;
+  expires_in_minutes?: number;
+  expires_in_days?: number;
 }
 
 export interface ForgotPasswordRequest {

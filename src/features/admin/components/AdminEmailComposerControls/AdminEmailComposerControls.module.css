@@ -1,0 +1,350 @@
+.composerContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  background: #ffffff;
+  border: 1px solid #e4e4e7;
+  border-radius: 8px;
+  padding: 1.25rem;
+}
+
+/* Category Starter Bar */
+.categoryBar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid #f4f4f5;
+}
+
+.categoryLabel {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: #09090b;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.categorySelect {
+  width: 100%;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid #d4d4d8;
+  border-radius: 6px;
+  background: #fafafa;
+  font-size: 0.875rem;
+  color: #09090b;
+  outline: none;
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.categorySelect:focus {
+  border-color: #09090b;
+  background: #ffffff;
+}
+
+/* Form Groups */
+.formGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.labelRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.fieldLabel {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #18181b;
+}
+
+.actionHeaderRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.clearCtaBtn {
+  background: none;
+  border: none;
+  color: #71717a;
+  font-size: 0.75rem;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 0;
+  font-family: inherit;
+  transition: color 0.15s ease;
+}
+
+.clearCtaBtn:hover {
+  color: #09090b;
+}
+
+.fieldHint {
+  font-size: 0.75rem;
+  color: #71717a;
+}
+
+.textInput {
+  width: 100%;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid #e4e4e7;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  color: #09090b;
+  background: #ffffff;
+  outline: none;
+  box-sizing: border-box;
+  font-family: inherit;
+  transition: border-color 0.15s ease;
+}
+
+.textInput:focus {
+  border-color: #09090b;
+}
+
+.textArea {
+  width: 100%;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid #e4e4e7;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  color: #09090b;
+  background: #ffffff;
+  outline: none;
+  font-family: inherit;
+  resize: vertical;
+  line-height: 1.65;
+  box-sizing: border-box;
+  transition: border-color 0.15s ease;
+}
+
+.textArea:focus {
+  border-color: #09090b;
+}
+
+.chipsRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.resolvingHint {
+  font-size: 0.75rem;
+  color: #71717a;
+  margin-top: 0.25rem;
+  display: block;
+}
+
+.resolvedStudentBadge {
+  margin-top: 0.35rem;
+  padding: 0.4rem 0.65rem;
+  background: #f4f4f5;
+  border: 1px solid #e4e4e7;
+  border-radius: 6px;
+  font-size: 0.775rem;
+  color: #18181b;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.resolvedCheck {
+  color: #09090b;
+  font-weight: 700;
+}
+
+.chipBtn {
+  background: #ffffff;
+  border: 1px solid #e4e4e7;
+  border-radius: 4px;
+  padding: 0.25rem 0.55rem;
+  font-size: 0.75rem;
+  color: #27272a;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  transition: all 0.15s ease;
+}
+
+.chipBtn:hover {
+  background: #f4f4f5;
+  border-color: #09090b;
+  color: #09090b;
+}
+
+/* Two Columns */
+.twoColRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+@media (max-width: 640px) {
+  .twoColRow {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Validation Alert */
+.validationAlert {
+  background: #fafafa;
+  border: 1px solid #09090b;
+  color: #09090b;
+  padding: 0.65rem 0.85rem;
+  border-radius: 6px;
+  font-size: 0.8125rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Success Banner */
+.successAlert {
+  background: #fafafa;
+  border: 1px solid #e4e4e7;
+  color: #09090b;
+  padding: 0.75rem 0.85rem;
+  border-radius: 6px;
+  font-size: 0.8125rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+/* Actions Footer */
+.actionsBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 1rem;
+  border-top: 1px solid #f4f4f5;
+  gap: 1rem;
+}
+
+.senderMeta {
+  font-size: 0.75rem;
+  color: #71717a;
+}
+
+.senderEmailHighlight {
+  color: #09090b;
+  font-weight: 600;
+}
+
+.sendButton {
+  background: #09090b;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  padding: 0.65rem 1.35rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: background 0.15s ease;
+}
+
+.sendButton:hover:not(:disabled) {
+  background: #27272a;
+}
+
+.sendButton:disabled {
+  background: #d4d4d8;
+  color: #71717a;
+  cursor: not-allowed;
+}
+
+/* Sender Selection Pills */
+.senderOptionsRow {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+}
+
+@media (max-width: 640px) {
+  .senderOptionsRow {
+    grid-template-columns: 1fr;
+  }
+}
+
+.senderOptionBtn {
+  background: #fafafa;
+  border: 1px solid #e4e4e7;
+  border-radius: 6px;
+  padding: 0.6rem 0.75rem;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  transition: all 0.15s ease;
+}
+
+.senderOptionBtn:hover {
+  background: #f4f4f5;
+  border-color: #a1a1aa;
+}
+
+.senderOptionActive {
+  background: #ffffff;
+  border-color: #09090b;
+  box-shadow: 0 0 0 1px #09090b;
+}
+
+.senderOptionEmail {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: #09090b;
+}
+
+.senderOptionDesc {
+  font-size: 0.7rem;
+  color: #71717a;
+}
+
+/* Unsubscribe Checkbox Container */
+.checkboxContainer {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.75rem 0.85rem;
+  background: #fafafa;
+  border: 1px solid #e4e4e7;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.checkboxInput {
+  margin-top: 0.15rem;
+  cursor: pointer;
+  accent-color: #09090b;
+}
+
+.checkboxTextGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.checkboxTitle {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #18181b;
+}
+
+.checkboxHint {
+  font-size: 0.725rem;
+  color: #71717a;
+  line-height: 1.4;
+}
+
