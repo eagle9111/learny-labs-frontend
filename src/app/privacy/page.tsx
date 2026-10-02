@@ -40,7 +40,7 @@ export default function PrivacyPolicyPage() {
           This Privacy Policy explains how we collect, use, store, and disclose information when you access our website, use our interactive classroom, upload course materials, or communicate with our services.
         </p>
         <div className={styles.legalNotice}>
-          <strong>Zero Model-Training Commitment:</strong> We do not sell, rent, or trade your personal or educational data. Our commercial AI inference providers (DeepSeek and Google Cloud) do not use prompts, whiteboard calculations, or uploaded course documents submitted through our API integrations to train public foundation models.
+          <strong>Zero Model-Training Commitment:</strong> We do not sell, rent, or trade your personal or educational data. Our commercial AI inference providers (Alibaba Cloud / Qwen, DeepSeek, and Google Cloud) do not use prompts, whiteboard calculations, or uploaded course documents submitted through our API integrations to train public foundation models.
         </div>
       </section>
 
@@ -164,7 +164,10 @@ export default function PrivacyPolicyPage() {
         </p>
         <ul className={styles.bulletList}>
           <li className={styles.listItem}>
-            <strong>DeepSeek Inc.:</strong> Primary large language model reasoning provider for Socratic dialogue generation via API (zero model training on API input data).
+            <strong>Alibaba Cloud (Qwen / DashScope):</strong> Primary large language model reasoning provider for Socratic dialogue generation and tool execution via enterprise API (zero model training on API input data).
+          </li>
+          <li className={styles.listItem}>
+            <strong>DeepSeek Inc.:</strong> Auxiliary / fallback large language model reasoning provider via API (zero model training on API input data).
           </li>
           <li className={styles.listItem}>
             <strong>Google LLC / Google Cloud:</strong> Multimodal inference (Gemini models), fallback language reasoning, and optional Google OAuth 2.0 user authentication.

@@ -110,13 +110,13 @@ export default function TermsOfServicePage() {
             <strong>Pay-Once Session Guarantee:</strong> When you start a tutoring session, your purchased minutes are protected against arbitrary interruptions, provided your interactions follow authentic human study behavior and comply with our fair-usage rules.
           </li>
           <li className={styles.listItem}>
-            <strong>4 Million Daily Token Fair-Use Ceiling:</strong> To ensure high-speed response times and protect shared server capacity, each user account is allocated a daily fair-use budget of <strong>4,000,000 (4 Million) AI tokens per 24-hour UTC day</strong>. Your token budget automatically resets every day at <code>00:00 UTC</code>. Token counters track input prompts, retrieved syllabus excerpts, blackboard card operations, and AI responses.
+            <strong>4 Million Daily Token Fair-Use Ceiling:</strong> To ensure high-speed response times and protect shared server capacity, each user account is allocated a daily fair-use budget of <strong>4,000,000 (4 Million) AI tokens per 24-hour day</strong>. Your token budget automatically resets every day at midnight (<code>00:00</code> local time). Token counters track input prompts, retrieved syllabus excerpts, blackboard card operations, and AI responses in real time.
           </li>
           <li className={styles.listItem}>
             <strong>Automated Anti-Abuse Rules:</strong> To protect compute infrastructure against denial-of-service, automated scraping bots, or script loops, sessions are continuously evaluated by two algorithmic safeguards:
             <ul className={styles.bulletList}>
               <li className={styles.listItem}><strong>Burst Velocity:</strong> Generating more than 15 conversational turns within any 60-second sliding window.</li>
-              <li className={styles.listItem}><strong>Session Compute Cap:</strong> A standard single-session compute allowance of $0.50 (50 cents) calculated from input and output tokens at current DeepSeek rates. When a session is near completion, an automatic grace allowance expands this up to $0.52 (52 cents) so legitimate students finish their session smoothly without interruption.</li>
+              <li className={styles.listItem}><strong>Session Compute Cap:</strong> A standard single-session compute allowance of $0.50 (50 cents) calculated from input and output tokens at current provider rates ($0.10 per 1M input tokens, $0.40 per 1M output tokens on Qwen 3.7 Flash). When a session is near completion, an automatic grace allowance expands this up to $0.52 (52 cents) so legitimate students finish their session smoothly without interruption.</li>
             </ul>
           </li>
           <li className={styles.listItem}>

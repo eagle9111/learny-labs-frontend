@@ -226,7 +226,7 @@ export const TokenBudgetHeaderCard: React.FC = () => {
             
             <div className={styles.modalBody}>
               <p>
-                You are allocated a daily quota of AI token credits. Credits are consumed automatically as you interact with your AI tutor during learning sessions.
+                Each student account is allocated a daily quota of <strong>{total.toLocaleString()} AI token credits</strong>. Tokens are spent automatically in real time as you converse with your tutor, ask questions, upload study docs, and generate interactive blackboard cards.
               </p>
               <div className={styles.statBox}>
                 <div className={styles.statItem}>
@@ -245,10 +245,10 @@ export const TokenBudgetHeaderCard: React.FC = () => {
               <p className={styles.note}>
                 {isLocked ? (
                   <strong className={styles.lockedNoteText}>
-                    Daily token credit limit reached. Session creation and live tutoring will resume at midnight.
+                    Daily token quota reached ({total.toLocaleString()} tokens). New session creation and live tutoring will resume automatically tonight at midnight.
                   </strong>
                 ) : (
-                  'Your daily token credit quota resets automatically every night at midnight.'
+                  'Your daily quota resets automatically every night at midnight. Tutoring sessions are also protected with real-time fair usage limits to ensure reliable, high-speed learning for all students.'
                 )}
               </p>
             </div>
