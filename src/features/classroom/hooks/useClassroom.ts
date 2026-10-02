@@ -49,8 +49,15 @@ export const useClassroom = (sessionId: string) => {
   }, [sessionId]);
 
   const [isUserSpeaking, setIsUserSpeaking] = useState(false);
-  const { isLocked, resetCountdownFormatted } = useTokenBudget();
+  const { isLocked, resetCountdownFormatted, refreshBudget } = useTokenBudget();
   const [isTokenLimitExceeded, setIsTokenLimitExceeded] = useState(false);
+
+  useEffect(() => {
+    refreshBudget();
+    return () => {
+      refreshBudget();
+    };
+  }, [refreshBudget]);
 
   useEffect(() => {
     if (isLocked) {

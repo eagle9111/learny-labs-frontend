@@ -3,6 +3,7 @@ import { BoardContentType, BoardPriority } from '../interfaces/board-grid.interf
 import { audioPlayerService } from './audio_player.service';
 import { postStreamRequest, formatApiUrl } from '@/core/apis/api_helpers';
 import { showAlert } from '@/core/shared/alert';
+import { useTokenBudgetStore, TokenBudgetInfo } from '@/core/store/tokenBudgetStore';
 
 export type PipelineIconType = 'context' | 'thinking' | 'tool' | 'intent' | 'complete';
 
@@ -437,6 +438,11 @@ class ClassroomService {
       this.notifyStateListeners(data.state as AIState);
     } else if (data.type === 'turn_complete') {
       this.notifyStateListeners(AIState.LISTENING);
+      if (data.budget && typeof data.budget === 'object') {
+        useTokenBudgetStore.getState().setBudgetInfo(data.budget as TokenBudgetInfo);
+      } else {
+        useTokenBudgetStore.getState().fetchBudget(true).catch(() => {});
+      }
     } else if (data.type === 'transcript' && data.text) {
       this.notifyStateListeners(AIState.SPEAKING);
       let cleanText = data.text.replace(/<intent\b[^>]*>[\s\S]*?<\/intent>/gi, '');
