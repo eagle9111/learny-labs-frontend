@@ -2,9 +2,79 @@
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background-color: #ffffff;
+  background-color: #fafbfc;
+  background-image: 
+    radial-gradient(ellipse 120% 70% at 50% -10%, rgba(99, 102, 241, 0.16) 0%, rgba(168, 85, 247, 0.10) 35%, rgba(250, 251, 252, 0) 75%),
+    linear-gradient(135deg, rgba(224, 231, 255, 0.5) 0%, rgba(243, 232, 255, 0.4) 25%, rgba(224, 242, 254, 0.35) 50%, rgba(250, 251, 252, 0) 80%),
+    radial-gradient(ellipse 60% 40% at 90% 15%, rgba(139, 92, 246, 0.14) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 45% at 10% 25%, rgba(56, 189, 248, 0.13) 0%, transparent 60%);
   position: relative;
   overflow-x: clip;
+}
+
+/* Ambient Background Lighting (Inspired by Tap Payments Atmospheric Mesh) */
+.ambientBlobContainer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.blobRight {
+  position: absolute;
+  top: -10%;
+  right: -15%;
+  width: clamp(450px, 55vw, 850px);
+  height: clamp(450px, 55vw, 850px);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(129, 140, 248, 0.18) 0%, rgba(168, 85, 247, 0.12) 40%, transparent 70%);
+  filter: blur(95px);
+  animation: floatAmbientRight 14s ease-in-out infinite alternate;
+}
+
+.blobLeft {
+  position: absolute;
+  top: 20%;
+  left: -18%;
+  width: clamp(400px, 50vw, 750px);
+  height: clamp(400px, 50vw, 750px);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.16) 0%, rgba(99, 102, 241, 0.10) 45%, transparent 70%);
+  filter: blur(90px);
+  animation: floatAmbientLeft 16s ease-in-out infinite alternate;
+}
+
+.blobBottom {
+  position: absolute;
+  bottom: 8%;
+  right: -10%;
+  width: clamp(350px, 40vw, 650px);
+  height: clamp(350px, 40vw, 650px);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(99, 102, 241, 0.10) 0%, rgba(56, 189, 248, 0.06) 50%, transparent 70%);
+  filter: blur(90px);
+}
+
+@keyframes floatAmbientRight {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+  100% {
+    transform: translate(-30px, 40px) scale(1.05);
+  }
+}
+
+@keyframes floatAmbientLeft {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+  100% {
+    transform: translate(40px, -30px) scale(1.08);
+  }
 }
 
 .mainContent {

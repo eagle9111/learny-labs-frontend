@@ -346,33 +346,39 @@ export const useShowcaseInteractiveFeatures = () => {
 
   // 60 FPS Loop for both Magnetic Cursor and Smooth Scroll Momentum
   useEffect(() => {
-    // Initial board setup
+    // Initial board setup: never scale down on mobile, gentle scale on desktop
+    const isMobileOrTablet = typeof window !== 'undefined' && window.innerWidth < 1024;
     if (boardWindowRef.current) {
-      boardWindowRef.current.style.transform = 'scale(0.55)';
-      boardWindowRef.current.style.borderRadius = '28px';
+      boardWindowRef.current.style.transform = isMobileOrTablet ? 'none' : 'scale(0.94)';
+      boardWindowRef.current.style.borderRadius = '20px';
     }
 
     const updateMotion = () => {
-      // 1. Magnetic Cursor Lerp
-      const targetC = targetCursorRef.current;
-      const currentC = currentCursorRef.current;
-      currentC.x += (targetC.x - currentC.x) * 0.22;
-      currentC.y += (targetC.y - currentC.y) * 0.22;
+      // 1. Magnetic Cursor Lerp (desktop only)
+      if (typeof window !== 'undefined' && window.innerWidth >= 1024) {
+        const targetC = targetCursorRef.current;
+        const currentC = currentCursorRef.current;
+        currentC.x += (targetC.x - currentC.x) * 0.22;
+        currentC.y += (targetC.y - currentC.y) * 0.22;
 
-      if (cursorRef.current) {
-        cursorRef.current.style.transform = `translate3d(${currentC.x}px, ${currentC.y}px, 0)`;
-      }
+        if (cursorRef.current) {
+          cursorRef.current.style.transform = `translate3d(${currentC.x}px, ${currentC.y}px, 0)`;
+        }
 
-      // 2. Smooth Scroll Momentum Inertia Lerp
-      const targetS = targetScrollFactorRef.current;
-      const currentS = currentScrollFactorRef.current;
-      currentScrollFactorRef.current += (targetS - currentS) * 0.085;
-      const scale = 0.55 + currentScrollFactorRef.current * 0.45;
-      const radius = Math.max(16, 28 - currentScrollFactorRef.current * 12);
+        // 2. Smooth Scroll Momentum Inertia Lerp
+        const targetS = targetScrollFactorRef.current;
+        const currentS = currentScrollFactorRef.current;
+        currentScrollFactorRef.current += (targetS - currentS) * 0.085;
+        const scale = 0.94 + currentScrollFactorRef.current * 0.06;
+        const radius = Math.max(16, 24 - currentScrollFactorRef.current * 8);
 
-      if (boardWindowRef.current) {
-        boardWindowRef.current.style.transform = `scale(${scale})`;
-        boardWindowRef.current.style.borderRadius = `${radius}px`;
+        if (boardWindowRef.current) {
+          boardWindowRef.current.style.transform = `scale(${scale})`;
+          boardWindowRef.current.style.borderRadius = `${radius}px`;
+        }
+      } else if (boardWindowRef.current) {
+        boardWindowRef.current.style.transform = 'none';
+        boardWindowRef.current.style.borderRadius = '16px';
       }
 
       animFrameRef.current = requestAnimationFrame(updateMotion);

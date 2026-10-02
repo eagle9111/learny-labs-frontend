@@ -1,7 +1,7 @@
 .heroSection {
   position: relative;
   width: 100%;
-  padding: 7.75rem 0 0 0;
+  padding: 0;
   display: flex;
   justify-content: center;
   box-sizing: border-box;
@@ -12,19 +12,22 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  text-align: center;
+  position: relative;
 }
 
-/* Hero Top Content Header Container */
+/* Sticky Hero Header (Tap Payments Signature Scroll-Over Effect) */
 .heroHeader {
-  position: relative;
+  position: sticky;
+  top: 64px;
+  z-index: 1;
   width: 100%;
   max-width: 1480px;
+  min-height: calc(84vh - 64px);
   display: flex;
   justify-content: center;
   align-items: center;
   box-sizing: border-box;
-  padding: 0 1.5rem;
+  padding: 2.5rem 1.5rem 4rem 1.5rem;
 }
 
 .heroCenterContent {
@@ -183,13 +186,15 @@
   text-wrap: pretty;
 }
 
-/* Single CTA Button Wrap */
+/* Dual CTA Button Wrap (Tap Payments Style) */
 .ctaWrap {
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 3.5rem;
+  gap: 0.85rem;
+  margin-bottom: 2rem;
   padding: 0 1.5rem;
+  flex-wrap: wrap;
 }
 
 .primaryPillBtn {
@@ -197,26 +202,55 @@
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  padding: 0.88rem 2rem;
+  padding: 0.88rem 2.2rem;
   font-size: 0.95rem;
   font-weight: 600;
   color: #ffffff;
-  background: #1d1d1f;
-  border: 1px solid #1d1d1f;
+  background: #0f172a;
+  border: 1px solid #0f172a;
   border-radius: 9999px;
   text-decoration: none;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.15);
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .primaryPillBtn:hover {
-  background: #2d2d30;
-  border-color: #2d2d30;
+  background: #1e293b;
+  border-color: #1e293b;
   transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.22);
 }
 
 .primaryPillBtn:active {
+  transform: scale(0.98);
+}
+
+.secondaryPillBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.88rem 1.8rem;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #334155;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(203, 213, 225, 0.8);
+  backdrop-filter: blur(8px);
+  border-radius: 9999px;
+  text-decoration: none;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.secondaryPillBtn:hover {
+  background: #ffffff;
+  border-color: #94a3b8;
+  color: #0f172a;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+}
+
+.secondaryPillBtn:active {
   transform: scale(0.98);
 }
 
@@ -226,6 +260,20 @@
 
 .primaryPillBtn:hover .btnArrow {
   transform: translateX(3px);
+}
+
+/* Tap-Style Overlapping Card Stage: Slides UP & OVER the hero on scroll */
+.heroStageContainer {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  background: #ffffff;
+  border-radius: 40px 40px 0 0;
+  border-top: 1px solid rgba(226, 232, 240, 0.9);
+  box-shadow: 0 -24px 60px -12px rgba(15, 23, 42, 0.12);
+  box-sizing: border-box;
+  margin-top: -2.5rem;
+  padding-top: 3.5rem;
 }
 
 /* Scroll Animation Track */
@@ -258,53 +306,77 @@
   max-height: 940px;
   min-height: 560px;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   pointer-events: auto;
-  cursor: none !important;
   box-sizing: border-box;
 }
 
-/* Completely hide native system cursor across showcase so custom pill acts as the cursor */
-.showcaseInteractiveStage,
-.showcaseInteractiveStage * {
-  cursor: none !important;
-}
-
-/* Antigravity-Style Smooth Lerp Custom Cursor Pill */
-.customCursor {
-  position: absolute;
-  top: 0;
-  left: 0;
-  pointer-events: none;
-  z-index: 80;
-  will-change: transform;
-  transition: opacity 0.15s ease, visibility 0.15s ease;
-}
-
-.cursorPill {
-  color: #000000;
-  padding: 13px 24px 13px 18px;
-  border-radius: 999px;
-  align-items: center;
-  gap: 9px;
-  white-space: nowrap;
-  background: #ffffff;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.16), 0 0 0 1px rgba(0, 0, 0, 0.05);
+/* Feature Segmented Tabs */
+.featureTabsBar {
   display: flex;
-  font-family: 'Google Sans Flex', var(--font-inter), system-ui, sans-serif;
-  font-weight: 500;
-  font-size: 15px;
-  letter-spacing: -0.01em;
-  user-select: none;
-  pointer-events: none;
-  transform: translate(-50%, -50%);
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  margin-bottom: 1.15rem;
+  padding: 0.3rem 0.4rem;
+  background: rgba(241, 245, 249, 0.95);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(226, 232, 240, 0.9);
+  border-radius: 9999px;
+  width: fit-content;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+  z-index: 10;
 }
 
-.playIconFilled {
-  fill: #000000;
-  color: #000000;
-  margin-top: 1px;
+.featureTabsBar::-webkit-scrollbar {
+  display: none;
+}
+
+.featureTabBtn {
+  position: relative;
+  background: transparent;
+  border: none;
+  color: #64748b;
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 0.45rem 1rem;
+  border-radius: 9999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.featureTabBtn:hover {
+  color: #0f172a;
+}
+
+.tabText {
+  position: relative;
+  z-index: 2;
+  color: inherit;
+  transition: color 0.2s ease;
+}
+
+.featureTabBtnActive .tabText {
+  color: #ffffff !important;
+}
+
+.activeTabPill {
+  position: absolute;
+  inset: 0;
+  background: #0f172a;
+  border-radius: 9999px;
+  z-index: 1;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.25);
 }
 
 .boardWindow {
@@ -320,7 +392,6 @@
   will-change: transform, border-radius;
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.06);
   position: relative;
-  cursor: none !important;
 }
 
 .boardRealImageWrapper {
@@ -698,10 +769,9 @@
 }
 
 @media (max-width: 1080px) {
-
   /* Hide side cards on smaller laptop/tablet so headline has plenty of breathing room */
-  .heroSideCard {
-    display: none;
+  .heroSideCardOuter {
+    display: none !important;
   }
 }
 
@@ -713,49 +783,193 @@
   .boardCanvas {
     grid-template-columns: 1fr;
     height: auto;
-    min-height: 680px;
+    min-height: 640px;
     max-height: none;
-    padding: 1.5rem 1.25rem 6rem 1.25rem;
-    gap: 1.5rem;
-  }
-
-  .blackboardCard,
-  .transcriptsPanel {
-    height: 340px;
-    max-height: 340px;
+    padding: 1.5rem 1.25rem 5rem 1.25rem;
+    gap: 1.25rem;
   }
 }
 
 @media (max-width: 768px) {
   .heroSection {
-    padding: 5.5rem 0 3rem 0;
+    padding: 0;
   }
 
-  .heroHeadline {
-    font-size: clamp(1.75rem, 7vw, 2.5rem);
-    line-height: 1.12;
+  .heroHeader {
+    position: relative;
+    top: auto;
+    min-height: auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    padding: 2.5rem 1.25rem 1.5rem 1.25rem;
+    box-sizing: border-box;
   }
 
-  .heroSubtitle {
-    font-size: clamp(0.9rem, 3.2vw, 1.05rem);
-    line-height: 1.5;
+  .heroCenterContent {
+    max-width: 100%;
   }
 
   .titleWrap {
-    margin-bottom: 1.5rem;
+    margin-top: 0.5rem;
+    margin-bottom: 0.75rem;
+    padding: 0;
+  }
+
+  .heroHeadline {
+    font-size: clamp(1.85rem, 7.8vw, 2.35rem);
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    margin-bottom: 0.75rem;
+  }
+
+  .heroSubtitle {
+    font-size: 0.92rem;
+    line-height: 1.5;
+    color: #64748b;
+    max-width: 320px;
+    margin: 0 auto;
   }
 
   .ctaWrap {
-    margin-bottom: 1rem;
+    flex-direction: column;
+    width: 100%;
+    max-width: 300px;
+    gap: 0.65rem;
+    margin-top: 1.25rem;
+    margin-bottom: 0.5rem;
   }
 
   .primaryPillBtn {
     width: 100%;
+    max-width: 320px;
+    padding: 0.85rem 1.6rem;
+    font-size: 0.92rem;
     justify-content: center;
   }
 
-  /* Completely hidden on mobile — Desktop / PC only */
-  .showcaseTrack {
+  /* Side cards hidden on mobile */
+  .heroSideCardOuter {
     display: none !important;
+  }
+
+  /* Feature tabs on mobile */
+  .featureTabsBar {
+    width: 100%;
+    justify-content: flex-start;
+    padding: 0.25rem 0.35rem;
+    gap: 0.35rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .featureTabBtn {
+    padding: 0.38rem 0.75rem;
+    font-size: 0.75rem;
+  }
+
+  /* Hide the board thing on mobile - it won't fit */
+  .heroStageContainer {
+    display: none !important;
+  }
+
+  /* Hide the Explore live classroom button on mobile */
+  .secondaryPillBtn {
+    display: none !important;
+  }
+
+  /* Mobile showcase stage: clean, interactive, non-cursorjacked! */
+  .showcaseTrack {
+    height: auto !important;
+    min-height: auto !important;
+    position: relative;
+    padding: 0 0.85rem;
+  }
+
+  .stickyViewport {
+    position: relative !important;
+    height: auto !important;
+    top: auto !important;
+    left: auto !important;
+    pointer-events: auto !important;
+  }
+
+  .showcaseInteractiveStage {
+    width: 100% !important;
+    height: auto !important;
+    min-height: auto !important;
+    max-height: none !important;
+    cursor: auto !important;
+  }
+
+  .showcaseInteractiveStage,
+  .showcaseInteractiveStage * {
+    cursor: auto !important;
+  }
+
+  .customCursor {
+    display: none !important;
+  }
+
+  .boardWindow {
+    cursor: auto !important;
+    border-radius: 16px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  }
+
+  .boardTopbar {
+    padding: 0.6rem 0.85rem;
+    font-size: 0.75rem;
+  }
+
+  .topbarDivider,
+  .sessionBreadcrumb {
+    display: none;
+  }
+
+  .questionSubheader {
+    padding: 0.65rem 0.85rem;
+    font-size: 0.8rem;
+  }
+
+  .questionMark {
+    font-size: 0.65rem;
+    padding: 0.15rem 0.4rem;
+  }
+
+  .boardCanvas {
+    grid-template-columns: 1fr;
+    height: auto;
+    padding: 1rem 0.85rem 4.5rem 0.85rem;
+    gap: 1rem;
+  }
+
+  .classroomCard {
+    padding: 1rem;
+  }
+
+  .cardHeading {
+    font-size: 1rem;
+  }
+
+  .formulaDerivationBox {
+    padding: 0.65rem;
+    font-size: 0.82rem;
+  }
+
+  .bottomControlDock {
+    padding: 0.4rem 0.65rem;
+    bottom: 0.75rem;
+    gap: 0.4rem;
+  }
+
+  .dockBtn {
+    width: 28px;
+    height: 28px;
+  }
+
+  .dockEndBtn {
+    padding: 0.3rem 0.65rem;
+    font-size: 0.7rem;
   }
 }

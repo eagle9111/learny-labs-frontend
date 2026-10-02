@@ -13,7 +13,6 @@ import {
   LanguageVoiceOption,
   SubFeatureItem,
 } from '../../hooks/useWhyLearnyLabs';
-import { TypewriterText } from '../TypewriterText/TypewriterText';
 import { LANDING_ANIMATION, getLandingTransition } from '../../constants/animation.constants';
 import styles from './WhyLearnyLabs.module.css';
 
@@ -43,11 +42,7 @@ export const WhyLearnyLabs: React.FC = () => {
           The tutor built around how your mind works.
         </h2>
         <p className={styles.subtitle}>
-          <TypewriterText
-            text="Multimodal intelligence designed to adapt to your personality, pace, and language."
-            speed={8}
-            delay={40}
-          />
+          Multimodal intelligence designed to adapt to your exact pace, curriculum, and language.
         </p>
       </motion.div>
 
@@ -62,7 +57,6 @@ export const WhyLearnyLabs: React.FC = () => {
         {/* Clean Screen Top Bar */}
         <div className={styles.screenHeader}>
           <div className={styles.voiceMetaLeft}>
-
             <span className={styles.voiceStatusText}>
               Multilingual Voice Tutor
             </span>

@@ -7,39 +7,39 @@ export interface AceFeatureItem {
 export const ACE_FEATURES: AceFeatureItem[] = [
   {
     id: 'weakness-profiling',
-    title: 'Adaptive Weakness Profiling',
+    title: 'Adaptive Diagnostics',
     description:
-      'AI analyzes your learning style, hesitations, and recurring weak points to guide you toward solving problems entirely on your own.',
+      'Pinpoints hesitations and recurring weak spots to guide you toward solving problems autonomously.',
   },
   {
     id: 'session-export',
-    title: 'Full Session Revision & Export',
+    title: 'One-Click Session Export',
     description:
-      'Every derivation, diagram, transcript, and note is automatically saved and ready to review or export as a clean PDF at any time.',
+      'Every blackboard formula, diagram, and transcript automatically saved as a study guide or clean PDF.',
   },
   {
     id: 'real-world-intuition',
-    title: 'Real-World Practical Intuition',
+    title: 'Interactive Visual Labs',
     description:
-      'Explore tangible real-life scenarios and dynamic simulations that show how concepts actually work, instead of memorizing dry rules.',
+      'Explore live 2D simulations and coordinate planes that reveal how concepts behave in the real world.',
   },
   {
     id: 'smart-autopause',
-    title: 'Smart Auto-Pause Protection',
+    title: 'Smart Auto-Pause',
     description:
-      'Sessions automatically pause the moment you stop speaking or switch browser tabs, ensuring not a single second of time is wasted.',
+      'Timer pauses instantly when you step away or switch tabs—zero credits wasted on dead air.',
   },
   {
     id: 'custom-mcq',
-    title: 'Custom On-Demand Quizzes',
+    title: 'Targeted Practice Drills',
     description:
-      'Generate targeted multiple-choice practice drills tailored precisely to the topics and difficulty levels you want to master.',
+      'On-demand diagnostic quizzes calibrated to test your exact conceptual depth and exam readiness.',
   },
   {
     id: 'deep-analytics',
-    title: 'Comprehensive Session Analytics',
+    title: 'Mastery Progression',
     description:
-      'Get in-depth insights into your learning progress with detailed metrics on comprehension speed, mastery gains, and retention trends.',
+      'Real-time metrics tracking comprehension velocity, topic retention, and historical mastery.',
   },
 ];
 

@@ -4,7 +4,6 @@ import React from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { FooterContactForm } from '../FooterContactForm/FooterContactForm';
-import { TypewriterText } from '../TypewriterText/TypewriterText';
 import { LANDING_ANIMATION, getLandingTransition } from '../../constants/animation.constants';
 import styles from './LandingFooter.module.css';
 
@@ -26,11 +25,7 @@ export const LandingFooter: React.FC = () => {
               Have questions or need assistance?
             </h2>
             <p className={styles.contactSubtitle}>
-              <TypewriterText
-                text="Reach out to our team directly. Whether you have questions about our plans, feedback on our Socratic engine, or need technical support, we're here to help."
-                speed={8}
-                delay={40}
-              />
+              Have questions about plans, institutional access, or custom curricula? Our team is here for you.
             </p>
           </motion.div>
 

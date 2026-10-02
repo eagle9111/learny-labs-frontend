@@ -1,60 +1,47 @@
-export enum ShowcaseCardType {
-  GRADIENT = 'gradient',
-  IMAGE = 'image',
-  PILL = 'pill',
-  PEEK = 'peek',
+export enum BentoCardType {
+  VOICE_TUTORING = 'VOICE_TUTORING',
+  BLACKBOARD_DERIVATIONS = 'BLACKBOARD_DERIVATIONS',
+  ADAPTIVE_PRACTICE = 'ADAPTIVE_PRACTICE',
 }
 
-export interface BentoShowcaseCard {
+export interface BentoShowcaseItem {
   id: string;
-  type: ShowcaseCardType;
-  title?: string;
-  subtitle?: string;
-  imageSrc?: string;
-  imageAlt?: string;
+  type: BentoCardType;
+  title: string;
+  subtitle: string;
+  imageSrc: string;
+  imageAlt: string;
 }
 
-export const SHOWCASE_CARDS: {
-  col1Top: BentoShowcaseCard;
-  col1Bottom: BentoShowcaseCard;
-  col2: BentoShowcaseCard;
-  col3Top: BentoShowcaseCard;
-  col3Bottom: BentoShowcaseCard;
-} = {
-  col1Top: {
-    id: 'screen-recording',
-    type: ShowcaseCardType.GRADIENT,
-    title: 'Screen & Audio Recording',
-    subtitle: 'Captures every spoken explanation and visual step so you can replay any moment.',
+export const SHOWCASE_CARDS: BentoShowcaseItem[] = [
+  {
+    id: 'voice-tutoring',
+    type: BentoCardType.VOICE_TUTORING,
+    title: 'Adaptive Voice Tutoring',
+    subtitle: 'Real-time conversational voice tutoring that listens, guides your reasoning, and adapts to your pace.',
+    imageSrc: '/images/showcase_voice_tutoring.jpg',
+    imageAlt: 'University student engaged in real-time voice tutoring with Learny Labs AI',
   },
-  col1Bottom: {
-    id: 'col1-bottom-peek',
-    type: ShowcaseCardType.PEEK,
+  {
+    id: 'socratic-guidance',
+    type: BentoCardType.BLACKBOARD_DERIVATIONS,
+    title: 'Socratic Reasoning Engine',
+    subtitle: 'Detects conceptual hesitation in real time, delivering gentle nudges that teach you how to think.',
+    imageSrc: '/images/manrev.png',
+    imageAlt: 'Focused student working through complex problems with Learny Labs Socratic tutor',
   },
-  col2: {
-    id: 'adaptive-learning',
-    type: ShowcaseCardType.IMAGE,
-    imageSrc: '/images/adaptive.jpeg',
-    imageAlt: 'Adaptive Learning with real-time hints and guidance',
-    title: 'Adaptive Learning',
-    subtitle: 'Spots where you get stuck in real time, offering helpful hints without giving answers away.',
+  {
+    id: 'adaptive-practice',
+    type: BentoCardType.ADAPTIVE_PRACTICE,
+    title: 'Targeted Problem Sets',
+    subtitle: 'Adaptive diagnostic challenges that pinpoint misconceptions and guide you toward full mastery.',
+    imageSrc: '/images/womanrev.png',
+    imageAlt: 'Student taking notes and solving adaptive problem sets',
   },
-  col3Top: {
-    id: 'col3-top-pill',
-    type: ShowcaseCardType.PILL,
-  },
-  col3Bottom: {
-    id: 'smart-mcq-quizzes',
-    type: ShowcaseCardType.IMAGE,
-    imageSrc: '/images/smart_quiz_showcase.jpg',
-    imageAlt: 'Smart MCQ Quizzes generated from your session',
-    title: 'Smart MCQ Quizzes',
-    subtitle: 'Instant practice quizzes generated from your session to reinforce recall before exam day.',
-  },
-};
+];
 
 export const useBentoFeatures = () => {
   return {
-    showcase: SHOWCASE_CARDS,
+    cards: SHOWCASE_CARDS,
   };
 };

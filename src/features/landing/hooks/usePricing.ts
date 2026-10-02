@@ -6,33 +6,34 @@ import {
   PricingPlanCategory,
   PricingPack,
   BackendPricingResponse,
-  PricingCategoryTabConfig,
 } from '../types/pricing.types';
 
 export { PricingPlanCategory };
 export type { PricingPack };
 
-export const PRICING_CATEGORY_TABS: PricingCategoryTabConfig[] = [
+export enum PricingFilterType {
+  ALL = 'all',
+  POPULAR = 'popular',
+}
+
+export interface PricingFilterTabConfig {
+  key: PricingFilterType;
+  label: string;
+}
+
+export const PRICING_FILTER_TABS: PricingFilterTabConfig[] = [
   {
-    key: PricingPlanCategory.USERS,
-    label: 'Users',
-    badge: 'Users',
-    subtitle: '',
-    ctaText: 'Get Started',
-    ctaHref: '/login',
+    key: PricingFilterType.ALL,
+    label: 'All Packs',
   },
-  /* {
-    key: PricingPlanCategory.ORG,
-    label: 'Organizations',
-    badge: 'Org',
-    subtitle: '',
-    ctaText: 'Register Institution',
-    ctaHref: '/org-register',
-  }, */
+  {
+    key: PricingFilterType.POPULAR,
+    label: 'Most Popular',
+  },
 ];
 
 export const usePricing = () => {
-  const [activeCategory, setActiveCategory] = useState<PricingPlanCategory>(PricingPlanCategory.USERS);
+  const [activeFilter, setActiveFilter] = useState<PricingFilterType>(PricingFilterType.ALL);
   const [allPacks, setAllPacks] = useState<PricingPack[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
@@ -85,24 +86,18 @@ export const usePricing = () => {
   }, []);
 
   const packs = useMemo(() => {
-    return allPacks
-      .filter((p) => p.category === activeCategory)
-      .sort((a, b) => (a.priceUsd ?? 0) - (b.priceUsd ?? 0));
-  }, [allPacks, activeCategory]);
-
-  const activeTabConfig = useMemo(() => {
-    return (
-      PRICING_CATEGORY_TABS.find((t) => t.key === activeCategory) ||
-      PRICING_CATEGORY_TABS[0]
-    );
-  }, [activeCategory]);
+    const sorted = [...allPacks].sort((a, b) => (a.priceUsd ?? 0) - (b.priceUsd ?? 0));
+    if (activeFilter === PricingFilterType.POPULAR) {
+      return sorted.filter((p) => Boolean(p.badgeText) || p.credits >= 660);
+    }
+    return sorted;
+  }, [allPacks, activeFilter]);
 
   return {
     packs,
-    activeCategory,
-    setActiveCategory,
-    activeTabConfig,
-    categories: PRICING_CATEGORY_TABS,
+    activeFilter,
+    setActiveFilter,
+    filterTabs: PRICING_FILTER_TABS,
     isLoading,
   };
 };

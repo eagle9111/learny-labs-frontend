@@ -25,14 +25,6 @@ export interface SubFeatureItem {
 }
 
 export const DEFAULT_LANGUAGE_OPTIONS: Record<LanguageId, LanguageVoiceOption> = {
-  ar: {
-    id: 'ar',
-    label: 'العربية',
-    tutorName: 'Salma',
-    voiceName: 'Salma (Neural, Edge TTS)',
-    transcript: 'مَرْحَبًا بِكِ فِي لِيرْنِي لَابْسْ. أَنَا مُعَلِّمَتُكِ الذَّكِيَّةُ، وَمُسْتَعِدَّةٌ لِمُسَاعَدَتِكِ فِي فَهْمِ كُلِّ خَطْوَةٍ بِوُضُوحٍ.',
-    locale: 'ar-EG',
-  },
   en: {
     id: 'en',
     label: 'English',
@@ -65,6 +57,14 @@ export const DEFAULT_LANGUAGE_OPTIONS: Record<LanguageId, LanguageVoiceOption> =
     transcript: 'Willkommen bei Learny Labs. Ich bin deine persönliche Tutorin und begleite dich Schritt für Schritt.',
     locale: 'de-DE',
   },
+  ar: {
+    id: 'ar',
+    label: 'العربية',
+    tutorName: 'Salma',
+    voiceName: 'Salma (Neural, Edge TTS)',
+    transcript: 'مَرْحَبًا بِكِ فِي لِيرْنِي لَابْسْ. أَنَا مُعَلِّمَتُكِ الذَّكِيَّةُ، وَمُسْتَعِدَّةٌ لِمُسَاعَدَتِكِ فِي فَهْمِ كُلِّ خَطْوَةٍ بِوُضُوحٍ.',
+    locale: 'ar-EG',
+  },
 };
 
 export const SUB_FEATURES: SubFeatureItem[] = [
@@ -73,25 +73,25 @@ export const SUB_FEATURES: SubFeatureItem[] = [
     eyebrow: 'Live Tutoring',
     name: '1-Hour Live Sessions.',
     shortDescription:
-      'Have real, back-and-forth study sessions for up to an hour. Your tutor talks with you, draws on a live board, and remembers everything you worked on.',
+      'Natural, back-and-forth voice tutoring with live blackboard rendering that remembers every turn.',
     icon: 'mic',
     imageSrc: '/images/feat_live_session.jpg',
   },
   {
     id: 'diagnosis',
     eyebrow: 'Diagnostics',
-    name: 'Weakness & Gap Diagnosis.',
+    name: 'Weakness Diagnosis.',
     shortDescription:
-      'Spots exactly where you get stuck or confused, then explains things from a fresh angle until it finally clicks, with zero judgment.',
+      'Detects hesitation patterns and explains concepts from intuitive new angles until mastered.',
     icon: 'brain',
     imageSrc: '/images/feat_diagnosis.jpg',
   },
   {
     id: 'exports',
     eyebrow: 'Memory & Sync',
-    name: 'Full Auto-Save & Exports.',
+    name: 'Auto-Save & Exports.',
     shortDescription:
-      'Never lose a breakthrough. All your board notes, step-by-step solutions, and practice quizzes are saved automatically to review or export anytime.',
+      'Every board derivation, voice note, and quiz automatically preserved for instant revision.',
     icon: 'download',
     imageSrc: '/images/feat_auto_save.jpg',
   },
@@ -100,14 +100,14 @@ export const SUB_FEATURES: SubFeatureItem[] = [
     eyebrow: 'Unbounded',
     name: 'Learn Any Subject.',
     shortDescription:
-      'Whether it’s calculus, coding, history, or chess, just upload your slides, notes, or textbook, and your tutor is ready to teach your exact class.',
+      'Upload slides, worksheets, or 50-page textbooks—your tutor aligns immediately with your curriculum.',
     icon: 'sparkles',
     imageSrc: '/images/Learn Any Subject..jpeg',
   },
 ];
 
 export const useWhyLearnyLabs = () => {
-  const [activeLanguage, setActiveLanguage] = useState<LanguageId>('ar');
+  const [activeLanguage, setActiveLanguage] = useState<LanguageId>('en');
 
   // Real TTS audio samples from backend cache (Edge TTS for Arabic, Piper for others)
   const [audioSamples, setAudioSamples] = useState<Record<string, TTSLandingSampleItem>>({});
@@ -300,7 +300,9 @@ export const useWhyLearnyLabs = () => {
       tutorName: backendSample?.tutor_name || currentLanguageOption.tutorName,
       transcript: backendSample?.transcript || currentLanguageOption.transcript,
     },
-    availableLanguages: Object.values(DEFAULT_LANGUAGE_OPTIONS),
+    availableLanguages: (['en', 'es', 'fr', 'de', 'ar'] as LanguageId[]).map(
+      (langId) => DEFAULT_LANGUAGE_OPTIONS[langId]
+    ),
     subFeatures: SUB_FEATURES,
     isPlaying,
     isAudioLoading,

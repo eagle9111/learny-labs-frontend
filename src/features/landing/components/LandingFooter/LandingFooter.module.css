@@ -258,21 +258,22 @@
   .linksRow {
     display: flex !important;
     flex-direction: row !important;
-    flex-wrap: nowrap !important;
-    white-space: nowrap !important;
+    flex-wrap: wrap !important;
     justify-content: center;
     align-items: center;
-    gap: 0.4rem;
+    gap: 0.35rem 0.55rem;
+    max-width: 100%;
+    padding: 0 0.5rem;
   }
 
   .footerLink {
-    font-size: 0.72rem;
+    font-size: 0.74rem;
     white-space: nowrap;
   }
 
   .divider {
     display: inline !important;
     font-size: 0.62rem;
-    opacity: 0.4;
+    opacity: 0.35;
   }
 }

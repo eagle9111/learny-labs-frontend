@@ -1,27 +1,35 @@
 .sectionContainer {
   position: relative;
   width: 100%;
-  max-width: 1160px;
-  margin: 0 auto;
-  padding: 4rem 1.5rem 7.5rem 1.5rem;
+  margin: -3.5rem 0 0 0;
+  padding: 0;
   box-sizing: border-box;
-  scroll-margin-top: 5.5rem;
+  scroll-margin-top: 5rem;
+  z-index: 10;
 }
 
 /* ------------------------------------------------------------- */
-/* 1. ROUNDED BLACK BACKGROUND SURFACE                           */
+/* 1. ROUNDED BLACK BACKGROUND SURFACE (TAP-STYLE OVERLAPPING SHEET) */
 /* ------------------------------------------------------------- */
 .roundedBlackSurface {
   background: #09090b;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 36px;
-  padding: 4.5rem 3rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 48px 48px 0 0;
+  width: 100%;
+  box-sizing: border-box;
+  position: relative;
+  overflow: visible;
+}
+
+.innerContent {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 5rem 1.5rem 7.5rem 1.5rem;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: 2.75rem;
-  position: relative;
-  overflow: visible;
 }
 
 /* ------------------------------------------------------------- */
@@ -172,15 +180,13 @@
   gap: 1.4rem;
   position: relative;
   transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 0.25s ease,
-    box-shadow 0.25s ease;
+    border-color 0.25s ease;
   cursor: default;
 }
 
 .packCard:hover {
   transform: scale(1.02);
   border-color: rgba(255, 255, 255, 0.35);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
 }
 
 .promoBadge {
@@ -482,22 +488,26 @@
 /* ------------------------------------------------------------- */
 /* RESPONSIVE BREAKPOINTS                                        */
 /* ------------------------------------------------------------- */
-@media (max-width: 640px) {
+@media (max-width: 768px) {
   .sectionContainer {
-    padding: 0 0 4rem 0;
-    max-width: 100vw;
+    margin-top: -2.25rem;
+    padding: 0;
+    max-width: 100%;
   }
 
   .roundedBlackSurface {
-    width: 100vw;
-    margin-left: calc(-50vw + 50%);
-    margin-right: calc(-50vw + 50%);
-    border-radius: 0;
-    border-left: none;
-    border-right: none;
-    padding: 3.5rem 1.25rem;
-    gap: 2rem;
+    width: 100%;
+    margin-left: 0;
+    margin-right: 0;
+    border-radius: 32px 32px 0 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    padding: 0;
     box-sizing: border-box;
+  }
+
+  .innerContent {
+    padding: 3.5rem 1.25rem 5.5rem 1.25rem;
+    gap: 2rem;
   }
 
   .header {
@@ -511,7 +521,7 @@
   }
 
   .title {
-    font-size: clamp(1.65rem, 6.5vw, 2.25rem);
+    font-size: clamp(1.85rem, 6.8vw, 2.35rem);
     text-align: center;
   }
 
@@ -529,7 +539,7 @@
   .packsGrid {
     grid-template-columns: 1fr;
     gap: 1.25rem;
-    padding: 0 0.25rem;
+    padding: 0;
   }
 
   .packCard {

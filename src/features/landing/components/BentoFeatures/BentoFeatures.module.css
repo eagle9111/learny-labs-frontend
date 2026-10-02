@@ -1,174 +1,130 @@
+/* ============================================================= */
+/* 3-CARD SHOWCASE GALLERY & ACE EVERY SUBJECT                    */
+/* ============================================================= */
+
 .wrapper {
   width: 100%;
   display: flex;
   flex-direction: column;
-  background: #ffffff;
+  background: transparent;
   position: relative;
-  overflow: hidden;
 }
 
-/* ------------------------------------------------------------- */
-/* 1. STAGGERED SHOWCASE SECTION                                 */
-/* ------------------------------------------------------------- */
 .sectionContainer {
-  display: grid;
-  grid-template-columns: 1fr 1.35fr;
-  gap: 3.5rem;
-  align-items: center;
+  position: relative;
   width: 100%;
-  max-width: 1240px;
+  max-width: 1200px;
   margin: 0 auto;
-  padding: 7rem 1.5rem 7.5rem 1.5rem;
+  padding: 6rem 1.5rem 5rem 1.5rem;
   box-sizing: border-box;
-  background: #ffffff;
-}
-
-/* LEFT COLUMN: Clean Editorial Headline */
-.headlineColumn {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  align-items: center;
+  gap: 3.25rem;
+  background: transparent;
+  scroll-margin-top: 5rem;
+}
+
+/* Editorial Section Header (No Badges) */
+.headerBlock {
+  text-align: center;
+  max-width: 760px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
 }
 
 .mainTitle {
   font-family: var(--font-fraunces), var(--font-family-serif), Georgia, serif;
-  font-size: clamp(2.15rem, 4.2vw, 3.85rem);
+  font-size: clamp(2.3rem, 4.8vw, 3.6rem);
   font-weight: 700;
   letter-spacing: -0.035em;
-  line-height: 1.1;
-  color: #1d1d1f;
+  line-height: 1.12;
+  color: #0f172a;
   margin: 0;
-  max-width: 500px;
   text-wrap: balance;
 }
 
-.headlineSubtitle {
-  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
-  font-size: 1.05rem;
-  color: #6e6e73;
+.mainSubtitle {
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 1.1rem;
+  color: #64748b;
   line-height: 1.6;
   margin: 0;
-  max-width: 480px;
+  max-width: 600px;
 }
 
-/* RIGHT COLUMN: 3-Column Staggered Bento Gallery */
-.galleryContainer {
+/* Staggered 3-Column Grid (ElevenLabs Signature Layout) */
+.staggeredGrid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
-  align-items: start;
+  grid-template-columns: 1fr 1.08fr 1fr;
+  gap: 1.5rem;
   width: 100%;
-  position: relative;
-}
-
-/* Column 1 */
-.galleryCol1 {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.gradientCard {
-  position: relative;
-  border-radius: 24px;
-  padding: 24px;
-  min-height: 250px;
-  aspect-ratio: 1 / 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  background: #1d1d1f;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
-  cursor: pointer;
-  overflow: hidden;
   box-sizing: border-box;
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.gradientCard:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.16);
-  border-color: rgba(255, 255, 255, 0.16);
-}
-
-.recordIconBox {
-  width: 44px;
-  height: 44px;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.18);
+.staggerCol {
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  gap: 1.5rem;
+  width: 100%;
+}
+
+.staggerColCenter {
   justify-content: center;
-  color: #ffffff;
 }
 
-.cardTextGroup {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
+.tallCenterCard {
+  min-height: 520px;
+  height: 100%;
 }
 
-.cardTitle {
-  color: #ffffff;
-  font-family: var(--font-inter), system-ui, sans-serif;
-  font-size: 1.05rem;
-  font-weight: 700;
-  line-height: 1.25;
-  letter-spacing: -0.02em;
-  margin: 0;
+.accentTile {
+  width: 100%;
+  height: 120px;
+  background: rgba(241, 245, 249, 0.65);
+  border: 1px solid rgba(226, 232, 240, 0.7);
+  border-radius: 22px;
 }
 
-.cardSubtitle {
-  color: rgba(255, 255, 255, 0.75);
-  font-family: var(--font-inter), system-ui, sans-serif;
-  font-size: 0.82rem;
-  font-weight: 400;
-  line-height: 1.45;
-  margin: 0;
-}
-
-.peekCardCol1 {
-  background: #f5f5f7;
-  border-radius: 24px 24px 0 0;
-  height: 90px;
-  border: 1px solid #e2e8f0;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.03);
-}
-
-/* Column 2: Staggered Down */
-.galleryCol2 {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  margin-top: 36px;
-}
-
+/* Full-Bleed Portrait Image Cards with Scrim (ElevenLabs / Apple editorial style) */
 .portraitCard {
   position: relative;
   border-radius: 24px;
+  min-height: 440px;
+  aspect-ratio: 3 / 4;
   overflow: hidden;
-  height: 380px;
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.14);
+  box-shadow:
+    0 16px 36px -8px rgba(15, 23, 42, 0.14),
+    0 4px 12px rgba(15, 23, 42, 0.08);
+  border: 1px solid rgba(226, 232, 240, 0.8);
   cursor: pointer;
-  background: #1d1d1f;
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  box-sizing: border-box;
+  background: #0f172a;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.3s ease;
 }
 
 .portraitCard:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.22);
+  border-color: rgba(148, 163, 184, 0.5);
+  box-shadow:
+    0 28px 56px -12px rgba(15, 23, 42, 0.28),
+    0 8px 24px rgba(15, 23, 42, 0.12);
 }
 
 .portraitImage {
+  position: absolute;
+  top: 0;
+  left: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  display: block;
-  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  object-position: center;
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
 }
 
 .portraitCard:hover .portraitImage {
@@ -178,158 +134,223 @@
 .cardScrim {
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top,
-      rgba(0, 0, 0, 0.88) 0%,
-      rgba(0, 0, 0, 0.45) 45%,
-      transparent 100%);
-  display: flex;
-  align-items: flex-end;
-  padding: 22px;
-  pointer-events: none;
-  box-sizing: border-box;
-}
-
-/* Column 3 */
-.galleryCol3 {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-}
-
-.pillCardCol3 {
-  background: #f5f5f7;
-  border-radius: 24px;
-  height: 95px;
-  border: 1px solid #e2e8f0;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.03);
-}
-
-/* ------------------------------------------------------------- */
-/* 2. RICH MIDNIGHT WORDMARK: FRAUNCES DISPLAY TYPOGRAPHY       */
-/* ------------------------------------------------------------- */
-.fullScreenTextSection {
-  position: relative;
-  width: 100vw;
-  margin-left: calc(-50vw + 50%);
-  box-sizing: border-box;
-  background: #1d1d1f;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  overflow: hidden;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.aceTopBlock {
-  width: 100%;
-  min-height: 80vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 6rem 1.5rem 3rem 1.5rem;
-  box-sizing: border-box;
-}
-
-.extraLargeStatement {
-  position: relative;
+  justify-content: flex-end;
+  padding: 2.25rem 1.75rem 2rem 1.75rem;
+  background: linear-gradient(
+    180deg,
+    rgba(15, 23, 42, 0) 35%,
+    rgba(15, 23, 42, 0.45) 55%,
+    rgba(15, 23, 42, 0.82) 78%,
+    rgba(15, 23, 42, 0.98) 100%
+  );
   z-index: 2;
-  font-family: var(--font-fraunces), var(--font-family-serif), Georgia, serif;
-  font-size: clamp(3.5rem, 14vw, 13.5rem);
+  box-sizing: border-box;
+  transition: background 0.3s ease;
+}
+
+.portraitCard:hover .cardScrim {
+  background: linear-gradient(
+    180deg,
+    rgba(15, 23, 42, 0.05) 28%,
+    rgba(15, 23, 42, 0.55) 50%,
+    rgba(15, 23, 42, 0.88) 75%,
+    rgba(15, 23, 42, 0.99) 100%
+  );
+}
+
+/* Card Typography */
+.cardTextGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  z-index: 3;
+}
+
+.cardTitle {
+  font-family: var(--font-fraunces), serif;
+  font-size: 1.35rem;
   font-weight: 700;
-  letter-spacing: -0.04em;
-  line-height: 0.9;
+  letter-spacing: -0.02em;
   color: #ffffff;
   margin: 0;
-  padding: 0 1.5rem;
+  line-height: 1.25;
+}
+
+.cardSubtitle {
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.82);
+  margin: 0;
+}
+
+/* ============================================================= */
+/* 2. "ACE EVERY SUBJECT." SECTION                               */
+/* ============================================================= */
+
+.aceSection {
   width: 100%;
-  max-width: 100vw;
+  max-width: 1240px;
+  margin: 2rem auto 5rem auto;
+  padding: 5.5rem 2rem 6rem 2rem;
+  background: #0f172a;
+  border-radius: 32px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 24px 60px -12px rgba(15, 23, 42, 0.25);
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  user-select: none;
-  white-space: nowrap;
-  box-sizing: border-box;
+  gap: 3.5rem;
 }
 
-.statementLine {
-  display: block;
-  width: 100%;
+.aceHeaderBlock {
   text-align: center;
+  max-width: 720px;
 }
 
-/* On Scroll: Small, Clean, Well-Separated Feature Cards */
-.aceCardsBlock {
-  width: 100%;
-  max-width: 1320px;
-  padding: 2rem 2rem 8rem 2rem;
-  box-sizing: border-box;
+.aceTitle {
+  font-family: var(--font-fraunces), var(--font-family-serif), Georgia, serif;
+  font-size: clamp(2.6rem, 5.5vw, 4.5rem);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+  color: #ffffff;
+  margin: 0;
 }
 
 .aceCardsGrid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 1.5rem;
+  gap: 1.25rem;
   width: 100%;
   box-sizing: border-box;
 }
 
 .aceSmallCard {
-  background: rgba(255, 255, 255, 0.032);
-  border: 1px solid rgba(255, 255, 255, 0.075);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 20px;
-  padding: 2.1rem 1.85rem;
-  text-align: left;
+  padding: 1.85rem 1.65rem;
   display: flex;
   flex-direction: column;
-  justify-content: flex-start;
-  gap: 0.85rem;
+  gap: 0.65rem;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.25s ease,
+    background 0.25s ease;
   box-sizing: border-box;
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
 .aceSmallCard:hover {
-  transform: translateY(-4px);
-  background: rgba(255, 255, 255, 0.055);
-  border-color: rgba(255, 255, 255, 0.18);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.2);
 }
 
 .aceCardTitle {
-  font-family: var(--font-fraunces), var(--font-family-serif), Georgia, serif;
-  font-size: 1.4rem;
-  font-weight: 600;
-  line-height: 1.25;
-  letter-spacing: -0.025em;
+  font-family: var(--font-fraunces), serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
   color: #ffffff;
   margin: 0;
+  line-height: 1.3;
 }
 
 .aceCardDesc {
   font-family: var(--font-inter), system-ui, sans-serif;
   font-size: 0.88rem;
-  line-height: 1.6;
-  color: #86868b;
+  line-height: 1.55;
+  color: #94a3b8;
   margin: 0;
 }
 
-@media (max-width: 1100px) {
+/* ============================================================= */
+/* RESPONSIVE DESIGN                                             */
+/* ============================================================= */
+
+@media (max-width: 1024px) {
+  .staggeredGrid {
+    gap: 1rem;
+  }
+
+  .accentTile {
+    height: 90px;
+  }
+
   .aceCardsGrid {
     grid-template-columns: repeat(2, 1fr);
-    gap: 1.25rem;
   }
 }
 
-@media (max-width: 680px) {
-  .aceTopBlock {
-    min-height: 60vh;
-    padding: 4rem 1rem 2rem 1rem;
+@media (max-width: 860px) {
+  .staggeredGrid {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
   }
 
-  .aceCardsBlock {
-    padding: 1rem 1.25rem 5rem 1.25rem;
+  .staggerCol {
+    gap: 1.25rem;
+  }
+
+  .accentTile {
+    display: none;
+  }
+
+  .tallCenterCard {
+    min-height: 380px;
+    height: auto;
+  }
+}
+
+@media (max-width: 768px) {
+  .sectionContainer {
+    padding: 3.5rem 1.25rem 3.5rem 1.25rem;
+    gap: 2rem;
+  }
+
+  .mainTitle {
+    font-size: clamp(1.9rem, 7vw, 2.45rem);
+  }
+
+  .mainSubtitle {
+    font-size: 0.95rem;
+  }
+
+  .portraitCard {
+    min-height: 380px;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    border-radius: 20px;
+  }
+
+  .cardScrim {
+    padding: 1.75rem 1.35rem;
+  }
+
+  .cardTitle {
+    font-size: 1.22rem;
+  }
+
+  .cardSubtitle {
+    font-size: 0.85rem;
+  }
+
+  .aceSection {
+    margin: 2.5rem 0 3.5rem 0;
+    padding: 3.75rem 1.25rem 4.5rem 1.25rem;
+    border-radius: 0;
+    border-left: none;
+    border-right: none;
+    gap: 2.25rem;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .aceTitle {
+    font-size: clamp(2rem, 8.5vw, 2.85rem);
   }
 
   .aceCardsGrid {
@@ -339,150 +360,5 @@
 
   .aceSmallCard {
     padding: 1.5rem 1.25rem;
-  }
-}
-
-/* ------------------------------------------------------------- */
-/* ------------------------------------------------------------- */
-/* RESPONSIVE DESIGN                                             */
-/* ------------------------------------------------------------- */
-@media (max-width: 1024px) {
-  .sectionContainer {
-    grid-template-columns: 1fr;
-    gap: 3.5rem;
-    padding: 5rem 1.5rem 5.5rem 1.5rem;
-  }
-
-  .headlineColumn {
-    align-items: center;
-    text-align: center;
-  }
-
-  .mainTitle {
-    font-size: clamp(2.3rem, 5vw, 3.2rem);
-    max-width: 640px;
-    margin: 0 auto;
-    text-align: center;
-  }
-
-  .headlineSubtitle {
-    text-align: center;
-    max-width: 580px;
-    margin: 0 auto;
-  }
-
-  .galleryContainer {
-    max-width: 740px;
-    margin: 0 auto;
-  }
-}
-
-/* Mobile Screens (<= 768px): Clean Vertical Stack, No Spacers */
-@media (max-width: 768px) {
-  .sectionContainer {
-    padding: 3.5rem 1.25rem 4rem 1.25rem;
-    gap: 2.25rem;
-  }
-
-  .headlineColumn {
-    gap: 1rem;
-  }
-
-  .mainTitle {
-    font-size: clamp(1.85rem, 6.5vw, 2.45rem);
-    line-height: 1.15;
-    text-align: center;
-    max-width: 100%;
-    margin: 0 auto;
-  }
-
-  .headlineSubtitle {
-    font-size: 0.95rem;
-    line-height: 1.55;
-    text-align: center;
-    max-width: 100%;
-    margin: 0 auto;
-  }
-
-  .galleryContainer {
-    display: flex;
-    flex-direction: column;
-    gap: 1.15rem;
-    width: 100%;
-    max-width: 440px;
-    margin: 0 auto;
-  }
-
-  .galleryCol1,
-  .galleryCol2,
-  .galleryCol3 {
-    display: contents;
-  }
-
-  /* Hide empty desktop spacers on mobile */
-  .peekCardCol1,
-  .pillCardCol3 {
-    display: none;
-  }
-
-  .gradientCard {
-    width: 100%;
-    min-height: 220px;
-    aspect-ratio: auto;
-    border-radius: 20px;
-    padding: 20px;
-  }
-
-  .portraitCard {
-    width: 100%;
-    height: 300px;
-    border-radius: 20px;
-  }
-
-  .cardScrim {
-    padding: 20px;
-  }
-
-  .cardTitle {
-    font-size: 1.02rem;
-  }
-
-  .cardSubtitle {
-    font-size: 0.82rem;
-  }
-
-  .fullScreenTextSection {
-    min-height: 60vh;
-    padding: 5rem 0 6rem 0;
-  }
-
-  .extraLargeStatement {
-    font-size: clamp(3rem, 16vw, 6.5rem);
-    line-height: 0.92;
-  }
-}
-
-/* Small Mobile Screens (<= 400px) */
-@media (max-width: 400px) {
-  .sectionContainer {
-    padding: 3rem 1rem 3.5rem 1rem;
-    gap: 1.85rem;
-  }
-
-  .mainTitle {
-    font-size: 1.7rem;
-  }
-
-  .gradientCard {
-    padding: 18px;
-    min-height: 200px;
-  }
-
-  .portraitCard {
-    height: 270px;
-  }
-
-  .cardScrim {
-    padding: 18px;
   }
 }

@@ -2,7 +2,17 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Menu, X, ArrowRight } from 'lucide-react';
+import Image from 'next/image';
+import {
+  Menu,
+  X,
+  ArrowRight,
+  Sparkles,
+  Brain,
+  CreditCard,
+  MessageSquare,
+} from 'lucide-react';
+import learnyLogo from '@/assets/logo/learny_labs_icon.png';
 import { useLandingNav } from '../../hooks/useLandingNav';
 import styles from './LandingNavbar.module.css';
 
@@ -25,8 +35,18 @@ export const LandingNavbar: React.FC = () => {
         } ${isScrolled ? styles.navHeaderScrolled : ''}`}
     >
       <div className={styles.navContainer}>
-        {/* Brand Logo: Clean Minimal Editorial Typography (No Icons/Badges) */}
+        {/* Brand Logo with Icon */}
         <Link href="/" className={styles.brandLogoWrap}>
+          <div className={styles.brandIconBox}>
+            <Image
+              src={learnyLogo}
+              alt="Learny Labs"
+              width={26}
+              height={26}
+              className={styles.brandIcon}
+              priority
+            />
+          </div>
           <span className={styles.brandName}>Learny Labs</span>
         </Link>
 
@@ -91,42 +111,48 @@ export const LandingNavbar: React.FC = () => {
           aria-label="Toggle navigation menu"
           aria-expanded={isMobileMenuOpen}
         >
-          {isMobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+          {isMobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
         </button>
 
-        {/* Mobile Floating Drawer */}
+        {/* Mobile Floating Drawer with Backdrop */}
         {isMobileMenuOpen && (
-          <div className={styles.mobileDrawer}>
-            <nav className={styles.mobileNavList}>
-              <Link
-                href="/#features"
-                className={styles.mobileNavLink}
-                onClick={(e) => handleNavClick(e, '#features')}
-              >
-                Features
-              </Link>
-              <Link
-                href="/#why-learny-labs"
-                className={styles.mobileNavLink}
-                onClick={(e) => handleNavClick(e, '#why-learny-labs')}
-              >
-                Why Learny Labs
-              </Link>
-              <Link
-                href="/pricing"
-                className={styles.mobileNavLink}
-                onClick={(e) => handleNavClick(e, '/pricing')}
-              >
-                Pricing
-              </Link>
-              <Link
-                href="/contact"
-                className={styles.mobileNavLink}
-                onClick={(e) => handleNavClick(e, '/contact')}
-              >
-                Contact
-              </Link>
-            </nav>
+          <>
+            <div className={styles.mobileBackdrop} onClick={closeMobileMenu} />
+            <div className={styles.mobileDrawer}>
+              <nav className={styles.mobileNavList}>
+                <Link
+                  href="/#features"
+                  className={styles.mobileNavLink}
+                  onClick={(e) => handleNavClick(e, '#features')}
+                >
+                  <Sparkles size={18} className={styles.mobileNavIcon} />
+                  <span>Features</span>
+                </Link>
+                <Link
+                  href="/#why-learny-labs"
+                  className={styles.mobileNavLink}
+                  onClick={(e) => handleNavClick(e, '#why-learny-labs')}
+                >
+                  <Brain size={18} className={styles.mobileNavIcon} />
+                  <span>Why Learny Labs</span>
+                </Link>
+                <Link
+                  href="/pricing"
+                  className={styles.mobileNavLink}
+                  onClick={(e) => handleNavClick(e, '/pricing')}
+                >
+                  <CreditCard size={18} className={styles.mobileNavIcon} />
+                  <span>Pricing</span>
+                </Link>
+                <Link
+                  href="/contact"
+                  className={styles.mobileNavLink}
+                  onClick={(e) => handleNavClick(e, '/contact')}
+                >
+                  <MessageSquare size={18} className={styles.mobileNavIcon} />
+                  <span>Contact</span>
+                </Link>
+              </nav>
 
             <div className={styles.mobileActions}>
               {user ? (
@@ -161,8 +187,9 @@ export const LandingNavbar: React.FC = () => {
               )}
             </div>
           </div>
-        )}
-      </div>
-    </header>
+        </>
+      )}
+    </div>
+  </header>
   );
 };

@@ -30,14 +30,11 @@ export const PricingSection: React.FC = () => {
 
   const {
     packs,
-    activeCategory,
-    setActiveCategory,
-    activeTabConfig,
-    categories,
+    activeFilter,
+    setActiveFilter,
+    filterTabs,
     isLoading,
   } = usePricing();
-
-
 
   const handleOpenCheckoutModal = (pack: PricingPack) => {
     if (!user) {
@@ -81,50 +78,25 @@ export const PricingSection: React.FC = () => {
 
   return (
     <section id="pricing" className={styles.sectionContainer}>
-      {/* Rounded Black Background Surface */}
-      <div className={styles.roundedBlackSurface}>
-        {/* Clean Header with Title & Simple Switch on the Right */}
-        <motion.div
-          className={styles.header}
-          initial={LANDING_ANIMATION.initial}
-          whileInView={LANDING_ANIMATION.whileInView}
-          viewport={LANDING_ANIMATION.viewport}
-          transition={getLandingTransition(0)}
-        >
-          <h2 className={styles.title}>Pricing</h2>
-
-          {/* Simple switch on the right side of the title (rendered when multiple categories exist) */}
-          {categories.length > 1 && (
-            <div
-              className={styles.simpleSwitch}
-              role="tablist"
-              aria-label="Pricing audience switcher"
-            >
-              {categories.map((cat) => {
-                const isActive = activeCategory === cat.key;
-                return (
-                  <button
-                    key={cat.key}
-                    type="button"
-                    role="tab"
-                    aria-selected={isActive}
-                    className={`${styles.switchBtn} ${isActive ? styles.switchBtnActive : ''}`}
-                    onClick={() => setActiveCategory(cat.key)}
-                  >
-                    {isActive && (
-                      <motion.div
-                        layoutId="activePricingTabIndicator"
-                        className={styles.activePill}
-                        transition={{ type: 'spring', stiffness: 500, damping: 35 }}
-                      />
-                    )}
-                    <span className={styles.switchText}>{cat.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          )}
-        </motion.div>
+      {/* Overlapping Rounded Black Sheet (Starts small then gets bigger) */}
+      <motion.div
+        className={styles.roundedBlackSurface}
+        initial={{ opacity: 0, scale: 0.92, y: 36 }}
+        whileInView={{ opacity: 1, scale: 1, y: 0 }}
+        viewport={{ once: true, margin: '-60px' }}
+        transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
+      >
+        <div className={styles.innerContent}>
+          {/* Clean Header with Title */}
+          <motion.div
+            className={styles.header}
+            initial={LANDING_ANIMATION.initial}
+            whileInView={LANDING_ANIMATION.whileInView}
+            viewport={LANDING_ANIMATION.viewport}
+            transition={getLandingTransition(0)}
+          >
+            <h2 className={styles.title}>Pricing</h2>
+          </motion.div>
 
         {/* Authenticated user current balance display */}
         {user && (
@@ -139,10 +111,10 @@ export const PricingSection: React.FC = () => {
           </button>
         )}
 
-        {/* Dynamic Credit Packs Grid */}
+        {/* Dynamic Credit Packs Grid with Spring Transition */}
         <AnimatePresence mode="wait">
           <motion.div
-            key={activeCategory}
+            key={activeFilter}
             className={styles.packsGrid}
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
@@ -171,14 +143,8 @@ export const PricingSection: React.FC = () => {
                     initial={LANDING_ANIMATION.initial}
                     animate={LANDING_ANIMATION.animate}
                     transition={getLandingTransition(idx * 0.08)}
+                    whileHover={{ y: -6, transition: { duration: 0.25 } }}
                   >
-                    {/* Promotional Sale Badge */}
-                    {isSale && (pack.badgeText || pack.saleDiscountPercent) && (
-                      <span className={styles.promoBadge}>
-                        {pack.badgeText || `${pack.saleDiscountPercent}% OFF`}
-                      </span>
-                    )}
-
                     {/* Credits Header */}
                     <div className={styles.cardHeader}>
                       <span className={styles.creditsAmount}>{pack.credits.toLocaleString()}</span>
@@ -263,7 +229,8 @@ export const PricingSection: React.FC = () => {
             </p>
           </motion.div>
         )}
-      </div>
+        </div>
+      </motion.div>
 
       {/* Pre-Payment Legal & Confirmation Modal */}
       <PaymentConfirmModal

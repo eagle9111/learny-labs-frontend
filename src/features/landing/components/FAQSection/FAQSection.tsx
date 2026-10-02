@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Plus, ArrowRight } from 'lucide-react';
 import { useFAQ, FAQItem } from '../../hooks/useFAQ';
-import { TypewriterText } from '../TypewriterText/TypewriterText';
 import { LANDING_ANIMATION, getLandingTransition } from '../../constants/animation.constants';
 import styles from './FAQSection.module.css';
 
@@ -27,11 +26,7 @@ export const FAQSection: React.FC = () => {
             Frequently Asked Questions
           </h2>
           <p className={styles.subtitle}>
-            <TypewriterText
-              text="Explore how Learny Labs combines real-time Socratic voice tutoring, automatic session memory, weakness diagnostics, and flexible credit packs."
-              speed={8}
-              delay={40}
-            />
+            Everything you need to know about our voice classroom, smart study materials, and credit packs.
           </p>
 
           <div className={styles.ctaRow}>
