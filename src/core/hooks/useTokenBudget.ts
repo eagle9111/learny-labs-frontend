@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useTokenBudgetStore, TokenBudgetInfo } from '@/core/store/tokenBudgetStore';
 
 export type { TokenBudgetInfo };
@@ -45,6 +45,10 @@ export const useTokenBudget = () => {
     return () => clearInterval(timerInterval);
   }, []);
 
+  const refreshBudget = useCallback(() => {
+    return fetchBudget(true);
+  }, [fetchBudget]);
+
   const isLocked = budgetInfo?.is_locked ?? false;
   const resetCountdownFormatted = formatCountdown(secondsUntilReset);
 
@@ -52,8 +56,9 @@ export const useTokenBudget = () => {
     budgetInfo,
     isLocked,
     isLoading,
-    refreshBudget: () => fetchBudget(true),
+    refreshBudget,
     secondsUntilReset,
     resetCountdownFormatted,
   };
 };
+

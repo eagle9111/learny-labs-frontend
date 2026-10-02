@@ -28,7 +28,7 @@ export const useTokenBudgetStore = create<TokenBudgetState>((set, get) => ({
 
   fetchBudget: async (force = false): Promise<TokenBudgetInfo | null> => {
     // If a fetch is already in flight, reuse the promise to prevent duplicate requests
-    if (activeFetchPromise && !force) {
+    if (activeFetchPromise) {
       return activeFetchPromise;
     }
 

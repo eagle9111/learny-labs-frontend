@@ -54,10 +54,8 @@ export const useClassroom = (sessionId: string) => {
 
   useEffect(() => {
     refreshBudget();
-    return () => {
-      refreshBudget();
-    };
   }, [refreshBudget]);
+
 
   useEffect(() => {
     if (isLocked) {
