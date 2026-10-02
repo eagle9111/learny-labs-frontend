@@ -103,7 +103,11 @@ export const QuizCard: React.FC<QuizCardProps> = ({
   ].filter(Boolean);
 
   return (
-    <div className={`${styles.card} ${isCompleted ? styles.cardCompleted : ''}`}>
+    <div
+      className={`${styles.card} ${isCompleted ? styles.cardCompleted : ''} ${
+        isMenuOpen ? styles.cardMenuOpen : ''
+      }`}
+    >
       {/* Top Header Row: Title & Actions */}
       <div className={styles.cardHeader}>
         <div className={styles.titleContainer}>
