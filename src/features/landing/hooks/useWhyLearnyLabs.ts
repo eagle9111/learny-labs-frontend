@@ -100,7 +100,7 @@ export const SUB_FEATURES: SubFeatureItem[] = [
     eyebrow: 'Unbounded',
     name: 'Learn Any Subject.',
     shortDescription:
-      'Upload slides, worksheets, or 50-page textbooks—your tutor aligns immediately with your curriculum.',
+      'Upload slides, worksheets, or textbooks, your tutor aligns immediately with your curriculum.',
     icon: 'sparkles',
     imageSrc: '/images/Learn Any Subject..jpeg',
   },

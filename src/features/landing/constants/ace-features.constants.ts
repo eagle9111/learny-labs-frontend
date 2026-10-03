@@ -27,7 +27,7 @@ export const ACE_FEATURES: AceFeatureItem[] = [
     id: 'smart-autopause',
     title: 'Smart Auto-Pause',
     description:
-      'Timer pauses instantly when you step away or switch tabs—zero credits wasted on dead air.',
+      'Timer pauses instantly when you step away or switch tabs zero credits wasted on dead air.',
   },
   {
     id: 'custom-mcq',
