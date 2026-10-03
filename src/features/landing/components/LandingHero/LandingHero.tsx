@@ -95,7 +95,7 @@ export const LandingHero: React.FC = () => {
               transition={getLandingTransition(0.12)}
             >
               <Link href="/login" className={styles.primaryPillBtn}>
-                <span>Start learning free</span>
+                <span> Discover Workspace </span>
                 <ArrowRight size={15} className={styles.btnArrow} />
               </Link>
               <button
