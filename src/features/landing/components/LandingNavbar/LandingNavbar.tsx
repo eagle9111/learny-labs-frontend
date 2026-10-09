@@ -5,9 +5,13 @@ import { Menu, X, ArrowRight } from 'lucide-react';
 import learnyLogo from '@/assets/logo/learny_labs_icon.png';
 import { useLandingNav } from '../../hooks/useLandingNav';
 import styles from './LandingNavbar.module.css';
-export function LandingNavbar() {
+export interface LandingNavbarProps {
+  solid?: boolean;
+}
+
+export function LandingNavbar({ solid = false }: LandingNavbarProps) {
   const { isScrolled, isMobileMenuOpen, toggleMobileMenu, closeMobileMenu, handleNavClick, user, getWorkspaceUrl, getWorkspaceLoginUrl } = useLandingNav();
-  return <header className={`${styles.header} ${isScrolled ? styles.scrolled : ''} ${isMobileMenuOpen ? styles.menuOpen : ''}`}>
+  return <header className={`${styles.header} ${solid ? styles.solid : ''} ${isScrolled ? styles.scrolled : ''} ${isMobileMenuOpen ? styles.menuOpen : ''}`}>
     <div className={styles.inner}>
       <Link href="/" className={styles.logo} aria-label="Learny Labs home"><Image src={learnyLogo} alt="" width={28} height={28} priority /><span>Learny Labs</span></Link>
       <nav className={styles.desktop} aria-label="Main navigation">
