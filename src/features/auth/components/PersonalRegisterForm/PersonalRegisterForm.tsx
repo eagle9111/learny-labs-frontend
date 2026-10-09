@@ -119,7 +119,7 @@ export const PersonalRegisterForm: React.FC<PersonalRegisterFormProps> = ({
       {/* Verification Code */}
       <div className={styles.inputGroup}>
         <label htmlFor="reg-code-input">
-          <span>6-Digit Verification Code</span>
+          <span>Verification code</span>
         </label>
         <div className={styles.inputWithIcon}>
           <KeyRound size={16} className={styles.fieldLeadingIcon} />

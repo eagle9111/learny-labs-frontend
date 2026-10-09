@@ -1,3 +1,4 @@
+import { simulationDocumentStyles, simulationDocumentRuntime, simulationPaletteRuntime } from '../../SimulationRenderer/services/simulation-theme';
 import { CodeLanguage } from '../types/code-node.types';
 
 export class CodeSandboxService {
@@ -65,7 +66,21 @@ export class CodeSandboxService {
   /**
    * Compiles safe sandboxed srcDoc HTML string for the iframe.
    */
-  public static compileSrcDoc(code: string, css: string = '', js: string = '', lang: string = 'html'): string {
+  public static compileSrcDoc(code: string, css = '', js = '', lang = 'html'): string {
+    let document = this.compileDocument(code, css, js, lang);
+    const bootstrap = `<meta name="viewport" content="width=device-width, initial-scale=1"><script>${simulationPaletteRuntime}</script>`;
+    const theme = `<style data-learny-theme>${simulationDocumentStyles}</style><script>${simulationDocumentRuntime}</script>`;
+    document = document.replace(/<meta\b[^>]*name=["']viewport["'][^>]*>/gi, '');
+    if (/<head\b[^>]*>/i.test(document)) {
+      document = document.replace(/<head\b[^>]*>/i, match => match + bootstrap);
+      document = document.replace(/<\/head\s*>/i, theme + '</head>');
+    } else {
+      document = document.replace(/<html\b[^>]*>/i, match => match + `<head>${bootstrap}${theme}</head>`);
+    }
+    return document;
+  }
+
+  private static compileDocument(code: string, css: string = '', js: string = '', lang: string = 'html'): string {
     const normalizedLang = (lang || 'html').toLowerCase().trim();
     const cleanCode = this.cleanCodeContent(code);
     const safeJs = this.escapeScriptContent(js);
@@ -78,15 +93,15 @@ export class CodeSandboxService {
       if (isFullDoc) {
         let fullDoc = cleanCode;
         if (css) {
-          if (fullDoc.includes('</head>')) {
-            fullDoc = fullDoc.replace('</head>', `<style>${css}</style></head>`);
+          if (/<\/head\s*>/i.test(fullDoc)) {
+            fullDoc = fullDoc.replace(/<\/head\s*>/i, `<style>${css}</style></head>`);
           } else {
             fullDoc = `<style>${css}</style>` + fullDoc;
           }
         }
         if (safeJs) {
-          if (fullDoc.includes('</body>')) {
-            fullDoc = fullDoc.replace('</body>', `<script>${safeJs}</script></body>`);
+          if (/<\/body\s*>/i.test(fullDoc)) {
+            fullDoc = fullDoc.replace(/<\/body\s*>/i, `<script>${safeJs}</script></body>`);
           } else {
             fullDoc = fullDoc + `<script>${safeJs}</script>`;
           }

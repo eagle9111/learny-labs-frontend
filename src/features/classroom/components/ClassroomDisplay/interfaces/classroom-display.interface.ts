@@ -13,4 +13,9 @@ export interface ClassroomDisplayProps {
   idleWarningTime?: number | null;
   onResume?: () => void;
   onStayActive?: () => void;
+  onRemoveItem?: (id: string) => void;
+  onUpdateItemContent?: (id: string, content: string) => void;
+  pipelineStepLabel?: string | null;
+  isAiLoading?: boolean;
 }
+

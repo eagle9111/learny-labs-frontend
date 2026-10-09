@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowRight, Mic, ListChecks, Loader2 } from 'lucide-react';
 import { usePricing, PricingPack } from '../../hooks/usePricing';
@@ -19,11 +19,18 @@ import { showAlert } from '@/core/shared/alert';
 import { LANDING_ANIMATION, getLandingTransition } from '../../constants/animation.constants';
 import styles from './PricingSection.module.css';
 
-export const PricingSection: React.FC = () => {
+export interface PricingSectionProps {
+  hideTitle?: boolean;
+  isStandalone?: boolean;
+}
+
+export const PricingSection: React.FC<PricingSectionProps> = ({
+  hideTitle = false,
+  isStandalone = false,
+}) => {
   const router = useRouter();
-  const searchParams = useSearchParams();
   const user = useAuthStore((state) => state.user);
-  const { credits, refreshFunds } = usePaymentFunds();
+  const { credits } = usePaymentFunds();
   const openBillingModal = usePaymentStore((state) => state.openBillingModal);
   const [checkingOutPackId, setCheckingOutPackId] = useState<string | null>(null);
   const [selectedPackForConfirm, setSelectedPackForConfirm] = useState<PricingPack | null>(null);
@@ -31,8 +38,6 @@ export const PricingSection: React.FC = () => {
   const {
     packs,
     activeFilter,
-    setActiveFilter,
-    filterTabs,
     isLoading,
   } = usePricing();
 
@@ -80,23 +85,25 @@ export const PricingSection: React.FC = () => {
     <section id="pricing" className={styles.sectionContainer}>
       {/* Overlapping Rounded Black Sheet (Starts small then gets bigger) */}
       <motion.div
-        className={styles.roundedBlackSurface}
-        initial={{ opacity: 0, scale: 0.92, y: 36 }}
+        className={`${styles.roundedBlackSurface} ${isStandalone ? styles.standaloneSurface : ''}`}
+        initial={isStandalone ? { opacity: 1, scale: 1, y: 0 } : { opacity: 0, scale: 0.92, y: 36 }}
         whileInView={{ opacity: 1, scale: 1, y: 0 }}
         viewport={{ once: true, margin: '-60px' }}
         transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
       >
-        <div className={styles.innerContent}>
+        <div className={`${styles.innerContent} ${isStandalone ? styles.standaloneInnerContent : ''}`}>
           {/* Clean Header with Title */}
-          <motion.div
-            className={styles.header}
-            initial={LANDING_ANIMATION.initial}
-            whileInView={LANDING_ANIMATION.whileInView}
-            viewport={LANDING_ANIMATION.viewport}
-            transition={getLandingTransition(0)}
-          >
-            <h2 className={styles.title}>Pricing</h2>
-          </motion.div>
+          {!hideTitle && (
+            <motion.div
+              className={styles.header}
+              initial={LANDING_ANIMATION.initial}
+              whileInView={LANDING_ANIMATION.whileInView}
+              viewport={LANDING_ANIMATION.viewport}
+              transition={getLandingTransition(0)}
+            >
+              <h2 className={styles.title}>Pricing</h2>
+            </motion.div>
+          )}
 
         {/* Authenticated user current balance display */}
         {user && (
@@ -129,7 +136,7 @@ export const PricingSection: React.FC = () => {
             ) : packs.length === 0 ? (
               <div className={styles.emptyContainer}>
                 <p className={styles.emptyText}>
-                  No active credit plans available at the moment.
+                 Please check your internet connection and try again.
                 </p>
               </div>
             ) : (
@@ -242,7 +249,7 @@ export const PricingSection: React.FC = () => {
       />
 
       {/* Global Billing & Transactions Modal */}
-      <BillingModal />
+      {user && <BillingModal />}
     </section>
   );
 };

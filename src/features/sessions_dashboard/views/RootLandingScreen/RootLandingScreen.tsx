@@ -36,7 +36,7 @@ export const RootLandingScreen: React.FC = () => {
             Learny Labs Workspace
           </h1>
           <p className={styles.mainSubtitle}>
-            Your intelligent 1-on-1 study companion. Create a project to start interactive tutoring sessions, live blackboard proofs, and diagnostic quizzes.
+            Your personal 1-on-1 learning companion. Create a project to start interactive tutoring sessions, live board visuals, and diagnostic quizzes.
           </p>
 
           {/* Primary CTA */}

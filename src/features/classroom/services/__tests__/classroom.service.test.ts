@@ -64,25 +64,33 @@ describe('ClassroomService — Pipeline Log Events', () => {
     simulateServerEvent({ type: 'agent_pipeline_log', step: 'thinking' });
     expect(logData!.step).toBe('thinking');
     expect(logData!.iconType).toBe('thinking');
-    expect(logData!.label).toContain('Reasoning');
+    expect(logData!.label).toMatch(/next (?:step|response)/i);
   });
 
   it('maps analyzing_intent step to intent icon', () => {
     simulateServerEvent({ type: 'agent_pipeline_log', step: 'analyzing_intent', intent: { u: 'confused' } });
     expect(logData!.step).toBe('analyzing_intent');
     expect(logData!.iconType).toBe('intent');
-    expect(logData!.label).toContain('comprehension');
+    expect(logData!.label).toMatch(/question|comprehension/i);
   });
 
   it('maps tool_exec for manage_board_grid clear to clearing label', () => {
     simulateServerEvent({ type: 'agent_pipeline_log', step: 'tool_exec', tool_name: 'manage_board_grid', args: { action: 'clear' } });
     expect(logData!.iconType).toBe('tool');
-    expect(logData!.label).toContain('Clearing');
+    expect(logData!.label).toMatch(/clearing/i);
   });
 
   it('maps tool_exec for manage_board_grid add to updating label', () => {
     simulateServerEvent({ type: 'agent_pipeline_log', step: 'tool_exec', tool_name: 'manage_board_grid', args: { action: 'add' } });
-    expect(logData!.label).toContain('Updating');
+    expect(logData!.label).toMatch(/adding|updating/i);
+  });
+
+  it('renders backend simulation-generation progress before execution begins', () => {
+    simulateServerEvent({ type: 'agent_pipeline_log', step: 'tool_generation', tool_name: 'render_simulation', label: 'Writing the simulation model and controls...' });
+    expect(logData!.step).toBe('tool_generation');
+    expect(logData!.iconType).toBe('tool');
+    expect(logData!.tool_name).toBe('render_simulation');
+    expect(logData!.label).toBe('Writing the simulation model and controls...');
   });
 
   it('maps tool_exec for render_simulation', () => {
@@ -231,7 +239,7 @@ describe('ClassroomService — Transcript Filtering', () => {
 
   it('filters out [SIMULATION CREATED] messages', () => {
     messageCount = 0;
-    simulateServerEvent({ type: 'transcript', sender: 'ai', text: '[SIMULATION CREATED] Launched: Projectile Motion [/SIMULATION CREATED]' });
+    simulateServerEvent({ type: 'transcript', sender: 'ai', text: '[SIMULATION CREATED] Launched: Concept Simulation [/SIMULATION CREATED]' });
     expect(messageCount).toBe(0);
   });
 

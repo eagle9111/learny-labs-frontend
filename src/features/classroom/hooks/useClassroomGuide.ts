@@ -4,25 +4,25 @@ import { GuideItem } from '../interfaces/classroom_guide.interface';
 const CLASSROOM_GUIDE_ITEMS: GuideItem[] = [
   {
     id: 'blackboard-visuals',
-    question: 'How do I render math formulas, diagrams, and coordinate plots?',
+    question: 'How do I render concept maps, tables, diagrams, and plots?',
     answer:
-      'The blackboard supports real-time LaTeX formulas, Mermaid concept maps, comparison tables, and Cartesian plots. Tell the tutor what to draw or visualize at any time.',
+      'The blackboard supports real-time concept maps, comparison tables, event timelines, data plots, and formulas. Tell the tutor what to visualize at any time.',
     exampleCommands: [
-      '"Draw a diagram of this"',
-      '"Plot f(x) = x^2 - 4 on the board"',
-      '"Write the quadratic formula in LaTeX"',
-      '"Show a comparison table"'
+      '"Create a timeline of this event"',
+      '"Show a vocabulary table"',
+      '"Draw a concept map for this topic"',
+      '"Plot this curve on the board"'
     ]
   },
   {
     id: 'interactive-simulations',
-    question: 'How do I launch interactive physics and math simulations?',
+    question: 'How do I launch interactive models and simulations?',
     answer:
-      'Say "Build a simulation." A dynamic HTML5 canvas will render on your blackboard with real-time sliders you can drag to manipulate physical constants or functions dynamically.',
+      'Say "Build a simulation." A dynamic HTML5 canvas will render on your blackboard with real-time sliders you can drag to manipulate variables or systems dynamically.',
     exampleCommands: [
-      '"Build a simulation for projectile motion"',
-      '"Show a pendulum simulation"',
-      '"Simulate wave interference"'
+      '"Build an interactive simulation for this concept"',
+      '"Show a dynamic simulation with controls"',
+      '"Simulate how these variables interact"'
     ]
   },
   {
@@ -60,24 +60,24 @@ const CLASSROOM_GUIDE_ITEMS: GuideItem[] = [
   },
   {
     id: 'pdf-worksheet-progression',
-    question: 'How do I solve questions from an uploaded PDF or worksheet?',
+    question: 'How do I study from an uploaded PDF, book, or document?',
     answer:
-      'Your AI tutor locks onto your uploaded document and solves it with you sequentially. Even if you answer multiple questions right, it will not jump away—it advances directly to the next question in your worksheet. Say "Let\'s do Question 1" or ask to open a specific page to get started.',
+      'Your AI tutor locks onto your uploaded document and studies it with you sequentially. Even if you answer multiple questions right, it will not jump away—it advances directly to the next section or question in your document. Say "Let\'s do Section 1" or ask to open a specific page to get started.',
     exampleCommands: [
-      '"Let\'s do Question 1"',
-      '"Show page 2 of my worksheet"',
-      '"What is the next problem?"'
+      '"Let\'s start with Page 3"',
+      '"Explain this clause in the contract"',
+      '"What is the next topic in the text?"'
     ]
   },
   {
     id: 'getting-hints-breakdown',
-    question: 'What if I get stuck on a difficult math or science problem?',
+    question: 'What if I get stuck on a difficult concept or exercise?',
     answer:
-      'Never stay stuck! Ask for a hint or a breakdown. The tutor uses Socratic guidance to give you the intuition or the first algebraic step without spoiling the final answer.',
+      'Never stay stuck! Ask for a hint or a breakdown. The tutor uses step-by-step guidance to give you the intuition or the first step without spoiling the final answer.',
     exampleCommands: [
       '"Can you give me a hint?"',
       '"What is the first step?"',
-      '"Break this formula down"'
+      '"Break this concept down"'
     ]
   },
   {

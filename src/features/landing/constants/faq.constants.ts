@@ -1,38 +1,10 @@
-export interface FAQItem {
-  id: string;
-  question: string;
-  answer: string;
-}
-
+export interface FAQItem { id: string; question: string; answer: string; }
 export const FAQ_ITEMS: FAQItem[] = [
-  {
-    id: 'faq_1',
-    question: 'How is a Socratic tutor different from standard chatbots?',
-    answer:
-      'Instead of generating quick answers for you to copy, our Socratic tutor speaks with you in real time to guide your thinking. It asks clarifying questions, breaks down complex problems into manageable steps, and ensures you understand the underlying concepts before moving forward.',
-  },
-  {
-    id: 'faq_2',
-    question: 'How long can a live voice session last?',
-    answer:
-      'You can hold continuous live voice sessions for up to 1 hour with persistent memory. Learny Labs remembers every equation, question, and topic covered in the session and automatically saves all notes, interactive canvas drawings, and summaries to your library.',
-  },
-  {
-    id: 'faq_3',
-    question: 'How does the platform identify my weaknesses and knowledge gaps?',
-    answer:
-      'As you speak and solve problems, the system tracks your accuracy, hesitation patterns, and recurring mistakes across subjects. It builds a personal diagnostic profile and dynamically adjusts future sessions to help you conquer those specific weak areas.',
-  },
-  {
-    id: 'faq_4',
-    question: 'How do credits work, and what can I do with them?',
-    answer:
-      'Credits are flexible and never expire. A single 100-credit pack provides approximately 1 hour and 40 minutes of live interactive voice tutoring or up to 900 adaptive practice questions. You only spend credits during active learning sessions.',
-  },
-  {
-    id: 'faq_5',
-    question: 'Can I study subjects outside of standard school curriculums?',
-    answer:
-      'Absolutely. You can explore any topic from history, programming, and foreign languages to advanced university sciences. You can also upload your own lecture PDFs, notes, and problem sets to tutor you on your exact syllabus.',
-  },
+  { id: 'learn', question: 'What can I learn with Learny Labs?', answer: 'Start with a topic you want to understand: a concept from class, a skill for work, or a question from your own notes. Your tutor explains through conversation and a live board.' },
+  { id: 'voice', question: 'How does a voice lesson work?', answer: 'Speak with your tutor and follow the explanation on the board. You can ask more questions and work through the next step together.' },
+  { id: 'materials', question: 'Can I use my own materials?', answer: 'You can upload documents to your learning workspace and use them as context for your lesson. The upload area shows which file types you can add.' },
+  { id: 'demo', question: 'What do the previews on this page show?', answer: 'They show the classroom board, transcripts, quizzes, and study materials using example content. Sign in to start your own lesson.' },
+  { id: 'accuracy', question: 'Can the tutor make mistakes?', answer: 'Yes. AI explanations can contain mistakes. Check important facts and calculations against trusted sources, especially when accuracy matters.' },
+  { id: 'notes', question: 'Can I return to a lesson later?', answer: 'Your workspace includes session transcripts and board content, so you can revisit what you covered.' },
+  { id: 'policies', question: 'Where can I read about plans, billing, and refunds?', answer: 'Visit the Pricing page and read the Terms and Refund policy for the current details.' },
 ];

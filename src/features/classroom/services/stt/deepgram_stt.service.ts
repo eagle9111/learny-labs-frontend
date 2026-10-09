@@ -1,5 +1,6 @@
 import { formatApiUrl } from '@/core/apis/api_helpers';
 import { SpeechLanguage, STT_CONSTANTS } from '../../interfaces/stt.interface';
+import { resumeAudioContext } from '../../utils/resume-audio-context';
 
 export type STTProgressCallback = (data: {
   remainingSeconds: number;
@@ -23,8 +24,38 @@ export class DeepgramSTTService {
   private isStreaming: boolean = false;
   private isConnectingWebSocket: boolean = false;
   private pendingConnectionPromise: Promise<boolean> | null = null;
+  private cancelWebSocketConnection: (() => void) | null = null;
+  private nextSpeechAttemptTime = 0;
+  private recoveryListenersAttached = false;
+  private readonly recoverAudio = (event?: Event) => {
+    if (document.visibilityState === 'hidden' || !this.audioContext || !this.isStandby) return;
+    const context = this.audioContext;
+    if (context.state === 'running') return;
+    void resumeAudioContext(context).then(running => {
+      // Only tear down if an explicit user gesture (pointerdown) attempted to resume and failed
+      if (!running && event?.type === 'pointerdown' && this.audioContext === context && this.isStandby) {
+        this.cleanup();
+        this.onError?.('Microphone audio was interrupted. Tap the microphone to reconnect.');
+      }
+    });
+  };
+  private readonly microphoneEnded = () => {
+    if (!this.isStandby) return;
+    this.cleanup();
+    this.onError?.('Microphone disconnected. Tap the microphone to reconnect.');
+  };
+
+  public unlockAudioContext(): Promise<boolean> {
+    if (!this.audioContext || this.audioContext.state === 'closed') {
+      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      if (!AudioCtx) return Promise.resolve(false);
+      this.audioContext = new AudioCtx();
+    }
+    return resumeAudioContext(this.audioContext);
+  }
   private isFinalizing: boolean = false;
   private isAiSpeaking: boolean = false;
+  private isAiThinking: boolean = false;
 
   private startTime: number = 0;
   private lastSpeechTime: number = 0;
@@ -109,6 +140,7 @@ export class DeepgramSTTService {
         this.onSpeechActivity(false);
       }
     } else if (wasSpeaking) {
+      this.recoverAudio();
       // AI finished speaking: re-arm standby state for student's next turn
       if (!this.hasUserSpoken) {
         this.startTime = Date.now();
@@ -122,6 +154,31 @@ export class DeepgramSTTService {
       }
     }
   }
+
+  /**
+   * Updates AI tutor thinking state.
+   * When AI is thinking, local speech turns and VAD are completely disabled
+   * to ensure no speech is captured or sent while the tutor is preparing an answer.
+   */
+  public setAiThinking(thinking: boolean): void {
+    const wasThinking = this.isAiThinking;
+    this.isAiThinking = thinking;
+    this.vadStandbyStreak = 0;
+    this.vadInterruptStreak = 0;
+    if (thinking) {
+      this.accumulatedFinalText = '';
+      this.currentInterimText = '';
+      if (this.onSpeechActivity) {
+        this.onSpeechActivity(false);
+      }
+      if (this.isStreaming || this.isConnectingWebSocket) {
+        this.finalizeTurn('ai_interrupt');
+      }
+    } else if (wasThinking && this.isStandby) {
+      this.recoverAudio();
+    }
+  }
+
 
   /**
    * Starts Hands-Free Standby mode.
@@ -183,6 +240,9 @@ export class DeepgramSTTService {
         return false;
       }
 
+      // Activate this context synchronously before the permission prompt loses
+      // the user gesture. The legacy recorder uses a different context.
+      const activated = this.unlockAudioContext();
       // 1. Acquire microphone stream once for the entire session
       this.mediaStream = await navigator.mediaDevices.getUserMedia({
         audio: {
@@ -194,12 +254,23 @@ export class DeepgramSTTService {
       });
 
       // 2. Setup WebAudio Analyser for VAD energy tracking
+      await activated;
+      // Acquiring the microphone can itself interrupt an already-primed context.
+      if (this.audioContext && this.audioContext.state !== 'running') await resumeAudioContext(this.audioContext);
+      if (this.audioContext?.state !== 'running') {
+        throw new Error('Microphone audio could not start. Tap the microphone to try again.');
+      }
       this.setupVADAnalyser(this.mediaStream);
 
       // 3. Mark standby active and start monitoring loop (WebSocket connects on speech)
       this.isStandby = true;
+      this.nextSpeechAttemptTime = 0;
       this.isStreaming = false;
       this.isConnectingWebSocket = false;
+      this.mediaStream.getAudioTracks().forEach(track => track.addEventListener('ended', this.microphoneEnded));
+      document.addEventListener('visibilitychange', this.recoverAudio);
+      window.addEventListener('pointerdown', this.recoverAudio);
+      this.recoveryListenersAttached = true;
 
       this.startTurnMonitoringLoop();
 
@@ -211,6 +282,15 @@ export class DeepgramSTTService {
       this.cleanup();
       return false;
     }
+  }
+
+  /**
+   * Commits current active speech turn immediately (e.g. user tapped "send speech now" pill)
+   * without shutting down the hardware microphone or exiting Hands-Free Standby.
+   */
+  public commitTurn(): void {
+    if (!this.isStandby) return;
+    this.finalizeTurn('silence');
   }
 
   /**
@@ -229,6 +309,10 @@ export class DeepgramSTTService {
    * always start at 0ms and chunk 0 provides the valid container header.
    */
   private async triggerSpeechTurn(): Promise<void> {
+    if (!this.isStandby || this.isAiThinking || Date.now() < this.nextSpeechAttemptTime) {
+      return;
+    }
+
     if (this.isAiSpeaking) {
       if (!this.vadInterruptionEnabled) return;
       this.isAiSpeaking = false;
@@ -250,13 +334,16 @@ export class DeepgramSTTService {
 
     // 1. Immediately start a fresh MediaRecorder so the student's initial syllables are captured at t=0ms
     if (this.mediaStream) {
-      this.startMediaRecorder(this.mediaStream);
+      if (!this.startMediaRecorder(this.mediaStream)) return;
     }
 
     // 2. Open fresh WebSocket for this speech turn
     this.isConnectingWebSocket = true;
-    this.pendingConnectionPromise = this.connectWebSocket(this.selectedLanguage);
-    const connected = await this.pendingConnectionPromise;
+    const connection = this.connectWebSocket(this.selectedLanguage);
+    this.pendingConnectionPromise = connection;
+    const connected = await connection;
+    // A cancelled turn must never stop a recorder or socket belonging to its successor.
+    if (this.pendingConnectionPromise !== connection) return;
     this.isConnectingWebSocket = false;
     this.pendingConnectionPromise = null;
 
@@ -350,11 +437,11 @@ export class DeepgramSTTService {
     this.isConnectingWebSocket = false;
     this.pendingConnectionPromise = null;
 
-    // If explicit user mute or cancellation, tear down the mic entirely
-    if (reason === 'user_manual' || reason === 'cancel') {
+    // If explicit user mute, tear down the mic entirely
+    if (reason === 'user_manual') {
       this.cleanup();
     } else {
-      // Silence / timeout / max_chars:
+      // Silence / timeout / max_chars / cancel / ai_interrupt:
       // Standby mode stays active! Mic stream and WebAudio VAD continue running.
       // When the student speaks their next answer, triggerSpeechTurn will spin up
       // a fresh turn with t=0 timestamps and valid EBML header.
@@ -365,73 +452,64 @@ export class DeepgramSTTService {
   }
 
   private setupVADAnalyser(stream: MediaStream): void {
-    try {
-      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      this.audioContext = new AudioCtx();
-      if (this.audioContext.state === 'suspended') {
-        this.audioContext.resume().catch(() => {});
-      }
-      const source = this.audioContext.createMediaStreamSource(stream);
-      this.analyserNode = this.audioContext.createAnalyser();
-      this.analyserNode.fftSize = 256;
-      this.analyserNode.smoothingTimeConstant = 0.4;
-      source.connect(this.analyserNode);
-    } catch (e) {
-      console.warn('[DeepgramSTTService] Could not initialize WebAudio VAD:', e);
+    if (!this.audioContext) {
+      throw new Error('Tap the microphone to enable voice input.');
     }
+    const source = this.audioContext.createMediaStreamSource(stream);
+    this.analyserNode = this.audioContext.createAnalyser();
+    this.analyserNode.fftSize = 256;
+    this.analyserNode.smoothingTimeConstant = 0.4;
+    source.connect(this.analyserNode);
   }
 
   private connectWebSocket(language: SpeechLanguage): Promise<boolean> {
     return new Promise((resolve) => {
+      let settled = false;
+      let connectionTimeout: ReturnType<typeof setTimeout> | null = null;
+      const settle = (connected: boolean) => {
+        if (settled) return;
+        settled = true;
+        if (connectionTimeout) clearTimeout(connectionTimeout);
+        if (this.cancelWebSocketConnection === cancel) this.cancelWebSocketConnection = null;
+        resolve(connected);
+      };
+      const cancel = () => settle(false);
+      this.cancelWebSocketConnection = cancel;
       try {
         const rawApiUrl = formatApiUrl('/stt/ws');
         const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
         const wsBase = rawApiUrl.replace(/^https?:/, wsProtocol);
         const wsUrl = `${wsBase}?language=${encodeURIComponent(language)}`;
+        const socket = new WebSocket(wsUrl);
+        this.webSocket = socket;
 
-        console.log(`[DeepgramSTTService] Opening on-demand WebSocket: ${wsUrl}`);
-        this.webSocket = new WebSocket(wsUrl);
-
-        const connectionTimeout = setTimeout(() => {
-          if (this.webSocket && this.webSocket.readyState !== WebSocket.OPEN) {
-            console.error('[DeepgramSTTService] WebSocket connection timed out');
-            if (this.onError) {
-              this.onError('Voice transcription is temporarily unavailable due to high demand. Please use text input for now.');
-            }
-            this.closeWebSocket();
-            resolve(false);
+        const disconnected = (reportError: boolean) => {
+          if (this.webSocket !== socket) {
+            settle(false);
+            return;
           }
-        }, 6000);
-
-        this.webSocket.onopen = () => {
-          clearTimeout(connectionTimeout);
-          console.log('[DeepgramSTTService] WebSocket connected successfully');
+          this.nextSpeechAttemptTime = Date.now() + 2000;
+          settle(false);
+          // Return to standby and release this recorder, even after a successful handshake.
+          this.finalizeTurn('cancel');
+          if (reportError) {
+            this.onError?.('Voice connection interrupted. Listening will retry when you speak again.');
+          }
+        };
+        connectionTimeout = setTimeout(() => disconnected(true), 6000);
+        socket.onopen = () => {
+          if (this.webSocket !== socket) { settle(false); return; }
           this.startKeepAlive();
-          resolve(true);
+          settle(true);
         };
-
-        this.webSocket.onmessage = (event: MessageEvent) => {
-          this.handleWebSocketMessage(event.data);
+        socket.onmessage = (event: MessageEvent) => {
+          if (this.webSocket === socket) this.handleWebSocketMessage(event.data);
         };
-
-        this.webSocket.onerror = (err) => {
-          clearTimeout(connectionTimeout);
-          this.stopKeepAlive();
-          console.error('[DeepgramSTTService] WebSocket error:', err);
-          if (this.onError) {
-            this.onError('Voice transcription is temporarily unavailable due to high demand. Please use text input for now.');
-          }
-          resolve(false);
-        };
-
-        this.webSocket.onclose = (event: CloseEvent) => {
-          clearTimeout(connectionTimeout);
-          this.stopKeepAlive();
-          console.log(`[DeepgramSTTService] WebSocket closed (code: ${event.code}, reason: ${event.reason || 'none'})`);
-        };
-      } catch (err) {
-        console.error('[DeepgramSTTService] Exception establishing WebSocket:', err);
-        resolve(false);
+        socket.onerror = () => disconnected(true);
+        socket.onclose = () => disconnected(true);
+      } catch {
+        this.nextSpeechAttemptTime = Date.now() + 2000;
+        settle(false);
       }
     });
   }
@@ -456,7 +534,7 @@ export class DeepgramSTTService {
     }
   }
 
-  private startMediaRecorder(stream: MediaStream): void {
+  private startMediaRecorder(stream: MediaStream): boolean {
     this.stopMediaRecorder();
     this.turnAudioQueue = [];
 
@@ -479,13 +557,15 @@ export class DeepgramSTTService {
     try {
       this.mediaRecorder = new MediaRecorder(stream, options);
 
-      this.mediaRecorder.ondataavailable = async (e: BlobEvent) => {
+      const recorder = this.mediaRecorder;
+      recorder.ondataavailable = async (e: BlobEvent) => {
+        if (this.mediaRecorder !== recorder) return;
         if (!e.data || e.data.size === 0) return;
         try {
           const arrayBuffer = await e.data.arrayBuffer();
 
           // If AI is currently speaking, do not send audio to avoid acoustic echo feedback
-          if (this.isAiSpeaking) {
+          if (this.mediaRecorder !== recorder || this.isAiSpeaking || this.isAiThinking) {
             return;
           }
 
@@ -506,8 +586,12 @@ export class DeepgramSTTService {
 
       // 100ms timeslice for fast streaming and low latency
       this.mediaRecorder.start(100);
+      return true;
     } catch (e) {
       console.error('[DeepgramSTTService] Failed to start MediaRecorder:', e);
+      this.cleanup();
+      this.onError?.('Microphone recording could not start. Tap the microphone to try again.');
+      return false;
     }
   }
 
@@ -527,6 +611,7 @@ export class DeepgramSTTService {
   }
 
   private stopMediaRecorder(): void {
+    if (this.mediaRecorder) this.mediaRecorder.ondataavailable = null;
     if (this.mediaRecorder && this.mediaRecorder.state !== 'inactive') {
       try {
         this.mediaRecorder.stop();
@@ -550,8 +635,8 @@ export class DeepgramSTTService {
         if (this.onError) {
           this.onError(fallbackMsg);
         }
-        this.closeWebSocket();
-        this.isStreaming = false;
+        this.nextSpeechAttemptTime = Date.now() + 2000;
+        this.finalizeTurn('cancel');
         return;
       }
 
@@ -648,6 +733,12 @@ export class DeepgramSTTService {
           sumSquares += norm * norm;
         }
         const rms = Math.sqrt(sumSquares / pcmData.length);
+
+        if (this.isAiThinking) {
+          this.vadStandbyStreak = 0;
+          this.vadInterruptStreak = 0;
+          return;
+        }
 
         // VAD Interruption Check while AI is speaking
         if (this.isAiSpeaking) {
@@ -778,6 +869,11 @@ export class DeepgramSTTService {
 
   private closeWebSocket(): void {
     this.stopKeepAlive();
+    const cancel = this.cancelWebSocketConnection;
+    this.cancelWebSocketConnection = null;
+    this.pendingConnectionPromise = null;
+    this.isConnectingWebSocket = false;
+    cancel?.();
     if (this.webSocket) {
       const ws = this.webSocket;
       this.webSocket = null;
@@ -799,6 +895,12 @@ export class DeepgramSTTService {
   }
 
   private cleanup(): void {
+    if (this.recoveryListenersAttached) {
+      document.removeEventListener('visibilitychange', this.recoverAudio);
+      window.removeEventListener('pointerdown', this.recoverAudio);
+      this.recoveryListenersAttached = false;
+    }
+
     if (this.timerIntervalId) {
       clearInterval(this.timerIntervalId);
       this.timerIntervalId = null;
@@ -810,19 +912,29 @@ export class DeepgramSTTService {
     this.lastSpeechFinalTime = 0;
 
     if (this.mediaStream) {
-      this.mediaStream.getTracks().forEach((track) => track.stop());
+      this.mediaStream.getTracks().forEach((track) => {
+        track.removeEventListener('ended', this.microphoneEnded);
+        track.stop();
+      });
       this.mediaStream = null;
+    }
+
+    if (this.analyserNode) {
+      try {
+        this.analyserNode.disconnect();
+      } catch {
+        // ignore
+      }
+      this.analyserNode = null;
     }
 
     if (this.audioContext && this.audioContext.state !== 'closed') {
       try {
-        this.audioContext.close();
+        void this.audioContext.suspend();
       } catch {
         // ignore
       }
     }
-    this.audioContext = null;
-    this.analyserNode = null;
 
     this.isStandby = false;
     this.isStreaming = false;
@@ -840,4 +952,3 @@ export class DeepgramSTTService {
 }
 
 export const deepgramSTTService = new DeepgramSTTService();
-

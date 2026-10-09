@@ -52,8 +52,15 @@ export const useCreateProjectModal = (onClose?: () => void) => {
           setGradeLevel(typeof item === 'string' ? item : item.value);
         }
         if (data.curriculums && data.curriculums.length > 0) {
-          const item = data.curriculums[0];
-          setCurriculum(typeof item === 'string' ? item : item.value);
+          const validCurriculums = data.curriculums.filter((item) => {
+            const code = (typeof item === 'string' ? item : item.value || item.code || '').toLowerCase();
+            const label = (typeof item === 'string' ? item : item.label || '').toLowerCase();
+            return code !== 'il' && code !== 'isr' && !label.includes('israel');
+          });
+          if (validCurriculums.length > 0) {
+            const item = validCurriculums[0];
+            setCurriculum(typeof item === 'string' ? item : item.value);
+          }
         }
       })
       .catch((err) => console.error('Failed to load session options:', err))

@@ -1,34 +1,51 @@
 :root {
+  --ink: #0A0A0A;
+  --paper: #FFFFFF;
+  --paper-warm: #F6F6F3;
+  --line: #E6E6E1;
+  --line-dark: #262626;
+  --muted: #6B6B66;
+  --muted-dark: #A3A39E;
+  --chalk: #FFFFFF;
+  --radius-input: 12px;
+  --radius-card: 16px;
+  --radius-tile: 24px;
+  --radius-pill: 999px;
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --dur-fast: 200ms;
+  --dur-base: 300ms;
+  --dur-slow: 400ms;
+
   /* ── 1. Color System (One Accent, One Destructive, Strict Neutrals) ── */
-  --color-accent: #0f172a;               /* Primary interaction & active states */
-  --color-accent-hover: #1e293b;         /* Hover state */
+  --color-accent: #0a0a0a;               /* Primary interaction & active states */
+  --color-accent-hover: #262626;         /* Hover state */
   --color-destructive: #ef4444;          /* Reserved strictly for destructive actions (End Call, Delete) */
   --color-destructive-hover: #dc2626;
 
   /* Surfaces */
-  --color-surface-base: #f8fafc;         /* Clean canvas background */
+  --color-surface-base: #ffffff;         /* Clean canvas background */
   --color-surface-card: #ffffff;         /* Resting card surface */
-  --color-surface-subtle: #f1f5f9;       /* Secondary/chip resting background */
-  --color-surface-overlay: rgba(15, 23, 42, 0.4); /* Backdrop */
+  --color-surface-subtle: #f6f6f3;       /* Secondary/chip resting background */
+  --color-surface-overlay: rgba(10, 10, 10, 0.4); /* Backdrop */
   
   /* Text */
-  --color-text-primary: #0f172a;         /* High-contrast slate black */
-  --color-text-secondary: #64748b;       /* Muted secondary slate */
-  --color-text-tertiary: #94a3b8;        /* Subtle labels */
+  --color-text-primary: #0a0a0a;         /* High-contrast slate black */
+  --color-text-secondary: #6b6b66;       /* Muted secondary slate */
+  --color-text-tertiary: #8a8a85;        /* Subtle labels */
   --color-text-inverse: #ffffff;         /* Inverse text */
 
   /* Hairlines & Borders */
   --color-border-hairline: rgba(0, 0, 0, 0.07); /* Low-contrast secondary depth hairline */
-  --color-border-subtle: #e2e8f0;        /* Subtle structural divider */
-  --color-border-focus: #0f172a;         /* High-contrast focus ring */
+  --color-border-subtle: #e6e6e1;        /* Subtle structural divider */
+  --color-border-focus: #0a0a0a;         /* High-contrast focus ring */
 
   /* Legacy Brand aliases for backward compatibility */
   --color-brand-primary: var(--color-accent);
   --color-brand-primary-hover: var(--color-accent-hover);
   --color-brand-secondary: var(--color-surface-subtle);
-  --color-brand-secondary-hover: #e2e8f0;
+  --color-brand-secondary-hover: #e6e6e1;
   --color-surface-elevated: var(--color-surface-card);
-  --color-surface-elevated-hover: #f8fafc;
+  --color-surface-elevated-hover: #ffffff;
   --color-border-strong: var(--color-border-subtle);
   --color-success: #10b981;
   --color-warning: #f59e0b;
@@ -59,10 +76,10 @@
   --space-8: 32px;
 
   /* ── 5. Unified UI Typography ── */
-  --font-family-display: var(--font-plus-jakarta), var(--font-inter), system-ui, -apple-system, sans-serif;
-  --font-family-sans: var(--font-inter), 'Inter', system-ui, -apple-system, sans-serif;
+  --font-family-display: var(--font-geist), var(--font-plus-jakarta), var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-family-sans: var(--font-geist), var(--font-inter), 'Inter', system-ui, -apple-system, sans-serif;
   --font-family-serif: var(--font-fraunces), var(--font-serif), 'Newsreader', Georgia, serif;
-  --font-family-mono: var(--font-mono), 'JetBrains Mono', monospace;
+  --font-family-mono: var(--font-geist-mono), var(--font-mono), 'JetBrains Mono', monospace;
   
   /* Transitions */
   --transition-fast: 150ms cubic-bezier(0.16, 1, 0.3, 1);
@@ -231,4 +248,22 @@ input:focus, textarea:focus, select:focus {
 }
 .hide-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  :root { --dur-fast: 0ms; --dur-base: 0ms; --dur-slow: 0ms; --transition-fast: 0ms; --transition-normal: 0ms; }
+}
+
+/* Keep application font tokens on the two shared font families. */
+:root {
+  --font-inter: var(--font-geist);
+  --font-plus-jakarta: var(--font-geist);
+  --font-lexend: var(--font-geist);
+  --font-syne: var(--font-geist);
+  --font-mono: var(--font-geist-mono);
+  --font-serif: Georgia;
+  --font-playfair: Georgia;
+  --font-fraunces: var(--font-geist);
 }

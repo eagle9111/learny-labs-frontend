@@ -1,16 +1,2 @@
-.pageContainer {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  background-color: #ffffff;
-  color: #111827;
-  position: relative;
-  overflow-x: clip;
-}
-
-.mainContent {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  padding-top: 72px;
-}
+.pageContainer { background: var(--paper); color: var(--ink); }.mainContent { max-width: 1200px; margin: auto; padding: 96px 32px; display: grid; grid-template-columns: 1fr 1fr; gap: 80px; }.copy h1 { font-size: 64px; font-weight: 500; letter-spacing: -.04em; }.copy p { color: var(--muted); font-size: 18px; line-height: 1.7; margin-top: 24px; }.form { min-width: 0; }
+@media (max-width: 768px) { .mainContent { padding: 64px 20px; grid-template-columns: 1fr; gap: 40px; }.copy h1 { font-size: 48px; } }

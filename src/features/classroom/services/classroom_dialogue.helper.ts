@@ -8,18 +8,18 @@ export const getSessionStartPrompt = (language?: string): string => {
   const lang = (language || 'english').toLowerCase();
 
   if (lang.startsWith('ar') || lang === 'arabic') {
-    return '[SESSION_START: عرّف عن نفسك بحفاوة باللغة العربية كمعلم Learny Labs، ورحب بالطالب، وحدد هدف درس اليوم، وضع ملاحظة ترحيبية أولى على السبورة، واطرح سؤالاً افتتاحياً باللغة العربية]';
+    return '[SESSION_START: عرّف عن نفسك بحفاوة باللغة العربية كمعلم ومساعد شخصي في Learny Labs باختصار شديد (25 إلى 35 كلمة). رحب بالطالب، وقدم فكرة الدرس بجملة واحدة، واسأله بأي جزء يود البدء. ضع بطاقة تمهيدية واحدة فقط على السبورة. لا تلقِ محاضرة طويلة ولا تطرح اختبارات في البداية]';
   }
   if (lang.startsWith('es') || lang === 'spanish') {
-    return '[SESSION_START: Preséntate cálidamente en español como tutor de Learny Labs, da la bienvenida al estudiante, establece el objetivo de la lección de hoy, coloca una nota inicial de bienvenida en la pizarra y formula una pregunta de apertura en español]';
+    return '[SESSION_START: Preséntate cálidamente en español como tutor personal de Learny Labs de manera muy breve (25 a 35 palabras). Da la bienvenida al estudiante, presenta el tema en una frase y pregunta con qué desea comenzar. Coloca como máximo una tarjeta de resumen. No des una clase larga ni pongas cuestionarios en el turno 1]';
   }
   if (lang.startsWith('fr') || lang === 'french') {
-    return "[SESSION_START: Présentez-vous chaleureusement en français en tant que tuteur Learny Labs, accueillez l'élève, énoncez l'objectif de la leçon d'aujourd'hui, ajoutez une note de bienvenue sur le tableau et posez une question d'ouverture en français]";
+    return "[SESSION_START: Présentez-vous chaleureusement en français en tant que tuteur personnel Learny Labs très brièvement (25 à 35 mots). Accueillez l'élève, introduisez le sujet en une phrase et demandez par quoi commencer. Placez au maximum une fiche de résumé. Ne donnez pas un long cours ni de quiz au tour 1]";
   }
   if (lang.startsWith('de') || lang === 'german') {
-    return '[SESSION_START: Stelle dich herzlich auf Deutsch als Learny Labs Tutor vor, heiße die Schülerin/den Schüler willkommen, nenne das heutige Lernziel, erstelle eine Willkommensnotiz an der Tafel und stelle eine Einstiegsfrage auf Deutsch]';
+    return '[SESSION_START: Stelle dich herzlich auf Deutsch als persönlicher Learny Labs Tutor sehr kurz vor (25 bis 35 Wörter). Heiße die Schülerin/den Schüler willkommen, stelle das Thema in einem Satz vor und frage, womit ihr beginnen sollt. Platziere maximal eine Übersichtskarte. Halte keinen langen Vortrag und stelle keine Tests in Runde 1]';
   }
-  return "[SESSION_START: Introduce yourself warmly in English as Learny Labs Tutor, welcome the student, state today's lesson goal, set up an initial welcoming note on the board, and ask an opening question in English]";
+  return "[SESSION_START: Introduce yourself warmly in English as Learny Labs Tutor and personal tutor in strictly 25 to 35 words. Welcome the student, introduce the topic in one sentence, and ask how they'd like to start. Place at most one introductory summary card. Do not give a long lecture or create quizzes on turn 1]";
 };
 
 export const getSessionResumePrompt = (language?: string): string => {

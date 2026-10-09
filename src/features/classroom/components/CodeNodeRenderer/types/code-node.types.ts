@@ -34,5 +34,8 @@ export interface CodeNodePayload {
 
 export interface CodeNodeRendererProps {
   content: string;
+  preferPreview?: boolean;
+  simulationView?: boolean;
+  onRuntimeStatus?: (status: 'loading' | 'running' | 'error') => void;
   mode?: 'compact' | 'preview' | 'full';
 }

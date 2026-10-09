@@ -11,7 +11,7 @@ import {
   fetchProjectReports
 } from '@/core/services/project.service';
 import { Session, ProjectDocument, SessionTranscript, Project } from '@/core/interfaces/session.interface';
-import { SessionOptions } from '@/core/interfaces/session-ui.interface';
+import { SessionOptions, SessionOptionValue } from '@/core/interfaces/session-ui.interface';
 
 import { 
   fetchProjectQuizzes,
@@ -71,13 +71,24 @@ export const projectDetailsApiService = {
         }
         return { value: item.value, label: item.label };
       }),
-      curriculums: (opts.curriculums || []).map((c: any) => ({
-        code: c.value,
-        name: c.label,
-        flag: '',
-        label: c.label,
-        value: c.value
-      }))
+      curriculums: (opts.curriculums || [])
+        .map((c: SessionOptionValue) => {
+          if (typeof c === 'string') {
+            return { code: c, name: c, flag: '', label: c, value: c };
+          }
+          return {
+            code: c.code || c.value,
+            name: c.label,
+            flag: '',
+            label: c.label,
+            value: c.value,
+          };
+        })
+        .filter((c) => {
+          const code = (c.code || c.value || '').toLowerCase();
+          const label = (c.label || c.name || '').toLowerCase();
+          return code !== 'il' && code !== 'isr' && !label.includes('israel');
+        }),
     };
   },
   fetchProjectDocuments: async (id: string): Promise<ProjectDocument[]> => {

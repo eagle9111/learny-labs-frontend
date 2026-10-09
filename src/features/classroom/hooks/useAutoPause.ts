@@ -53,6 +53,7 @@ export const useAutoPause = ({
     sessionTimeoutSecondsRef.current = sessionTimeoutSeconds;
   }, [pingTimeoutSeconds, sessionTimeoutSeconds]);
 
+
   // ---------- timer handles ----------
   const pingTimerRef = useRef<NodeJS.Timeout | null>(null);
   const warningTimerRef = useRef<NodeJS.Timeout | null>(null);
@@ -63,7 +64,8 @@ export const useAutoPause = ({
   // Distinguishes an AI turn responding to an idle ping from a normal turn answering user questions
   const isIdlePingTurnRef = useRef(false);
   // Timestamp of the last genuine user interaction (speech, click, touch, key, message)
-  const idleStartRef = useRef<number>(Date.now());
+  const [initialIdleStart] = useState(() => Date.now());
+  const idleStartRef = useRef<number>(initialIdleStart);
 
   // ---------- clear helpers ----------
   const clearPingTimer = useCallback(() => {
@@ -87,12 +89,27 @@ export const useAutoPause = ({
     }
   }, []);
 
+  // Clear idle timers whenever tutor enters a non-listening state or is working
+  useEffect(() => {
+    if (aiState !== AIState.LISTENING || classroomService.isAgentWorking()) {
+      clearPingTimer();
+      clearWarningTimer();
+    }
+  }, [aiState, clearPingTimer, clearWarningTimer]);
+
   const clearAll = useCallback(() => {
     clearPingTimer();
     clearWarningTimer();
     clearCountdownInterval();
     setIdleWarningTime(null);
   }, [clearPingTimer, clearWarningTimer, clearCountdownInterval]);
+
+  const isAgentBusy = useCallback(
+    () =>
+      aiStateRef.current !== AIState.LISTENING ||
+      classroomService.isAgentWorking(),
+    []
+  );
 
   // ---------- trigger pause ----------
   const triggerPause = useCallback(() => {
@@ -107,11 +124,16 @@ export const useAutoPause = ({
   }, [clearAll, onPauseChange]);
 
   const startCountdown = useCallback((initialRemaining: number = 10) => {
+    if (isAgentBusy()) return;
     if (countdownIntervalRef.current) return; // already running
     let remaining = initialRemaining;
     setIdleWarningTime(remaining);
 
     const tick = () => {
+      if (isAgentBusy()) {
+        clearAll();
+        return;
+      }
       remaining -= 1;
       if (remaining <= 0) {
         countdownIntervalRef.current = null;
@@ -124,16 +146,17 @@ export const useAutoPause = ({
     };
 
     countdownIntervalRef.current = setTimeout(tick, 1000);
-  }, [triggerPause]);
+  }, [triggerPause, isAgentBusy, clearAll]);
 
   const scheduleTimers = useCallback(() => {
     clearPingTimer();
     clearWarningTimer();
 
-    // Don't run idle timers if warning countdown is already active, audio is playing, or session is paused/completed
+    // Don't run idle timers if warning countdown is already active, audio is playing, session is paused/completed, or background task is running
     if (
       countdownIntervalRef.current ||
       isAudioPlayingRef.current ||
+      isAgentBusy() ||
       isPausedRef.current ||
       isCompletedRef.current
     ) {
@@ -160,10 +183,11 @@ export const useAutoPause = ({
     } else {
       const warningRemaining = warningDelayMs - alreadyElapsed;
       warningTimerRef.current = setTimeout(() => {
+        if (isAgentBusy()) return;
         if (isAudioPlayingRef.current) {
           // If audio is actively playing at the warning threshold, retry in 1 second
           warningTimerRef.current = setTimeout(() => {
-            if (!isAudioPlayingRef.current) {
+            if (!isAudioPlayingRef.current && !isAgentBusy()) {
               const currentElapsed = Date.now() - idleStartRef.current;
               const currentTimeoutMs = sessionTimeoutSecondsRef.current * 1000;
               if (currentElapsed >= currentTimeoutMs) {
@@ -191,7 +215,7 @@ export const useAutoPause = ({
       } else {
         const pingRemaining = pingDelayMs - alreadyElapsed;
         pingTimerRef.current = setTimeout(() => {
-          if (isAudioPlayingRef.current || hasPingedRef.current) return;
+          if (isAudioPlayingRef.current || hasPingedRef.current || isAgentBusy()) return;
           hasPingedRef.current = true;
           isIdlePingTurnRef.current = true;
           classroomService.sendIdlePing().catch((err) => {
@@ -200,7 +224,7 @@ export const useAutoPause = ({
         }, pingRemaining);
       }
     }
-  }, [clearPingTimer, clearWarningTimer, startCountdown, triggerPause]);
+  }, [clearPingTimer, clearWarningTimer, startCountdown, triggerPause, isAgentBusy]);
 
   // Reset idle clock on intentional USER activity
   const resetUserActivity = useCallback(() => {
@@ -227,8 +251,7 @@ export const useAutoPause = ({
 
       if (isPlaying) {
         // While audio is actively playing, avoid showing the warning countdown over speech
-        clearWarningTimer();
-        clearPingTimer();
+        clearAll();
       } else if (wasPlaying) {
         // Audio playback completed (transition from true to false)
         if (isIdlePingTurnRef.current) {
@@ -261,7 +284,7 @@ export const useAutoPause = ({
       unsubPlayer();
       unsubRecorder();
     };
-  }, [clearPingTimer, clearWarningTimer, resetUserActivity, scheduleTimers]);
+  }, [clearAll, resetUserActivity, scheduleTimers]);
 
   // Reset idle clock on intentional user interaction (click, touch, keydown)
   // pointermove and scroll are intentionally omitted so passive cursor movement does not prevent auto-pause
@@ -307,6 +330,8 @@ export const useAutoPause = ({
     lastTranscriptIdRef.current = last.id;
 
     if (last.sender === 'user') {
+      // Synchronize external idle timers with the new user transcript.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       resetUserActivity();
     }
   }, [transcripts, resetUserActivity]);
@@ -314,16 +339,22 @@ export const useAutoPause = ({
   // Respond to aiState changes
   useEffect(() => {
     if (isCompleted || isPaused) {
+      // Clear the external countdown when this session stops.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       clearAll();
       return;
     }
 
     if (aiState === AIState.LISTENING) {
+      if (!isIdlePingTurnRef.current) {
+        idleStartRef.current = Date.now();
+        hasPingedRef.current = false;
+      }
       scheduleTimers();
     } else {
-      clearPingTimer();
-      clearWarningTimer();
+      clearAll();
     }
+
 
     return () => {
       clearPingTimer();
@@ -353,5 +384,6 @@ export const useAutoPause = ({
     idleWarningTime,
     resumeSession,
     onStayActive,
+    resetUserActivity,
   };
 };

@@ -1,0 +1,33 @@
+.wrapper {
+  width: 100%;
+  min-height: 520px;
+  background: #0a0a0a;
+}
+
+.placeholder {
+  min-height: 520px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: #0a0a0a;
+  color: #a3a39e;
+  font-size: 14px;
+}
+
+.spinner {
+  animation: spin .8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (max-width: 768px) {
+  .wrapper, .placeholder { min-height: 440px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner { animation: none; }
+}

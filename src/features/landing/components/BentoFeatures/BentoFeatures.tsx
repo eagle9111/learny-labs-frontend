@@ -23,10 +23,10 @@ export const BentoFeatures: React.FC = () => {
           transition={getLandingTransition(0)}
         >
           <h2 className={styles.mainTitle}>
-            The trusted learning platform for students.
+            The personal learning platform built for curiosity and mastery.
           </h2>
           <p className={styles.mainSubtitle}>
-            Personalized voice tutoring, dynamic visual derivations, and adaptive problem sets calibrated to your exact level.
+            Personalized voice tutoring, dynamic board visuals, and step-by-step problem sets calibrated to your pace.
           </p>
         </motion.div>
 

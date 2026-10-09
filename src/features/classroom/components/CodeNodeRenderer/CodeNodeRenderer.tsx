@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useEffectEvent, useRef } from 'react';
 import { Code2, Play, Copy, Check, Eye, Columns, RotateCcw } from 'lucide-react';
 import {
   CodeNodePayload,
@@ -14,6 +14,9 @@ import styles from './CodeNodeRenderer.module.css';
 
 export const CodeNodeRenderer: React.FC<CodeNodeRendererProps> = ({
   content,
+  onRuntimeStatus,
+  preferPreview = false,
+  simulationView = false,
   mode = CodeContainerMode.PREVIEW,
 }) => {
   const {
@@ -36,7 +39,20 @@ export const CodeNodeRenderer: React.FC<CodeNodeRendererProps> = ({
     handleCopy,
     handleKeyDown,
     handleScroll,
-  } = useCodeNodeRenderer(content, mode);
+  } = useCodeNodeRenderer(content, mode, preferPreview);
+
+  const previewRef = useRef<HTMLIFrameElement>(null);
+  const reportStatus = useEffectEvent((status: 'loading' | 'running' | 'error') => onRuntimeStatus?.(status));
+  useEffect(() => { reportStatus('loading'); }, [renderedSrcDoc]);
+  useEffect(() => {
+    const listener = (event: MessageEvent) => {
+      if (event.source !== previewRef.current?.contentWindow) return;
+      if (event.data?.type === 'HTML_PREVIEW_READY') reportStatus('running');
+      if (event.data?.type === 'HTML_PREVIEW_ERROR') reportStatus('error');
+    };
+    window.addEventListener('message',listener);
+    return () => window.removeEventListener('message',listener);
+  }, []);
 
   const containerModeClass =
     mode === CodeContainerMode.COMPACT
@@ -46,9 +62,9 @@ export const CodeNodeRenderer: React.FC<CodeNodeRendererProps> = ({
       : styles.containerPreview;
 
   return (
-    <div className={`${styles.container} ${containerModeClass}`}>
+    <div className={`${styles.container} ${containerModeClass} ${simulationView ? styles.simulationView : ''}`}>
       {/* Sleek Minimalist Header */}
-      <div className={styles.header}>
+      {simulationView ? <div data-simulation-header className={styles.header}><h3 className={styles.title}>{payload.title}</h3></div> : <div className={styles.header}>
         <div className={styles.titleSection}>
           <Code2 size={15} className={styles.titleIcon} />
           <h3 className={styles.title}>{payload.title}</h3>
@@ -118,7 +134,7 @@ export const CodeNodeRenderer: React.FC<CodeNodeRendererProps> = ({
             {copied ? <Check size={13} /> : <Copy size={13} />}
           </button>
         </div>
-      </div>
+      </div>}
 
       {/* Main Workspace */}
       <div className={styles.workspace}>
@@ -150,6 +166,7 @@ export const CodeNodeRenderer: React.FC<CodeNodeRendererProps> = ({
             <div className={styles.splitPane}>
               <div className={styles.previewPane}>
                 <iframe
+                  ref={previewRef}
                   srcDoc={renderedSrcDoc}
                   sandbox="allow-scripts allow-modals"
                   className={styles.previewIframe}
@@ -184,6 +201,7 @@ export const CodeNodeRenderer: React.FC<CodeNodeRendererProps> = ({
           /* Full Live Preview View */
           <div className={styles.previewPane}>
             <iframe
+              ref={previewRef}
               srcDoc={renderedSrcDoc}
               sandbox="allow-scripts allow-modals"
               className={styles.previewIframe}

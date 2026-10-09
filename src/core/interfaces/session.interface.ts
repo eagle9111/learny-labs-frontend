@@ -113,11 +113,19 @@ export enum DiagramContentType {
   SIMULATION = 'simulation',
 }
 
+export enum MediaItemStatus {
+  SUCCESS = 'success',
+  WORKING = 'working',
+  FAILED = 'failed',
+  ERROR = 'error',
+}
+
 export interface SessionImage {
   id: string;
   session_id: string;
   title: string;
   image_url: string;
+  status?: MediaItemStatus;
   created_at: string;
 }
 
@@ -126,6 +134,16 @@ export interface SessionDiagram {
   session_id: string;
   content_type: DiagramContentType;
   content: string;
+  status?: MediaItemStatus;
+  created_at: string;
+}
+
+export interface SessionSimulation {
+  id: string;
+  session_id: string;
+  content_type: string;
+  content: string;
+  status?: MediaItemStatus;
   created_at: string;
 }
 
@@ -145,11 +163,19 @@ export interface PaginatedSessionDiagramsResponse {
   has_more: boolean;
 }
 
+export interface PaginatedSessionSimulationsResponse {
+  items: SessionSimulation[];
+  total: number;
+  page: number;
+  page_size: number;
+  has_more: boolean;
+}
+
 export interface ActiveBoardItemResponse {
   id?: string;
   content: string;
-  content_type?: any;
-  priority?: any;
+  content_type?: string;
+  priority?: string;
   title?: string;
   description?: string;
   width?: string;

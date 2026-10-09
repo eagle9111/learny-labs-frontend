@@ -37,10 +37,10 @@ export const PricingPageView: React.FC = () => {
         </header>
 
         {/* Main Interactive Pricing Section */}
-        <PricingSection />
+        <PricingSection hideTitle={true} isStandalone={true} />
 
         {/* Pricing FAQs */}
-        <FAQSection />
+        <FAQSection variant="pricing" />
       </main>
 
       <LandingFooter />

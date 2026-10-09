@@ -6,7 +6,7 @@ import {
 } from '../types/code-node.types';
 import { CodeSandboxService } from '../services/code-sandbox.service';
 
-export const useCodeNodeRenderer = (content: string, mode: 'compact' | 'preview' | 'full' = 'preview') => {
+export const useCodeNodeRenderer = (content: string, mode: 'compact' | 'preview' | 'full' = 'preview', preferPreview = false) => {
   const lineNumbersRef = useRef<HTMLDivElement | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
@@ -70,7 +70,7 @@ export const useCodeNodeRenderer = (content: string, mode: 'compact' | 'preview'
 
   // Default to Preview for web languages, Code for Python/backend
   const [activeTab, setActiveTab] = useState<CodeViewMode>(() => {
-    if (mode === CodeContainerMode.FULL && isExecutable) {
+    if (mode === CodeContainerMode.FULL && isExecutable && !preferPreview) {
       return CodeViewMode.SPLIT;
     }
     return isWebLang ? CodeViewMode.PREVIEW : CodeViewMode.CODE;

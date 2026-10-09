@@ -25,8 +25,8 @@ export const STT_CONSTANTS = {
   MAX_DURATION_SECONDS: 25,
   PROGRESS_RING_TRIGGER_SECONDS: 10, // Remaining seconds at which the circular progress appears
   INITIAL_SILENCE_TIMEOUT_MS: 3000,   // Auto-close if no speech within 3 seconds of opening mic
-  INACTIVITY_SILENCE_MS: 1200,       // 1.2 seconds of silence after speech to auto-submit
-  SPEECH_FINAL_SILENCE_MS: 750,      // Fast turn completion when Deepgram detects semantic end of sentence
+  INACTIVITY_SILENCE_MS: 2200,       // 2.2 seconds of silence after speech to auto-submit
+  SPEECH_FINAL_SILENCE_MS: 1800,      // Allow natural breathing pause before finalizing semantic sentence
   PRE_ROLL_BUFFER_MS: 800,           // Rolling audio buffer during standby to prevent first-word clipping
   MAX_CHAR_LIMIT: 500,               // Max allowed speech input characters
   STORAGE_KEY: 'learny_speech_language',

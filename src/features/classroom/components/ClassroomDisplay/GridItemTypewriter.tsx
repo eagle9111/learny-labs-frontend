@@ -4,6 +4,7 @@ import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 import 'katex/dist/katex.min.css';
+import { TextFormattingService } from '@/core/services/text_formatting.service';
 import { useTypewriter } from '../../hooks/useTypewriter';
 import { formatApiUrl } from '@/core/apis/api_helpers';
 import styles from './ClassroomDisplay.module.css';
@@ -71,7 +72,8 @@ const MARKDOWN_COMPONENTS: React.ComponentProps<typeof ReactMarkdown>['component
 
 // Detect and convert AI's unwanted JSON output in text blocks to Markdown
 const preprocessText = (rawText: string): string => {
-  const trimmed = rawText.trim();
+  const normalizedText = TextFormattingService.formatForBoard(rawText);
+  const trimmed = normalizedText.trim();
 
   // If text is purely an image URL, convert to markdown image
   if (/^https?:\/\/[^\s)]+(\.(png|jpg|jpeg|webp|gif|svg|avif)|\/(images|documents|uploads)\/)/i.test(trimmed) && !trimmed.includes(' ')) {
@@ -97,7 +99,7 @@ const preprocessText = (rawText: string): string => {
       // Not valid JSON, return original
     }
   }
-  return rawText;
+  return normalizedText;
 };
 
 const GridItemTypewriterComponent: React.FC<GridItemTypewriterProps> = ({ text, onProgress }) => {

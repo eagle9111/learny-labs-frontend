@@ -27,7 +27,7 @@ function parseMarkdownTable(md: string): TableData | null {
 
   let startRow = 1;
   if (tableLines.length > 1) {
-    const isDivider = tableLines[1].replace(/[:|\-\s]/g, '').length === 0;
+    const isDivider = tableLines[1].replace(/[:|\-\s,]/g, '').length === 0;
     if (isDivider) startRow = 2;
   }
 

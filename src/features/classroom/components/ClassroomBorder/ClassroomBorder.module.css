@@ -284,6 +284,14 @@
   color: var(--color-text-primary, #0f172a);
 }
 
+.pingChip {
+  display: inline-flex;
+}
+
+.timerChip {
+  display: inline-flex;
+}
+
 .dateDisplay {
   display: inline-flex;
   align-items: center;
@@ -293,12 +301,47 @@
 
 @media (max-width: 768px) {
   .minimalHeader {
-    padding: env(safe-area-inset-top, 0px) var(--space-4, 16px) 0;
+    padding: env(safe-area-inset-top, 0px) var(--space-3, 12px) 0;
     height: calc(48px + env(safe-area-inset-top, 0px));
+    gap: 6px;
+  }
+
+  .headerLeft {
+    gap: 6px;
+    flex-shrink: 0;
+    min-width: 0;
+  }
+
+  .logoImage {
+    width: 22px !important;
+    height: 22px !important;
+  }
+
+  .brandName {
+    font-size: 0.88rem;
+    white-space: nowrap;
+  }
+
+  .headerRight {
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .pingChip {
+    display: none !important;
+  }
+
+  .timeLabel {
+    display: none !important;
+  }
+
+  .timeDigits {
+    font-size: 0.75rem;
+    font-weight: 600;
   }
 
   .questionSubHeader {
-    padding: var(--space-2, 8px) var(--space-4, 16px);
+    padding: var(--space-2, 8px) var(--space-3, 12px);
     align-items: flex-start;
   }
 
@@ -324,6 +367,18 @@
 
   .dateDisplay,
   .sessionInfo {
+    display: none !important;
+  }
+}
+
+@media (max-width: 440px) {
+  .brandName {
+    font-size: 0.82rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .brandName {
     display: none;
   }
 }
@@ -331,13 +386,13 @@
 @media (orientation: landscape) and (max-height: 550px) {
   .minimalHeader {
     height: 38px !important;
-    padding: 0 max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px)) !important;
-    gap: 8px !important;
+    padding: 0 max(12px, env(safe-area-inset-right, 0px)) 0 max(12px, env(safe-area-inset-left, 0px)) !important;
+    gap: 6px !important;
   }
 
   .questionSubHeader {
-    padding: 3px max(16px, env(safe-area-inset-right, 0px)) 3px max(16px, env(safe-area-inset-left, 0px)) !important;
-    gap: 8px !important;
+    padding: 3px max(12px, env(safe-area-inset-right, 0px)) 3px max(12px, env(safe-area-inset-left, 0px)) !important;
+    gap: 6px !important;
   }
 
   .questionText {

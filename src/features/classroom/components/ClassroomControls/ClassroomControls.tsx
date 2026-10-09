@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Mic, MicOff, Volume2, VolumeX, BookOpen, MessageSquareText, PhoneOff, Hand, X, Sparkles, Video, VideoOff, ChevronUp, Loader2, Globe } from 'lucide-react';
+import { Mic, MicOff, Volume2, VolumeX, BookOpen, MessageSquareText, PhoneOff, Hand, X, Sparkles, Video, VideoOff, ChevronUp, Loader2, Globe, HelpCircle } from 'lucide-react';
 import { ClassroomControlsProps } from './interfaces/classroom-controls.interface';
 import { useClassroomControls } from './hooks/useClassroomControls';
 import { SUPPORTED_SPEECH_LANGUAGES } from '../../interfaces/stt.interface';
@@ -21,6 +21,9 @@ export const ClassroomControls: React.FC<ClassroomControlsProps> = ({
   isTranscriptOpen,
   isCompleted = false,
   isEndingSession = false,
+  isInputLocked = false,
+  isAiLoading = false,
+  pipelineStepLabel = null,
   onSendUserMessage,
   isSpeechSupported = true,
   onInterruptAi,
@@ -58,7 +61,7 @@ export const ClassroomControls: React.FC<ClassroomControlsProps> = ({
     handleSheetTouchStart,
     handleSheetTouchMove,
     handleSheetTouchEnd
-  } = useClassroomControls(isMuted, isAiMuted, isSpeechSupported, onSendUserMessage, isMicConnecting, isSpeechStreaming);
+  } = useClassroomControls(isMuted, isAiMuted, isSpeechSupported, onSendUserMessage, isMicConnecting, isSpeechStreaming, isInputLocked, isCompleted, isAiLoading, pipelineStepLabel);
 
   return (
     <div className={styles.controlsContainer}>
@@ -120,12 +123,13 @@ export const ClassroomControls: React.FC<ClassroomControlsProps> = ({
             )}
 
             <button
-              className={`${styles.floatingBtn} ${isMuted ? styles.mutedBtn : ''} ${!isSpeechSupported ? styles.unsupportedBtn : ''} ${isSpeechStreaming ? styles.activeMicBtn : !isMuted ? styles.standbyMicBtn : ''}`}
+              className={`${styles.floatingBtn} ${isMuted ? styles.mutedBtn : ''} ${!isSpeechSupported ? styles.unsupportedBtn : ''} ${isAiLoading ? styles.loadingMicBtn : isSpeechStreaming ? styles.activeMicBtn : !isMuted ? styles.standbyMicBtn : ''}`}
               onClick={onMicMuteToggle}
-              disabled={isCompleted || !isSpeechSupported || isMicConnecting}
+              disabled={isInputLocked || isCompleted || !isSpeechSupported || isMicConnecting || isAiLoading}
               aria-label={micTooltipText}
+              title={micTooltipText}
             >
-              {isMicConnecting ? (
+              {isMicConnecting || isAiLoading ? (
                 <Loader2 size={22} className={styles.spinner} />
               ) : isMuted || !isSpeechSupported ? (
                 <MicOff size={22} />
@@ -227,6 +231,21 @@ export const ClassroomControls: React.FC<ClassroomControlsProps> = ({
           <span className={styles.tooltip}>Study Materials</span>
         </div>
 
+        {/* Board & AI Guide */}
+        {onHelpToggle && (
+          <div className={styles.btnWrapper}>
+            <button
+              className={`${styles.floatingBtn} ${isHelpOpen ? styles.activeBtn : ''}`}
+              onClick={onHelpToggle}
+              aria-label="Classroom Board & AI Guide"
+              title="Classroom Board & AI Guide"
+            >
+              <HelpCircle size={22} />
+            </button>
+            <span className={styles.tooltip}>AI Guide</span>
+          </div>
+        )}
+
         {/* Screen & Audio Recorder */}
         {onScreenRecordToggle && (
           <div className={styles.btnWrapper}>
@@ -311,12 +330,13 @@ export const ClassroomControls: React.FC<ClassroomControlsProps> = ({
               </svg>
             )}
             <button
-              className={`${styles.quickBtn} ${isMuted ? styles.quickBtnMuted : ''} ${!isSpeechSupported ? styles.unsupportedBtn : ''} ${isSpeechStreaming ? styles.activeMicBtn : !isMuted ? styles.standbyMicBtn : ''}`}
+              className={`${styles.quickBtn} ${isMuted ? styles.quickBtnMuted : ''} ${!isSpeechSupported ? styles.unsupportedBtn : ''} ${isAiLoading ? styles.loadingMicBtn : isSpeechStreaming ? styles.activeMicBtn : !isMuted ? styles.standbyMicBtn : ''}`}
               onClick={onMicMuteToggle}
-              disabled={isCompleted || !isSpeechSupported || isMicConnecting}
+              disabled={isInputLocked || isCompleted || !isSpeechSupported || isMicConnecting || isAiLoading}
               aria-label={micTooltipText}
+              title={micTooltipText}
             >
-              {isMicConnecting ? (
+              {isMicConnecting || isAiLoading ? (
                 <Loader2 size={22} className={styles.spinner} />
               ) : isMuted || !isSpeechSupported ? (
                 <MicOff size={22} />
@@ -440,7 +460,7 @@ export const ClassroomControls: React.FC<ClassroomControlsProps> = ({
               <button
                 className={`${styles.gridItem} ${isMuted ? styles.gridItemMuted : ''}`}
                 onClick={() => handleGridAction(onMicMuteToggle)}
-                disabled={isCompleted || !isSpeechSupported || isMicConnecting}
+                disabled={isCompleted || !isSpeechSupported || isMicConnecting || isInputLocked || isAiLoading}
               >
                 <div className={styles.gridItemIcon}>
                   {isMicConnecting ? (

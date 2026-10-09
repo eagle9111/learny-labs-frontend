@@ -25,7 +25,7 @@ export const SHOWCASE_CARDS: BentoShowcaseItem[] = [
   {
     id: 'socratic-guidance',
     type: BentoCardType.BLACKBOARD_DERIVATIONS,
-    title: 'Socratic Reasoning Engine',
+    title: 'Step-by-step guidance',
     subtitle: 'Detects conceptual hesitation in real time, delivering gentle nudges that teach you how to think.',
     imageSrc: '/images/manrev.png',
     imageAlt: 'Focused student working through complex problems with Learny Labs Socratic tutor',

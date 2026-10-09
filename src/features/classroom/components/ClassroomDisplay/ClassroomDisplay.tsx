@@ -1,6 +1,9 @@
-import React, { useCallback } from 'react';
-import { Maximize2, ChevronUp } from 'lucide-react';
+import { LearningCardRenderer } from '../LearningCard/LearningCard';
+import { isLearningCardType } from '../../services/learning-card.service';
+import React from 'react';
+import { Maximize2, ChevronUp, Trash2, Loader2 } from 'lucide-react';
 import appIcon from '@/assets/logo/learny_labs_icon.png';
+import { AIState } from '../../interfaces/classroom.interface';
 import { DrawingRenderer } from './DrawingRenderer';
 import { JsonTableRenderer } from '../JsonTableRenderer/JsonTableRenderer';
 import { JsonChartRenderer } from '../JsonChartRenderer/JsonChartRenderer';
@@ -19,6 +22,7 @@ import styles from './ClassroomDisplay.module.css';
 import { Chip } from '@/core/shared/components/Chip/Chip';
 
 export const ClassroomDisplay: React.FC<ClassroomDisplayProps> = ({
+  sessionId,
   isPaused,
   isCompleted,
   idleWarningTime,
@@ -27,11 +31,18 @@ export const ClassroomDisplay: React.FC<ClassroomDisplayProps> = ({
   gridItems = [],
   activeQuestion,
   aiState,
-  isAiSpeaking
+  isAiSpeaking,
+  onRemoveItem,
+  onUpdateItemContent,
+  pipelineStepLabel,
+  isAiLoading,
 }) => {
+  const isThinking = aiState === AIState.THINKING || Boolean(isAiLoading);
   const {
     activeModalItem,
     setActiveModalItem,
+    closeModal,
+    openCard,
     orderedItems,
     isSingleItem,
     isCompact,
@@ -42,22 +53,10 @@ export const ClassroomDisplay: React.FC<ClassroomDisplayProps> = ({
     scrollToTop,
     handleScroll,
     handleTypewriterProgress,
-    markItemFailed
+    markItemFailed,
+    failedItemIds,
+    itemErrorHandlers,
   } = useClassroomDisplay(gridItems);
-
-  // Truly stable per-item error handler cache — prevents recreating closures across renders
-  const errorHandlerMapRef = React.useRef<Map<string, () => void>>(new Map());
-  const getErrorHandler = useCallback(
-    (itemId: string) => {
-      let handler = errorHandlerMapRef.current.get(itemId);
-      if (!handler) {
-        handler = () => markItemFailed(itemId);
-        errorHandlerMapRef.current.set(itemId, handler);
-      }
-      return handler;
-    },
-    [markItemFailed]
-  );
 
   const hasContent = orderedItems.length > 0 || Boolean(activeQuestion && activeQuestion.trim().length > 0 && !['null', 'undefined', 'none'].includes(activeQuestion.trim().toLowerCase()));
 
@@ -74,7 +73,7 @@ export const ClassroomDisplay: React.FC<ClassroomDisplayProps> = ({
         <div className={styles.pauseOverlay}>
           <div className={styles.pauseContent}>
             <h2>Session Paused</h2>
-            <p>Take a breath! You can resume whenever you're ready.</p>
+            <p>Take a breath! You can resume whenever you are ready.</p>
             <button className={styles.resumeButton} onClick={onResume}>
               Resume Learning
             </button>
@@ -90,7 +89,7 @@ export const ClassroomDisplay: React.FC<ClassroomDisplayProps> = ({
             </button>
           </div>
         </div>
-      ) : hasContent ? (
+      ) : (
         /* Multi-card Dynamic Grid View */
         <div className={styles.boardCard}>
           <div ref={boardBodyRef} className={styles.boardBody} onScroll={handleScroll}>
@@ -103,40 +102,56 @@ export const ClassroomDisplay: React.FC<ClassroomDisplayProps> = ({
                   return (
                     <div
                       key={item.id}
+                      data-board-card
                       className={`${styles.gridItemCard} ${getSpanClass(item.gridSpan, styles)} ${
+                        item.contentType === 'simulation' ? styles.simulationCard : ''
+                      } ${
                         isMulti && isFocused ? styles.focusedCard : isMulti ? styles.referenceCard : ''
                       }`}
                     >
-                      <div className={styles.cardActionHeader}>
-                        <div className={styles.cardHeaderLeft}>
-                          {isMulti && isFocused ? (
-                            <span className={styles.cardGrayNoteActive}>
-                              {item.contentType === 'json_quiz' ? 'Interactive Quiz' : 'Active Focus'}
-                            </span>
-                          ) : isMulti ? (
-                            <span className={styles.cardGrayNote}>Reference Note</span>
-                          ) : null}
+                      {item.contentType !== 'simulation' && (
+                        <div className={styles.cardActionHeader}>
+                          <div className={styles.cardHeaderLeft}>
+                            {item.title && !['null', 'undefined', 'none'].includes(item.title.trim().toLowerCase()) ? (
+                              <span className={styles.cardItemTitle}>{item.title}</span>
+                            ) : null}
+                          </div>
+                          <div className={styles.cardHeaderActions}>
+                            <button
+                              className={styles.cardHeaderBtn}
+                              onClick={(event) => openCard(item, event.currentTarget)}
+                              title="Inspect in full modal"
+                              aria-label="Expand card to modal"
+                            >
+                              <Maximize2 size={14} />
+                            </button>
+                            {onRemoveItem && (
+                              <button
+                                className={styles.cardHeaderDeleteBtn}
+                                onClick={(event) => {
+                                  event.stopPropagation();
+                                  onRemoveItem(item.id);
+                                }}
+                                title="Remove from board"
+                                aria-label="Remove card from board"
+                              >
+                                <Trash2 size={14} />
+                              </button>
+                            )}
+                          </div>
                         </div>
-                        <div className={styles.cardHeaderActions}>
-                          <button
-                            className={styles.cardHeaderBtn}
-                            onClick={() => setActiveModalItem(item)}
-                            title="Inspect in full modal"
-                            aria-label="Expand card to modal"
-                          >
-                            <Maximize2 size={14} />
-                          </button>
-                        </div>
-                      </div>
+                      )}
 
                       {item.contentType === 'image' || /^\/(?:api\/v1\/|images\/)/i.test(item.content.trim()) || /^https?:\/\/[^\s)]+(\.(png|jpg|jpeg|webp|gif|svg|avif)|\/(images|uploads)\/)/i.test(item.content.trim()) ? (
                         <div className={styles.imageCardWrapper}>
-                          {isProtectedDocumentUrl(item.content) ? (
+                          {failedItemIds.has(item.id) ? (
+                            <p role="alert">This visual could not load. Try opening it again or ask the tutor to reload the page.</p>
+                          ) : isProtectedDocumentUrl(item.content) ? (
                             <AuthenticatedBoardImage
                               src={resolveBoardImageUrl(item.content)}
                               alt={item.title || 'Document Page'}
                               className={styles.boardImage}
-                              onError={getErrorHandler(item.id)}
+                              onError={itemErrorHandlers.get(item.id)}
                             />
                           ) : (
                             <img
@@ -159,17 +174,27 @@ export const ClassroomDisplay: React.FC<ClassroomDisplayProps> = ({
                         </div>
                       ) : item.contentType === 'drawing' || item.contentType === 'graph' ? (
                         <DrawingRenderer content={item.content} />
+                      ) : isLearningCardType(item.contentType) ? (
+                        <LearningCardRenderer type={item.contentType} content={item.content} />
                       ) : item.contentType === 'json_table' ? (
                         <JsonTableRenderer content={item.content} />
                       ) : item.contentType === 'json_chart' ? (
                         <JsonChartRenderer content={item.content} />
                       ) : item.contentType === 'json_quiz' ? (
-                        <JsonQuizRenderer jsonString={item.content} />
+                        <JsonQuizRenderer
+                          jsonString={item.content}
+                          sessionId={sessionId}
+                          itemId={item.id}
+                          onRemove={onRemoveItem ? () => onRemoveItem(item.id) : undefined}
+                          onSolve={(_index, updatedJson) => onUpdateItemContent?.(item.id, updatedJson)}
+                        />
                       ) : item.contentType === 'mermaid_diagram' ? (
                         <MermaidRenderer content={item.content} />
                       ) : item.contentType === 'simulation' ? (
                         <div className={styles.simulationCardWrapper}>
-                          <SimulationRenderer content={item.content} mode="compact" />
+                          {activeModalItem?.id === item.id ? (
+                            <button type="button" className={styles.simulationLauncher} onClick={() => setActiveModalItem(null)}>Return simulation to board</button>
+                          ) : <SimulationRenderer content={item.content} mode="compact" itemId={item.id} onRemove={onRemoveItem ? () => onRemoveItem(item.id) : undefined} />}
                         </div>
                       ) : item.contentType === 'code_node' ? (
                         <div className={styles.simulationCardWrapper}>
@@ -185,12 +210,31 @@ export const ClassroomDisplay: React.FC<ClassroomDisplayProps> = ({
                 })}
                 <div ref={bottomAnchorRef} className={styles.bottomAnchor} />
               </div>
+            ) : activeQuestion && !['null', 'undefined', 'none'].includes(activeQuestion.trim().toLowerCase()) ? (
+              <div className={`${styles.boardGridContainer} ${styles.singleItemGrid}`}>
+                <div className={`${styles.gridItemCard} ${styles.focusedCard}`}>
+                  <div className={styles.cardActionHeader}>
+                    <div className={styles.cardHeaderLeft}>
+                      <span className={styles.cardItemTitle}>Current Inquiry</span>
+                    </div>
+                  </div>
+                  <GridItemTypewriter text={activeQuestion} />
+                </div>
+              </div>
             ) : (
               <div className={styles.emptyBoardState}>
                 <div className={styles.emptyBoardIcon}>
-                  <img src={appIcon.src} alt="Learny Labs" className={styles.emptyBoardLogo} />
+                  {isThinking ? (
+                    <Loader2 size={24} className={styles.thinkingBannerSpinner} />
+                  ) : (
+                    <img src={appIcon.src} alt="Learny Labs" className={styles.emptyBoardLogo} />
+                  )}
                 </div>
-                <p className={styles.emptyBoardText}>Learny Labs Tutor is setting up lesson materials on the board...</p>
+                <p className={styles.emptyBoardText}>
+                  {isThinking
+                    ? (pipelineStepLabel || 'Learny Labs Tutor is preparing lesson materials on the board...')
+                    : 'Learny Labs Tutor is ready. Ask a question or start speaking!'}
+                </p>
               </div>
             )}
           </div>
@@ -208,12 +252,15 @@ export const ClassroomDisplay: React.FC<ClassroomDisplayProps> = ({
             </button>
           )}
         </div>
-      ) : null}
+      )}
 
       {/* Node Modal Inspection Popup */}
       <NodeModal
         item={activeModalItem}
-        onClose={() => setActiveModalItem(null)}
+        onClose={closeModal}
+        onRemoveItem={onRemoveItem}
+        sessionId={sessionId}
+        onUpdateItemContent={onUpdateItemContent}
       />
     </div>
   );

@@ -13,9 +13,6 @@ export const DrawingRenderer: React.FC<DrawingRendererProps> = ({ content }) => 
 
   return (
     <div className={styles.graphWrapper}>
-      <div className={styles.graphHeader}>
-        <span className={styles.graphBadge}>DRAWING</span>
-      </div>
       {isSvg ? (
         <div 
           className={styles.graphSvg} 

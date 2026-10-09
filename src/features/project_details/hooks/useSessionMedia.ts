@@ -1,12 +1,22 @@
 import { useState, useCallback, useRef } from 'react';
-import { SessionImage, SessionDiagram } from '@/core/interfaces/session.interface';
-import { fetchSessionImages, fetchSessionDiagrams, fetchSessionSimulations, deleteSessionImage, deleteBatchSessionImages } from '@/core/services/session.service';
+import { SessionImage, SessionDiagram, SessionSimulation } from '@/core/interfaces/session.interface';
+import {
+  fetchSessionImages,
+  fetchSessionDiagrams,
+  fetchSessionSimulations,
+  deleteSessionImage,
+  deleteBatchSessionImages,
+  deleteSessionSimulationAPI,
+  deleteSessionDiagramAPI,
+  deleteBatchSessionDiagramsAPI,
+  deleteBatchSessionSimulationsAPI,
+} from '@/core/services/session.service';
 import { showAlert } from '@/core/shared/alert';
 
 interface UseSessionMediaResult {
   images: SessionImage[];
   diagrams: SessionDiagram[];
-  simulations: SessionDiagram[];
+  simulations: SessionSimulation[];
   isLoadingImages: boolean;
   isLoadingDiagrams: boolean;
   isLoadingSimulations: boolean;
@@ -27,12 +37,16 @@ interface UseSessionMediaResult {
   loadSimulations: (sessionId: string, page?: number, append?: boolean) => Promise<void>;
   removeImage: (sessionId: string, imageId: string) => Promise<boolean>;
   removeBatchImages: (sessionId: string, imageIds: string[]) => Promise<boolean>;
+  removeDiagram: (sessionId: string, diagramId: string) => Promise<boolean>;
+  removeBatchDiagrams: (sessionId: string, diagramIds: string[]) => Promise<boolean>;
+  removeSimulation: (sessionId: string, itemId: string) => Promise<boolean>;
+  removeBatchSimulations: (sessionId: string, simulationIds: string[]) => Promise<boolean>;
 }
 
 export const useSessionMedia = (): UseSessionMediaResult => {
   const [images, setImages] = useState<SessionImage[]>([]);
   const [diagrams, setDiagrams] = useState<SessionDiagram[]>([]);
-  const [simulations, setSimulations] = useState<SessionDiagram[]>([]);
+  const [simulations, setSimulations] = useState<SessionSimulation[]>([]);
   
   const [isLoadingImages, setIsLoadingImages] = useState(false);
   const [isLoadingDiagrams, setIsLoadingDiagrams] = useState(false);
@@ -207,6 +221,58 @@ export const useSessionMedia = (): UseSessionMediaResult => {
     }
   }, []);
 
+  const removeDiagram = useCallback(async (sessionId: string, diagramId: string): Promise<boolean> => {
+    try {
+      await deleteSessionDiagramAPI(sessionId, diagramId);
+      setDiagrams((prev) => prev.filter((d) => d.id !== diagramId));
+      setDiagramTotal((prev) => Math.max(0, prev - 1));
+      showAlert.success('Diagram deleted.');
+      return true;
+    } catch {
+      showAlert.error('Failed to delete diagram.');
+      return false;
+    }
+  }, []);
+
+  const removeBatchDiagrams = useCallback(async (sessionId: string, diagramIds: string[]): Promise<boolean> => {
+    try {
+      await deleteBatchSessionDiagramsAPI(sessionId, diagramIds);
+      setDiagrams((prev) => prev.filter((d) => !diagramIds.includes(d.id)));
+      setDiagramTotal((prev) => Math.max(0, prev - diagramIds.length));
+      showAlert.success(`${diagramIds.length} diagram(s) deleted.`);
+      return true;
+    } catch {
+      showAlert.error('Failed to delete diagrams.');
+      return false;
+    }
+  }, []);
+
+  const removeSimulation = useCallback(async (sessionId: string, itemId: string): Promise<boolean> => {
+    try {
+      await deleteSessionSimulationAPI(sessionId, itemId);
+      setSimulations((prev) => prev.filter((s) => s.id !== itemId));
+      setSimulationTotal((prev) => Math.max(0, prev - 1));
+      showAlert.success('Simulation deleted.');
+      return true;
+    } catch {
+      showAlert.error('Failed to delete simulation.');
+      return false;
+    }
+  }, []);
+
+  const removeBatchSimulations = useCallback(async (sessionId: string, simulationIds: string[]): Promise<boolean> => {
+    try {
+      await deleteBatchSessionSimulationsAPI(sessionId, simulationIds);
+      setSimulations((prev) => prev.filter((s) => !simulationIds.includes(s.id)));
+      setSimulationTotal((prev) => Math.max(0, prev - simulationIds.length));
+      showAlert.success(`${simulationIds.length} simulation(s) deleted.`);
+      return true;
+    } catch {
+      showAlert.error('Failed to delete simulations.');
+      return false;
+    }
+  }, []);
+
   return {
     images,
     diagrams,
@@ -231,5 +297,9 @@ export const useSessionMedia = (): UseSessionMediaResult => {
     loadSimulations,
     removeImage,
     removeBatchImages,
+    removeDiagram,
+    removeBatchDiagrams,
+    removeSimulation,
+    removeBatchSimulations,
   };
 };

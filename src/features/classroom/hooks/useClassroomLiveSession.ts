@@ -107,6 +107,8 @@ export const useClassroomLiveSession = ({
         if (pendingAiState !== null) {
           setAiState(pendingAiState);
           pendingAiState = null;
+        } else if (classroomService.isAgentWorking()) {
+          setAiState(AIState.THINKING);
         } else {
           setAiState(AIState.LISTENING);
         }
@@ -134,25 +136,7 @@ export const useClassroomLiveSession = ({
       if (!cleanSpeech) return;
       audioRecorderService.recordAiSpokenText(cleanSpeech);
       
-      console.log(`[TTS] Using Web Speech API (Local Fallback) for: "${cleanSpeech.substring(0, 30)}..."`);
-      const utterance = new SpeechSynthesisUtterance(cleanSpeech);
-      if (sessionLanguageCode) {
-        utterance.lang = sessionLanguageCode;
-      }
-      
-      utterance.onstart = () => {
-        setAiState(AIState.SPEAKING);
-        audioRecorderService.setAiSpeaking(true);
-        setTranscripts((prev) => prev.filter((msg) => msg.id !== 'user-interim'));
-      };
-      
-      utterance.onend = () => {
-        audioRecorderService.setAiSpeaking(false);
-        isAiTurnActiveRef.current = false;
-        setAiState(AIState.LISTENING);
-      };
-      
-      window.speechSynthesis.speak(utterance);
+      void audioPlayerService.playFallbackSpeech(cleanSpeech, sessionLanguageCode);
     });
 
     const unsubscribeState = classroomService.subscribeState((newAiState) => {
@@ -313,12 +297,6 @@ export const useClassroomLiveSession = ({
       }
     });
 
-    // Safety fallback: Dismiss setup loader after 4s if AI response takes long
-    const setupSafetyTimer = setTimeout(() => {
-      setAiState((prev) => (prev === AIState.SETUP ? AIState.LISTENING : prev));
-      setStatus((prev) => (prev === 'connecting' || prev === 'disconnected' ? 'connected' : prev));
-    }, 4000);
-
     // Add beforeunload listener to guarantee cleanup if user closes tab
     const handleBeforeUnload = () => {
       classroomService.cleanup();
@@ -327,9 +305,8 @@ export const useClassroomLiveSession = ({
 
     return () => {
       window.removeEventListener('beforeunload', handleBeforeUnload);
-      clearTimeout(setupSafetyTimer);
       audioRecorderService.stop();
-      audioPlayerService.destroy();
+      audioPlayerService.stopAndClear();
       unsubscribeStatus();
       unsubscribeState();
       unsubscribePlaying();

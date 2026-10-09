@@ -97,8 +97,11 @@ const isPublicPath = (pathname: string): boolean => {
     pathname === '/' ||
     pathname === '/login' ||
     pathname === '/admin/login' ||
+    pathname === '/pricing' ||
+    pathname === '/contact' ||
     pathname === '/privacy' ||
-    pathname === '/terms'
+    pathname === '/terms' ||
+    pathname === '/refund'
   );
 };
 

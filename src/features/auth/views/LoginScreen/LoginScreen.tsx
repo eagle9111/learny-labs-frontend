@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight } from 'lucide-react';
 import iconImg from '@/assets/logo/learny_labs_icon.png';
 import { GoogleOAuthWrapper } from '../../components/GoogleOAuthWrapper/GoogleOAuthWrapper';
 import { GoogleLoginForm } from '../../components/GoogleLoginForm/GoogleLoginForm';
@@ -31,49 +31,40 @@ export const LoginScreen: React.FC = () => {
   return (
     <GoogleOAuthWrapper>
       <div className={styles.pageContainer}>
-        {/* 1. Full Uncropped Background Watermark */}
-        <div className={styles.watermarkLayer} aria-hidden="true">
-          <span className={styles.watermarkText}>LEARNY LABS</span>
-        </div>
-
-        {/* 2. Main 2-Column Split Stage */}
         <main className={styles.mainSplitLayout}>
-          {/* Left Column: Clean Editorial Brand Statement */}
-          <section className={styles.showcaseColumn}>
-            <div className={styles.backBtnRow}>
-              <Link
-                href="/"
-                onClick={navigateToHome}
-                className={styles.backBtn}
-                aria-label="Back to home"
-              >
-                <ArrowLeft size={14} strokeWidth={2.2} />
-                <span>Back to home</span>
-              </Link>
-            </div>
-
+          <section className={styles.showcaseColumn} aria-label="Learning with Learny Labs">
+            <Link href="/" onClick={navigateToHome} className={styles.brand}>
+              <Image src={iconImg} alt="" width={32} height={32} />
+              <span>Learny Labs</span>
+            </Link>
             <div className={styles.showcaseHeadingGroup}>
-              <h1 className={styles.showcaseTitle}>
-                The tutor built around how your mind works.
-              </h1>
-              <p className={styles.showcaseDescription}>
-                Experience real-time Socratic voice dialogue, interactive blackboard proofs, and diagnostic quizzes tailored to your personal mastery pace.
-              </p>
+              <h1 className={styles.showcaseTitle}>Learn with<br />your own tutor.</h1>
+              <p className={styles.showcaseDescription}>Ask questions, follow the explanation on the board,<br />and work through the parts you find difficult.</p>
+            </div>
+            <div className={styles.illustration}>
+              <Image src="/images/learning-sculpture.webp" alt="An open notebook with sculptural orbits, paper diagrams, and a flowing voice waveform" fill priority sizes="(max-width: 900px) 100vw, 55vw" />
+            </div>
+            <div className={styles.showcaseBottom}>
+              <span>Your questions. Your study materials. Your lesson.</span>
+              <ArrowUpRight size={22} strokeWidth={1.5} aria-hidden="true" />
             </div>
           </section>
 
           {/* Right Column: Floating Auth Card */}
           <section className={styles.authColumn}>
+            <Link href="/" onClick={navigateToHome} className={styles.mobileBrand}><Image src={iconImg} alt="" width={24} height={24} /><span>Learny Labs</span></Link>
+            <Link href="/" onClick={navigateToHome} className={styles.backBtn}><ArrowLeft size={16} /> Back to home</Link>
             <div className={styles.authCard}>
               {/* Heading */}
               <div className={styles.cardHeader}>
 
                 <h2 className={styles.cardTitle}>
-                  {authMode === 'login' && !isEmailOpen && 'Welcome to Learny Labs'}
-                  {authMode === 'login' && isEmailOpen && 'Sign In'}
-                  {authMode === 'register' && 'Create Account'}
-                  {authMode === 'forgot' && 'Reset Password'}
+                  {authMode === 'login' && !isEmailOpen && 'Welcome back.'}
+                  {authMode === 'login' && isEmailOpen && 'Welcome back.'}
+                  {authMode === 'register' && 'Create your account'}
+                  {authMode === 'forgot' && 'Reset your password'}
                 </h2>
+                <p className={styles.cardSubtitle}>{authMode === 'register' ? 'Set up your account to start learning.' : authMode === 'forgot' ? 'We’ll help you reset your password.' : 'Sign in to continue your lessons.'}</p>
               </div>
 
               {/* Form Content Stage */}
@@ -88,15 +79,8 @@ export const LoginScreen: React.FC = () => {
                       className={styles.learnyLabsBtn}
                       onClick={handleOpenEmailLogin}
                     >
-                      <div className={styles.learnyLabsIconWrap}>
-                        <Image
-                          src={iconImg}
-                          alt="Learny Labs"
-                          width={18}
-                          height={18}
-                        />
-                      </div>
-                      <span className={styles.learnyLabsBtnText}>Continue with Learny Labs</span>
+                      <Image src={iconImg} alt="" width={20} height={20} />
+                      <span>Continue with Learny Labs</span>
                     </button>
 
                     <div className={styles.secondarySwitchLinks}>
@@ -209,7 +193,7 @@ export const LoginScreen: React.FC = () => {
         {/* Minimalist Bottom Footer */}
         <footer className={styles.pageFooter}>
           <p className={styles.copyrightText}>
-            &copy; 2026 Learny Labs. All rights reserved.
+            &copy; 2026 Learny Labs.
           </p>
         </footer>
       </div>

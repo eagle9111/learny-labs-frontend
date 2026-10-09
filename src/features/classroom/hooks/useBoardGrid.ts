@@ -77,12 +77,19 @@ export const useBoardGrid = () => {
     });
   }, []);
 
+  const updateBoardItem = useCallback((id: string, newContent: string) => {
+    setGridItems((prevItems) => {
+      return prevItems.map(item => item.id === id ? { ...item, content: newContent } : item);
+    });
+  }, []);
+
   const maxCapacity = boardGridService.getMaxGridCapacity(screenWidth);
 
   return {
     gridItems,
     addBoardItem,
     removeBoardItem,
+    updateBoardItem,
     clearBoard,
     screenWidth,
     maxCapacity

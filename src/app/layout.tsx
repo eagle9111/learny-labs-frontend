@@ -1,79 +1,24 @@
 import type { Metadata, Viewport } from 'next';
 import { headers } from 'next/headers';
-import { Plus_Jakarta_Sans, Inter, Lexend, JetBrains_Mono, Newsreader, Playfair_Display, Fraunces, Syne } from 'next/font/google';
+import { Geist, Geist_Mono } from 'next/font/google';
 import './globals.css';
 import 'katex/dist/katex.min.css';
 import { AuthInitializer } from '@/core/auth/AuthInitializer';
 import { AuthGuard } from '@/core/guards/AuthGuard/AuthGuard';
-import { AppLayout } from '@/core/shared/components/AppLayout/AppLayout';
+import { SiteLayout } from '@/core/shared/components/SiteLayout/SiteLayout';
 import { AlertContainer } from '@/core/shared/components/Alert/AlertContainer';
 import { ConfirmDialog } from '@/core/shared/components/ConfirmDialog/ConfirmDialog';
 import { JsonLd } from '@/core/seo/JsonLd';
 import { GoogleAnalytics } from '@/core/analytics/GoogleAnalytics';
-import { GoogleOAuthWrapper } from '@/features/auth/components/GoogleOAuthWrapper/GoogleOAuthWrapper';
 import { CookieConsentContainer } from '@/core/shared/components/CookieConsentBanner/CookieConsentContainer';
 
-const inter = Inter({
-  subsets: ['latin'],
-  variable: '--font-inter',
-  display: 'swap',
-  preload: false,
-});
-
-const plusJakarta = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  variable: '--font-plus-jakarta',
-  display: 'swap',
-  preload: false,
-});
-
-const lexend = Lexend({
-  subsets: ['latin'],
-  variable: '--font-lexend',
-  display: 'swap',
-  preload: false,
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ['latin'],
-  variable: '--font-mono',
-  display: 'swap',
-  preload: false,
-});
-
-const newsreader = Newsreader({
-  subsets: ['latin'],
-  variable: '--font-serif',
-  display: 'swap',
-  style: ['normal', 'italic'],
-  preload: false,
-});
-
-const playfair = Playfair_Display({
-  subsets: ['latin'],
-  variable: '--font-playfair',
-  display: 'swap',
-  preload: false,
-});
-
-const fraunces = Fraunces({
-  subsets: ['latin'],
-  variable: '--font-fraunces',
-  display: 'swap',
-  preload: false,
-});
-
-const syne = Syne({
-  subsets: ['latin'],
-  variable: '--font-syne',
-  display: 'swap',
-  preload: false,
-});
+const geist = Geist({ subsets: ['latin'], variable: '--font-geist', display: 'swap' });
+const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono', display: 'swap', preload: false });
 
 const siteUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://learny-labs.com';
 
 export const viewport: Viewport = {
-  themeColor: '#111827',
+  themeColor: '#0a0a0a',
   width: 'device-width',
   initialScale: 1,
   maximumScale: 5,
@@ -84,38 +29,25 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: 'Learny Labs | #1 AI Tutor & Interactive Learning Platform',
+    default: 'Learny Labs | Learn Anything with a Voice AI Tutor',
     template: '%s | Learny Labs',
   },
   description:
-    'The interactive AI voice tutor that helps students understand concepts deeply through step-by-step derivations, live simulations, and adaptive quizzes.',
+    'The personal AI voice tutor that teaches anything you want to learn through interactive dialogue, live board visuals, and step by step guidance.',
   applicationName: 'Learny Labs',
   authors: [{ name: 'Learny Labs', url: siteUrl }],
   generator: 'Next.js',
   keywords: [
     'AI tutor',
-    'AI education',
-    'interactive AI learning canvas',
-    'interactive AI tutor',
     'voice AI tutor',
-    'study AI',
-    'homework helper AI',
-    'Socratic AI tutor',
-    'AI learning platform',
-    'math AI tutor',
-    'science AI tutor',
-    'STEM AI tutor',
+    'interactive learning',
+    'personal tutor',
     'adaptive learning AI',
-    'StudyFetch alternative',
-    'Khanmigo alternative',
+    'conversational learning',
     'exam prep AI',
-    'college study AI',
-    'high school AI tutor',
     'personalized learning AI',
-    'AI step-by-step derivation tutor',
-    'smart classroom AI',
-    'ace every subject',
-    'get better grades with AI',
+    'live board learning',
+    'study AI',
   ],
   referrer: 'origin-when-cross-origin',
   creator: 'Learny Labs',
@@ -133,24 +65,24 @@ export const metadata: Metadata = {
     locale: 'en_US',
     url: siteUrl,
     siteName: 'Learny Labs',
-    title: 'Learny Labs | #1 AI Tutor & Interactive Learning Platform',
+    title: 'Learny Labs | Learn Anything with a Voice AI Tutor',
     description:
-      'The interactive AI voice tutor that helps students understand concepts deeply through step-by-step derivations, live simulations, and adaptive quizzes.',
+      'The personal AI voice tutor that teaches anything you want to learn through interactive dialogue, live board visuals, and step by step guidance.',
     images: [
       {
-        url: '/icon.png',
-        width: 512,
-        height: 512,
-        alt: 'Learny Labs : AI Tutor & Interactive Learning Platform',
+        url: '/images/learning-board-og.png',
+        width: 1200,
+        height: 630,
+        alt: 'Learny Labs : Learn Anything with a Voice AI Tutor',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Learny Labs | #1 AI Tutor & Interactive Learning Platform',
+    title: 'Learny Labs | Learn Anything with a Voice AI Tutor',
     description:
-      'The interactive AI voice tutor that helps students understand concepts deeply through step-by-step derivations, live simulations, and adaptive quizzes.',
-    images: ['/icon.png'],
+      'The personal AI voice tutor that teaches anything you want to learn through interactive dialogue, live board visuals, and step by step guidance.',
+    images: ['/images/learning-board-og.png'],
     creator: '@learnylabs',
   },
   robots: {
@@ -193,28 +125,26 @@ export default async function RootLayout({
     <html
       lang="en"
       data-scroll-behavior="smooth"
-      className={`${inter.variable} ${plusJakarta.variable} ${lexend.variable} ${jetbrainsMono.variable} ${newsreader.variable} ${playfair.variable} ${fraunces.variable} ${syne.variable}`}
+      className={`${geist.variable} ${geistMono.variable}`}
     >
       <head>
         <JsonLd />
         <GoogleAnalytics />
       </head>
-      <body className={inter.className}>
+      <body className={geist.className}>
         <AlertContainer />
         <ConfirmDialog />
         <CookieConsentContainer />
         {isAdminSubdomain ? (
           children
         ) : (
-          <GoogleOAuthWrapper>
             <AuthInitializer>
               <AuthGuard isWorkspaceSubdomain={isWorkspaceSubdomain}>
-                <AppLayout isWorkspaceSubdomain={isWorkspaceSubdomain}>
+                <SiteLayout isWorkspaceSubdomain={isWorkspaceSubdomain}>
                   {children}
-                </AppLayout>
+                </SiteLayout>
               </AuthGuard>
             </AuthInitializer>
-          </GoogleOAuthWrapper>
         )}
       </body>
     </html>

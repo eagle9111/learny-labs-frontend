@@ -20,8 +20,10 @@ export const ForgotPasswordForm: React.FC<ForgotPasswordFormProps> = ({ onBackTo
   return (
     <form className={styles.formContainer} onSubmit={handleSubmit}>
       <div className={styles.inputGroup}>
-        <label>Account Email</label>
+        <label htmlFor="reset-email">Account Email</label>
         <input
+          id="reset-email"
+          autoComplete="email"
           type="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
@@ -33,14 +35,14 @@ export const ForgotPasswordForm: React.FC<ForgotPasswordFormProps> = ({ onBackTo
       </div>
 
       {error && (
-        <div className={styles.errorBanner}>
+        <div className={styles.errorBanner} role="alert">
           <AlertCircle size={16} className={styles.errorIcon} />
           <span>{error}</span>
         </div>
       )}
 
       {successMessage && (
-        <div className={styles.successBanner}>
+        <div className={styles.successBanner} role="status">
           <CheckCircle2 size={16} className={styles.successIcon} />
           <span>{successMessage}</span>
         </div>

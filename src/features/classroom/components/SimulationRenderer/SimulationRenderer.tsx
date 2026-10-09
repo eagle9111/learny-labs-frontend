@@ -1,6 +1,9 @@
 'use client';
 
-import { Play, Pause, RotateCw, RefreshCw, Sliders, Activity, Atom, Maximize2, Minimize2, Zap } from 'lucide-react';
+import { MobileSimulationPreview } from './MobileSimulationPreview';
+import { CodeNodeRenderer } from '../CodeNodeRenderer/CodeNodeRenderer';
+import { useEffect } from 'react';
+import { Play, Pause, Sliders, Activity, Atom, Maximize2, Minimize2, RotateCcw, ChevronRight, Volume2 } from 'lucide-react';
 import {
   SimulationRendererProps,
   SimulationControlParam,
@@ -9,85 +12,93 @@ export type { SimulationRendererProps, SimulationControlParam };
 import { useSimulationRenderer } from './hooks/useSimulationRenderer';
 import styles from './SimulationRenderer.module.css';
 
-export const SimulationRenderer: React.FC<SimulationRendererProps> = ({ content, mode = 'preview' }) => {
+const CanvasSimulationRenderer: React.FC<SimulationRendererProps> = ({ content, mode = 'preview', itemId, tutorEnabled = true, onRuntimeStatus }) => {
   const {
     iframeRef,
     containerRef,
     payload,
-    controlParams,
     actionParams,
     inputParams,
     paramValues,
     isPlaying,
+    hasAnimation,
     isFullscreen,
-    isAutoReload,
     sandboxSrcDoc,
     handleSliderChange,
     handleToggleChange,
     handleRadioChange,
     handleActionClick,
-    reloadSimulation,
-    toggleAutoReload,
+    runtimeError,
+    runtimeStatus,
+    lesson,
     togglePlay,
     toggleFullscreen,
-    setIsIframeLoaded,
-  } = useSimulationRenderer(content);
+    resetSimulation,
+    explainSimulation,
+  } = useSimulationRenderer(content, itemId, tutorEnabled);
+
+  useEffect(() => { onRuntimeStatus?.(runtimeStatus); }, [onRuntimeStatus, runtimeStatus]);
+
+  const playbackDisabled = runtimeStatus !== 'running' || lesson?.complete === true;
 
   const modeClass =
     mode === 'compact'
       ? styles.containerCompact
       : mode === 'full'
-      ? styles.containerFull
-      : styles.containerPreview;
+        ? styles.containerFull
+        : styles.containerPreview;
 
   return (
     <div
       ref={containerRef}
+      data-simulation-shell
+      data-runtime-status={runtimeStatus}
       className={`${styles.container} ${modeClass} ${isFullscreen ? styles.containerFullscreen : ''}`}
     >
-      {/* Header Bar */}
-      <div className={styles.header}>
+      {runtimeStatus !== 'running' && (
+        <div className={styles.preparationNotice} role={runtimeError ? 'alert' : 'status'}>
+          <span>{runtimeError ? 'We couldn’t prepare this simulation.' : 'Preparing your interactive simulation…'}</span>
+          {runtimeError && <button type="button" className={styles.retryButton} onClick={resetSimulation}>Retry</button>}
+        </div>
+      )}
+      {/* Reveal the workbench only after the sandbox confirms a visible frame. */}
+      <div data-simulation-header className={styles.header} hidden={runtimeStatus !== 'running'}>
         <div className={styles.titleGroup}>
           <Atom size={18} className={styles.titleIcon} />
           <h3 className={styles.title}>{payload.title}</h3>
-          <span className={styles.typeBadge}>{payload.simulation_type.toUpperCase()}</span>
         </div>
 
         <div className={styles.actions}>
-          <button
-            type="button"
-            className={styles.iconBtn}
-            onClick={togglePlay}
-            title={isPlaying ? 'Pause Simulation' : 'Play Simulation'}
-            aria-label={isPlaying ? 'Pause Simulation' : 'Play Simulation'}
-          >
-            {isPlaying ? <Pause size={16} /> : <Play size={16} />}
-          </button>
-          <button
-            type="button"
-            className={styles.iconBtn}
-            onClick={reloadSimulation}
-            title="Replay Simulation (from beginning)"
-            aria-label="Replay Simulation"
-          >
-            <RotateCw size={15} />
-          </button>
-          <button
-            type="button"
-            className={`${styles.iconBtn} ${isAutoReload ? styles.activeIconBtn : ''}`}
-            onClick={toggleAutoReload}
-            title={isAutoReload ? 'Auto-Reload: ON (automatically loops finished runs)' : 'Auto-Reload: OFF'}
-            aria-label="Toggle Auto-Reload"
-          >
-            <RefreshCw size={14} className={isAutoReload ? styles.autoReloadIconActive : ''} />
-          </button>
-          {mode !== 'compact' && (
+          {hasAnimation && (
+            <>
+              <button
+                type="button"
+                className={styles.iconBtn}
+                onClick={togglePlay}
+                disabled={playbackDisabled}
+                title={isPlaying ? 'Pause Simulation' : 'Play Simulation'}
+                aria-label={isPlaying ? 'Pause' : 'Play'}
+              >
+                {isPlaying ? <Pause size={16} /> : <Play size={16} />}
+              </button>
+              <button
+                type="button"
+                className={styles.iconBtn}
+                onClick={resetSimulation}
+                title="Reset Simulation"
+                aria-label="Reset"
+              >
+                <RotateCcw size={15} />
+              </button>
+            </>
+          )}
+          {(mode !== 'full' || isFullscreen) && (
             <button
               type="button"
               className={styles.iconBtn}
               onClick={toggleFullscreen}
               title={isFullscreen ? 'Exit Fullscreen (Esc)' : 'Fullscreen'}
-              aria-label="Fullscreen"
+              aria-label={isFullscreen ? 'Exit fullscreen' : 'Fullscreen'}
             >
               {isFullscreen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
             </button>
@@ -95,27 +106,64 @@ export const SimulationRenderer: React.FC<SimulationRendererProps> = ({ content,
         </div>
       </div>
 
+      {lesson && runtimeStatus === 'running' && (
+        <div className={styles.lessonPanel} dir="auto">
+          <div className={styles.lessonHeading}>
+            <strong>{lesson.phase}</strong>
+            {lesson.progress !== undefined && lesson.total !== undefined && (
+              <span className={styles.stepBadge}>{lesson.progress} / {lesson.total}</span>
+            )}
+          </div>
+          <p>{lesson.explanation}</p>
+          <dl className={styles.lessonMetrics}>
+            {Object.entries(lesson.metrics).map(([label, value]) => (
+              <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+            ))}
+          </dl>
+        </div>
+      )}
+
       {/* Sandboxed Canvas iframe Container */}
-      <div className={styles.canvasWrapper}>
+      <div className={`${styles.canvasWrapper} ${runtimeStatus !== 'running' ? styles.stagingCanvas : ''}`} aria-hidden={runtimeStatus !== 'running'}>
         <iframe
           ref={iframeRef}
           srcDoc={sandboxSrcDoc}
           sandbox="allow-scripts"
           className={styles.canvas}
           title={payload.title}
-          onLoad={() => setIsIframeLoaded(true)}
+          tabIndex={runtimeStatus === 'running' ? 0 : -1}
+
         />
       </div>
 
-      {/* Dynamic Interactive Controls Bar (Only rendered if controls are needed; pure visual simulations show no empty bar) */}
-      {controlParams.length > 0 && (
+      {/* Playback is available even when the model exposes only sliders or no parameters. */}
+      {runtimeStatus === 'running' && (
         <div className={styles.controlsBar}>
           <div className={styles.controlsHeader}>
             <Sliders size={14} className={styles.controlsIcon} />
-            <span>Interactive Controls & Parameters</span>
+            <span>Explore</span>
           </div>
 
           <div className={styles.controlsBody}>
+            {/* Action Buttons (Triggers / Resets) in a dedicated cluster */}
+            {actionParams.length > 0 && (
+              <div className={styles.actionsCluster}>
+                {actionParams.map((p) => (
+                  <button
+                    key={p.key}
+                    type="button"
+                    className={styles.actionBtnControl}
+                    onClick={() => handleActionClick(p.key)}
+                    disabled={runtimeStatus !== 'running'}
+                    title={`Trigger ${p.name}`}
+                  >
+                    <ChevronRight size={14} />
+                    <span>{p.name}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+
             {inputParams.length > 0 && (
               <div className={styles.slidersGrid}>
                 {inputParams.map((p) => {
@@ -131,6 +179,8 @@ export const SimulationRenderer: React.FC<SimulationRendererProps> = ({ content,
                           type="button"
                           className={`${styles.toggleSwitch} ${isActive ? styles.toggleSwitchActive : ''}`}
                           onClick={() => handleToggleChange(p.key, !isActive)}
+                          role="switch"
+                          aria-checked={isActive}
                           aria-label={`Toggle ${p.name}`}
                         >
                           <span className={styles.toggleThumb} />
@@ -156,6 +206,7 @@ export const SimulationRenderer: React.FC<SimulationRendererProps> = ({ content,
                                 key={optVal}
                                 type="button"
                                 className={`${styles.radioOptionBtn} ${isSelected ? styles.radioOptionBtnActive : ''}`}
+                                aria-pressed={isSelected}
                                 onClick={() => handleRadioChange(p.key, optVal)}
                               >
                                 {optLabel}
@@ -183,7 +234,7 @@ export const SimulationRenderer: React.FC<SimulationRendererProps> = ({ content,
                       <input
                         type="range"
                         min={p.min ?? 0}
-                        max={p.max ?? 100}
+                        max={p.key === 'progress' ? (lesson?.total ?? p.max ?? 100) : (p.max ?? 100)}
                         step={p.step ?? 1}
                         value={currentVal}
                         onChange={(e) => {
@@ -199,29 +250,28 @@ export const SimulationRenderer: React.FC<SimulationRendererProps> = ({ content,
               </div>
             )}
 
-            {/* Action Buttons (Triggers / Resets) in a dedicated cluster */}
-            {actionParams.length > 0 && (
-              <div className={styles.actionsCluster}>
-                {actionParams.map((p) => (
-                  <button
-                    key={p.key}
-                    type="button"
-                    className={styles.actionBtnControl}
-                    onClick={() => handleActionClick(p.key)}
-                    title={`Trigger ${p.name}`}
-                  >
-                    <Zap size={13} className={styles.actionBtnIcon} />
-                    <span>{p.name}</span>
-                  </button>
-                ))}
-              </div>
-            )}
+
           </div>
         </div>
       )}
 
+      {runtimeStatus === 'running' && (
+        <div className={styles.tutorBar}>
+          <span>
+            {lesson?.complete
+              ? 'Finished. Reset to explore again.'
+              : hasAnimation
+                ? 'Take your time. Pause or step through each change.'
+                : 'Adjust controls to explore.'}
+          </span>
+          {tutorEnabled && <button type="button" className={styles.explainButton} onClick={explainSimulation}>
+            <Volume2 size={16} /><span>Explain this step</span>
+          </button>}
+        </div>
+      )}
+
       {/* Explanation Description Footer */}
-      {payload.description && (
+      {payload.description && runtimeStatus === 'running' && (
         <div className={styles.descriptionFooter}>
           <Activity size={15} className={styles.descIcon} />
           <p>{payload.description}</p>
@@ -229,6 +279,24 @@ export const SimulationRenderer: React.FC<SimulationRendererProps> = ({ content,
       )}
     </div>
   );
+};
+
+
+
+/** Saved HTML and canvas lessons share the simulation archive and board type. */
+export const SimulationRenderer: React.FC<SimulationRendererProps> = (props) => {
+  let isHtml = false;
+  let title = 'Interactive simulation';
+  try {
+    const payload = JSON.parse(props.content);
+    title = payload.title || title;
+    isHtml = payload.render_format === 'html' || ['html', 'react', 'jsx', 'tsx'].includes(String(payload.language || '').toLowerCase());
+  } catch { /* Legacy raw canvas code continues through the canvas renderer. */ }
+  const render = (mode = props.mode) => isHtml
+    ? <CodeNodeRenderer content={props.content} preferPreview simulationView mode={mode} onRuntimeStatus={props.onRuntimeStatus} />
+    : <CanvasSimulationRenderer {...props} mode={mode} />;
+  if (props.mode === 'full') return render('full');
+  return <MobileSimulationPreview title={title} inline={render()} expanded={render('full')} />;
 };
 
 export default SimulationRenderer;

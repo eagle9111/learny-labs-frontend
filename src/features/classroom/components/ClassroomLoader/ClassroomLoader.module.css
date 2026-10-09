@@ -163,3 +163,15 @@
   0% { opacity: 0.45; }
   100% { opacity: 0.85; }
 }
+
+@media (max-width: 640px) {
+  .statusTextGroup { padding: 0 24px; max-width: 100%; }
+  .mainTitle { font-size: 1rem; }
+  .subTitle { line-height: 1.6; max-width: 320px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loaderOverlay, .atmosphereGlow, .siriCoreOrb, .siriAccentOrb, .innerCore, .subTitle {
+    animation: none;
+  }
+}

@@ -1,8 +1,10 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { BoardGridItem } from '../interfaces/board-grid.interface';
+import { boardGridService } from '../services/board_grid.service';
 
 const isValidBoardItem = (item: BoardGridItem): boolean => {
   if (!item) return false;
+  if (boardGridService.isLegacyPlaceholderChart(item)) return false;
   if (!item.content || typeof item.content !== 'string') return false;
   const trimmed = item.content.trim().toLowerCase();
   if (
@@ -22,13 +24,33 @@ const isValidBoardItem = (item: BoardGridItem): boolean => {
 
 export const useClassroomDisplay = (gridItems: BoardGridItem[] = []) => {
   const [activeModalItem, setActiveModalItem] = useState<BoardGridItem | null>(null);
+  const closeModal = useCallback(() => setActiveModalItem(null), []);
   const [failedItemIds, setFailedItemIds] = useState<Set<string>>(new Set());
   const [isUserScrolledDown, setIsUserScrolledDown] = useState<boolean>(false);
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 768px)');
+    const update = () => setIsMobile(media.matches);
+    update();
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
+
+  const openCard = useCallback((item: BoardGridItem, source?: HTMLElement) => {
+    if (item.contentType === 'simulation' && !isMobile) {
+      const shell = source?.closest('[data-board-card]')?.querySelector<HTMLElement>('[data-simulation-shell]');
+      if (shell?.requestFullscreen) {
+        void shell.requestFullscreen().catch(() => setActiveModalItem(item));
+        return;
+      }
+    }
+    setActiveModalItem(item);
+  }, [isMobile]);
 
   const boardBodyRef = useRef<HTMLDivElement | null>(null);
   const bottomAnchorRef = useRef<HTMLDivElement | null>(null);
   const isUserScrolledDownRef = useRef<boolean>(false);
-  const lastAutoScrollTimeRef = useRef<number>(0);
 
   const isUserTouchingRef = useRef<boolean>(false);
   const touchReleaseTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -77,9 +99,10 @@ export const useClassroomDisplay = (gridItems: BoardGridItem[] = []) => {
     });
   }, []);
 
+  const displayItems = useMemo(() => gridItems.map((item) => boardGridService.withContentMetadata(item)), [gridItems]);
   const orderedItems = useMemo(() => {
-    const valid = (gridItems || []).filter(
-      (item) => isValidBoardItem(item) && !failedItemIds.has(item.id)
+    const valid = displayItems.filter(
+      (item) => isValidBoardItem(item)
     );
     if (valid.length <= 1) return valid;
 
@@ -89,7 +112,14 @@ export const useClassroomDisplay = (gridItems: BoardGridItem[] = []) => {
     const focusedItem = valid[valid.length - 1];
     const previousItems = valid.slice(0, valid.length - 1);
     return [focusedItem, ...previousItems];
-  }, [gridItems, failedItemIds]);
+  }, [displayItems]);
+
+  const itemErrorHandlers = useMemo(() => new Map(gridItems.map((item) => [item.id, () => markItemFailed(item.id)])), [gridItems, markItemFailed]);
+  const currentModalItem = useMemo(() => activeModalItem
+    ? displayItems.find((item) => item.id === activeModalItem.id)
+      || displayItems.find((item) => item.title && item.title === activeModalItem.title && item.contentType === activeModalItem.contentType)
+      || activeModalItem
+    : null, [activeModalItem, displayItems]);
 
   // Keep ref in sync to avoid stale closures in throttled callbacks
   useEffect(() => {
@@ -155,8 +185,11 @@ export const useClassroomDisplay = (gridItems: BoardGridItem[] = []) => {
   const isCompact = orderedItems.length >= 4;
 
   return {
-    activeModalItem,
+    activeModalItem: currentModalItem,
+    isMobile,
     setActiveModalItem,
+    closeModal,
+    openCard,
     orderedItems,
     isSingleItem,
     isCompact,
@@ -167,6 +200,8 @@ export const useClassroomDisplay = (gridItems: BoardGridItem[] = []) => {
     scrollToTop,
     handleScroll,
     handleTypewriterProgress,
-    markItemFailed
+    markItemFailed,
+    failedItemIds,
+    itemErrorHandlers
   };
 };

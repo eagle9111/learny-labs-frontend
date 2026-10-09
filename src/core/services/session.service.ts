@@ -1,10 +1,10 @@
 import { getRequest, postRequest, patchRequest, deleteRequest, AxiosProgressEvent } from '@/core/apis/api_helpers';
-import { Session, SessionTranscript, SessionBoardNote, ProjectDocument, PaginatedTranscriptsResponse, SessionImage, SessionDiagram, PaginatedSessionImagesResponse, PaginatedSessionDiagramsResponse } from '../interfaces/session.interface';
+import { Session, SessionTranscript, SessionBoardNote, ProjectDocument, PaginatedTranscriptsResponse, SessionImage, SessionDiagram, PaginatedSessionImagesResponse, PaginatedSessionDiagramsResponse, PaginatedSessionSimulationsResponse, MediaItemStatus, ActiveBoardItemResponse } from '../interfaces/session.interface';
 import { SessionOptions } from '../interfaces/session-ui.interface';
 
 export const uploadDocument = async (
-  file: File, 
-  sessionId?: string | null, 
+  file: File,
+  sessionId?: string | null,
   onUploadProgress?: (progressEvent: AxiosProgressEvent) => void
 ): Promise<unknown> => {
   const formData = new FormData();
@@ -87,7 +87,7 @@ export const fetchSessionTranscripts = async (
     if (params.sender) query.append('sender', params.sender);
     if (params.time_filter) query.append('time_filter', params.time_filter);
     if (params.order) query.append('order', params.order);
-    
+
     const queryString = query.toString();
     if (queryString) {
       url += `?${queryString}`;
@@ -100,8 +100,16 @@ export const fetchSessionBoardNotes = async (id: string): Promise<SessionBoardNo
   return getRequest<SessionBoardNote[]>(`/sessions/${id}/board-notes`);
 };
 
-export const fetchSessionActiveBoardItemsAPI = async (id: string): Promise<any[]> => {
-  return getRequest<any[]>(`/classroom/${id}/active_board_items`);
+export const fetchSessionActiveBoardItemsAPI = async (id: string): Promise<ActiveBoardItemResponse[]> => {
+  return getRequest<ActiveBoardItemResponse[]>(`/classroom/${id}/active_board_items`);
+};
+
+export const deleteActiveBoardItemAPI = async (sessionId: string, itemId: string): Promise<void> => {
+  return deleteRequest<void>(`/classroom/${sessionId}/active_board_items/${itemId}`);
+};
+
+export const updateActiveBoardItemAPI = async (sessionId: string, itemId: string, content: string): Promise<unknown> => {
+  return patchRequest<unknown, { content: string }>(`/classroom/${sessionId}/active_board_items/${itemId}`, { content });
 };
 
 export const triggerSessionIdlePingAPI = async (id: string): Promise<unknown> => {
@@ -158,9 +166,54 @@ export const fetchSessionSimulations = async (
   id: string,
   page = 1,
   pageSize = 10
-): Promise<PaginatedSessionDiagramsResponse> => {
-  return getRequest<PaginatedSessionDiagramsResponse>(
+): Promise<PaginatedSessionSimulationsResponse> => {
+  return getRequest<PaginatedSessionSimulationsResponse>(
     `/sessions/${id}/media/simulations?page=${page}&page_size=${pageSize}`
+  );
+};
+
+export const deleteSessionDiagramAPI = async (
+  sessionId: string,
+  diagramId: string
+): Promise<void> => {
+  return deleteRequest<void>(`/sessions/${sessionId}/media/diagrams/${diagramId}`);
+};
+
+export const deleteBatchSessionDiagramsAPI = async (
+  sessionId: string,
+  diagramIds: string[]
+): Promise<{ deleted_count: number }> => {
+  return postRequest<{ deleted_count: number }, { diagram_ids: string[] }>(
+    `/sessions/${sessionId}/media/diagrams/delete-batch`,
+    { diagram_ids: diagramIds }
+  );
+};
+
+export const deleteSessionSimulationAPI = async (
+  sessionId: string,
+  itemId: string
+): Promise<void> => {
+  return deleteRequest<void>(`/sessions/${sessionId}/media/simulations/${itemId}`);
+};
+
+export const deleteBatchSessionSimulationsAPI = async (
+  sessionId: string,
+  simulationIds: string[]
+): Promise<{ deleted_count: number }> => {
+  return postRequest<{ deleted_count: number }, { simulation_ids: string[] }>(
+    `/sessions/${sessionId}/media/simulations/delete-batch`,
+    { simulation_ids: simulationIds }
+  );
+};
+
+export const updateSessionSimulationStatusAPI = async (
+  sessionId: string,
+  itemId: string,
+  status: MediaItemStatus | string
+): Promise<{ id: string; status: string }> => {
+  return patchRequest<{ id: string; status: string }, { status: string }>(
+    `/sessions/${sessionId}/media/simulations/${itemId}/status`,
+    { status: String(status) }
   );
 };
 

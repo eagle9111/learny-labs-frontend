@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { X, HelpCircle } from 'lucide-react';
+import { X, Square } from 'lucide-react';
 import { ClassroomScreenProps, AIState } from '../../interfaces/classroom.interface';
 import { useClassroom } from '../../hooks/useClassroom';
 import { useScreenRecorder } from '../../hooks/useScreenRecorder';
@@ -17,6 +17,7 @@ import { ContactSupportModal } from '@/features/auth/components/ContactSupportMo
 import { ClassroomHelpModal } from '../../components/ClassroomHelpModal/ClassroomHelpModal';
 import { SessionFileDropzone } from '@/features/session_setup/components/SessionFileDropzone/SessionFileDropzone';
 import { audioRecorderService } from '../../services/audio_recorder.service';
+import { formatThinkingStepLabel } from '../../utils/thinking_label.helper';
 import styles from './ClassroomScreen.module.css';
 
 export const ClassroomScreen: React.FC<ClassroomScreenProps> = ({ sessionId }) => {
@@ -77,26 +78,13 @@ export const ClassroomScreen: React.FC<ClassroomScreenProps> = ({ sessionId }) =
       )}
 
       {/* Classroom AI Help & Guide Modal */}
-      <ClassroomHelpModal 
-        isOpen={state.isHelpOpen} 
-        onClose={actions.toggleHelp} 
+      <ClassroomHelpModal
+        isOpen={state.isHelpOpen}
+        onClose={actions.toggleHelp}
       />
 
-      {/* Standalone Left Floating AI Guide Button */}
-      <button 
-        className={styles.sideHelpBtn} 
-        onClick={actions.toggleHelp}
-        aria-label="Open Classroom Board & AI Guide"
-        title="Classroom Board & AI Guide"
-      >
-        <span className={styles.sideHelpBtnIcon}>
-          <HelpCircle size={20} />
-        </span>
-        <span>Board & AI Guide</span>
-      </button>
-
-      {/* White Border Board & Real Top Status with Ping */}
-      <ClassroomBorder 
+      {/* White Border Board & Real Top Status with Ping & Timer */}
+      <ClassroomBorder
         aiState={state.aiState}
         status={state.status}
         pingMs={state.pingMs}
@@ -109,11 +97,40 @@ export const ClassroomScreen: React.FC<ClassroomScreenProps> = ({ sessionId }) =
         isAiSpeaking={state.isAiSpeaking}
       />
 
+      {/* ── Apple / ElevenLabs Clean Floating Thinking Status Pill (Mounted on Top Header) ── */}
+      {(state.isAiLoading || state.aiState === AIState.THINKING) && !state.interimTranscript && !state.isCompleted && !state.isPaused && (
+        <div className={styles.thinkingPill} role="status" aria-live="polite">
+          <div className={styles.thinkingSoundWave}>
+            <span className={styles.thinkingWaveBar1} />
+            <span className={styles.thinkingWaveBar2} />
+            <span className={styles.thinkingWaveBar3} />
+          </div>
+          <span className={styles.thinkingPillText}>
+            {formatThinkingStepLabel(
+              state.pipelineStepLabel,
+              state.speechLanguageCode || state.sessionLanguageCode
+            )}
+          </span>
+          {actions.interruptAi && (
+            <button
+              type="button"
+              className={styles.thinkingTerminateBtn}
+              onClick={actions.interruptAi}
+              title="Terminate response"
+              aria-label="Terminate response"
+            >
+              <Square size={9} className={styles.thinkingTerminateIcon} fill="currentColor" />
+              <span>Stop</span>
+            </button>
+          )}
+        </div>
+      )}
+
       {/* Apple Siri-Style Fullscreen Centered Loader Overlay while Connecting */}
-      {(state.status === 'connecting' || state.aiState === AIState.SETUP) && !state.isCompleted && (
-        <ClassroomLoader 
-          title="Initializing Classroom"
-          subTitle="Loading memory, context & lesson scope..."
+      {state.isSettingUpEnvironment && (
+        <ClassroomLoader
+          title="Setting up your environment…"
+          subTitle={state.pipelineStepLabel || 'Loading your documents, memory and lesson context…'}
         />
       )}
 
@@ -123,10 +140,10 @@ export const ClassroomScreen: React.FC<ClassroomScreenProps> = ({ sessionId }) =
         {(Boolean(state.interimTranscript) || (state.isSpeechStreaming && state.isUserSpeaking)) && !state.isCompleted && !state.isPaused && (
           <div
             className={styles.liveSpeechPill}
-            onClick={actions.finalizeUserSpeech}
+            onClick={state.isInputLocked ? undefined : actions.finalizeUserSpeech}
             role="button"
             tabIndex={0}
-            title="Tap to send speech now"
+            title={state.isInputLocked ? "Tutor is responding..." : "Tap to send speech now"}
           >
             <div className={styles.speechSoundWave}>
               <span className={styles.speechWaveBar1} />
@@ -137,22 +154,10 @@ export const ClassroomScreen: React.FC<ClassroomScreenProps> = ({ sessionId }) =
           </div>
         )}
 
-        {/* ── ElevenLabs-Style Clean Floating Thinking Status Pill ── */}
-        {state.aiState === AIState.THINKING && !state.isCompleted && !state.isPaused && !state.interimTranscript && (
-          <div className={styles.thinkingPill}>
-            <div className={styles.thinkingSoundWave}>
-              <span className={styles.thinkingWaveBar1} />
-              <span className={styles.thinkingWaveBar2} />
-              <span className={styles.thinkingWaveBar3} />
-            </div>
-            <span className={styles.thinkingPillText}>{state.pipelineStepLabel || 'Learny Labs Tutor is thinking...'}</span>
-          </div>
-        )}
-
-        <ClassroomDisplay 
-          sessionId={sessionId} 
-          aiState={state.aiState} 
-          status={state.status} 
+        <ClassroomDisplay
+          sessionId={sessionId}
+          aiState={state.aiState}
+          status={state.status}
           isPaused={state.isPaused}
           isCompleted={state.isCompleted}
           gridItems={state.gridItems}
@@ -161,11 +166,15 @@ export const ClassroomScreen: React.FC<ClassroomScreenProps> = ({ sessionId }) =
           idleWarningTime={state.idleWarningTime}
           onResume={actions.resumeSession}
           onStayActive={actions.onStayActive}
+          onRemoveItem={actions.removeBoardItem}
+          onUpdateItemContent={actions.updateBoardItemContent}
+          pipelineStepLabel={state.pipelineStepLabel}
+          isAiLoading={state.isAiLoading}
         />
       </div>
 
       {/* Floating Control Buttons Bar */}
-      <ClassroomControls 
+      <ClassroomControls
         isMuted={state.isMuted}
         isMicConnecting={state.isSpeechConnecting}
         isSpeechStreaming={state.isSpeechStreaming}
@@ -180,6 +189,9 @@ export const ClassroomScreen: React.FC<ClassroomScreenProps> = ({ sessionId }) =
         isTranscriptOpen={state.isTranscriptOpen}
         isCompleted={state.isCompleted}
         isEndingSession={state.isEndingSession}
+        isInputLocked={state.isInputLocked}
+        isAiLoading={state.isAiLoading}
+        pipelineStepLabel={state.pipelineStepLabel}
         onSendUserMessage={actions.sendUserMessage}
         isSpeechSupported={state.isSpeechSupported}
         onInterruptAi={actions.interruptAi}
@@ -203,13 +215,16 @@ export const ClassroomScreen: React.FC<ClassroomScreenProps> = ({ sessionId }) =
       />
 
       {/* Live Transcripts Floating Panel (Bottom-Right) */}
-      <ClassroomTranscripts 
+      <ClassroomTranscripts
         isOpen={state.isTranscriptOpen}
         onTranscriptTurnOff={actions.toggleTranscript}
         onClearTranscripts={actions.clearTranscripts}
         transcripts={state.transcripts}
         onSendUserMessage={actions.sendUserMessage}
+        onInterruptAi={actions.interruptAi}
         isCompleted={state.isCompleted}
+        isInputLocked={state.isInputLocked}
+        isAiLoading={state.isAiLoading}
         aiState={state.aiState}
         pipelineStepLabel={state.pipelineStepLabel}
       />
@@ -223,8 +238,8 @@ export const ClassroomScreen: React.FC<ClassroomScreenProps> = ({ sessionId }) =
       <div className={`${styles.docsDrawer} ${state.isDocsOpen ? styles.docsDrawerOpen : ''}`}>
         <div className={styles.drawerHeader}>
           <h3 className={styles.drawerTitle}>Session Study Materials</h3>
-          <button 
-            className={styles.closeDrawerBtn} 
+          <button
+            className={styles.closeDrawerBtn}
             onClick={actions.toggleDocs}
             aria-label="Close Study Materials Drawer"
           >
@@ -232,7 +247,7 @@ export const ClassroomScreen: React.FC<ClassroomScreenProps> = ({ sessionId }) =
           </button>
         </div>
         <div className={styles.drawerContent}>
-          <SessionFileDropzone 
+          <SessionFileDropzone
             documents={state.documents}
             addDocument={actions.addDocument}
             removeDocument={actions.removeDocument}

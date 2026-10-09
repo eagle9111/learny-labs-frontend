@@ -1,95 +1,18 @@
 'use client';
-
-import React from 'react';
 import Link from 'next/link';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Plus, ArrowRight } from 'lucide-react';
-import { useFAQ, FAQItem } from '../../hooks/useFAQ';
-import { LANDING_ANIMATION, getLandingTransition } from '../../constants/animation.constants';
+import { Plus, Minus } from 'lucide-react';
+import { PRICING_FAQ_ITEMS } from '../../constants/pricing-faq.constants';
+import { FAQ_ITEMS } from '../../constants/faq.constants';
+import { useFAQ } from '../../hooks/useFAQ';
+import { trackLandingEvent } from '../../services/landing-analytics.service';
 import styles from './FAQSection.module.css';
-
-export const FAQSection: React.FC = () => {
-  const { faqs, openId, toggleFAQ } = useFAQ();
-
-  return (
-    <section id="faq" className={styles.sectionContainer}>
-      <div className={styles.faqSplitGrid}>
-        {/* Left Column: Heading, Subtitle & Action CTA (Zero Badges) */}
-        <motion.div
-          className={styles.leftColumn}
-          initial={LANDING_ANIMATION.initial}
-          whileInView={LANDING_ANIMATION.whileInView}
-          viewport={LANDING_ANIMATION.viewport}
-          transition={getLandingTransition(0)}
-        >
-          <h2 className={styles.title}>
-            Frequently Asked Questions
-          </h2>
-          <p className={styles.subtitle}>
-            Everything you need to know about our voice classroom, smart study materials, and credit packs.
-          </p>
-
-          <div className={styles.ctaRow}>
-            <Link href="/login" className={styles.primaryCtaBtn}>
-              <span>Start Learning Today</span>
-              <ArrowRight size={15} />
-            </Link>
-          </div>
-        </motion.div>
-
-        {/* Right Column: Clean Accordion Stack (Zero Badges) */}
-        <motion.div
-          className={styles.rightColumn}
-          initial={LANDING_ANIMATION.initial}
-          whileInView={LANDING_ANIMATION.whileInView}
-          viewport={LANDING_ANIMATION.viewport}
-          transition={getLandingTransition(0.12)}
-        >
-          <div className={styles.accordionList}>
-            {faqs.map((faq: FAQItem) => {
-              const isOpen = openId === faq.id;
-
-              return (
-                <div
-                  key={faq.id}
-                  className={`${styles.faqCard} ${isOpen ? styles.faqCardOpen : ''}`}
-                >
-                  <button
-                    type="button"
-                    className={styles.faqQuestionBtn}
-                    onClick={() => toggleFAQ(faq.id)}
-                    aria-expanded={isOpen}
-                  >
-                    <span className={styles.questionText}>{faq.question}</span>
-                    <div
-                      className={`${styles.iconWrap} ${
-                        isOpen ? styles.iconWrapRotated : ''
-                      }`}
-                    >
-                      <Plus size={18} />
-                    </div>
-                  </button>
-
-                  <AnimatePresence initial={false}>
-                    {isOpen && (
-                      <motion.div
-                        key="content"
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: 'auto', opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-                        className={styles.faqAnswerWrap}
-                      >
-                        <p className={styles.answerText}>{faq.answer}</p>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-              );
-            })}
-          </div>
-        </motion.div>
-      </div>
-    </section>
-  );
-};
+export function FAQSection({ variant = 'marketing' }: { variant?: 'marketing' | 'pricing' }) {
+  const { faqs, openId, toggleFAQ } = useFAQ(variant === 'pricing' ? PRICING_FAQ_ITEMS : FAQ_ITEMS);
+  return <section id="faq" className={styles.section}><div className={styles.inner}>
+    <div className={styles.heading}>{variant === 'pricing' ? <><h2>Frequently Asked Questions</h2><p>Everything you need to know about our voice classroom, smart study materials, and credit packs.</p><Link href="/login">Start Learning Today →</Link></> : <><h2>A few things<br />you might be wondering.</h2><p>Still have a question?<br /><Link href="/contact">Talk to us ↗</Link></p></>}</div>
+    <div className={styles.list}>{faqs.map(faq => <div className={styles.item} key={faq.id}>
+      <h3><button type="button" id={`question-${faq.id}`} aria-expanded={openId === faq.id} aria-controls={`answer-${faq.id}`} onClick={() => { toggleFAQ(faq.id); if (openId !== faq.id) trackLandingEvent('faq_opened', { question: faq.id }); }}>{faq.question}{openId === faq.id ? <Minus size={18} /> : <Plus size={18} />}</button></h3>
+      <div id={`answer-${faq.id}`} role="region" aria-labelledby={`question-${faq.id}`} hidden={openId !== faq.id} className={styles.answer}><p>{faq.answer}</p>{faq.id === 'policies' && <div className={styles.links}><Link href="/pricing">Pricing</Link><Link href="/terms">Terms</Link><Link href="/refund">Refund policy</Link></div>}</div>
+    </div>)}</div>
+  </div></section>;
+}

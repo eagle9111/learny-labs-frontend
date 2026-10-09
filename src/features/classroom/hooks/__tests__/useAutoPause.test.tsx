@@ -8,6 +8,7 @@ import { audioPlayerService } from '../../services/audio_player.service';
 
 vi.mock('../../services/classroom.service', () => ({
   classroomService: {
+    isAgentWorking: vi.fn().mockReturnValue(false),
     sendIdlePing: vi.fn().mockResolvedValue(undefined),
     initializeLiveSession: vi.fn(),
     cleanup: vi.fn(),
@@ -45,6 +46,20 @@ describe('useAutoPause workflow', () => {
     vi.useRealTimers();
   });
 
+  it('keeps activity and warning timers disabled throughout agent work', () => {
+    const { result } = renderHook(() => useAutoPause({sessionId:'test',aiState:AIState.THINKING,isCompleted:false,transcripts:[],pingTimeoutSeconds:2,sessionTimeoutSeconds:15}));
+    act(() => { advanceTime(1000); window.dispatchEvent(new Event('pointerdown')); advanceTime(60000); });
+    expect(classroomService.sendIdlePing).not.toHaveBeenCalled();
+    expect(result.current.isPaused).toBe(false);
+    expect(result.current.idleWarningTime).toBeNull();
+  });
+  it('does not ping when the stream remains active after an interim listening state', () => {
+    vi.mocked(classroomService.isAgentWorking).mockReturnValue(true);
+    renderHook(() => useAutoPause({sessionId:'test',aiState:AIState.LISTENING,isCompleted:false,transcripts:[],pingTimeoutSeconds:2,sessionTimeoutSeconds:15}));
+    act(() => advanceTime(60000));
+    expect(classroomService.sendIdlePing).not.toHaveBeenCalled();
+    vi.mocked(classroomService.isAgentWorking).mockReturnValue(false);
+  });
   it('triggers idle ping after pingTimeoutSeconds when AI is LISTENING', () => {
     const { result } = renderHook(() =>
       useAutoPause({

@@ -1,12 +1,8 @@
 import { useState, useEffect, useRef } from 'react';
-import { useChalkSound } from '../hooks/useChalkSound';
 import { TextFormattingService } from '@/core/services/text_formatting.service';
 
 export const useTypewriter = (text: string, onProgress?: () => void) => {
   const [displayedText, setDisplayedText] = useState('');
-  const { playChalkScratch } = useChalkSound();
-  const playChalkScratchRef = useRef(playChalkScratch);
-  playChalkScratchRef.current = playChalkScratch;
   const prevTextRef = useRef('');
   const currentIndexRef = useRef(0);
   const onProgressRef = useRef(onProgress);
@@ -40,7 +36,6 @@ export const useTypewriter = (text: string, onProgress?: () => void) => {
 
     // Interval: 45ms on mobile to give JS main thread time for KaTeX/DOM without pegging CPU at 100%, 25ms on desktop
     const intervalMs = isMobile ? 45 : 25;
-    let tickCount = 0;
 
     const timer = setInterval(() => {
       if (i < text.length) {
@@ -61,15 +56,6 @@ export const useTypewriter = (text: string, onProgress?: () => void) => {
         i = Math.min(i + charsToAdd, text.length);
         currentIndexRef.current = i;
         setDisplayedText(text.slice(0, i));
-        tickCount++;
-
-        // Only play chalk audio on desktop or throttled on mobile to avoid audio scheduling lag
-        if (!isMobile) {
-          if (tickCount % 2 === 0) playChalkScratchRef.current();
-        } else {
-          // On mobile, only play at word boundaries every 8 ticks to preserve battery and main thread
-          if (tickCount % 8 === 0) playChalkScratchRef.current();
-        }
 
         if (onProgressRef.current) {
           onProgressRef.current();

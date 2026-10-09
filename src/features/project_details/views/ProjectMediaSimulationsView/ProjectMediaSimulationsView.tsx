@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { Atom, Loader2 } from 'lucide-react';
+import React, { useEffect } from 'react';
+import { Atom, Loader2, Trash2 } from 'lucide-react';
 import { useProjectDetailsStore } from '../../store/projectDetailsStore';
 import { SessionFilterPill } from '../../components/SessionFilterPill/SessionFilterPill';
 import { useSessionMedia } from '../../hooks/useSessionMedia';
@@ -19,9 +19,9 @@ export const ProjectMediaSimulationsView = () => {
     isLoadingSimulations,
     isLoadingMoreSimulations,
     hasMoreSimulations,
-    simulationTotal,
     simulationPage,
     loadSimulations,
+    removeSimulation,
   } = useSessionMedia();
 
   useEffect(() => {
@@ -49,21 +49,6 @@ export const ProjectMediaSimulationsView = () => {
       !isLoadingSimulations
     ) {
       loadSimulations(selectedSessionId, simulationPage + 1, true);
-    }
-  };
-
-  const formatDate = (isoString: string) => {
-    try {
-      const d = new Date(isoString);
-      return d.toLocaleDateString([], {
-        month: 'short',
-        day: 'numeric',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-      });
-    } catch {
-      return '';
     }
   };
 
@@ -123,7 +108,25 @@ export const ProjectMediaSimulationsView = () => {
                       id={`sim-card-${d.id}`}
                       className={styles.mediaSimulationItemWrapper}
                     >
-                      <SimulationRenderer content={d.content} mode="preview" />
+                      <div className={styles.simulationMetaBar}>
+                        {selectedSessionId && (
+                          <button
+                            type="button"
+                            className={styles.simulationDeleteBtn}
+                            onClick={() => {
+                              if (window.confirm('Are you sure you want to delete this simulation?')) {
+                                removeSimulation(selectedSessionId, d.id);
+                              }
+                            }}
+                            title="Delete simulation"
+                            aria-label="Delete simulation"
+                          >
+                            <Trash2 size={13} />
+                            <span>Delete</span>
+                          </button>
+                        )}
+                      </div>
+                      <SimulationRenderer content={d.content} mode="preview" itemId={d.id} tutorEnabled={false} />
                     </div>
                   ))}
                 </div>

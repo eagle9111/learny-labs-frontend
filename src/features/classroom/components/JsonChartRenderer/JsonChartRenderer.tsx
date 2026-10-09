@@ -91,7 +91,6 @@ export const JsonChartRenderer: React.FC<JsonChartRendererProps> = ({ content, c
   } = chartConfig;
 
   const isMathType = type === 'cartesian' || type === 'scatter';
-  const badgeClass = `${styles.chartBadge} ${isMathType ? styles.chartBadgeMath : ''}`;
   const containerClass = className ? `${styles.container} ${className}` : styles.container;
   const wrapperClass = `${styles.chartWrapper} ${isMathType ? styles.chartWrapperCartesian : ''}`;
 
@@ -103,15 +102,16 @@ export const JsonChartRenderer: React.FC<JsonChartRendererProps> = ({ content, c
 
   return (
     <div className={containerClass}>
-      <div className={styles.chartHeader}>
-        <h4 className={styles.chartTitle}>{title || (isMathType ? 'Cartesian Coordinate Plane' : 'Data Visualization')}</h4>
-        <span className={badgeClass}>{type.toUpperCase()}</span>
-      </div>
+      {title && (
+        <div className={styles.chartHeader}>
+          <h4 className={styles.chartTitle}>{title}</h4>
+        </div>
+      )}
 
       <div className={wrapperClass}>
         <ResponsiveContainer width="100%" height="100%">
           {type === 'cartesian' && cartesianData ? (
-            <LineChart data={cartesianData} margin={{ top: 16, right: 24, left: -10, bottom: 8 }}>
+            <LineChart data={cartesianData} margin={{ top: 16, right: 16, left: 4, bottom: 8 }}>
               <CartesianGrid strokeDasharray="3 3" stroke={theme.gridStroke} />
               <XAxis
                 type="number"
@@ -176,7 +176,7 @@ export const JsonChartRenderer: React.FC<JsonChartRendererProps> = ({ content, c
               />
             </LineChart>
           ) : type === 'scatter' && cartesianData ? (
-            <ScatterChart margin={{ top: 16, right: 24, left: -10, bottom: 8 }}>
+            <ScatterChart margin={{ top: 16, right: 16, left: 4, bottom: 8 }}>
               <CartesianGrid strokeDasharray="3 3" stroke={theme.gridStroke} />
               <XAxis
                 type="number"
@@ -194,7 +194,7 @@ export const JsonChartRenderer: React.FC<JsonChartRendererProps> = ({ content, c
                 tick={tickStyle}
                 axisLine={hasZeroX ? false : axisLineStyle}
                 tickLine={false}
-                width={32}
+                width={36}
                 label={!hasZeroX && yLabel ? { value: yLabel, position: 'insideTopLeft', offset: -10, fill: theme.labelColor, fontSize: 12, fontWeight: 600 } : undefined}
               />
               {hasZeroX && (
@@ -238,18 +238,18 @@ export const JsonChartRenderer: React.FC<JsonChartRendererProps> = ({ content, c
               />
             </ScatterChart>
           ) : type === 'bar' && categoricalData ? (
-            <BarChart data={categoricalData} margin={{ top: 14, right: 16, left: -14, bottom: 8 }}>
+            <BarChart data={categoricalData} margin={{ top: 14, right: 16, left: 4, bottom: 8 }}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={theme.gridStroke} />
               <XAxis dataKey="name" tick={tickStyle} axisLine={axisLineStyle} tickLine={false} />
-              <YAxis tick={tickStyle} axisLine={false} tickLine={false} width={32} />
+              <YAxis tick={tickStyle} axisLine={false} tickLine={false} width={36} />
               <Tooltip content={<ChartTooltip />} />
               <Bar dataKey="value" fill={theme.palette[1]} radius={[6, 6, 0, 0]} isAnimationActive={false} />
             </BarChart>
           ) : type === 'area' && categoricalData ? (
-            <AreaChart data={categoricalData} margin={{ top: 14, right: 16, left: -14, bottom: 8 }}>
+            <AreaChart data={categoricalData} margin={{ top: 14, right: 16, left: 4, bottom: 8 }}>
               <CartesianGrid strokeDasharray="3 3" stroke={theme.gridStroke} />
               <XAxis dataKey="name" tick={tickStyle} axisLine={axisLineStyle} tickLine={false} />
-              <YAxis tick={tickStyle} axisLine={false} tickLine={false} width={32} />
+              <YAxis tick={tickStyle} axisLine={false} tickLine={false} width={36} />
               <Tooltip content={<ChartTooltip />} />
               <Area
                 type="monotone"
@@ -284,10 +284,10 @@ export const JsonChartRenderer: React.FC<JsonChartRendererProps> = ({ content, c
               <Legend verticalAlign="bottom" height={36} wrapperStyle={{ fontSize: '0.75rem' }} />
             </PieChart>
           ) : (
-            <LineChart data={categoricalData ?? []} margin={{ top: 14, right: 16, left: -14, bottom: 8 }}>
+            <LineChart data={categoricalData ?? []} margin={{ top: 14, right: 16, left: 4, bottom: 8 }}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke={theme.gridStroke} />
               <XAxis dataKey="name" tick={tickStyle} axisLine={axisLineStyle} tickLine={false} />
-              <YAxis tick={tickStyle} axisLine={false} tickLine={false} width={32} />
+              <YAxis tick={tickStyle} axisLine={false} tickLine={false} width={36} />
               <Tooltip content={<ChartTooltip />} />
               <Line
                 type="monotone"

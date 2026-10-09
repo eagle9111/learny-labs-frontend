@@ -4696,6 +4696,61 @@
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
 }
 
+.simulationMetaBar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 8px 14px;
+  background: rgba(248, 250, 252, 0.95);
+  border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+}
+
+.simulationStatusBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  letter-spacing: 0.01em;
+}
+
+.statusWorking {
+  color: #059669;
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(16, 185, 129, 0.25);
+}
+
+.statusFailed {
+  color: #dc2626;
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.25);
+}
+
+.simulationDeleteBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  font-family: var(--font-family-sans, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
+  font-size: 11px;
+  font-weight: 500;
+  color: #64748b;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+  outline: none;
+  transition: all 0.15s ease;
+}
+
+.simulationDeleteBtn:hover {
+  color: #dc2626;
+  background: rgba(239, 68, 68, 0.08);
+  border-color: rgba(239, 68, 68, 0.2);
+}
+
 @media (max-width: 768px) {
   .mediaSimulationsGrid {
     grid-template-columns: 1fr;
@@ -5024,6 +5079,27 @@
   border-color: var(--color-brand-primary, #111827);
 }
 
+.diagramCardDeleteBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 6px;
+  background: var(--color-surface-elevated, #ffffff);
+  border: 1px solid var(--color-border-strong, #e5e7eb);
+  color: var(--color-error, #dc2626);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.diagramCardDeleteBtn:hover {
+  background: var(--color-error, #dc2626);
+  color: #ffffff;
+  border-color: var(--color-error, #dc2626);
+}
+
 .mediaDiagramBadge {
   display: inline-flex;
   align-items: center;
@@ -5086,6 +5162,14 @@
   }
 
   .diagramCardActionBtn {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.74rem;
+    white-space: nowrap;
+    gap: 0.25rem;
+    border-radius: 6px;
+  }
+
+  .diagramCardDeleteBtn {
     padding: 0.25rem 0.5rem;
     font-size: 0.74rem;
     white-space: nowrap;

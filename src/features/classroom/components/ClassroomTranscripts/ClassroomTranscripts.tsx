@@ -1,9 +1,8 @@
-import React, { useState } from 'react';
-import { X, User, MessageSquare, Trash2, Send, BookOpen, Loader2, CheckCheck } from 'lucide-react';
+import React from 'react';
+import { X, User, MessageSquare, Trash2, Send, Square, BookOpen, Loader2, CheckCheck } from 'lucide-react';
 import { ClassroomTranscriptsProps } from './interfaces/classroom-transcripts.interface';
 import { useClassroomTranscripts } from './hooks/useClassroomTranscripts';
 import { TextFormattingService } from '@/core/services/text_formatting.service';
-import { ClassroomPipelinePill } from '../ClassroomPipelinePill/ClassroomPipelinePill';
 import { AIState } from '../../interfaces/classroom.interface';
 import appIcon from '@/assets/logo/learny_labs_icon.png';
 import styles from './ClassroomTranscripts.module.css';
@@ -14,23 +13,25 @@ export const ClassroomTranscripts: React.FC<ClassroomTranscriptsProps> = ({
   onClearTranscripts,
   transcripts,
   onSendUserMessage,
+  onInterruptAi,
   isCompleted = false,
+  isInputLocked = false,
+  isAiLoading = false,
   aiState,
   pipelineStepLabel,
 }) => {
-  const { bottomRef } = useClassroomTranscripts(isOpen, transcripts);
-  const [inputText, setInputText] = useState('');
+  const isThinking = aiState === AIState.THINKING;
+  const isLocked = isCompleted || isInputLocked || isAiLoading || isThinking;
+
+  const {
+    bottomRef,
+    inputText,
+    setInputText,
+    handleSubmitText,
+    handleTerminate,
+  } = useClassroomTranscripts(isOpen, transcripts, onSendUserMessage, onInterruptAi, isLocked);
 
   if (!isOpen) return null;
-
-  const isThinking = aiState === AIState.THINKING;
-
-  const handleSubmitText = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (!inputText.trim() || !onSendUserMessage || isCompleted || isThinking) return;
-    onSendUserMessage(inputText.trim());
-    setInputText('');
-  };
 
   // Identify the last user message to show sending spinner vs sent checkmark
   const lastUserIndex = transcripts.map((t) => t.sender).lastIndexOf('user');
@@ -118,6 +119,22 @@ export const ClassroomTranscripts: React.FC<ClassroomTranscriptsProps> = ({
             );
           })
         )}
+        {(isThinking || isAiLoading) && (
+          <div className={`${styles.messageRow} ${styles.aiRow}`}>
+            <div className={styles.avatar}>
+              <img src={appIcon.src} alt="AI" className={styles.aiIconImage} />
+            </div>
+            <div className={`${styles.messageBubble} ${styles.thinkingBubble}`}>
+              <div className={styles.senderName}>
+                <span>Learny Labs Tutor</span>
+              </div>
+              <div className={styles.thinkingBubbleCard}>
+                <Loader2 size={13} className={styles.thinkingSpinner} />
+                <span className={styles.thinkingText}>{pipelineStepLabel || 'Tutor is thinking…'}</span>
+              </div>
+            </div>
+          </div>
+        )}
         <div ref={bottomRef} />
       </div>
 
@@ -128,11 +145,17 @@ export const ClassroomTranscripts: React.FC<ClassroomTranscriptsProps> = ({
             type="text"
             value={inputText}
             onChange={(e) => setInputText(e.target.value)}
-            placeholder="Type a message or question..."
+            placeholder={
+              isCompleted
+                ? 'Session completed'
+                : (isAiLoading || isThinking)
+                ? (pipelineStepLabel || 'Tutor is responding…')
+                : 'Type a message or question...'
+            }
             className={`${styles.textInput} ${inputText.length > 400 ? styles.textInputWithCounter : ''}`}
-            disabled={isCompleted}
+            disabled={isLocked}
             maxLength={500}
-            aria-label="Type message"
+            aria-label={isLocked ? 'Input locked while tutor is responding' : 'Type message'}
           />
           {inputText.length > 400 && (
             <span className={`${styles.charCounter} ${inputText.length >= 500 ? styles.charCounterDanger : ''}`}>
@@ -140,18 +163,27 @@ export const ClassroomTranscripts: React.FC<ClassroomTranscriptsProps> = ({
             </span>
           )}
         </div>
-        <button 
-          type="submit" 
-          className={styles.sendBtn}
-          disabled={isCompleted || !inputText.trim() || isThinking}
-          aria-label={isThinking ? "Sending message..." : "Send Message"}
-        >
-          {isThinking ? (
-            <Loader2 size={16} className={styles.sendSpinner} />
-          ) : (
+        {isAiLoading || isThinking ? (
+          <button 
+            type="button" 
+            className={styles.terminateBtn}
+            onClick={handleTerminate}
+            aria-label="Terminate AI Response"
+            title="Terminate response"
+          >
+            <Square size={13} className={styles.terminateIcon} fill="currentColor" />
+          </button>
+        ) : (
+          <button 
+            type="submit" 
+            className={styles.sendBtn}
+            disabled={isLocked || !inputText.trim()}
+            aria-label="Send Message"
+            title={isLocked ? 'Input locked while tutor is responding' : 'Send message'}
+          >
             <Send size={16} />
-          )}
-        </button>
+          </button>
+        )}
       </form>
     </div>
   );

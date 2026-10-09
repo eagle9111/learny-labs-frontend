@@ -4,7 +4,7 @@
   flex-direction: column;
   background: #ffffff;
   border-radius: 16px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--line, #e6e6e1);
   overflow: hidden;
   box-shadow: 0 4px 20px -4px rgba(0, 0, 0, 0.05), 0 1px 3px rgba(0, 0, 0, 0.02);
   width: 100%;
@@ -16,7 +16,7 @@
 }
 
 .container:hover {
-  border-color: #cbd5e1;
+  border-color: var(--line, #e6e6e1);
   box-shadow: 0 8px 30px -6px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.02);
 }
 
@@ -46,7 +46,7 @@
   justify-content: space-between;
   padding: 8px 12px;
   background: #ffffff;
-  border-bottom: 1px solid #f1f5f9;
+  border-bottom: 1px solid var(--paper-warm, #f6f6f3);
   gap: 8px;
   user-select: none;
   min-height: 42px;
@@ -63,14 +63,14 @@
 }
 
 .titleIcon {
-  color: #64748b;
+  color: var(--muted, #6b6b66);
   flex-shrink: 0;
 }
 
 .title {
   font-size: 13px;
   font-weight: 600;
-  color: #0f172a;
+  color: var(--ink, #0a0a0a);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -81,9 +81,9 @@
 .langPill {
   font-size: 10px;
   font-weight: 600;
-  color: #475569;
-  background: #f1f5f9;
-  border: 1px solid #e2e8f0;
+  color: var(--muted, #6b6b66);
+  background: var(--paper-warm, #f6f6f3);
+  border: 1px solid var(--line, #e6e6e1);
   padding: 1.5px 6px;
   border-radius: 4px;
   letter-spacing: 0.5px;
@@ -96,10 +96,10 @@
 .viewSwitcher {
   display: flex;
   align-items: center;
-  background: #f1f5f9;
+  background: var(--paper-warm, #f6f6f3);
   padding: 2px;
   border-radius: 7px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--line, #e6e6e1);
   gap: 2px;
 }
 
@@ -110,7 +110,7 @@
   padding: 3px 8px;
   font-size: 11px;
   font-weight: 500;
-  color: #64748b;
+  color: var(--muted, #6b6b66);
   background: transparent;
   border: none;
   border-radius: 5px;
@@ -119,11 +119,11 @@
 }
 
 .viewTabBtn:hover {
-  color: #0f172a;
+  color: var(--ink, #0a0a0a);
 }
 
 .viewTabBtnActive {
-  color: #0f172a;
+  color: var(--ink, #0a0a0a);
   background: #ffffff;
   font-weight: 600;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
@@ -131,7 +131,7 @@
 
 .viewTabBtnActive:hover {
   background: #ffffff;
-  color: #0f172a;
+  color: var(--ink, #0a0a0a);
 }
 
 /* Header Actions */
@@ -151,8 +151,8 @@
   padding: 0 7px;
   border-radius: 6px;
   background: #ffffff;
-  border: 1px solid #e2e8f0;
-  color: #475569;
+  border: 1px solid var(--line, #e6e6e1);
+  color: var(--muted, #6b6b66);
   font-size: 11px;
   font-weight: 500;
   cursor: pointer;
@@ -160,21 +160,21 @@
 }
 
 .actionBtn:hover {
-  background: #f8fafc;
-  color: #0f172a;
-  border-color: #cbd5e1;
+  background: var(--paper-warm, #f6f6f3);
+  color: var(--ink, #0a0a0a);
+  border-color: var(--line, #e6e6e1);
 }
 
 .runBtn {
-  background: #0f172a;
-  border-color: #0f172a;
+  background: var(--ink, #0a0a0a);
+  border-color: var(--ink, #0a0a0a);
   color: #ffffff;
   font-weight: 600;
 }
 
 .runBtn:hover {
-  background: #1e293b;
-  border-color: #1e293b;
+  background: #262626;
+  border-color: #262626;
   color: #ffffff;
   transform: translateY(-1px);
   box-shadow: 0 2px 6px rgba(15, 23, 42, 0.15);
@@ -190,9 +190,9 @@
 }
 
 .successBtn {
-  color: #059669 !important;
-  background: #ecfdf5 !important;
-  border-color: #a7f3d0 !important;
+  color: var(--ink, #0a0a0a) !important;
+  background: var(--paper-warm, #f6f6f3) !important;
+  border-color: var(--line, #e6e6e1) !important;
 }
 
 /* Main Content Workspace */
@@ -219,7 +219,7 @@
 }
 
 .splitPane:first-child {
-  border-right: 1px solid #e2e8f0;
+  border-right: 1px solid var(--line, #e6e6e1);
 }
 
 /* Code Editor — Sleek Neutral Dark Pane */
@@ -227,7 +227,7 @@
   width: 100%;
   height: 100%;
   display: flex;
-  background: #18181b;
+  background: var(--ink, #0a0a0a);
   position: relative;
   overflow: hidden;
   touch-action: pan-x pan-y;
@@ -237,13 +237,13 @@
   width: 38px;
   padding: 10px 6px;
   text-align: right;
-  color: #52525b;
+  color: #a3a39e;
   font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 12px;
   line-height: 20px;
   user-select: none;
-  background: #111113;
-  border-right: 1px solid #27272a;
+  background: #262626;
+  border-right: 1px solid #262626;
   overflow-y: hidden;
   flex-shrink: 0;
 }
@@ -256,7 +256,7 @@
 .codeTextarea {
   flex: 1;
   background: transparent;
-  color: #f4f4f5;
+  color: var(--paper, #ffffff);
   font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   font-size: 12px;
   line-height: 20px;
@@ -267,14 +267,14 @@
   white-space: pre;
   tab-size: 2;
   overflow: auto;
-  caret-color: #38bdf8;
+  caret-color: var(--paper, #ffffff);
   -webkit-overflow-scrolling: touch;
   touch-action: pan-x pan-y;
   overscroll-behavior: contain;
 }
 
 .codeTextarea::placeholder {
-  color: #52525b;
+  color: #a3a39e;
 }
 
 /* Live Preview */
@@ -302,7 +302,7 @@
   }
   .splitPane:first-child {
     border-right: none;
-    border-bottom: 1px solid #e2e8f0;
+    border-bottom: 1px solid var(--line, #e6e6e1);
   }
   .lineNumbersGutter {
     width: 28px;
@@ -320,3 +320,38 @@
     padding: 6px 8px;
   }
 }
+
+/* Cards can be narrow on desktop too: adapt to the card, not only the viewport. */
+.container { min-width:0; max-width:100%; container-type:inline-size; }
+.workspace,.splitPane,.previewPane,.previewIframe,.codeTextarea { min-width:0; min-height:0; }
+.header { flex-wrap:wrap; }
+.titleSection { flex:1 1 180px; }
+.actionBtn,.viewTabBtn { min-height:36px; }
+.containerFull .actions { margin-right:0; }
+@container(max-width:520px) {
+  .header { padding:12px; gap:10px; }
+  .titleSection { flex-basis:100%; }
+  .viewSwitcher { margin-right:auto; }
+  .actionBtn,.viewTabBtn { min-height:44px; }
+  .splitLayout { flex-direction:column; }
+  .splitPane { flex:1 1 50%; }
+}
+@media(max-width:480px) {
+  .containerCompact,.containerPreview { height:520px; max-height:72dvh; }
+  .header { padding:10px; }
+  .titleSection { flex-basis:100%; }
+  .viewSwitcher { margin-right:auto; }
+  .actions { flex-wrap:wrap; }
+  .actionBtn,.viewTabBtn { min-height:44px; padding-inline:9px; }
+}
+
+/* HTML lessons use a compact board frame and a bounded phone sheet workspace. */
+.containerCompact { height:320px; }
+.containerPreview { height:380px; }
+@media(max-width:768px) {
+  .containerFull { height:64dvh; min-height:340px; max-height:70dvh; }
+}
+
+.simulationView { min-height:0; height:auto; }
+.simulationView .workspace { height:320px; flex:none; }
+@media(max-width:768px) { .containerFull.simulationView .workspace { height:min(48dvh,380px); } }

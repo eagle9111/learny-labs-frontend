@@ -1,7 +1,7 @@
 .sectionContainer {
   position: relative;
   width: 100%;
-  margin: -3.5rem 0 0 0;
+  margin: 0;
   padding: 0;
   box-sizing: border-box;
   scroll-margin-top: 5rem;
@@ -12,7 +12,7 @@
 /* 1. ROUNDED BLACK BACKGROUND SURFACE (TAP-STYLE OVERLAPPING SHEET) */
 /* ------------------------------------------------------------- */
 .roundedBlackSurface {
-  background: #09090b;
+  background: #0a0a0a;
   border-top: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 48px 48px 0 0;
   width: 100%;
@@ -30,6 +30,15 @@
   display: flex;
   flex-direction: column;
   gap: 2.75rem;
+}
+
+.standaloneSurface {
+  border-radius: 0 !important;
+  border-top: none !important;
+}
+
+.standaloneInnerContent {
+  padding-top: 1.5rem !important;
 }
 
 /* ------------------------------------------------------------- */
@@ -133,7 +142,7 @@
   align-items: center;
   justify-content: center;
   padding: 3.5rem 1.5rem;
-  background: #161617;
+  background: #161616;
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 22px;
   text-align: center;
@@ -150,7 +159,7 @@
 .emptyText {
   font-family: var(--font-inter), system-ui, sans-serif;
   font-size: 0.95rem;
-  color: #a1a1aa;
+  color: #a3a39e;
   max-width: 440px;
   margin: 0;
   line-height: 1.5;
@@ -169,7 +178,7 @@
 }
 
 .packCard {
-  background: #161617;
+  background: #161616;
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 22px;
   padding: 2.25rem 1.75rem;
@@ -194,7 +203,7 @@
   top: 16px;
   right: 16px;
   background: #ffffff;
-  color: #09090b;
+  color: #0a0a0a;
   font-family: var(--font-inter), system-ui, sans-serif;
   font-size: 0.68rem;
   font-weight: 700;
@@ -224,7 +233,7 @@
   font-family: var(--font-inter), system-ui, sans-serif;
   font-size: 0.95rem;
   font-weight: 600;
-  color: #a1a1aa;
+  color: #a3a39e;
 }
 
 .planNameLabel {
@@ -233,7 +242,7 @@
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: #a1a1aa;
+  color: #a3a39e;
   margin-top: -0.85rem;
 }
 
@@ -258,7 +267,7 @@
   font-family: var(--font-inter), system-ui, sans-serif;
   font-size: 1.35rem;
   font-weight: 600;
-  color: #71717a;
+  color: #717171;
   text-decoration: line-through;
   letter-spacing: -0.02em;
 }
@@ -292,7 +301,7 @@
 }
 
 .calcIcon {
-  color: #a1a1aa;
+  color: #a3a39e;
   flex-shrink: 0;
 }
 
@@ -300,7 +309,7 @@
   font-family: var(--font-inter), system-ui, sans-serif;
   font-size: 0.88rem;
   font-weight: 500;
-  color: #e4e4e7;
+  color: #e6e6e1;
   line-height: 1.35;
 }
 
@@ -327,7 +336,7 @@
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: #71717a;
+  color: #717171;
 }
 
 .userBalanceBar {
@@ -354,7 +363,7 @@
 .userBalanceLabel {
   font-family: var(--font-inter), system-ui, sans-serif;
   font-size: 0.82rem;
-  color: #a1a1aa;
+  color: #a3a39e;
 }
 
 .userBalanceAmount {
@@ -375,7 +384,7 @@
   justify-content: center;
   gap: 0.55rem;
   background: #ffffff;
-  color: #09090b;
+  color: #0a0a0a;
   padding: 0.8rem 1.25rem;
   border-radius: 999px;
   border: none;
@@ -391,7 +400,7 @@
 
 .cardActionBtn:hover:not(:disabled) {
   background: #ffffff;
-  box-shadow: 0 4px 16px rgba(255, 0, 62, 0.22), 0 2px 6px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 4px 16px rgba(255, 255, 255, 0.12), 0 2px 6px rgba(0, 0, 0, 0.08);
   transform: translateY(-1.5px);
 }
 
@@ -407,7 +416,7 @@
 
 .btnSpinner {
   animation: spin 0.8s linear infinite;
-  color: #09090b;
+  color: #0a0a0a;
   flex-shrink: 0;
 }
 
@@ -442,7 +451,7 @@
   font-family: var(--font-inter), system-ui, sans-serif;
   font-size: 0.86rem;
   font-weight: 500;
-  color: #a1a1aa;
+  color: #a3a39e;
   line-height: 1.5;
   margin: 0;
   max-width: 720px;
@@ -467,7 +476,7 @@
 .loadingText {
   font-family: var(--font-inter), system-ui, sans-serif;
   font-size: 0.88rem;
-  color: #a1a1aa;
+  color: #a3a39e;
 }
 
 .emptyContainer {
@@ -482,7 +491,7 @@
 .emptyText {
   font-family: var(--font-inter), system-ui, sans-serif;
   font-size: 0.88rem;
-  color: #71717a;
+  color: #717171;
 }
 
 /* ------------------------------------------------------------- */
@@ -490,7 +499,7 @@
 /* ------------------------------------------------------------- */
 @media (max-width: 768px) {
   .sectionContainer {
-    margin-top: -2.25rem;
+    margin-top: 0;
     padding: 0;
     max-width: 100%;
   }
@@ -506,7 +515,7 @@
   }
 
   .innerContent {
-    padding: 3.5rem 1.25rem 5.5rem 1.25rem;
+    padding: 3.5rem 0 5.5rem;
     gap: 2rem;
   }
 
@@ -518,6 +527,7 @@
     gap: 1rem;
     width: 100%;
     position: static;
+    padding-inline: 1.25rem;
   }
 
   .title {
@@ -539,11 +549,24 @@
   .packsGrid {
     grid-template-columns: 1fr;
     gap: 1.25rem;
-    padding: 0;
+    padding: 0 0.5rem;
   }
 
   .packCard {
-    border-radius: 22px;
-    padding: 1.75rem 1.35rem;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 20px;
+    padding: 2rem 1.5rem;
+    background: #141414;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
   }
+
+  .noteContainer { padding-inline: 1.25rem; }
 }
+@media (prefers-reduced-motion: reduce) { .sectionContainer [style] { transform: none !important; opacity: 1 !important; } }
+
+.title, .emptyTitle { font-family: var(--font-geist), sans-serif; font-weight: 500; }
+.switchBtn, .cardActionBtn { min-height: 44px; }
+.packCard:hover { transform: none; }

@@ -12,6 +12,9 @@ export interface ClassroomControlsProps {
   isTranscriptOpen: boolean;
   isCompleted?: boolean;
   isEndingSession?: boolean;
+  isInputLocked?: boolean;
+  isAiLoading?: boolean;
+  pipelineStepLabel?: string | null;
   onSendUserMessage?: (text: string) => void;
   isSpeechSupported?: boolean;
   onInterruptAi?: () => void;

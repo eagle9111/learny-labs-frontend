@@ -401,6 +401,14 @@
   box-shadow: 0 0 0 2px var(--color-brand-secondary);
 }
 
+.textInput:disabled {
+  background: var(--color-surface-subtle, #f1f5f9);
+  color: var(--color-text-tertiary, #94a3b8);
+  border-color: var(--color-border-subtle, #e2e8f0);
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
 .textInput::placeholder {
   color: var(--color-text-secondary);
   opacity: 0.7;
@@ -432,6 +440,49 @@
 .sendBtn:disabled {
   opacity: 0.4;
   cursor: not-allowed;
+}
+
+.terminateBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: #ef4444;
+  color: #ffffff;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.2s ease, box-shadow 0.2s ease;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(239, 68, 68, 0.35);
+  animation: pulseTerminate 2s infinite ease-in-out;
+}
+
+.terminateBtn:hover {
+  background: #dc2626;
+  transform: scale(1.06);
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.45);
+}
+
+.terminateBtn:active {
+  transform: scale(0.94);
+}
+
+.terminateIcon {
+  color: #ffffff;
+}
+
+@keyframes pulseTerminate {
+  0% {
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.45);
+  }
+  70% {
+    box-shadow: 0 0 0 6px rgba(239, 68, 68, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+  }
 }
 
 /* Mobile Responsiveness (Bottom Sheet Modal on small screens) */
@@ -514,3 +565,42 @@
   height: 16px;
   object-fit: contain;
 }
+
+.thinkingBubbleCard {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: var(--color-surface-subtle, #f8fafc);
+  border: 1px solid var(--color-border-subtle, #e2e8f0);
+  color: var(--color-text-secondary, #475569);
+  font-size: 0.82rem;
+  font-weight: 500;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  animation: pulseCard 2s ease-in-out infinite alternate;
+}
+
+.thinkingSpinner {
+  animation: spin 1s linear infinite;
+  color: #0284c7;
+  flex-shrink: 0;
+}
+
+.thinkingText {
+  color: #0f172a;
+  font-size: 0.8rem;
+  letter-spacing: -0.01em;
+}
+
+@keyframes pulseCard {
+  0% {
+    opacity: 0.85;
+    border-color: rgba(2, 132, 199, 0.2);
+  }
+  100% {
+    opacity: 1;
+    border-color: rgba(2, 132, 199, 0.45);
+  }
+}
+

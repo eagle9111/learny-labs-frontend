@@ -44,8 +44,22 @@ export const parseBoardAndCleanText = (rawText: string): { cleanText: string; bo
   const sanitized = cleanPseudoCallTags(rawText);
   const boardStartIndex = sanitized.search(/\[BOARD(?: ADD)?\]/i);
   if (boardStartIndex === -1) {
-    const cleanText = sanitized.replace(/\[\/?BOARD(?: ADD)?\]/gi, '').replace(/\s+/g, ' ').trim();
-    return { cleanText, boardText: null };
+    let cleanText = sanitized.replace(/\[\/?BOARD(?: ADD)?\]/gi, '').replace(/\s+/g, ' ').trim();
+    let boardText: string | null = null;
+
+    // Detect markdown table rows if present without explicit [BOARD] tags
+    const tableMatch = sanitized.match(/(\|(?:\s*[^|\n]+\s*\|){2,}(?:[\s\S]*?\|(?:\s*[^|\n]+\s*\|){2,})*)/);
+    if (tableMatch) {
+      boardText = tableMatch[0].trim();
+      // Remove raw table pipes from cleanText so transcript displays natural dialogue
+      cleanText = cleanText
+        .replace(/(\|(?:\s*[^|\n]+\s*\|){2,}(?:[\s\S]*?\|(?:\s*[^|\n]+\s*\|){2,})*)/g, ' ')
+        .replace(/\|(?:\s*,\s*\|)+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    return { cleanText, boardText };
   }
 
   const afterBoard = sanitized.slice(boardStartIndex + (sanitized.match(/\[BOARD ADD\]/i) ? 11 : 7));

@@ -87,14 +87,20 @@ export const SessionPreferences: React.FC<SessionPreferencesProps> = ({
           disabled={disabled}
           required
           onChange={(e) => setCurriculum(e.target.value)}
-          options={options?.curriculums?.map(v => typeof v === 'string' ? { value: v, label: v } : { value: v.value, label: v.label }) || []}
+          options={options?.curriculums
+            ?.filter((v) => {
+              const code = (typeof v === 'string' ? v : v.value || v.code || '').toLowerCase();
+              const label = (typeof v === 'string' ? v : v.label || '').toLowerCase();
+              return code !== 'il' && code !== 'isr' && !label.includes('israel');
+            })
+            ?.map(v => typeof v === 'string' ? { value: v, label: v } : { value: v.value, label: v.label }) || []}
         />
       </div>
 
       <div className={styles.formGroup} style={{ marginTop: '16px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
           <label className={styles.label} style={{ fontSize: '14px', fontWeight: 600, color: 'var(--color-text-primary, #111827)' }}>Target Learning Objectives</label>
-          <InfoTooltip content="List target learning objectives or specific subtopics (e.g. 'Single variable derivatives, integration by parts')" />
+          <InfoTooltip content="List target learning objectives or specific subtopics (e.g. 'Conversational Spanish verbs, French Revolution causes, or Microeconomics elasticity')" />
         </div>
         <textarea
           style={{
@@ -110,7 +116,7 @@ export const SessionPreferences: React.FC<SessionPreferencesProps> = ({
           }}
           value={learningObjectives}
           onChange={(e) => setLearningObjectives(e.target.value)}
-          placeholder="e.g. Understand chain rule, implicit differentiation, and optimization problems."
+          placeholder="e.g. Master verb tenses, core historical timelines, or fundamental concepts."
           disabled={disabled}
         />
       </div>

@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useLayoutEffect, useCallback, useRef } from 'react';
 import {
   SpeechLanguage,
   SUPPORTED_SPEECH_LANGUAGES,
@@ -6,11 +6,12 @@ import {
   STT_CONSTANTS,
 } from '../interfaces/stt.interface';
 import { deepgramSTTService } from '../services/stt/deepgram_stt.service';
+import { audioPlayerService } from '../services/audio_player.service';
 import { showAlert } from '@/core/shared/alert';
 
 interface UseDeepgramSTTProps {
   initialLanguage?: string;
-  isAiSpeaking?: boolean;
+  isAiThinking?: boolean;
   onFinalTranscript?: (text: string) => void;
   onInterimTranscript?: (text: string) => void;
   onSpeechActivity?: (isSpeaking: boolean) => void;
@@ -19,7 +20,7 @@ interface UseDeepgramSTTProps {
 
 export const useDeepgramSTT = ({
   initialLanguage,
-  isAiSpeaking = false,
+  isAiThinking = false,
   onFinalTranscript,
   onInterimTranscript,
   onSpeechActivity,
@@ -60,21 +61,30 @@ export const useDeepgramSTT = ({
   });
 
   const onFinalRef = useRef(onFinalTranscript);
-  onFinalRef.current = onFinalTranscript;
 
   const onInterimRef = useRef(onInterimTranscript);
-  onInterimRef.current = onInterimTranscript;
 
   const onSpeechActivityRef = useRef(onSpeechActivity);
-  onSpeechActivityRef.current = onSpeechActivity;
 
   const onErrorRef = useRef(onError);
-  onErrorRef.current = onError;
+  useLayoutEffect(() => {
+    onFinalRef.current = onFinalTranscript;
+    onInterimRef.current = onInterimTranscript;
+    onSpeechActivityRef.current = onSpeechActivity;
+    onErrorRef.current = onError;
+  }, [onFinalTranscript, onInterimTranscript, onSpeechActivity, onError]);
 
-  // Sync AI speaking state to prevent acoustic loopback in VAD
+  // Gate echo detection on audible playback, not transcript or background-work UI state.
   useEffect(() => {
-    deepgramSTTService.setAiSpeaking(Boolean(isAiSpeaking));
-  }, [isAiSpeaking]);
+    deepgramSTTService.setAiSpeaking(audioPlayerService.getIsPlaying());
+    return audioPlayerService.subscribePlaying((playing) => deepgramSTTService.setAiSpeaking(playing));
+  }, []);
+
+  // Gate speech turns and VAD while AI is thinking or generating a response.
+  useEffect(() => {
+    deepgramSTTService.setAiThinking(Boolean(isAiThinking));
+  }, [isAiThinking]);
+
 
   // Persist and synchronize language selection
   const selectLanguage = useCallback((lang: SpeechLanguage) => {
@@ -107,6 +117,7 @@ export const useDeepgramSTT = ({
     setProgressPercent(0);
     setTimeRemainingSeconds(STT_CONSTANTS.MAX_DURATION_SECONDS);
 
+    let reportedError = false;
     const success = await deepgramSTTService.startTurn({
       language: selectedLanguage,
       onProgress: ({ remainingSeconds, progressPercent: pct, showProgressRing: showRing }) => {
@@ -144,16 +155,18 @@ export const useDeepgramSTT = ({
         }
       },
       onError: (err) => {
+        reportedError = true;
         console.warn('[useDeepgramSTT] STT turn error:', err);
-        setIsRecording(false);
+        setIsRecording(deepgramSTTService.getIsRecording());
         setIsStreaming(false);
         setIsConnecting(false);
         setShowProgressRing(false);
         setProgressPercent(0);
-        const fallbackMsg = 'Voice transcription is temporarily unavailable due to high demand. Please use text input for now.';
-        showAlert.warning(fallbackMsg);
+        const fallbackMsg = 'Voice input could not start. Check microphone permission, then tap the microphone to reconnect. You can also type your question.';
+        const message = err || fallbackMsg;
+        showAlert.warning(message);
         if (onErrorRef.current) {
-          onErrorRef.current(fallbackMsg);
+          onErrorRef.current(message);
         }
       },
     });
@@ -164,7 +177,8 @@ export const useDeepgramSTT = ({
       return true;
     }
 
-    const fallbackMsg = 'Voice transcription is temporarily unavailable due to high demand. Please use text input for now.';
+    if (reportedError) return false;
+    const fallbackMsg = 'Voice input could not start. Check microphone permission, then tap the microphone to reconnect. You can also type your question.';
     showAlert.warning(fallbackMsg);
     if (onErrorRef.current) {
       onErrorRef.current(fallbackMsg);
@@ -180,6 +194,13 @@ export const useDeepgramSTT = ({
     setProgressPercent(0);
     setInterimTranscript('');
     await deepgramSTTService.stopTurn(sendFinal);
+  }, []);
+
+  const commitTurn = useCallback(() => {
+    setShowProgressRing(false);
+    setProgressPercent(0);
+    setInterimTranscript('');
+    deepgramSTTService.commitTurn();
   }, []);
 
   // Cleanup on unmount
@@ -207,6 +228,7 @@ export const useDeepgramSTT = ({
     isLangMenuOpen,
     startTurn,
     stopTurn,
+    commitTurn,
     selectLanguage,
     toggleLangMenu,
     closeLangMenu,

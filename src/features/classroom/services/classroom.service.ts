@@ -48,7 +48,138 @@ interface SSEPayload {
   [key: string]: unknown;
 }
 
+interface SimulationRuntimeFeedback {
+  item_id?: string;
+  title: string;
+  status: 'running' | 'error';
+  message: string;
+}
+
 class ClassroomService {
+  private simulationRepairTimer: ReturnType<typeof setTimeout> | null = null;
+  private simulationRepairAttempts = new Map<string, number>();
+  private pendingSimulationRepairs = new Set<string>();
+
+  private scheduleSimulationRepair(): void {
+    if (this.simulationRepairTimer || this.isDestroyed || !this.activeSessionId || !this.pendingSimulationRepairs.size) return;
+    this.simulationRepairTimer = setTimeout(async () => {
+      this.simulationRepairTimer = null;
+      if (this.isDestroyed || !this.activeSessionId || !this.pendingSimulationRepairs.size) return;
+
+      const isAudioBusy = typeof audioPlayerService.getIsPlaying === 'function' && audioPlayerService.getIsPlaying();
+      if (this.isAgentWorking() || isAudioBusy) {
+        this.scheduleSimulationRepair();
+        return;
+      }
+
+      if (typeof audioPlayerService.waitForPlaybackToFinish === 'function') {
+        try {
+          await audioPlayerService.waitForPlaybackToFinish();
+        } catch {
+          // Playback wait error safe
+        }
+      }
+
+      if (this.isDestroyed || !this.activeSessionId || !this.pendingSimulationRepairs.size || this.isAgentWorking()) {
+        if (this.pendingSimulationRepairs.size > 0 && !this.isDestroyed) {
+          this.scheduleSimulationRepair();
+        }
+        return;
+      }
+
+      const key = this.pendingSimulationRepairs.values().next().value;
+      if (!key) return;
+      this.pendingSimulationRepairs.delete(key);
+      const feedback = this.simulationFeedback.get(key);
+      if (feedback?.status !== 'error') {
+        if (this.pendingSimulationRepairs.size > 0) {
+          this.scheduleSimulationRepair();
+        }
+        return;
+      }
+      const title = feedback.title;
+      const attempts = this.simulationRepairAttempts.get(title) || 0;
+      if (attempts >= 2) {
+        if (this.pendingSimulationRepairs.size > 0) {
+          this.scheduleSimulationRepair();
+        }
+        return;
+      }
+      this.simulationRepairAttempts.set(title, attempts + 1);
+      const repairPrompt = `[System Notice]: Repair the failed simulation on my board titled "${title}". Call the render_simulation tool with title="${title}" to generate corrected code fixing this runtime error: "${feedback.message}". Maintain your natural teacher persona: smoothly introduce the interactive simulation to the student; do not discuss code bugs, undefined variables, or technical repair details in your spoken response. Do not use manage_board_grid.`;
+      void this.sendUserText(repairPrompt, true)
+        .finally(() => {
+          if (this.pendingSimulationRepairs.size > 0 && !this.isDestroyed) {
+            this.scheduleSimulationRepair();
+          }
+        });
+    }, 1000);
+  }
+
+  private simulationFeedback = new Map<string, SimulationRuntimeFeedback>();
+
+  public updateSimulationObservation(title: string, message: string, itemId?: string): void {
+    const feedback = this.simulationFeedback.get(itemId || title.slice(0, 200));
+    if (feedback?.status === 'running') feedback.message = message.slice(0, 500);
+  }
+
+  public queueSimulationIntroduction(_title: string, _description: string, _controls: string[], _itemId?: string): void {
+    // Inline stepped progress handles introductions naturally in the conversational turn
+  }
+
+  public async explainSimulation(title: string, itemId?: string): Promise<void> {
+    await this.sendUserText('Explain the current simulation: ' + JSON.stringify({title, item_id: itemId}) + '. Walk me through what this visual shows and how to use it.');
+  }
+
+  public isAgentWorking(): boolean {
+    return this.activeAbortController !== null && !this.activeAbortController.signal.aborted;
+  }
+
+  public subscribeAgentWorking(listener: () => void): () => void {
+    this.agentWorkingListeners.add(listener);
+    return () => { this.agentWorkingListeners.delete(listener); };
+  }
+
+  private setAgentController(controller: AbortController | null): void {
+    this.activeAbortController = controller;
+    this.agentWorkingListeners.forEach(listener => listener());
+  }
+
+  private releaseRequest(requestId: number, receivedTurnComplete: boolean): void {
+    if (this.currentRequestId !== requestId) return;
+    this.setAgentController(null);
+    this.notifyStateListeners(AIState.LISTENING);
+    if (!receivedTurnComplete) {
+      this.notifyPipelineLogListeners({ step: 'pipeline_end', label: 'Ready', iconType: 'complete' });
+    }
+  }
+
+  public recordSimulationRuntime(title: string, status: 'running' | 'error', message = '', itemId?: string): void {
+    if (!this.activeSessionId) return;
+    const key = itemId || title.slice(0, 200);
+    const previous = this.simulationFeedback.get(key);
+    const sessionId = this.activeSessionId;
+    this.simulationFeedback.set(key, {item_id: itemId, title: title.slice(0, 200), status, message: message.slice(0, 500)});
+    if (this.simulationFeedback.size > 4) this.simulationFeedback.delete(this.simulationFeedback.keys().next().value!);
+    if (status === 'error' && !/browser cannot|update the browser|cannot start|cannot initialize|worker failed/i.test(message)) {
+      const attempts = this.simulationRepairAttempts.get(title.slice(0, 200)) || 0;
+      if (attempts < 2) {
+        this.pendingSimulationRepairs.add(key);
+        this.scheduleSimulationRepair();
+      }
+    } else if (status === 'running') {
+      this.pendingSimulationRepairs.delete(key);
+      this.simulationRepairAttempts.delete(title.slice(0, 200));
+    }
+    if (itemId && (previous?.status !== status || previous.message !== message.slice(0, 500))) {
+      import('@/core/services/session.service').then(({ updateSessionSimulationStatusAPI }) => {
+        if (this.activeSessionId === sessionId) {
+          void updateSessionSimulationStatusAPI(sessionId, itemId, status === 'running' ? 'success' : 'failed').catch(() => {});
+        }
+      }).catch(() => {});
+    }
+  }
+
   // Listeners
   private statusListeners: Set<StatusListener> = new Set();
   private stateListeners: Set<StateListener> = new Set();
@@ -70,6 +201,7 @@ class ClassroomService {
   private activeSessionId: string | null = null;
   private currentRequestId: number = 0;
   private activeAbortController: AbortController | null = null;
+  private agentWorkingListeners = new Set<() => void>();
 
   // Health / Ping Timers
   private pingTimer: ReturnType<typeof setTimeout> | null = null;
@@ -92,6 +224,10 @@ class ClassroomService {
     this.notifyStateListeners(AIState.LISTENING);
     // Trigger immediate ping check and schedule continuous heartbeat
     this.scheduleNextPing(100);
+  }
+
+  public getActiveSessionId(): string | null {
+    return this.activeSessionId;
   }
 
   // =========================================================================
@@ -146,19 +282,21 @@ class ClassroomService {
   // Streaming Core: Send User Text
   // =========================================================================
 
-  public async sendUserText(text: string): Promise<void> {
+  public async sendUserText(text: string, isSynthetic = false): Promise<void> {
     const trimmed = text.trim().slice(0, 2000);
     if (!this.activeSessionId || !trimmed || this.isDestroyed) return;
 
-    // Immediately stop and clear any ongoing audio playback / queued TTS from prior turns
-    audioPlayerService.stopAndClear();
+    // Immediately stop and clear any ongoing audio playback / queued TTS from prior turns for user-driven barge-in
+    if (!isSynthetic) {
+      audioPlayerService.stopAndClear();
+    }
 
     // 1. Atomic request sequence increment and abort of prior stream
     const requestId = ++this.currentRequestId;
     this.abortActiveStream();
 
     const abortController = new AbortController();
-    this.activeAbortController = abortController;
+    this.setAgentController(abortController);
 
     // 2. Deterministically broadcast THINKING state and pipeline loader
     this.notifyStateListeners(AIState.THINKING);
@@ -185,7 +323,7 @@ class ClassroomService {
 
       const response = await postStreamRequest(
         `/classroom/${this.activeSessionId}/chat`,
-        { message: trimmed },
+        { message: trimmed, ...(this.simulationFeedback.size ? {simulation_feedback: [...this.simulationFeedback.values()]} : {}) },
         abortController.signal
       );
 
@@ -200,7 +338,7 @@ class ClassroomService {
       while (true) {
         resetWatchdog();
         const { done, value } = await streamReader.read();
-        if (done) break;
+        if (done || this.currentRequestId !== requestId || abortController.signal.aborted) break;
 
         buffer += decoder.decode(value, { stream: true });
         const lines = buffer.split(/\r?\n/);
@@ -211,7 +349,8 @@ class ClassroomService {
           if (!cleanLine.startsWith('data: ')) continue;
 
           const dataStr = cleanLine.substring(6).trim();
-          if (!dataStr || dataStr === '[DONE]') continue;
+          if (!dataStr) continue;
+          if (dataStr === '[DONE]') { receivedTurnComplete = true; break; }
 
           try {
             const data: SSEPayload = JSON.parse(dataStr);
@@ -223,10 +362,12 @@ class ClassroomService {
               audioPlayerService.playBase64Audio(data.audioContent);
             }
             this.handleServerEvent(data);
+            if (receivedTurnComplete) break;
           } catch (jsonErr) {
             console.warn('[ClassroomService] Non-JSON SSE chunk ignored:', dataStr, jsonErr);
           }
         }
+        if (receivedTurnComplete) break;
       }
     } catch (err: unknown) {
       if (err instanceof Error && (err.name === 'AbortError' || err.message === 'STREAM_TIMEOUT')) {
@@ -274,6 +415,7 @@ class ClassroomService {
       this.emitSystemError(userMessage);
     } finally {
       if (watchdogTimer) clearTimeout(watchdogTimer);
+      this.releaseRequest(requestId, receivedTurnComplete);
 
       if (streamReader) {
         try {
@@ -284,29 +426,18 @@ class ClassroomService {
         }
       }
 
-      // Check request sequence to prevent state race condition
-      if (this.currentRequestId === requestId) {
-        this.activeAbortController = null;
-        if (!receivedTurnComplete) {
-          this.notifyStateListeners(AIState.LISTENING);
-          this.notifyPipelineLogListeners({
-            step: 'pipeline_end',
-            label: 'Ready',
-            iconType: 'complete',
-          });
-        }
-      }
+
     }
   }
 
   public async sendIdlePing(): Promise<void> {
-    if (!this.activeSessionId || this.isDestroyed) return;
+    if (!this.activeSessionId || this.isDestroyed || this.isAgentWorking() || this.currentAIState !== AIState.LISTENING) return;
 
+    const requestId = ++this.currentRequestId;
     this.notifyStateListeners(AIState.THINKING);
-    this.abortActiveStream();
 
     const abortController = new AbortController();
-    this.activeAbortController = abortController;
+    this.setAgentController(abortController);
 
     let streamReader: ReadableStreamDefaultReader<Uint8Array> | null = null;
     let receivedTurnComplete = false;
@@ -326,7 +457,7 @@ class ClassroomService {
 
       while (true) {
         const { done, value } = await streamReader.read();
-        if (done) break;
+        if (done || this.currentRequestId !== requestId || abortController.signal.aborted) break;
 
         buffer += decoder.decode(value, { stream: true });
         const lines = buffer.split(/\r?\n/);
@@ -336,7 +467,8 @@ class ClassroomService {
           const cleanLine = line.trim();
           if (!cleanLine.startsWith('data: ')) continue;
           const dataStr = cleanLine.substring(6).trim();
-          if (!dataStr || dataStr === '[DONE]') continue;
+          if (!dataStr) continue;
+          if (dataStr === '[DONE]') { receivedTurnComplete = true; break; }
 
           try {
             const data: SSEPayload = JSON.parse(dataStr);
@@ -347,10 +479,12 @@ class ClassroomService {
               audioPlayerService.playBase64Audio(data.audioContent);
             }
             this.handleServerEvent(data);
+            if (receivedTurnComplete) break;
           } catch {
             // Safe catch
           }
         }
+        if (receivedTurnComplete) break;
       }
     } catch (err: unknown) {
       const status = (err as { status?: number })?.status;
@@ -360,6 +494,7 @@ class ClassroomService {
         this.notifyFairUsageListeners();
       }
     } finally {
+      this.releaseRequest(requestId, receivedTurnComplete);
       if (streamReader) {
         try {
           await streamReader.cancel().catch(() => {});
@@ -368,10 +503,7 @@ class ClassroomService {
           // Safe catch
         }
       }
-      this.activeAbortController = null;
-      if (!receivedTurnComplete) {
-        this.notifyStateListeners(AIState.LISTENING);
-      }
+
     }
   }
 
@@ -392,11 +524,12 @@ class ClassroomService {
       } catch {
         // Safe catch
       }
-      this.activeAbortController = null;
+      this.setAgentController(null);
     }
   }
 
   private emitSystemError(text: string): void {
+    console.warn(`[ClassroomService] System error: ${text}`);
     this.notifyStateListeners(AIState.LISTENING);
     this.notifyPipelineLogListeners({
       step: 'pipeline_end',
@@ -404,10 +537,19 @@ class ClassroomService {
       iconType: 'complete',
     });
 
+    const isBusyConflict =
+      text.toLowerCase().includes('already generating') ||
+      text.toLowerCase().includes('distributed lock') ||
+      text.toLowerCase().includes('overlapping turn');
+
+    const messageText = isBusyConflict
+      ? 'The tutor is completing the active turn. Please give it a brief moment.'
+      : text;
+
     const errMsg: TranscriptMessage = {
       id: `sys-err-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
       sender: 'ai',
-      text: `*[System: ${text}]*`,
+      text: messageText,
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       isInterim: false,
     };
@@ -435,7 +577,20 @@ class ClassroomService {
         }
       }
     } else if (data.type === 'ai_state' && data.state) {
-      this.notifyStateListeners(data.state as AIState);
+      const s = String(data.state).toLowerCase();
+      if (s === 'thinking') {
+        this.notifyStateListeners(AIState.THINKING);
+      } else if (s === 'speaking') {
+        this.notifyStateListeners(AIState.SPEAKING);
+      } else if (s === 'listening') {
+        this.notifyStateListeners(AIState.LISTENING);
+      } else {
+        this.notifyStateListeners(data.state as AIState);
+      }
+    } else if (data.type === 'agent_heartbeat') {
+      if (this.currentAIState === AIState.THINKING || this.isAgentWorking()) {
+        this.notifyStateListeners(AIState.THINKING);
+      }
     } else if (data.type === 'turn_complete') {
       this.notifyStateListeners(AIState.LISTENING);
       if (data.budget && typeof data.budget === 'object') {
@@ -444,7 +599,6 @@ class ClassroomService {
         useTokenBudgetStore.getState().fetchBudget(true).catch(() => {});
       }
     } else if (data.type === 'transcript' && data.text) {
-      this.notifyStateListeners(AIState.SPEAKING);
       let cleanText = data.text.replace(/<intent\b[^>]*>[\s\S]*?<\/intent>/gi, '');
       cleanText = cleanText.replace(/<[\s\u061b;،,.\-_/]*\/?[\s\u061b;،,.\-_]*(?:question|section|topic|identity|session_state|pedagogy|pipeline|mission|scope|memory|docs|time|voice|tools)\b[^>]*>/gi, '');
       const trimmedCheck = cleanText.trim();
@@ -462,6 +616,7 @@ class ClassroomService {
       ) {
         return;
       }
+      this.notifyStateListeners(AIState.SPEAKING);
 
       const msg: TranscriptMessage = {
         id: data.turn_id ? `${data.turn_id}` : `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
@@ -478,6 +633,13 @@ class ClassroomService {
     } else if (data.type === 'analyzer_update') {
       this.notifyAnalyzerListeners(data as unknown as { subject?: string; grade_level?: string });
     } else if (data.type === 'board_grid_update') {
+      if (data.action === 'clear') {
+        this.simulationFeedback.clear();
+        this.pendingSimulationRepairs.clear();
+      } else if (data.action === 'remove' && typeof data.id === 'string') {
+        this.simulationFeedback.delete(data.id);
+        this.pendingSimulationRepairs.delete(data.id);
+      }
       this.notifyBoardGridListeners(data as unknown as Parameters<BoardGridListener>[0]);
     } else if (data.type === 'student_intent_update') {
       this.notifyStudentIntentListeners(data as unknown as { understanding: string; state: string; insight: string });
@@ -490,34 +652,42 @@ class ClassroomService {
     const step = data.step as string;
 
     if (step === 'pipeline_start') {
-      return { step, label: 'Loading context...', iconType: 'context' };
+      return { step, label: typeof data.label === 'string' ? data.label : 'I’m loading your session context and any attached documents.', iconType: 'context' };
+    } else if (step === 'code_enforced_math_detection') {
+      return { step, label: typeof data.label === 'string' && data.label.trim() ? data.label : 'Checking the calculation for accuracy...', iconType: 'tool' };
     } else if (step === 'thinking') {
-      return { step, label: 'Reasoning...', iconType: 'thinking' };
+      return { step, label: typeof data.label === 'string' && data.label.trim() ? data.label : 'Planning the next response...', iconType: 'thinking' };
+    } else if (step === 'tool_generation') {
+      return { step, tool_name: data.tool_name, label: typeof data.label === 'string' && data.label.trim() ? data.label : 'Preparing interactive simulation...', iconType: 'tool' };
+    } else if (step === 'tool_result') {
+      return { step, label: typeof data.label === 'string' && data.label.trim() ? data.label : 'Checking the result...', iconType: 'tool' };
     } else if (step === 'analyzing_intent') {
-      return { step, intent: data.intent, label: 'Analyzing comprehension...', iconType: 'intent' };
+      return { step, intent: data.intent, label: typeof data.label === 'string' && data.label.trim() ? data.label : 'Understanding your question and thought process...', iconType: 'intent' };
     } else if (step === 'tool_exec') {
       const toolName = (data.tool_name as string) || '';
       const args = data.args;
-      let label: string;
+      let label: string = typeof data.label === 'string' && data.label.trim() ? data.label : '';
 
-      if (toolName === 'manage_board_grid') {
-        const action = args?.action;
-        if (action === 'clear') label = 'Clearing board...';
-        else if (action === 'add') label = 'Updating board...';
-        else if (action === 'remove' || action === 'hide') label = 'Removing board item...';
-        else label = 'Managing board...';
-      } else if (toolName === 'render_simulation') {
-        label = 'Building simulation...';
-      } else if (toolName === 'search_web') {
-        label = 'Searching web...';
-      } else if (toolName === 'search_image') {
-        label = 'Finding visual reference...';
-      } else if (toolName === 'read_project_document') {
-        label = 'Reading document...';
-      } else if (toolName === 'read_board_item') {
-        label = 'Reviewing board item...';
-      } else {
-        label = `Executing ${toolName}...`;
+      if (!label) {
+        if (toolName === 'manage_board_grid') {
+          const action = args?.action;
+          if (action === 'clear') label = 'I’m clearing the board to make room for the next explanation.';
+          else if (action === 'add') label = 'I’m adding the latest explanation to your board.';
+          else if (action === 'remove' || action === 'hide') label = 'I’m removing that item from the board.';
+          else label = 'I’m organizing the board for the next part of the lesson.';
+        } else if (toolName === 'render_simulation') {
+          label = typeof args?.title === 'string' ? `I’m building the ${args.title.slice(0, 100)} simulation and its controls.` : 'I’m building an interactive simulation and its controls.';
+        } else if (toolName === 'search_web') {
+          label = 'I’m searching the web for information to support this answer.';
+        } else if (toolName === 'search_image') {
+          label = 'I’m finding a visual reference to help explain this.';
+        } else if (toolName === 'read_project_document') {
+          label = typeof args?.page === 'number' ? `I’m visually reading page ${args.page} of your document.` : 'I’m visually reading your document and relating it to your question.';
+        } else if (toolName === 'read_board_item') {
+          label = 'I’m reviewing the board item before continuing.';
+        } else {
+          label = `I’m using ${toolName} to continue working on your request.`;
+        }
       }
 
       return { step, tool_name: toolName, args, label, iconType: 'tool' };
@@ -640,6 +810,11 @@ class ClassroomService {
   }
 
   public cleanup(): void {
+    if (this.simulationRepairTimer) clearTimeout(this.simulationRepairTimer);
+    this.simulationRepairTimer = null;
+    this.pendingSimulationRepairs.clear();
+    this.simulationRepairAttempts.clear();
+    this.simulationFeedback.clear();
     this.isDestroyed = true;
     this.currentRequestId++;
     if (this.pingTimer) {

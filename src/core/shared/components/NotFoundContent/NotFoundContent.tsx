@@ -37,7 +37,7 @@ export const NotFoundContent: React.FC = () => {
         <div className={styles.leftContent}>
           <h1 className={styles.errorCode}>404</h1>
 
-          <h2 className={styles.title}>Oops! We Couldn&apos;t Find That Page</h2>
+          <h2 className={styles.title}>A page we haven’t found.</h2>
 
           <p className={styles.description}>
             The lesson, document, or workspace view you are searching for doesn&apos;t exist,
@@ -61,11 +61,11 @@ export const NotFoundContent: React.FC = () => {
         <div className={styles.rightIllustration}>
           <div className={styles.characterImageWrapper}>
             <Image
-              src="/images/character-404-v2.png"
-              alt="Puzzled student looking for page"
+              src="/images/learning-sculpture.webp"
+              alt="An open notebook with learning ideas"
               width={420}
               height={420}
-              unoptimized
+              sizes="(max-width: 768px) 90vw, 420px"
               className={styles.characterImage}
             />
           </div>

@@ -1,6 +1,6 @@
 'use client';
 import React, { useState, useEffect, useMemo } from 'react';
-import { Workflow, Table2, BarChart3, PencilRuler, FileText, Square, CheckSquare, X, Check, Loader2, SlidersHorizontal, ChevronDown, Calendar } from 'lucide-react';
+import { Workflow, Table2, BarChart3, PencilRuler, FileText, Square, CheckSquare, X, Check, Loader2, SlidersHorizontal, ChevronDown, Calendar, Trash2 } from 'lucide-react';
 import { useProjectDetailsStore } from '../../store/projectDetailsStore';
 import { SessionFilterPill } from '../../components/SessionFilterPill/SessionFilterPill';
 import { SegmentedControl } from '@/core/shared/components/SegmentedControl/SegmentedControl';
@@ -87,6 +87,7 @@ export const ProjectMediaDiagramsView = () => {
   const [typeFilter, setTypeFilter] = useState('all');
   const [selectedDiagramIds, setSelectedDiagramIds] = useState<string[]>([]);
   const [isMobileFilterSheetOpen, setIsMobileFilterSheetOpen] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
   
   const {
     diagrams,
@@ -96,7 +97,39 @@ export const ProjectMediaDiagramsView = () => {
     diagramTotal,
     diagramPage,
     loadDiagrams,
+    removeDiagram,
+    removeBatchDiagrams,
   } = useSessionMedia();
+
+  const handleDeleteSingle = async (diagramId: string) => {
+    if (!selectedSessionId || isDeleting) return;
+    if (window.confirm('Are you sure you want to delete this diagram?')) {
+      setIsDeleting(true);
+      try {
+        const ok = await removeDiagram(selectedSessionId, diagramId);
+        if (ok) {
+          setSelectedDiagramIds((prev) => prev.filter((id) => id !== diagramId));
+        }
+      } finally {
+        setIsDeleting(false);
+      }
+    }
+  };
+
+  const handleDeleteBatch = async () => {
+    if (!selectedSessionId || selectedDiagramIds.length === 0 || isDeleting) return;
+    if (window.confirm(`Are you sure you want to delete ${selectedDiagramIds.length} selected diagram(s)?`)) {
+      setIsDeleting(true);
+      try {
+        const ok = await removeBatchDiagrams(selectedSessionId, selectedDiagramIds);
+        if (ok) {
+          setSelectedDiagramIds([]);
+        }
+      } finally {
+        setIsDeleting(false);
+      }
+    }
+  };
 
   useEffect(() => {
     if (!selectedSessionId && project?.sessions && project.sessions.length > 0) {
@@ -258,6 +291,17 @@ export const ProjectMediaDiagramsView = () => {
 
                     <button
                       type="button"
+                      className={`${styles.mediaActionPillBtn} ${styles.mediaActionDeletePillBtn}`}
+                      onClick={handleDeleteBatch}
+                      disabled={isDeleting}
+                      title="Delete Selected Diagrams"
+                    >
+                      <Trash2 size={14} />
+                      <span className={styles.desktopOnlyText}>Delete</span>
+                    </button>
+
+                    <button
+                      type="button"
                       className={styles.mediaCancelSelectionBtn}
                       onClick={() => setSelectedDiagramIds([])}
                       title="Deselect All"
@@ -378,6 +422,18 @@ export const ProjectMediaDiagramsView = () => {
                               <span>To PDF</span>
                             </button>
 
+                            <button
+                              type="button"
+                              className={styles.diagramCardDeleteBtn}
+                              onClick={() => handleDeleteSingle(d.id)}
+                              disabled={isDeleting}
+                              title="Delete this diagram"
+                              aria-label="Delete this diagram"
+                            >
+                              <Trash2 size={13} />
+                              <span>Delete</span>
+                            </button>
+
                             <span className={styles.mediaDiagramDate}>
                               {formatDate(d.created_at)}
                             </span>
@@ -487,6 +543,18 @@ export const ProjectMediaDiagramsView = () => {
                     >
                       <FileText size={17} />
                       <span>Export {selectedDiagramIds.length} to PDF</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      className={`${styles.mobileActionSheetItem} ${styles.mobileActionSheetItemDestructive}`}
+                      onClick={() => {
+                        setIsMobileFilterSheetOpen(false);
+                        handleDeleteBatch();
+                      }}
+                    >
+                      <Trash2 size={17} />
+                      <span>Delete {selectedDiagramIds.length} Selected</span>
                     </button>
 
                     <button

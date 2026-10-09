@@ -1,6 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import { LearningCardRenderer } from '../LearningCard/LearningCard';
+import { isLearningCardType } from '../../services/learning-card.service';
+import React from 'react';
 import { createPortal } from 'react-dom';
-import { X } from 'lucide-react';
+import { X, Trash2 } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
@@ -19,18 +21,18 @@ import { resolveBoardImageUrl, isProtectedDocumentUrl } from '../../utils/boardI
 import { AuthenticatedBoardImage } from '../AuthenticatedBoardImage/AuthenticatedBoardImage';
 import { formatApiUrl } from '@/core/apis/api_helpers';
 import styles from './ClassroomDisplay.module.css';
+import { useNodeModal } from './hooks/useNodeModal';
 
 interface NodeModalProps {
   item: BoardGridItem | null;
   onClose: () => void;
+  onRemoveItem?: (id: string) => void;
+  sessionId?: string;
+  onUpdateItemContent?: (id: string, content: string) => void;
 }
 
-export const NodeModal: React.FC<NodeModalProps> = ({ item, onClose }) => {
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+export const NodeModal: React.FC<NodeModalProps> = ({ item, onClose, onRemoveItem, sessionId, onUpdateItemContent }) => {
+  const { mounted, dialogRef } = useNodeModal(Boolean(item), onClose);
 
   if (!item || !mounted) return null;
   const rawContent = (item.content || '').trim();
@@ -41,11 +43,30 @@ export const NodeModal: React.FC<NodeModalProps> = ({ item, onClose }) => {
   if (item.contentType === 'simulation') {
     return createPortal(
       <div className={styles.simulationModalOverlay} onClick={onClose}>
-        <div className={styles.simulationModalContainer} onClick={(e) => e.stopPropagation()}>
-          <button className={styles.simulationModalCloseBtn} onClick={onClose} title="Close full screen simulation">
+        <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={item.title || 'Interactive simulation'} tabIndex={-1} className={styles.simulationModalContainer} onClick={(e) => e.stopPropagation()}>
+          <div className={styles.sheetHandle} aria-hidden="true" />
+          {onRemoveItem && (
+            <button
+              className={styles.simulationModalDeleteBtn}
+              onClick={() => {
+                onRemoveItem(item.id);
+                onClose();
+              }}
+              title="Remove simulation from board"
+              aria-label="Remove simulation from board"
+            >
+              <Trash2 size={16} />
+            </button>
+          )}
+          <button className={styles.simulationModalCloseBtn} onClick={onClose} title="Close simulation" aria-label="Close simulation">
             <X size={20} />
           </button>
-          <SimulationRenderer content={item.content} mode="full" />
+          <SimulationRenderer
+            content={item.content}
+            mode="full"
+            itemId={item.id}
+            onRemove={onRemoveItem ? () => { onRemoveItem(item.id); onClose(); } : undefined}
+          />
         </div>
       </div>,
       document.body
@@ -56,6 +77,19 @@ export const NodeModal: React.FC<NodeModalProps> = ({ item, onClose }) => {
     return createPortal(
       <div className={styles.simulationModalOverlay} onClick={onClose}>
         <div className={styles.simulationModalContainer} onClick={(e) => e.stopPropagation()}>
+          {onRemoveItem && (
+            <button
+              className={styles.simulationModalDeleteBtn}
+              onClick={() => {
+                onRemoveItem(item.id);
+                onClose();
+              }}
+              title="Remove code node from board"
+              aria-label="Remove code node from board"
+            >
+              <Trash2 size={16} />
+            </button>
+          )}
           <button className={styles.simulationModalCloseBtn} onClick={onClose} title="Close full screen code node">
             <X size={20} />
           </button>
@@ -77,8 +111,26 @@ export const NodeModal: React.FC<NodeModalProps> = ({ item, onClose }) => {
             <h3>{item.title || 'Board Details'}</h3>
           </div>
           <div className={styles.nodeModalHeaderActions}>
-            <button className={styles.nodeModalCloseBtn} onClick={onClose} title="Close popup">
-              <X size={16} />
+            {onRemoveItem && (
+              <button
+                className={styles.nodeModalDeleteBtn}
+                onClick={() => {
+                  onRemoveItem(item.id);
+                  onClose();
+                }}
+                title="Remove from board"
+                aria-label="Remove card from board"
+              >
+                <Trash2 size={16} />
+              </button>
+            )}
+            <button
+              className={styles.nodeModalCloseBtn}
+              onClick={onClose}
+              title="Close board details"
+              aria-label="Close board details"
+            >
+              <X size={18} />
             </button>
           </div>
         </div>
@@ -111,12 +163,20 @@ export const NodeModal: React.FC<NodeModalProps> = ({ item, onClose }) => {
             </div>
           ) : item.contentType === 'drawing' || item.contentType === 'graph' ? (
             <DrawingRenderer content={item.content} />
-          ) : item.contentType === 'json_table' ? (
+          ) : isLearningCardType(item.contentType) ? (
+                        <LearningCardRenderer type={item.contentType} content={item.content} />
+                      ) : item.contentType === 'json_table' ? (
             <JsonTableRenderer content={item.content} />
           ) : item.contentType === 'json_chart' ? (
             <JsonChartRenderer content={item.content} />
           ) : item.contentType === 'json_quiz' ? (
-            <JsonQuizRenderer jsonString={item.content} />
+            <JsonQuizRenderer
+              jsonString={item.content}
+              sessionId={sessionId}
+              itemId={item.id}
+              onRemove={onRemoveItem ? () => { onRemoveItem(item.id); onClose(); } : undefined}
+              onSolve={(_index, updatedJson) => onUpdateItemContent?.(item.id, updatedJson)}
+            />
           ) : item.contentType === 'mermaid_diagram' ? (
             <MermaidRenderer content={item.content} />
           ) : (

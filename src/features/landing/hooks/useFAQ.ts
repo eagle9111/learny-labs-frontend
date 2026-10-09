@@ -6,7 +6,7 @@ import { FAQ_ITEMS, FAQItem } from '../constants/faq.constants';
 export type { FAQItem };
 export { FAQ_ITEMS };
 
-export const useFAQ = () => {
+export const useFAQ = (items: FAQItem[] = FAQ_ITEMS) => {
   const [openId, setOpenId] = useState<string | null>(null);
 
   const toggleFAQ = (id: string) => {
@@ -14,7 +14,7 @@ export const useFAQ = () => {
   };
 
   return {
-    faqs: FAQ_ITEMS,
+    faqs: items,
     openId,
     toggleFAQ,
   };

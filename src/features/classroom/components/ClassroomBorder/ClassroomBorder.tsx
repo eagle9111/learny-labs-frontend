@@ -12,7 +12,7 @@ import { useClassroomBorder } from './hooks/useClassroomBorder';
 import { Chip } from '@/core/shared/components/Chip/Chip';
 import styles from './ClassroomBorder.module.css';
 
-export const ClassroomBorder: React.FC<ClassroomBorderProps & { timeConsumedSeconds?: number, maxTimeMinutes?: number, isPaused?: boolean }> = ({ 
+export const ClassroomBorder: React.FC<ClassroomBorderProps> = ({ 
   sessionName, 
   gradeLevel,
   timeConsumedSeconds,
@@ -54,14 +54,15 @@ export const ClassroomBorder: React.FC<ClassroomBorderProps & { timeConsumedSeco
         {/* Right side: Unified Status Chips & Metadata */}
         <div className={styles.headerRight}>
           {/* Live Ping / Paused Status Chip */}
-          <Chip variant="subtle" size="sm" dot>
+          <Chip variant="subtle" size="sm" dot className={styles.pingChip}>
             {isPaused ? 'Paused' : isLive ? (pingMs && pingMs > 0 ? `${pingMs}ms` : 'Connected') : 'Connecting'}
           </Chip>
 
           {/* Session Timer Chip */}
           {timeDisplay && (
-            <Chip variant="subtle" size="sm">
-              {timeLabel ? `${timeLabel} ` : ''}{timeDisplay}
+            <Chip variant="subtle" size="sm" className={styles.timerChip}>
+              {timeLabel && <span className={styles.timeLabel}>{timeLabel} </span>}
+              <span className={styles.timeDigits}>{timeDisplay}</span>
             </Chip>
           )}
 

@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import { useAuthStore } from '@/core/store/authStore';
-import { extractRootDomain, appendConsentParam } from '@/core/utils/cookieUtils';
+import { appendConsentParam } from '@/core/utils/cookieUtils';
 
 export interface UseAuthGuardProps {
   isWorkspaceSubdomain?: boolean;
@@ -29,8 +29,8 @@ export const useAuthGuard = ({
         window.location.hostname.startsWith('workspace:')));
 
   const publicRoutes = isWorkspace
-    ? ['/privacy', '/terms']
-    : ['/', '/privacy', '/terms'];
+    ? ['/pricing', '/privacy', '/terms', '/refund']
+    : ['/', '/pricing', '/contact', '/privacy', '/terms', '/refund'];
 
   const protectedRoutePrefixes = [
     '/sessions',

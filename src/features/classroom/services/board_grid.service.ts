@@ -1,6 +1,20 @@
 import { BoardGridItem, BoardContentType, BoardPriority } from '../interfaces/board-grid.interface';
 
 export class BoardGridService {
+  public isLegacyPlaceholderChart(item: Pick<BoardGridItem, 'contentType' | 'content'>): boolean {
+    if (item.contentType !== 'json_chart') return false;
+    try {
+      const chart: unknown = JSON.parse(item.content);
+      if (!chart || typeof chart !== 'object' || Array.isArray(chart)) return false;
+      const data = chart as Record<string, unknown>;
+      if (Object.keys(data).length !== 2 || data.type !== 'bar' || !Array.isArray(data.data) || data.data.length !== 1) return false;
+      const point: unknown = data.data[0];
+      return !!point && typeof point === 'object' && !Array.isArray(point) && Object.keys(point).length === 2 &&
+        'name' in point && point.name === 'Sample' && 'value' in point && point.value === 100;
+    } catch {
+      return false;
+    }
+  }
   /**
    * Calculates maximum grid capacity based on screen width:
    * - Ultra-wide (>= 1600px): 16 grid units
@@ -61,11 +75,24 @@ export class BoardGridService {
   /**
    * Adds a new item to the board grid, preventing duplicates, and recalibrates all item spans
    */
+  public withContentMetadata<T extends Omit<BoardGridItem, 'gridSpan'>>(item: T): T {
+    if (item.title || !['simulation', 'code_node'].includes(item.contentType)) return item;
+    try {
+      const data: unknown = JSON.parse(item.content);
+      if (data && typeof data === 'object' && 'title' in data && typeof data.title === 'string') {
+        return {...item, title: data.title, description: 'description' in data && typeof data.description === 'string' ? data.description : item.description};
+      }
+    } catch { /* The renderer handles malformed content visibly. */ }
+    return item;
+  }
+
   public addItemWithEviction(
     currentItems: BoardGridItem[],
     newItem: Omit<BoardGridItem, 'gridSpan'>,
     screenWidth: number
   ): BoardGridItem[] {
+    if (this.isLegacyPlaceholderChart(newItem)) return currentItems;
+    newItem = this.withContentMetadata(newItem);
     const defaultSpan = screenWidth < 1024 ? 16 : 8;
     const fullNewItem: BoardGridItem = {
       ...newItem,
@@ -119,7 +146,7 @@ export class BoardGridService {
         updatedList[existingImageIdx] = {
           ...updatedList[existingImageIdx],
           ...fullNewItem,
-          id: updatedList[existingImageIdx].id,
+          id: fullNewItem.id,
           gridSpan: updatedList[existingImageIdx].gridSpan || defaultSpan
         };
         return this.recalibrateGridSpans(updatedList, screenWidth);
@@ -138,7 +165,7 @@ export class BoardGridService {
         updatedList[existingImageIndex] = {
           ...updatedList[existingImageIndex],
           ...fullNewItem,
-          id: updatedList[existingImageIndex].id,
+          id: fullNewItem.id,
           gridSpan: updatedList[existingImageIndex].gridSpan || defaultSpan
         };
         return this.recalibrateGridSpans(updatedList, screenWidth);
@@ -170,7 +197,7 @@ export class BoardGridService {
         updatedList[existingTitleIndex] = {
           ...updatedList[existingTitleIndex],
           ...fullNewItem,
-          id: updatedList[existingTitleIndex].id,
+          id: fullNewItem.id,
           gridSpan: updatedList[existingTitleIndex].gridSpan || defaultSpan
         };
         return this.recalibrateGridSpans(updatedList, screenWidth);

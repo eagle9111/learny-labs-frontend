@@ -18,7 +18,7 @@
   width: 100%;
   padding: 0.5rem 0 1.25rem 0;
   margin-bottom: 0.5rem;
-  border-bottom: 1px solid var(--color-border-hairline, #e2e8f0);
+  border-bottom: 1px solid var(--color-border-hairline, #e6e6e1);
 }
 
 .stepNode {
@@ -35,7 +35,7 @@
 }
 
 .stepNode:hover {
-  background-color: var(--color-surface-subtle, #f8fafc);
+  background-color: var(--color-surface-subtle, #f6f6f3);
 }
 
 .stepCircle {
@@ -45,9 +45,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: #f1f5f9;
-  border: 1px solid #cbd5e1;
-  color: #64748b;
+  background-color: #f6f6f3;
+  border: 1px solid #e6e6e1;
+  color: #6b6b66;
   font-size: 0.75rem;
   font-weight: 600;
   flex-shrink: 0;
@@ -63,53 +63,53 @@
 .stepTitle {
   font-size: 0.84rem;
   font-weight: 600;
-  color: #64748b;
+  color: #6b6b66;
   line-height: 1.2;
   transition: color var(--transition-fast, 150ms);
 }
 
 .stepSubtitle {
   font-size: 0.72rem;
-  color: #94a3b8;
+  color: #8a8a85;
   line-height: 1.2;
 }
 
 .stepNodeActive .stepCircle {
-  background-color: var(--color-accent, #0f172a);
-  border-color: var(--color-accent, #0f172a);
+  background-color: var(--color-accent, #0a0a0a);
+  border-color: var(--color-accent, #0a0a0a);
   color: #ffffff;
   box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.1);
 }
 
 .stepNodeActive .stepTitle {
-  color: var(--color-accent, #0f172a);
+  color: var(--color-accent, #0a0a0a);
   font-weight: 700;
 }
 
 .stepNodeActive .stepSubtitle {
-  color: #64748b;
+  color: #6b6b66;
 }
 
 .stepNodeCompleted .stepCircle {
-  background-color: #ecfdf5;
-  border-color: #10b981;
-  color: #059669;
+  background-color: #e6e6e1;
+  border-color: #6b6b66;
+  color: #6b6b66;
 }
 
 .stepNodeCompleted .stepTitle {
-  color: #0f172a;
+  color: #0a0a0a;
 }
 
 .stepConnector {
   flex: 1;
   height: 1.5px;
-  background-color: #e2e8f0;
+  background-color: #e6e6e1;
   margin: 0 0.5rem;
   transition: background-color var(--transition-fast, 150ms);
 }
 
 .stepConnectorActive {
-  background-color: var(--color-accent, #0f172a);
+  background-color: var(--color-accent, #0a0a0a);
 }
 
 /* ==========================================================================
@@ -151,7 +151,7 @@
 .inputGroup label {
   font-size: 0.8rem;
   font-weight: 600;
-  color: var(--color-text-primary, #0f172a);
+  color: var(--color-text-primary, #0a0a0a);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -162,7 +162,7 @@
 .labelHint {
   font-size: 0.74rem;
   font-weight: 500;
-  color: var(--color-text-secondary, #64748b);
+  color: var(--color-text-secondary, #6b6b66);
 }
 
 .input {
@@ -170,9 +170,9 @@
   height: 40px;
   padding: 0 0.85rem;
   border-radius: var(--radius-sm, 8px);
-  border: 1px solid #cbd5e1;
+  border: 1px solid #e6e6e1;
   background-color: #ffffff;
-  color: var(--color-text-primary, #0f172a);
+  color: var(--color-text-primary, #0a0a0a);
   font-size: 0.875rem;
   font-family: inherit;
   transition: border-color var(--transition-fast, 150ms), box-shadow var(--transition-fast, 150ms);
@@ -180,13 +180,13 @@
 }
 
 .input::placeholder {
-  color: #94a3b8;
+  color: #8a8a85;
   font-size: 0.84rem;
 }
 
 .input:focus {
   outline: none;
-  border-color: var(--color-accent, #0f172a);
+  border-color: var(--color-accent, #0a0a0a);
   box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.12);
 }
 
@@ -203,7 +203,7 @@
   left: 0.85rem;
   top: 50%;
   transform: translateY(-50%);
-  color: #94a3b8;
+  color: #8a8a85;
   pointer-events: none;
   z-index: 2;
   display: flex;
@@ -232,11 +232,11 @@
   display: flex;
   align-items: center;
   padding: 0 0.85rem;
-  background-color: var(--color-surface-subtle, #f8fafc);
-  border: 1px solid #cbd5e1;
+  background-color: var(--color-surface-subtle, #f6f6f3);
+  border: 1px solid #e6e6e1;
   border-left: none;
   border-radius: 0 var(--radius-sm, 8px) var(--radius-sm, 8px) 0;
-  color: #475569;
+  color: #525252;
   font-size: 0.84rem;
   font-weight: 600;
   user-select: none;
@@ -244,12 +244,12 @@
 
 .portalPreviewText {
   font-size: 0.78rem;
-  color: #64748b;
+  color: #6b6b66;
   margin-top: 0.2rem;
 }
 
 .portalPreviewText strong {
-  color: var(--color-accent, #0f172a);
+  color: var(--color-accent, #0a0a0a);
 }
 
 /* Email with Send Code Action */
@@ -278,8 +278,8 @@
   padding: 0 0.85rem;
   height: 40px;
   border-radius: var(--radius-sm, 8px);
-  border: 1px solid var(--color-accent, #0f172a);
-  background-color: var(--color-accent, #0f172a);
+  border: 1px solid var(--color-accent, #0a0a0a);
+  background-color: var(--color-accent, #0a0a0a);
   color: #ffffff;
   font-size: 0.8125rem;
   font-weight: 600;
@@ -295,14 +295,14 @@
 }
 
 .sendCodeBtn:hover:not(:disabled) {
-  background-color: #1e293b;
-  border-color: #1e293b;
+  background-color: #262626;
+  border-color: #262626;
 }
 
 .sendCodeBtn:disabled {
-  background-color: #f1f5f9;
-  border-color: #e2e8f0;
-  color: #94a3b8;
+  background-color: #f6f6f3;
+  border-color: #e6e6e1;
+  color: #8a8a85;
   cursor: not-allowed;
 }
 
@@ -316,7 +316,7 @@
 
 .hintText {
   font-size: 0.78rem;
-  color: #64748b;
+  color: #6b6b66;
   margin-top: 0.2rem;
 }
 
@@ -343,14 +343,14 @@
   background: none;
   border: none;
   padding: 2px;
-  color: #94a3b8;
+  color: #8a8a85;
   cursor: pointer;
   transition: color var(--transition-fast, 150ms);
   z-index: 2;
 }
 
 .passwordToggleBtn:hover {
-  color: #0f172a;
+  color: #0a0a0a;
 }
 
 /* ==========================================================================
@@ -362,7 +362,7 @@
   gap: 0.75rem;
   padding: 1.15rem 1.25rem;
   background-color: #ffffff;
-  border: 1px solid var(--color-border-hairline, #e2e8f0);
+  border: 1px solid var(--color-border-hairline, #e6e6e1);
   border-radius: var(--radius-md, 12px);
   box-shadow: var(--shadow-resting, 0 1px 3px rgba(0, 0, 0, 0.04));
   text-align: left;
@@ -374,13 +374,13 @@
   gap: 0.5rem;
   font-size: 0.85rem;
   font-weight: 700;
-  color: var(--color-accent, #0f172a);
-  border-bottom: 1px solid #f1f5f9;
+  color: var(--color-accent, #0a0a0a);
+  border-bottom: 1px solid #f6f6f3;
   padding-bottom: 0.5rem;
 }
 
 .summaryIcon {
-  color: #059669;
+  color: #6b6b66;
 }
 
 .summaryGrid {
@@ -400,13 +400,13 @@
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: #64748b;
+  color: #6b6b66;
 }
 
 .summaryValue {
   font-size: 0.88rem;
   font-weight: 600;
-  color: #0f172a;
+  color: #0a0a0a;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -442,9 +442,9 @@
   padding: 0 1.25rem;
   height: 44px;
   border-radius: var(--radius-sm, 8px);
-  border: 1px solid #cbd5e1;
+  border: 1px solid #e6e6e1;
   background-color: #ffffff;
-  color: #0f172a;
+  color: #0a0a0a;
   font-weight: 600;
   font-size: 0.88rem;
   cursor: pointer;
@@ -454,8 +454,8 @@
 }
 
 .backStepButton:hover:not(:disabled) {
-  background-color: #f8fafc;
-  border-color: #94a3b8;
+  background-color: #f6f6f3;
+  border-color: #8a8a85;
 }
 
 .backStepButton:disabled {
@@ -469,7 +469,7 @@
   padding: 0 1.25rem;
   border-radius: var(--radius-sm, 8px);
   border: none;
-  background-color: var(--color-accent, #0f172a);
+  background-color: var(--color-accent, #0a0a0a);
   color: #ffffff;
   font-family: inherit;
   font-weight: 600;
@@ -486,12 +486,12 @@
 }
 
 .submitButton:hover:not(:disabled) {
-  background-color: #1e293b;
+  background-color: #262626;
   transform: translateY(-1px);
 }
 
 .submitButton:disabled {
-  background-color: #94a3b8;
+  background-color: #8a8a85;
   color: #ffffff;
   cursor: not-allowed;
   opacity: 0.7;
@@ -504,9 +504,9 @@
   gap: 0.45rem;
   padding: 0.45rem 0.75rem;
   border-radius: var(--radius-sm, 8px);
-  background-color: #fef2f2;
-  border: 1px solid #fee2e2;
-  color: #dc2626;
+  background-color: #e6e6e1;
+  border: 1px solid #e6e6e1;
+  color: #6b6b66;
   font-size: 0.8rem;
   font-weight: 500;
   text-align: left;
@@ -516,7 +516,7 @@
   width: 15px;
   height: 15px;
   flex-shrink: 0;
-  color: #dc2626;
+  color: #6b6b66;
 }
 
 .successBanner {
@@ -525,9 +525,9 @@
   gap: 0.45rem;
   padding: 0.45rem 0.75rem;
   border-radius: var(--radius-sm, 8px);
-  background-color: #ecfdf5;
-  border: 1px solid #d1fae5;
-  color: #059669;
+  background-color: #e6e6e1;
+  border: 1px solid #e6e6e1;
+  color: #6b6b66;
   font-size: 0.8rem;
   font-weight: 500;
   text-align: left;
@@ -537,7 +537,7 @@
   width: 15px;
   height: 15px;
   flex-shrink: 0;
-  color: #059669;
+  color: #6b6b66;
 }
 
 /* Submission Under Review View */
@@ -560,9 +560,9 @@
   width: 68px;
   height: 68px;
   border-radius: 50%;
-  background: #fffbeb;
-  border: 2px solid #fde68a;
-  color: #d97706;
+  background: #e6e6e1;
+  border: 2px solid #e6e6e1;
+  color: #6b6b66;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -572,7 +572,7 @@
 .submittedTitle {
   font-size: 1.4rem;
   font-weight: 700;
-  color: #0f172a;
+  color: #0a0a0a;
   margin: 0;
   font-family: var(--font-family-display, var(--font-plus-jakarta), sans-serif);
 }
@@ -580,7 +580,7 @@
 .submittedDescription {
   font-size: 0.92rem;
   line-height: 1.55;
-  color: #475569;
+  color: #525252;
   margin: 0;
   max-width: 440px;
 }
@@ -589,20 +589,20 @@
   display: flex;
   align-items: flex-start;
   gap: 0.75rem;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
+  background: #f6f6f3;
+  border: 1px solid #e6e6e1;
   border-radius: 10px;
   padding: 1rem 1.15rem;
   font-size: 0.84rem;
   line-height: 1.5;
-  color: #334155;
+  color: #404040;
   text-align: left;
   width: 100%;
   box-sizing: border-box;
 }
 
 .submittedNoticeIcon {
-  color: #0284c7;
+  color: #6b6b66;
   flex-shrink: 0;
   margin-top: 0.1rem;
 }
@@ -610,7 +610,7 @@
 .backToLoginBtn {
   width: 100%;
   padding: 0.8rem 1.25rem;
-  background: #0f172a;
+  background: #0a0a0a;
   color: #ffffff;
   border: none;
   border-radius: var(--radius-sm, 8px);
@@ -622,7 +622,7 @@
 }
 
 .backToLoginBtn:hover {
-  background: #1e293b;
+  background: #262626;
 }
 
 .switchPrompt {
@@ -631,7 +631,7 @@
   justify-content: center;
   gap: 0.4rem;
   font-size: 0.8125rem;
-  color: #64748b;
+  color: #6b6b66;
   margin-top: 0.5rem;
 }
 
@@ -639,7 +639,7 @@
   background: none;
   border: none;
   padding: 0;
-  color: #0f172a;
+  color: #0a0a0a;
   font-weight: 600;
   font-size: 0.8125rem;
   text-decoration: underline;
@@ -650,7 +650,7 @@
 }
 
 .switchActionBtn:hover {
-  color: #3b82f6;
+  color: #6b6b66;
 }
 
 /* Responsive */
@@ -698,3 +698,8 @@
     grid-template-columns: 1fr;
   }
 }
+.input { min-height: 44px; border-radius: 8px; font-size: 16px; background: #fff; }
+.submitButton, .backToLoginBtn { min-height: 44px; border-radius: 8px; }
+.sendCodeBtn, .forgotPasswordLink, .switchActionBtn, .passwordToggleBtn { min-height: 44px; }
+.errorBanner, .successBanner { background: #f6f6f3; color: #0a0a0a; border-color: #e6e6e1; padding: 12px; }
+@media (prefers-reduced-motion: reduce) { .spinner, .submittedContainer { animation: none; } }

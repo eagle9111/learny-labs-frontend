@@ -1,0 +1,14 @@
+.card { color: inherit; width: 100%; }
+.title { font-size: clamp(20px, 2.4vw, 30px); line-height: 1.2; font-weight: 500; margin-bottom: 28px; letter-spacing: -.025em; }
+.entries { list-style: none; display: grid; gap: 18px; margin: 0; padding: 0; }
+.entry { min-width: 0; display: flex; gap: 16px; }
+.label { font-size: clamp(16px, 1.8vw, 23px); line-height: 1.4; font-weight: 500; }
+.detail { font-size: 14px; line-height: 1.6; opacity: .68; margin-top: 4px; overflow-wrap: anywhere; }
+.number { font-family: var(--font-family-mono); opacity: .5; font-size: 12px; padding-top: 6px; }
+.vocabulary .entries { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.vocabulary .entry { border-top: 1px solid currentColor; padding-top: 14px; }
+.timeline .entry { border-left: 1px solid currentColor; padding: 0 0 12px 20px; position: relative; }
+.timeline .entry::before { content: ''; position: absolute; width: 5px; height: 5px; border-radius: 50%; background: currentColor; left: -3px; top: 10px; }
+.concept_map .entries { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.concept_map .entry { border: 1px solid currentColor; border-radius: 12px; padding: 18px; }
+@media (max-width: 480px) { .vocabulary .entries, .concept_map .entries { gap: 16px; } .concept_map .entry { padding: 12px; } .detail { font-size: 13px; } }

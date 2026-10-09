@@ -1,3 +1,5 @@
+import { BoardMarkdownService } from './board_markdown.service';
+
 export class TextFormattingService {
   private static readonly SUPER_MAP: Record<string, string> = {
     '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴',
@@ -63,6 +65,11 @@ export class TextFormattingService {
     // 1. Remove board tags if present
     s = s.replace(/\[BOARD(?:\s+ADD|\s+RESTORE)?\][\s\S]*?\[\/BOARD(?:\s+ADD|\s+RESTORE)?\]/gi, '');
     s = s.replace(/\[\/?BOARD(?:\s+ADD|\s+RESTORE)?\]/gi, '');
+
+    // 1.1 Remove raw markdown tables and divider rows from plain transcript display
+    s = s.replace(/(\|(?:\s*[^|\n]+\s*\|){2,}(?:[\s\S]*?\|(?:\s*[^|\n]+\s*\|){2,})*)/g, ' ');
+    s = s.replace(/(?:^\s*\|[^\n]+\|\s*$\n?)+/gm, ' ');
+    s = s.replace(/\|(?:\s*,\s*\|)+/g, ' ');
 
     // 2. Clean Markdown formatting for plain text speech/logs
     s = s.replace(/(\*\*|__)(.*?)\1/g, '$2');
@@ -289,57 +296,9 @@ export class TextFormattingService {
   public static formatForBoard(text: string, isPartial: boolean = false): string {
     if (!text) return '';
 
-    // 1. Normalize all forms of newlines
-    let s = this.normalizeNewlines(text);
-
-    // 2. Remove board tags
-    s = s.replace(/\[BOARD(?:\s+ADD|\s+RESTORE)?\]/gi, '');
-    s = s.replace(/\[\/BOARD(?:\s+ADD|\s+RESTORE)?\]/gi, '');
-
-    // 3. Fix common typos in AI responses (e.g. "lamda" -> "\lambda")
-    s = s.replace(/\blamda\b/gi, '\\lambda');
-
-    // 4. Heal equations that start with '=' or LaTeX commands and have a trailing $$ without a leading $$
-    // Example: "= \underbrace{...} ... - \int ... $$ So the condition becomes: $$0 = ... $$"
-    s = s.replace(/(^|\n)([ \t]*)(=(?:\s*|\\)[\s\S]*?)\$\$/g, (match, prefix, indent, body) => {
-      if (body.includes('$$')) return match;
-      return `${prefix}${indent}$$\n${body.trim()}\n$$`;
-    });
-
-    // 5. Ensure inline prose attached to $$ is cleanly split into separate Markdown paragraphs
-    s = s.replace(/([^\$\n])\$\$([A-Za-z])/g, '$1\n$$\n\n$2');
-    s = s.replace(/([A-Za-z:.,])\$\$([0-9a-zA-Z\\=])/g, '$1\n\n$$\n$2');
-
-    // 6. Normalize \frac and \dfrac blocks and scientific notations inside them
-    s = s.replace(/\\d?frac\{([^}]+)\}\{([^}]+)\}/g, (_, num, den) => `\\frac{${this.normalizeLatexForKatex(num.trim())}}{${this.normalizeLatexForKatex(den.trim())}}`);
-
-    // 7. Ensure standalone multi-line equations written with \[ ... \] are converted to $$ ... $$
-    s = s.replace(/\\\[([\s\S]*?)\\\]/g, (_, formula) => `\n\n$$\n${this.normalizeLatexForKatex(formula.trim())}\n$$\n\n`);
-
-    // 8. Ensure inline equations written with \( ... \) are converted to $ ... $
-    s = s.replace(/\\\(([\s\S]*?)\\\)/g, (_, formula) => `$${this.normalizeLatexForKatex(formula.trim())}$`);
-
-    // 9. Normalize existing $$ ... $$ blocks
-    s = s.replace(/\$\$([\s\S]*?)\$\$/g, (_, formula) => `\n\n$$\n${this.normalizeLatexForKatex(formula.trim())}\n$$\n\n`);
-
-    // 10. Normalize existing $ ... $ blocks
-    s = s.replace(/\$([^\$\n]+)\$/g, (_, formula) => `$${this.normalizeLatexForKatex(formula)}$`);
-
-    // 11. If isPartial is true (typewriter typing in progress), ensure math delimiters are closed so KaTeX doesn't throw parse errors
-    if (isPartial) {
-      const doubleCount = (s.match(/\$\$/g) || []).length;
-      if (doubleCount % 2 !== 0) {
-        s += '\n$$';
-      } else {
-        const withoutDouble = s.replace(/\$\$[\s\S]*?\$\$/g, '');
-        const singleCount = (withoutDouble.match(/\$/g) || []).length;
-        if (singleCount % 2 !== 0) {
-          s += '$';
-        }
-      }
-    }
-
-    return s;
+    const source = this.normalizeNewlines(text)
+      .replace(/\[\/?BOARD(?:\s+ADD|\s+RESTORE)?\]/gi, '');
+    return BoardMarkdownService.normalize(source, (formula) => this.normalizeLatexForKatex(formula), isPartial);
   }
 
   /**
@@ -351,6 +310,14 @@ export class TextFormattingService {
   public static cleanForSpeech(text: string): string {
     if (!text) return '';
     let s = text;
+    s = s.replace(/```[\s\S]*?```/g, ' ');
+    for (let depth = 0; depth < 16; depth++) {
+      const reduced = s.replace(/\\[dt]?frac\{([^{}]+)\}\{([^{}]+)\}/g, '$1 over $2');
+      if (reduced === s) break;
+      s = reduced;
+    }
+    s = s.replace(/\\(?:left|right)\b/g, '').replace(/\\sqrt\{([^{}]+)\}/g, 'square root of $1');
+    s = s.replace(/(?<=\d)\s*\/\s*(?=-?\d)/g, ' over ');
     // 1. Remove XML/HTML and tool tags
     s = s.replace(/<[^>]+>/g, ' ');
     // 2. Remove board tags
@@ -517,4 +484,3 @@ export class TextFormattingService {
     return `${cleanExisting} ${cleanIncoming}`;
   }
 }
-

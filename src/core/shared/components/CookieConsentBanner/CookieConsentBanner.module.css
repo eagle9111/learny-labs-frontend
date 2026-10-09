@@ -61,7 +61,7 @@
 .title {
   font-size: 1.05rem;
   font-weight: 700;
-  color: #0f172a;
+  color: #0a0a0a;
   letter-spacing: -0.01em;
   margin: 0;
 }
@@ -69,13 +69,13 @@
 .description {
   font-size: 0.88rem;
   line-height: 1.55;
-  color: #475569;
+  color: #525252;
   margin: 0;
   max-width: 900px;
 }
 
 .privacyLink {
-  color: #0f172a;
+  color: #0a0a0a;
   text-decoration: underline;
   text-underline-offset: 3px;
   font-weight: 500;
@@ -83,7 +83,7 @@
 }
 
 .privacyLink:hover {
-  color: #3b82f6;
+  color: #262626;
 }
 
 .actionsGroup {
@@ -98,8 +98,8 @@
   align-items: center;
   gap: 6px;
   background: transparent;
-  border: 1px solid #cbd5e1;
-  color: #334155;
+  border: 1px solid #d5d5d0;
+  color: #404040;
   font-size: 0.86rem;
   font-weight: 600;
   padding: 10px 16px;
@@ -110,15 +110,15 @@
 }
 
 .customizeButton:hover {
-  background: #f8fafc;
-  border-color: #94a3b8;
-  color: #0f172a;
+  background: #f6f6f3;
+  border-color: #8a8a85;
+  color: #0a0a0a;
 }
 
 .declineButton {
   background: transparent;
-  border: 1px solid #cbd5e1;
-  color: #334155;
+  border: 1px solid #d5d5d0;
+  color: #404040;
   font-size: 0.86rem;
   font-weight: 600;
   padding: 10px 18px;
@@ -129,14 +129,14 @@
 }
 
 .declineButton:hover {
-  background: #f1f5f9;
-  border-color: #94a3b8;
-  color: #0f172a;
+  background: #f6f6f3;
+  border-color: #8a8a85;
+  color: #0a0a0a;
 }
 
 .acceptButton {
-  background: #0f172a;
-  border: 1px solid #0f172a;
+  background: #0a0a0a;
+  border: 1px solid #0a0a0a;
   color: #ffffff;
   font-size: 0.86rem;
   font-weight: 600;
@@ -149,7 +149,7 @@
 }
 
 .acceptButton:hover {
-  background: #1e293b;
+  background: #262626;
   transform: translateY(-1px);
   box-shadow: 0 6px 16px rgba(15, 23, 42, 0.25);
 }
@@ -164,7 +164,7 @@
   flex-direction: column;
   gap: 14px;
   padding-top: 18px;
-  border-top: 1px solid #f1f5f9;
+  border-top: 1px solid #f6f6f3;
   animation: panelExpand 240ms ease-out forwards;
 }
 
@@ -191,8 +191,8 @@
   align-items: flex-start;
   gap: 16px;
   padding: 14px 18px;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
+  background: #f6f6f3;
+  border: 1px solid #e6e6e1;
   border-radius: 12px;
 }
 
@@ -206,13 +206,13 @@
 .cardTitle {
   font-size: 0.88rem;
   font-weight: 600;
-  color: #0f172a;
+  color: #0a0a0a;
 }
 
 .cardDesc {
   font-size: 0.8rem;
   line-height: 1.45;
-  color: #64748b;
+  color: #6b6b66;
   margin: 0;
 }
 
@@ -238,7 +238,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: #cbd5e1;
+  background-color: #d5d5d0;
   border-radius: 24px;
   transition: 200ms cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -257,7 +257,7 @@
 }
 
 .switchInput:checked + .switchSlider {
-  background-color: #0f172a;
+  background-color: #0a0a0a;
 }
 
 .switchInput:checked + .switchSlider:before {
@@ -272,8 +272,8 @@
 }
 
 .savePreferencesButton {
-  background: #0f172a;
-  border: 1px solid #0f172a;
+  background: #0a0a0a;
+  border: 1px solid #0a0a0a;
   color: #ffffff;
   font-size: 0.86rem;
   font-weight: 600;
@@ -284,7 +284,7 @@
 }
 
 .savePreferencesButton:hover {
-  background: #1e293b;
+  background: #262626;
 }
 
 /* Responsive adjustments */
@@ -326,3 +326,5 @@
     padding: 12px;
   }
 }
+
+@media (prefers-reduced-motion: reduce) { .bannerContainer { animation: none; } }

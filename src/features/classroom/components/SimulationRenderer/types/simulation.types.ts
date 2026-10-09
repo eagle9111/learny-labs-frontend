@@ -31,15 +31,28 @@ export interface SimulationPayload {
 export interface SimulationRendererProps {
   content: string;
   mode?: 'compact' | 'preview' | 'full';
+  itemId?: string;
+  tutorEnabled?: boolean;
+  onRuntimeStatus?: (status: 'loading' | 'running' | 'error') => void;
+  onRemove?: () => void;
 }
 
 export type SimulationParamValue = number | boolean | string;
 
+export interface SimulationLessonState {
+  phase: string;
+  explanation: string;
+  metrics: Record<string, string | number>;
+  progress?: number;
+  total?: number;
+  complete: boolean;
+}
+
 export interface SimulationIframeMessage {
-  type: 'INIT' | 'UPDATE_PARAMS' | 'ACTION' | 'SET_PLAYING' | 'RESET' | 'RELOAD' | 'SET_AUTO_RELOAD';
+  type: 'INIT' | 'UPDATE_PARAMS' | 'ACTION' | 'SET_PLAYING' | 'RESET';
   code?: string;
   params?: Record<string, SimulationParamValue>;
   action?: string;
   isPlaying?: boolean;
-  autoReload?: boolean;
+  stepAction?: string;
 }

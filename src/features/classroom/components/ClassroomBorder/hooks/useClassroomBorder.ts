@@ -27,9 +27,7 @@ export const useClassroomBorder = (
     year: 'numeric'
   });
 
-  const cleanGrade = gradeLevel ? gradeLevel.trim().replace(/^grade\s+/i, '').toUpperCase() : '';
-  const hasGrade = cleanGrade && !['none', 'null', 'undefined', 'n/a'].includes(cleanGrade.toLowerCase());
-  const sessionInfo = hasGrade ? `Grade ${cleanGrade} - AI Tutor Session` : 'AI Tutor Session';
+  const sessionInfo = 'AI Tutor Session';
 
   const formatTime = (seconds: number) => {
     const totalSecs = Math.max(0, Math.floor(seconds));

@@ -38,7 +38,7 @@ export const LoginForm: React.FC<LoginFormProps> = ({ onSuccess, onForgotPasswor
             userEmail={email}
           />
         ) : (
-          <div className={styles.errorBanner}>
+          <div className={styles.errorBanner} role="alert">
             <AlertCircle className={styles.errorIcon} />
             <span>{error}</span>
           </div>

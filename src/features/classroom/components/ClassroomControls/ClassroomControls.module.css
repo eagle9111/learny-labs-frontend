@@ -143,6 +143,26 @@
   border-radius: var(--radius-full, 9999px) !important;
 }
 
+.loadingMicBtn {
+  background: var(--color-surface-card, #ffffff) !important;
+  color: var(--color-accent, #0f172a) !important;
+  border: 1.5px solid rgba(15, 23, 42, 0.25) !important;
+  cursor: wait !important;
+  animation: micLoadingPulse 1.8s ease-in-out infinite alternate;
+  box-shadow: 0 0 16px rgba(15, 23, 42, 0.08) !important;
+}
+
+@keyframes micLoadingPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(15, 23, 42, 0.12);
+    border-color: rgba(15, 23, 42, 0.2);
+  }
+  100% {
+    box-shadow: 0 0 0 5px rgba(15, 23, 42, 0.06);
+    border-color: rgba(15, 23, 42, 0.45);
+  }
+}
+
 /* Google Play Store Material 3 Expressive Wavy Progress Ring (undulating live rotation, no shadows) */
 .playStoreWavyRing {
   position: absolute;
@@ -374,6 +394,11 @@
 
   .quickBtn:active:not(:disabled) {
     transform: scale(0.92);
+  }
+
+  .quickBtn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
   }
 
   .quickBtnActive {

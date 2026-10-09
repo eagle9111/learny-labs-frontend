@@ -90,10 +90,16 @@ export class ProjectDetailsFormatterService {
 
   public static formatCurriculumOptions(analyzerOptions: AnalyzerOptionsResponse | null): SelectOption[] {
     if (!analyzerOptions || !analyzerOptions.curriculums) return [];
-    return analyzerOptions.curriculums.map((c) => ({
-      value: c.code || c.value || '',
-      label: c.label || c.name || c.code,
-    }));
+    return analyzerOptions.curriculums
+      .filter((c) => {
+        const code = (c.code || c.value || '').toLowerCase();
+        const label = (c.label || c.name || '').toLowerCase();
+        return code !== 'il' && code !== 'isr' && !label.includes('israel');
+      })
+      .map((c) => ({
+        value: c.code || c.value || '',
+        label: c.label || c.name || c.code,
+      }));
   }
 
   public static parseReportList(text?: string): string[] {

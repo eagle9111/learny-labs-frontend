@@ -120,7 +120,7 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                   className={styles.inputField}
                   value={state.name}
                   onChange={(e) => actions.setName(e.target.value)}
-                  placeholder="e.g. Calculus Midterm Study"
+                  placeholder="e.g. Spanish Conversation, World History, Machine Learning"
                   maxLength={100}
                   required
                 />
@@ -135,7 +135,7 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                   className={styles.inputField}
                   value={state.subject}
                   onChange={(e) => actions.setSubject(e.target.value)}
-                  placeholder="e.g. Mathematics, Biology, History"
+                  placeholder="e.g. Languages, History, Computer Science, Biology, Economics"
                   maxLength={100}
                   required
                 />
@@ -247,11 +247,17 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                   required
                   onChange={(e) => actions.setCurriculum(e.target.value)}
                   options={
-                    state.options?.curriculums?.map((v) =>
-                      typeof v === 'string'
-                        ? { value: v, label: v }
-                        : { value: v.value, label: v.label }
-                    ) || []
+                    state.options?.curriculums
+                      ?.filter((v) => {
+                        const code = (typeof v === 'string' ? v : v.value || v.code || '').toLowerCase();
+                        const label = (typeof v === 'string' ? v : v.label || '').toLowerCase();
+                        return code !== 'il' && code !== 'isr' && !label.includes('israel');
+                      })
+                      ?.map((v) =>
+                        typeof v === 'string'
+                          ? { value: v, label: v }
+                          : { value: v.value, label: v.label }
+                      ) || []
                   }
                 />
               </div>

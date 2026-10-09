@@ -2,8 +2,29 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import { useDeepgramSTT } from '../useDeepgramSTT';
 import { SpeechLanguage, STT_CONSTANTS } from '../../interfaces/stt.interface';
+import { audioPlayerService } from '../../services/audio_player.service';
+import { deepgramSTTService } from '../../services/stt/deepgram_stt.service';
 
 describe('useDeepgramSTT Hook', () => {
+  it('keeps speech input available during silent background work and gates only audible playback', () => {
+    let onPlayback: ((playing: boolean) => void) | undefined;
+    const unsubscribe = vi.fn();
+    const subscription = vi.spyOn(audioPlayerService, 'subscribePlaying').mockImplementation((callback) => {
+      onPlayback = callback;
+      return unsubscribe;
+    });
+    const playing = vi.spyOn(audioPlayerService, 'getIsPlaying').mockReturnValue(false);
+    const gate = vi.spyOn(deepgramSTTService, 'setAiSpeaking').mockImplementation(() => {});
+    const {unmount} = renderHook(() => useDeepgramSTT());
+    expect(gate).toHaveBeenLastCalledWith(false);
+    act(() => onPlayback?.(true));
+    expect(gate).toHaveBeenLastCalledWith(true);
+    act(() => onPlayback?.(false));
+    expect(gate).toHaveBeenLastCalledWith(false);
+    unmount();
+    expect(unsubscribe).toHaveBeenCalled();
+    subscription.mockRestore(); playing.mockRestore(); gate.mockRestore();
+  });
   beforeEach(() => {
     localStorage.clear();
   });
@@ -73,7 +94,7 @@ describe('useDeepgramSTT Hook', () => {
     expect(started).toBe(false);
     expect(result.current.isRecording).toBe(false);
     expect(onErrorMock).toHaveBeenCalledWith(
-      expect.stringContaining('high demand')
+      expect.stringContaining('Device unavailable')
     );
   });
 });

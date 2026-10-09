@@ -13,89 +13,6 @@
   box-sizing: border-box;
 }
 
-/* ── Apple / ElevenLabs Clean Floating Thinking Pill ── */
-.thinkingPill {
-  position: absolute;
-  top: 14px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 120;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 18px;
-  background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(226, 232, 240, 0.95);
-  border-radius: 9999px;
-  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.04);
-  animation: thinkingPillSlideDown 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  pointer-events: none;
-  user-select: none;
-}
-
-@keyframes thinkingPillSlideDown {
-  from {
-    opacity: 0;
-    transform: translate(-50%, -10px) scale(0.95);
-  }
-  to {
-    opacity: 1;
-    transform: translate(-50%, 0) scale(1);
-  }
-}
-
-.thinkingPillText {
-  font-family: var(--font-family-sans, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
-  font-size: 13px;
-  font-weight: 600;
-  color: #0f172a;
-  letter-spacing: -0.01em;
-}
-
-/* Subtle Animated Wave Bars */
-.thinkingSoundWave {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  height: 14px;
-}
-
-.thinkingWaveBar1,
-.thinkingWaveBar2,
-.thinkingWaveBar3 {
-  width: 2.5px;
-  background: #0f172a;
-  border-radius: 9999px;
-  animation: thinkingWaveAnim 1s ease-in-out infinite alternate;
-}
-
-.thinkingWaveBar1 {
-  height: 6px;
-  animation-delay: 0s;
-}
-
-.thinkingWaveBar2 {
-  height: 14px;
-  animation-delay: 0.2s;
-}
-
-.thinkingWaveBar3 {
-  height: 8px;
-  animation-delay: 0.4s;
-}
-
-@keyframes thinkingWaveAnim {
-  0% {
-    transform: scaleY(0.3);
-    opacity: 0.4;
-  }
-  100% {
-    transform: scaleY(1);
-    opacity: 1;
-  }
-}
 
 /* ── Real-Time Live Speech Caption Pill ── */
 .liveSpeechPill {
@@ -180,6 +97,127 @@
   0% {
     transform: scaleY(0.3);
     opacity: 0.5;
+  }
+  100% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+/* ── Apple / ElevenLabs Clean Floating Thinking Pill (Top Header) ── */
+.thinkingPill {
+  position: fixed;
+  top: 9px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 150;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 8px 5px 14px;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(226, 232, 240, 0.95);
+  border-radius: 9999px;
+  box-shadow: 0 4px 18px -2px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.04);
+  animation: thinkingPillSlideDown 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  user-select: none;
+}
+
+.thinkingTerminateBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 9999px;
+  background: rgba(239, 68, 68, 0.1);
+  color: #dc2626;
+  border: 1px solid rgba(239, 68, 68, 0.25);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: all 0.15s ease;
+  margin-left: 4px;
+  flex-shrink: 0;
+}
+
+.thinkingTerminateBtn:hover {
+  background: #ef4444;
+  color: #ffffff;
+  border-color: #ef4444;
+  transform: scale(1.04);
+}
+
+.thinkingTerminateBtn:active {
+  transform: scale(0.96);
+}
+
+.thinkingTerminateIcon {
+  flex-shrink: 0;
+}
+
+@keyframes thinkingPillSlideDown {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -6px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+.thinkingPillText {
+  font-family: var(--font-family-sans, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
+  font-size: 13px;
+  font-weight: 600;
+  color: #0f172a;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: min(480px, calc(100vw - 120px));
+}
+
+/* Subtle Animated Wave Bars - Dark slate / Apple Style */
+.thinkingSoundWave {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.thinkingWaveBar1,
+.thinkingWaveBar2,
+.thinkingWaveBar3 {
+  width: 2.5px;
+  background: #0f172a;
+  border-radius: 9999px;
+  animation: thinkingWaveAnim 1s ease-in-out infinite alternate;
+}
+
+.thinkingWaveBar1 {
+  height: 6px;
+  animation-delay: 0s;
+}
+
+.thinkingWaveBar2 {
+  height: 14px;
+  animation-delay: 0.2s;
+}
+
+.thinkingWaveBar3 {
+  height: 8px;
+  animation-delay: 0.4s;
+}
+
+@keyframes thinkingWaveAnim {
+  0% {
+    transform: scaleY(0.35);
+    opacity: 0.45;
   }
   100% {
     transform: scaleY(1);
@@ -321,66 +359,15 @@
   }
 
   .thinkingPill {
-    top: 10px;
-    padding: 8px 16px;
+    top: 8px;
+    padding: 5px 12px;
+    gap: 7px;
     max-width: calc(100vw - 24px);
   }
 
-
   .thinkingPillText {
-    font-size: 13px;
-    max-width: calc(100vw - 75px);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-}
-
-/* Standalone Left Bottom Floating AI Guide Button */
-.sideHelpBtn {
-  position: fixed;
-  left: 24px;
-  bottom: 28px;
-  z-index: 150;
-  display: flex;
-  align-items: center;
-  gap: var(--space-2, 8px);
-  padding: 8px 14px;
-  background: rgba(255, 255, 255, 0.9);
-  border: 1px solid var(--color-border-hairline, rgba(0, 0, 0, 0.07));
-  border-radius: var(--radius-full, 9999px);
-  color: var(--color-text-primary, #0f172a);
-  font-family: var(--font-family-sans, sans-serif);
-  font-size: 0.82rem;
-  font-weight: 600;
-  box-shadow: var(--shadow-floating);
-  cursor: pointer;
-  transition: all var(--transition-fast, 150ms cubic-bezier(0.16, 1, 0.3, 1));
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-}
-
-.sideHelpBtn:hover {
-  background: var(--color-surface-card, #ffffff);
-  color: var(--color-text-primary, #0f172a);
-  border-color: var(--color-border-subtle, #e2e8f0);
-  transform: translateY(-1px);
-}
-
-.sideHelpBtnIcon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--color-text-secondary, #64748b);
-}
-
-.sideHelpBtn:hover .sideHelpBtnIcon {
-  color: var(--color-text-primary, #0f172a);
-}
-
-@media (max-width: 768px) {
-  .sideHelpBtn {
-    display: none;
+    font-size: 12px;
+    max-width: calc(100vw - 80px);
   }
 }
 
@@ -439,12 +426,6 @@
 
   .watermarkBadge {
     display: none !important;
-  }
-
-  .thinkingPill {
-    top: 42px !important;
-    padding: 4px 12px !important;
-    font-size: 11px !important;
   }
 
   .liveSpeechPill {

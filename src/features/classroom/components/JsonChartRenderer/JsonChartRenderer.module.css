@@ -58,27 +58,27 @@
   height: 290px;
   min-height: 270px;
   position: relative;
-  border-radius: var(--radius-sm, 8px);
+  border-radius: 16px;
   box-sizing: border-box;
 }
 
 .chartWrapperCartesian {
-  background: var(--color-surface-subtle, #f8fafc);
-  border: 1px solid var(--color-border-hairline, rgba(0, 0, 0, 0.06));
-  border-radius: var(--radius-sm, 8px);
+  background: #ffffff;
+  border: 1px solid var(--color-border-subtle, #e2e8f0);
+  border-radius: 16px;
   padding-top: 0.5rem;
 }
 
 .customTooltip {
-  background: rgba(15, 23, 42, 0.94);
+  background: rgba(255, 255, 255, 0.96);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  color: var(--color-text-inverse, #ffffff);
+  color: var(--color-text-primary, #0f172a);
   padding: 0.45rem 0.8rem;
   border-radius: var(--radius-sm, 8px);
   font-size: 0.8rem;
-  box-shadow: var(--shadow-floating, 0 12px 32px -4px rgba(0, 0, 0, 0.18));
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 10px 25px -4px rgba(0, 0, 0, 0.1), 0 4px 10px -2px rgba(0, 0, 0, 0.05);
+  border: 1px solid var(--color-border-subtle, #e2e8f0);
   pointer-events: none;
   white-space: nowrap;
   z-index: 100;
@@ -89,7 +89,7 @@
   font-size: 0.7rem;
   font-weight: 500;
   margin-bottom: 0.15rem;
-  color: var(--color-text-tertiary, #94a3b8);
+  color: var(--color-text-secondary, #64748b);
   letter-spacing: 0.03em;
   text-transform: uppercase;
 }
@@ -98,7 +98,7 @@
   font-family: var(--font-family-mono, 'JetBrains Mono', monospace);
   font-size: 0.85rem;
   font-weight: 600;
-  color: #ffffff;
+  color: var(--color-text-primary, #0f172a);
 }
 
 .errorMessage {

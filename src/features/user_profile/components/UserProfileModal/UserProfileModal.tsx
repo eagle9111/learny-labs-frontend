@@ -1,12 +1,13 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { X, Loader2, BookOpen, UserCircle, AlertTriangle, Trash2, ShieldCheck } from 'lucide-react';
+import { X, Loader2, BookOpen, UserCircle, AlertTriangle, Trash2, ShieldCheck, TicketPercent } from 'lucide-react';
 import { useLearningProfile } from '../../hooks/useLearningProfile';
 import { usePersonaProfile } from '../../hooks/usePersonaProfile';
 import { useDeleteAccount } from '../../hooks/useDeleteAccount';
 import { DeleteAccountModal } from '../DeleteAccountModal/DeleteAccountModal';
 import { AccountSecurityTab } from '../AccountSecurityTab/AccountSecurityTab';
+import { PromoCodeSection } from '@/features/promo_code/components/PromoCodeSection/PromoCodeSection';
 import styles from './UserProfileModal.module.css';
 
 interface UserProfileModalProps {
@@ -14,21 +15,21 @@ interface UserProfileModalProps {
   onClose: () => void;
 }
 
-type TabType = 'account' | 'learning' | 'persona' | 'danger';
+type TabType = 'account' | 'learning' | 'persona' | 'promocode' | 'danger';
 
 export const UserProfileModal: React.FC<UserProfileModalProps> = ({ isOpen, onClose }) => {
   const [activeTab, setActiveTab] = useState<TabType>('account');
-  
-  const { 
-    profile: learningProfile, 
-    isLoading: isLearningLoading, 
-    error: learningError 
+
+  const {
+    profile: learningProfile,
+    isLoading: isLearningLoading,
+    error: learningError
   } = useLearningProfile();
-  
-  const { 
-    profile: personaProfile, 
-    isLoading: isPersonaLoading, 
-    error: personaError 
+
+  const {
+    profile: personaProfile,
+    isLoading: isPersonaLoading,
+    error: personaError
   } = usePersonaProfile();
 
   const {
@@ -59,13 +60,13 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({ isOpen, onCl
   // Freeze background scrolling
   useEffect(() => {
     if (!isOpen) return;
-    
+
     const originalBodyOverflow = document.body.style.overflow;
     const originalHtmlOverflow = document.documentElement.style.overflow;
-    
+
     document.body.style.overflow = 'hidden';
     document.documentElement.style.overflow = 'hidden';
-    
+
     return () => {
       document.body.style.overflow = originalBodyOverflow;
       document.documentElement.style.overflow = originalHtmlOverflow;
@@ -165,13 +166,13 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({ isOpen, onCl
             <div className={styles.meterValue}>{personaProfile.understanding_confidence}%</div>
           </div>
           <div className={styles.meterTrack}>
-            <div 
-              className={styles.meterFill} 
+            <div
+              className={styles.meterFill}
               data-level={confidenceLevel}
             />
           </div>
         </div>
-        
+
         <div className={styles.grid}>
           <div className={styles.card}>
             <div className={styles.cardLabel}>Frustration Tolerance</div>
@@ -234,8 +235,8 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({ isOpen, onCl
   return (
     <>
       <div className={styles.overlay} onClick={onClose}>
-        <div 
-          className={styles.modal} 
+        <div
+          className={styles.modal}
           onClick={(e) => e.stopPropagation()}
           role="dialog"
           aria-modal="true"
@@ -256,7 +257,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({ isOpen, onCl
             </div>
 
             <nav className={styles.sidebarNav}>
-              <button 
+              <button
                 type="button"
                 className={`${styles.navItem} ${activeTab === 'account' ? styles.navItemActive : ''}`}
                 onClick={() => setActiveTab('account')}
@@ -264,7 +265,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({ isOpen, onCl
                 <ShieldCheck size={16} />
                 <span>Account & Security</span>
               </button>
-              <button 
+              <button
                 type="button"
                 className={`${styles.navItem} ${activeTab === 'learning' ? styles.navItemActive : ''}`}
                 onClick={() => setActiveTab('learning')}
@@ -272,7 +273,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({ isOpen, onCl
                 <BookOpen size={16} />
                 <span>Learning Profile</span>
               </button>
-              <button 
+              <button
                 type="button"
                 className={`${styles.navItem} ${activeTab === 'persona' ? styles.navItemActive : ''}`}
                 onClick={() => setActiveTab('persona')}
@@ -280,8 +281,16 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({ isOpen, onCl
                 <UserCircle size={16} />
                 <span>Persona Profile</span>
               </button>
+              <button
+                type="button"
+                className={`${styles.navItem} ${activeTab === 'promocode' ? styles.navItemActive : ''}`}
+                onClick={() => setActiveTab('promocode')}
+              >
+                <TicketPercent size={16} />
+                <span>Promo Codes</span>
+              </button>
               {!isStudent && (
-                <button 
+                <button
                   type="button"
                   className={`${styles.navItem} ${styles.navItemDanger} ${styles.mobileDangerItem} ${activeTab === 'danger' ? styles.navItemDangerActive : ''}`}
                   onClick={() => setActiveTab('danger')}
@@ -294,7 +303,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({ isOpen, onCl
 
             {!isStudent && (
               <div className={styles.sidebarFooter}>
-                <button 
+                <button
                   type="button"
                   className={`${styles.navItem} ${styles.navItemDanger} ${activeTab === 'danger' ? styles.navItemDangerActive : ''}`}
                   onClick={() => setActiveTab('danger')}
@@ -314,12 +323,14 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({ isOpen, onCl
                   {activeTab === 'account' && 'Account & Security'}
                   {activeTab === 'learning' && 'Learning Profile'}
                   {activeTab === 'persona' && 'Persona Profile'}
+                  {activeTab === 'promocode' && 'Promo Codes'}
                   {activeTab === 'danger' && 'Danger Zone'}
                 </h4>
                 <p className={styles.panelSubtitle}>
                   {activeTab === 'account' && 'Manage your login credentials, provider link, and account authentication.'}
                   {activeTab === 'learning' && 'Your AI diagnostic learning style, strengths, and pacing preferences.'}
                   {activeTab === 'persona' && 'AI tutor communication style, motivation, and interaction behavior.'}
+                  {activeTab === 'promocode' && 'Redeem promotional codes to add credits directly to your account.'}
                   {activeTab === 'danger' && 'Irreversible actions regarding your account and stored data.'}
                 </p>
               </div>
@@ -332,6 +343,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({ isOpen, onCl
               {activeTab === 'account' && <AccountSecurityTab />}
               {activeTab === 'learning' && renderLearningProfile()}
               {activeTab === 'persona' && renderPersonaProfile()}
+              {activeTab === 'promocode' && <PromoCodeSection />}
               {activeTab === 'danger' && !isStudent && renderDangerZone()}
             </div>
           </main>

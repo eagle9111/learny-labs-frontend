@@ -18,11 +18,11 @@ export const TapCalloutBanner: React.FC = () => {
         transition={getLandingTransition(0)}
       >
         <h2 className={styles.bannerTitle}>
-          Built for students ready to excel.
+          Built for anyone ready to learn deeply.
         </h2>
 
         <p className={styles.bannerSubtitle}>
-          Step into 1-on-1 Socratic tutoring where your questions are never rushed and complex concepts are mastered step by step.
+          Step into 1-on-1 voice tutoring where your questions are never rushed and complex concepts are mastered step by step.
         </p>
 
         <div className={styles.actionWrap}>

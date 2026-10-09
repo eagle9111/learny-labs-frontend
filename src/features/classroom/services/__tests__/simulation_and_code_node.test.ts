@@ -4,6 +4,11 @@ import { CodeSandboxService } from '../../components/CodeNodeRenderer/services/c
 
 describe('Simulation and Code Node Dynamic Architecture', () => {
   describe('SimulationSandboxService', () => {
+    it('preserves labelled options and selects the first value when no default is provided', () => {
+      const controls = SimulationSandboxService.parseControlParams(JSON.stringify([{name: 'Mode', key: 'mode', type: 'radio', options: [{label: 'First mode', value: 'first'}, 'second']} ]));
+      expect(controls[0].options).toEqual([{label: 'First mode', value: 'first'}, 'second']);
+      expect(SimulationSandboxService.buildInitialParamValues(controls)).toEqual({mode: 'first'});
+    });
     it('cleans code wrapped in markdown fences and script tags', () => {
       const dirtyCode = '```javascript\n<script>\nctx.arc(10, 10, 5, 0, Math.PI * 2);\n</script>\n```';
       const clean = SimulationSandboxService.cleanSimulationCode(dirtyCode);
@@ -44,6 +49,20 @@ describe('Simulation and Code Node Dynamic Architecture', () => {
       expect(Object.keys(initial)).toHaveLength(0);
     });
 
+    it('filters out generate-new-things buttons and keeps simulation control buttons', () => {
+      const controlsJson = JSON.stringify([
+        { name: 'Reset Model', key: 'reset', type: 'button' },
+        { name: 'Launch Wave', key: 'launch', type: 'button' },
+        { name: 'Generate New Problem', key: 'generate_new', type: 'button' },
+        { name: 'Spawn Items', key: 'spawn', type: 'button' },
+        { name: 'Randomize Scenario', key: 'randomize_new', type: 'button' },
+        { name: 'Frequency', key: 'freq', type: 'slider', min: 1, max: 10, default: 2 }
+      ]);
+      const parsed = SimulationSandboxService.parseControlParams(controlsJson);
+      expect(parsed).toHaveLength(3);
+      expect(parsed.map((p) => p.key)).toEqual(['reset', 'launch', 'freq']);
+    });
+
     it('safely parses string-encoded numbers in slider parameters preventing toFixed crashes', () => {
       const stringParams = JSON.stringify([
         { name: 'Gravity', key: 'g', type: 'slider', min: '0', max: '20', default: '9.8', step: '0.1' },
@@ -63,13 +82,16 @@ describe('Simulation and Code Node Dynamic Architecture', () => {
       expect((initial['g'] as number).toFixed(1)).toBe('9.8');
     });
 
-    it('generates resilient sandboxSrcDoc with DOM aliasing and persistent setup closure', () => {
+    it('generates resilient sandboxSrcDoc with DOM aliasing, loop/draw support, and persistent setup closure', () => {
       const srcDoc = SimulationSandboxService.getSandboxSrcDoc();
       expect(srcDoc).toContain('simCanvas');
       expect(srcDoc).toContain("id === 'canvas'");
       expect(srcDoc).toContain('activeScope.draw');
+      expect(srcDoc).toContain('drawExport');
+      expect(srcDoc).toContain('activeScope.init');
       expect(srcDoc).toContain('activeScope.onAction');
       expect(srcDoc).toContain('ACTION');
+      expect(srcDoc).toContain('UPDATE_PARAMS');
     });
   });
 
@@ -114,5 +136,28 @@ describe('Simulation and Code Node Dynamic Architecture', () => {
       expect(jsDoc).toContain('consoleBox');
       expect(jsDoc).toContain('console.log');
     });
+  });
+});
+
+
+describe('saved HTML preview theme', () => {
+  it('injects viewport and theme into complete documents with uppercase tags', () => {
+    const html = CodeSandboxService.compileSrcDoc('<!doctype html><HTML><HEAD><meta name="viewport" content="width=800"></HEAD><BODY><button>Start</button></BODY></HTML>', 'button{background:blue}', 'window.ready=true');
+    expect(html.match(/name="viewport"/g)).toHaveLength(1);
+    expect(html).toContain('width=device-width');
+    expect(html).toContain('data-learny-theme');
+    expect(html.indexOf('data-learny-theme')).toBeGreaterThan(html.indexOf('button{background:blue}'));
+    expect(html).toContain('flex-wrap');
+    expect(html).not.toContain('Object.defineProperty(Context.prototype');
+    expect(html).toContain('window.ready=true');
+  });
+  it('themes fragments and documents without an explicit head without rewriting model code', () => {
+    for (const code of ['<canvas width="750" height="250"></canvas>', '<html><body><canvas width="750"></canvas></body></html>']) {
+      const html = CodeSandboxService.compileSrcDoc(code);
+      expect(html).toContain('data-learny-theme');
+      expect(html).toContain('--ink:#0a0a0a');
+      expect(html).toContain('max-width:100%');
+      expect(html).toContain('width="750"');
+    }
   });
 });

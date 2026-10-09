@@ -1,0 +1,33 @@
+.demo { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 32px; }
+.hero { display: block; }
+.topicList { display: flex; flex-direction: column; gap: 4px; align-self: center; }
+.topicList button { display: flex; justify-content: space-between; align-items: center; gap: 12px; text-align: left; padding: 16px; min-height: 52px; border-radius: 12px; font-size: 14px; color: var(--muted); }
+.topicList .selected { color: var(--ink); background: var(--paper-warm); }
+.topicList button:hover { color: var(--ink); }
+.window { border: 1px solid #303030; border-radius: 20px; background: #111; color: white; overflow: hidden; box-shadow: 0 24px 60px -24px rgba(0,0,0,.25); }
+.windowHeader { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 20px 24px; border-bottom: 1px solid #292929; font-size: 12px; }
+.topic, .sessionLabel { color: #a3a39e; }
+.sessionLabel { font-family: var(--font-family-mono); font-size: 10px; }
+.prompt { font-size: 13px; color: #a3a39e; margin: 24px 32px 0; }
+.board { min-height: 300px; padding: 24px 32px; animation: appear .3s ease-out; }
+.caption { border-top: 1px solid #292929; font-size: 13px; line-height: 1.65; color: #c6c6c1; padding: 16px 24px; min-height: 77px; }
+.controls { display: flex; align-items: center; gap: 18px; border-top: 1px solid #292929; padding: 8px 16px; }
+.controlButtons { display: flex; gap: 4px; }
+.controlButtons button { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; color: #fff; }
+.controlButtons button:hover { background: #262626; }
+.controlButtons button:disabled { opacity: .3; cursor: default; }
+.progress { display: flex; gap: 4px; flex: 1; }
+.progress span { height: 2px; flex: 1; background: #363636; }
+.progress .filled { background: white; }
+.stepNumber { font-family: var(--font-family-mono); font-size: 10px; white-space: nowrap; color: #a3a39e; }
+.finished { border-top: 1px solid #303030; padding: 16px 24px; font-size: 13px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; }
+.finished a { display: flex; align-items: center; gap: 8px; text-decoration: underline; text-underline-offset: 4px; }
+.demo :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+@keyframes appear { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 768px) { .demo { display: flex; flex-direction: column; gap: 20px; } .topicList { flex-direction: row; overflow-x: auto; max-width: 100%; align-self: stretch; } .topicList button { white-space: nowrap; padding: 12px; } .topicList svg { display: none; } .windowHeader { padding: 16px 20px; } .board { padding: 24px; min-height: 285px; } .prompt { margin-inline: 24px; } }
+@media (max-width: 400px) { .board { padding: 20px; } .controls { gap: 10px; padding-inline: 8px; } .caption { padding-inline: 20px; } .windowHeader { font-size: 11px; } }
+@media (max-width: 720px) {
+  .hero .board { min-height: 180px; padding: 20px; }
+  .hero .prompt { margin: 20px 20px 0; }
+}
+@media (prefers-reduced-motion: reduce) { .board { animation: none; } }

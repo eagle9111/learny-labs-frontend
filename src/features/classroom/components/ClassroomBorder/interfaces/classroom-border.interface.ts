@@ -8,4 +8,8 @@ export interface ClassroomBorderProps {
   gradeLevel?: string;
   activeQuestion?: string | null;
   isAiSpeaking?: boolean;
+  timeConsumedSeconds?: number;
+  maxTimeMinutes?: number;
+  isPaused?: boolean;
 }
+

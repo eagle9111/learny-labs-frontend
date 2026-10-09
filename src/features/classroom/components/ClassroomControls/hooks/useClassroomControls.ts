@@ -6,7 +6,11 @@ export const useClassroomControls = (
   isSpeechSupported: boolean = true,
   onSendUserMessage?: (text: string) => void,
   isMicConnecting: boolean = false,
-  isSpeechStreaming: boolean = false
+  isSpeechStreaming: boolean = false,
+  isInputLocked: boolean = false,
+  isCompleted: boolean = false,
+  isAiLoading: boolean = false,
+  pipelineStepLabel?: string | null,
 ) => {
   const [inputText, setInputText] = useState('');
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -17,11 +21,12 @@ export const useClassroomControls = (
 
   const handleSubmitText = useCallback((e?: FormEvent) => {
     if (e) e.preventDefault();
+    if (isInputLocked || isAiLoading || isCompleted) return;
     const trimmed = inputText.trim();
     if (!trimmed || !onSendUserMessage) return;
     onSendUserMessage(trimmed);
     setInputText('');
-  }, [inputText, onSendUserMessage]);
+  }, [inputText, isInputLocked, isAiLoading, isCompleted, onSendUserMessage]);
 
   const toggleMobileMenu = useCallback(() => {
     setIsMobileMenuOpen((prev) => !prev);
@@ -109,7 +114,13 @@ export const useClassroomControls = (
     isSwipingRef.current = false;
   }, []);
 
-  const micTooltipText = isMicConnecting
+  const micTooltipText = isCompleted
+    ? 'Session is completed'
+    : isAiLoading
+    ? (pipelineStepLabel || 'Tutor is thinking...')
+    : isInputLocked
+    ? (pipelineStepLabel || 'Tutor is responding (locked)')
+    : isMicConnecting
     ? 'Connecting mic...'
     : !isSpeechSupported
     ? 'Speech STT not supported in Firefox (Use text input)'

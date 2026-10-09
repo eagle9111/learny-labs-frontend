@@ -5,55 +5,33 @@ import { useAuthStore } from '@/core/store/authStore';
 import { appendConsentParam } from '@/core/utils/cookieUtils';
 
 export const useLandingNav = () => {
-  const [isVisible, setIsVisible] = useState(true);
+  const isVisible = true;
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   useEffect(() => {
-    const checkShouldHideNav = () => {
-      // In the hero top area, the navbar must ALWAYS be visible
-      if (typeof window !== 'undefined' && window.scrollY < 120) {
-        return false;
-      }
-
-      const targets = document.querySelectorAll(
-        '[data-hide-nav="true"], #showcase, #ace-every-subject'
-      );
-
-      for (let i = 0; i < targets.length; i++) {
-        const el = targets[i];
-        const rect = el.getBoundingClientRect();
-        // Only hide when the target actively reaches or covers the top navbar zone
-        if (rect.top <= 64 && rect.bottom >= 64) {
-          return true;
-        }
-      }
-      return false;
-    };
-
-    const handleScroll = () => {
-      const currentScrollY = window.scrollY;
-      setIsScrolled(currentScrollY > 20);
-
-      const shouldHide = checkShouldHideNav();
-      setIsVisible(!shouldHide);
-    };
-
+    const handleScroll = () => setIsScrolled(window.scrollY > 8);
     handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
-    window.addEventListener('resize', handleScroll, { passive: true });
-
-    // Catch initial layout shifts & image loads
-    const t1 = setTimeout(handleScroll, 50);
-    const t2 = setTimeout(handleScroll, 200);
-
-    return () => {
-      clearTimeout(t1);
-      clearTimeout(t2);
-      window.removeEventListener('scroll', handleScroll);
-      window.removeEventListener('resize', handleScroll);
-    };
+    return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  useEffect(() => {
+    if (!isMobileMenuOpen) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setIsMobileMenuOpen(false);
+      if (event.key === 'Tab') {
+        const elements = Array.from(document.querySelectorAll<HTMLElement>('header a, header button')).filter(element => element.getClientRects().length > 0);
+        const first = elements[0], last = elements[elements.length - 1];
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => { document.body.style.overflow = previous; window.removeEventListener('keydown', onKeyDown); };
+  }, [isMobileMenuOpen]);
 
   const toggleMobileMenu = useCallback(() => {
     setIsMobileMenuOpen((prev) => !prev);
@@ -109,12 +87,12 @@ export const useLandingNav = () => {
 
   const handleNavClick = useCallback((e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
     if (typeof window !== 'undefined' && window.location.pathname === '/') {
-      const targetId = href.startsWith('/') ? href.replace(/^\//, '') : href.replace('#', '');
+      const targetId = href.replace(/^\/?#/, '');
       const element = document.getElementById(targetId);
       if (element) {
         e.preventDefault();
         element.scrollIntoView({
-          behavior: 'smooth',
+          behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
           block: 'start',
         });
         setIsMobileMenuOpen(false);

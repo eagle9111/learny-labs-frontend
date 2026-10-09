@@ -126,6 +126,7 @@ describe('Hardcore Classroom & Pedagogical Frontend Test Suite', () => {
         type: 'agent_pipeline_log',
         step: 'tool_exec',
         tool_name: 'manage_board_grid',
+        label: 'Updating board...',
         args: { action: 'add' }
       });
 

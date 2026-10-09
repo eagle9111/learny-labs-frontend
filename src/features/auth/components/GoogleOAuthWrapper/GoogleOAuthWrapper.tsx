@@ -13,7 +13,7 @@ const GOOGLE_CLIENT_ID =
 
 export const GoogleOAuthWrapper: React.FC<GoogleOAuthWrapperProps> = ({ children }) => {
   return (
-    <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
+    <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID} locale="en">
       {children}
     </GoogleOAuthProvider>
   );

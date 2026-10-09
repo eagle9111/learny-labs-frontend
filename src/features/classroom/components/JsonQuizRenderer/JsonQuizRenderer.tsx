@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
+import { CheckCircle2, XCircle, Trash2 } from 'lucide-react';
 import { classroomService } from '../../services/classroom.service';
 import { audioPlayerService } from '../../services/audio_player.service';
 import styles from './JsonQuizRenderer.module.css';
@@ -8,22 +9,82 @@ interface QuizData {
   options: string[];
   correct_index: number;
   explanation?: string;
+  selected_index?: number;
+  solved?: boolean;
 }
 
 interface JsonQuizRendererProps {
   jsonString: string;
+  sessionId?: string;
+  itemId?: string;
+  onRemove?: () => void;
+  onSolve?: (index: number, updatedJson: string) => void;
 }
 
-export const JsonQuizRenderer: React.FC<JsonQuizRendererProps> = ({ jsonString }) => {
-  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
-  const [submitted, setSubmitted] = useState<boolean>(false);
-
-  let quiz: QuizData | null = null;
+export const JsonQuizRenderer: React.FC<JsonQuizRendererProps> = ({
+  jsonString,
+  sessionId,
+  itemId,
+  onRemove,
+  onSolve
+}) => {
+  let parsedQuiz: QuizData | null = null;
   try {
-    quiz = JSON.parse(jsonString);
-  } catch (e) {
-    return <div className={styles.quizContainer}>Invalid Quiz Format</div>;
+    parsedQuiz = JSON.parse(jsonString);
+  } catch {
+    parsedQuiz = null;
   }
+
+  const quiz = parsedQuiz;
+
+  const storageKey = useMemo(() => {
+    if (!sessionId) return null;
+    const identifier = itemId || (quiz?.question ? encodeURIComponent(quiz.question.slice(0, 40)) : 'quiz');
+    return `learny_quiz_solved_${sessionId}_${identifier}`;
+  }, [sessionId, itemId, quiz?.question]);
+
+  const initialSolvedState = useMemo(() => {
+    if (quiz && typeof quiz.selected_index === 'number' && quiz.solved) {
+      return { selectedIndex: quiz.selected_index, submitted: true };
+    }
+    if (typeof window !== 'undefined' && storageKey) {
+      try {
+        const stored = localStorage.getItem(storageKey);
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          if (typeof parsed?.selectedIndex === 'number') {
+            return { selectedIndex: parsed.selectedIndex, submitted: true };
+          }
+        }
+      } catch {
+        // ignore
+      }
+    }
+    return { selectedIndex: null, submitted: false };
+  }, [quiz, storageKey]);
+
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(initialSolvedState.selectedIndex);
+  const [submitted, setSubmitted] = useState<boolean>(initialSolvedState.submitted);
+
+  useEffect(() => {
+    if (quiz && typeof quiz.selected_index === 'number' && quiz.solved) {
+      setSelectedIndex(quiz.selected_index);
+      setSubmitted(true);
+    } else if (storageKey && typeof window !== 'undefined') {
+      try {
+        const stored = localStorage.getItem(storageKey);
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          if (typeof parsed?.selectedIndex === 'number') {
+            setSelectedIndex(parsed.selectedIndex);
+            setSubmitted(true);
+          }
+        }
+      } catch {
+        // ignore
+      }
+    }
+  }, [quiz?.selected_index, quiz?.solved, storageKey]);
 
   if (!quiz || !Array.isArray(quiz.options) || quiz.options.length === 0) {
     return <div className={styles.quizContainer}>No Options Provided</div>;
@@ -33,6 +94,25 @@ export const JsonQuizRenderer: React.FC<JsonQuizRendererProps> = ({ jsonString }
     if (submitted || !quiz) return;
     setSelectedIndex(index);
     setSubmitted(true);
+
+    const updatedQuiz: QuizData = {
+      ...quiz,
+      selected_index: index,
+      solved: true
+    };
+    const updatedJson = JSON.stringify(updatedQuiz);
+
+    if (storageKey && typeof window !== 'undefined') {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify({ selectedIndex: index, solved: true }));
+      } catch {
+        // ignore
+      }
+    }
+
+    if (onSolve) {
+      onSolve(index, updatedJson);
+    }
 
     // Immediately stop currently playing TTS audio and discard queued chunks
     audioPlayerService.stopAndClear();
@@ -47,6 +127,8 @@ export const JsonQuizRenderer: React.FC<JsonQuizRendererProps> = ({ jsonString }
     
     classroomService.sendUserText(message);
   };
+
+  const isSelectedCorrect = selectedIndex === quiz.correct_index;
 
   return (
     <div className={styles.quizContainer}>
@@ -81,6 +163,56 @@ export const JsonQuizRenderer: React.FC<JsonQuizRendererProps> = ({ jsonString }
         })}
       </div>
 
+      {submitted && quiz.explanation && (
+        <div className={styles.explanationBox}>
+          <div className={styles.explanationTitle}>Explanation</div>
+          <div>{quiz.explanation}</div>
+        </div>
+      )}
+
+      {submitted && (
+        <div className={styles.solvedFooter}>
+          <div className={styles.solvedStatusBadgeWrapper}>
+            {isSelectedCorrect ? (
+              <span className={styles.correctBadge}>
+                <CheckCircle2 size={15} />
+                <span>Correct Answer</span>
+              </span>
+            ) : (
+              <span className={styles.incorrectBadge}>
+                <XCircle size={15} />
+                <span>
+                  Incorrect (Correct: {String.fromCharCode(65 + quiz.correct_index)})
+                </span>
+              </span>
+            )}
+          </div>
+
+          {onRemove && (
+            <button
+              type="button"
+              className={styles.removeQuizBtn}
+              onClick={(e) => {
+                e.stopPropagation();
+                if (storageKey && typeof window !== 'undefined') {
+                  try {
+                    localStorage.removeItem(storageKey);
+                  } catch {
+                    // ignore
+                  }
+                }
+                onRemove();
+              }}
+              title="Remove solved question from board"
+              aria-label="Remove question from board"
+            >
+              <Trash2 size={13} />
+              <span>Remove from board</span>
+            </button>
+          )}
+        </div>
+      )}
     </div>
   );
 };
+
