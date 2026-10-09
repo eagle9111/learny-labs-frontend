@@ -12,7 +12,7 @@ import styles from './PricingPageView.module.css';
 export const PricingPageView: React.FC = () => {
   return (
     <div className={styles.pageContainer}>
-      <LandingNavbar solid={true} />
+      <LandingNavbar />
 
       <main className={styles.mainContent}>
         {/* Clean Editorial Header (No Badges, No Icons) */}
@@ -39,8 +39,7 @@ export const PricingPageView: React.FC = () => {
         {/* Main Interactive Pricing Section */}
         <PricingSection hideTitle={true} isStandalone={true} />
 
-        {/* Pricing FAQs */}
-        <FAQSection variant="pricing" />
+      
       </main>
 
       <LandingFooter />
