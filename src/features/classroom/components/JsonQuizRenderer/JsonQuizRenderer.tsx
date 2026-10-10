@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { CheckCircle2, XCircle, Trash2 } from 'lucide-react';
 import { classroomService } from '../../services/classroom.service';
 import { audioPlayerService } from '../../services/audio_player.service';
+import { QuizMathRenderer } from '@/features/project_details/components/QuizMathRenderer/QuizMathRenderer';
 import styles from './JsonQuizRenderer.module.css';
 
 interface QuizData {
@@ -11,6 +12,115 @@ interface QuizData {
   explanation?: string;
   selected_index?: number;
   solved?: boolean;
+}
+
+interface RawOptionItem {
+  id?: string;
+  text?: string;
+  value?: string;
+  content?: string;
+  label?: string;
+}
+
+interface RawQuestionItem {
+  id?: string;
+  text?: string;
+  question?: string;
+  question_text?: string;
+  prompt?: string;
+  options?: Array<string | RawOptionItem> | Record<string, string>;
+  choices?: Array<string | RawOptionItem> | Record<string, string>;
+  correct_index?: number;
+  correct_answer?: string | number;
+  correct_option?: string | number;
+  correct_option_id?: string | number;
+  answer?: string | number;
+  explanation?: string;
+}
+
+interface RawQuizPayload {
+  title?: string;
+  question?: string;
+  question_text?: string;
+  prompt?: string;
+  options?: Array<string | RawOptionItem> | Record<string, string>;
+  choices?: Array<string | RawOptionItem> | Record<string, string>;
+  correct_index?: number;
+  correct_answer?: string | number;
+  correct_option?: string | number;
+  explanation?: string;
+  questions?: RawQuestionItem[];
+  selected_index?: number;
+  solved?: boolean;
+}
+
+function parseQuizData(raw: string): QuizData | null {
+  try {
+    const parsed = JSON.parse(raw) as RawQuizPayload;
+    if (!parsed || typeof parsed !== 'object') return null;
+
+    let targetQuestion = parsed.question || parsed.question_text || parsed.prompt || '';
+    let rawOpts = parsed.options || parsed.choices;
+    let correctIdx = typeof parsed.correct_index === 'number' ? parsed.correct_index : 0;
+    let explanation = parsed.explanation || '';
+
+    if (Array.isArray(parsed.questions) && parsed.questions.length > 0) {
+      const firstQ = parsed.questions[0];
+      targetQuestion = firstQ.text || firstQ.question || firstQ.question_text || firstQ.prompt || targetQuestion;
+      rawOpts = firstQ.options || firstQ.choices || rawOpts;
+      if (typeof firstQ.correct_index === 'number') {
+        correctIdx = firstQ.correct_index;
+      } else if (firstQ.correct_answer !== undefined || firstQ.correct_option !== undefined || firstQ.correct_option_id !== undefined || firstQ.answer !== undefined) {
+        const rawAns = String(firstQ.correct_answer || firstQ.correct_option || firstQ.correct_option_id || firstQ.answer).trim();
+        if (['A', 'B', 'C', 'D', 'E'].includes(rawAns.toUpperCase())) {
+          correctIdx = rawAns.toUpperCase().charCodeAt(0) - 65;
+        } else {
+          const num = parseInt(rawAns, 10);
+          if (!isNaN(num)) correctIdx = num;
+        }
+      }
+      if (firstQ.explanation) {
+        explanation = firstQ.explanation;
+      }
+    }
+
+    const options: string[] = [];
+    if (Array.isArray(rawOpts)) {
+      for (const opt of rawOpts) {
+        if (typeof opt === 'object' && opt !== null) {
+          const optItem = opt as RawOptionItem;
+          const optText = optItem.text || optItem.value || optItem.content || optItem.label || '';
+          if (optText.trim()) options.push(optText.trim());
+        } else if (opt !== undefined && opt !== null) {
+          const str = String(opt).trim();
+          if (str) options.push(str);
+        }
+      }
+    } else if (rawOpts && typeof rawOpts === 'object') {
+      const dict = rawOpts as Record<string, string>;
+      for (const k of Object.keys(dict).sort()) {
+        const v = String(dict[k]).trim();
+        if (v) options.push(v);
+      }
+    }
+
+    if (!targetQuestion.trim() || options.length < 2) {
+      return null;
+    }
+
+    correctIdx = Math.max(0, Math.min(correctIdx, options.length - 1));
+
+    return {
+      question: targetQuestion.trim(),
+      options,
+      correct_index: correctIdx,
+      explanation,
+      selected_index: parsed.selected_index,
+      solved: parsed.solved,
+    };
+  } catch {
+    return null;
+  }
 }
 
 interface JsonQuizRendererProps {
@@ -28,14 +138,7 @@ export const JsonQuizRenderer: React.FC<JsonQuizRendererProps> = ({
   onRemove,
   onSolve
 }) => {
-  let parsedQuiz: QuizData | null = null;
-  try {
-    parsedQuiz = JSON.parse(jsonString);
-  } catch {
-    parsedQuiz = null;
-  }
-
-  const quiz = parsedQuiz;
+  const quiz = useMemo(() => parseQuizData(jsonString), [jsonString]);
 
   const storageKey = useMemo(() => {
     if (!sessionId) return null;
@@ -132,7 +235,9 @@ export const JsonQuizRenderer: React.FC<JsonQuizRendererProps> = ({
 
   return (
     <div className={styles.quizContainer}>
-      <p className={styles.questionText}>{quiz.question}</p>
+      <div className={styles.questionText}>
+        <QuizMathRenderer text={quiz.question} />
+      </div>
 
       <div className={styles.optionsList}>
         {quiz.options.map((option, idx) => {
@@ -157,7 +262,9 @@ export const JsonQuizRenderer: React.FC<JsonQuizRendererProps> = ({
               disabled={submitted}
             >
               <span className={styles.optionLetter}>{letter}</span>
-              <span>{option}</span>
+              <div className={styles.optionContent}>
+                <QuizMathRenderer text={option} inline />
+              </div>
             </button>
           );
         })}
@@ -166,7 +273,7 @@ export const JsonQuizRenderer: React.FC<JsonQuizRendererProps> = ({
       {submitted && quiz.explanation && (
         <div className={styles.explanationBox}>
           <div className={styles.explanationTitle}>Explanation</div>
-          <div>{quiz.explanation}</div>
+          <QuizMathRenderer text={quiz.explanation} />
         </div>
       )}
 

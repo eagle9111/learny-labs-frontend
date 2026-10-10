@@ -125,6 +125,9 @@ describe('Simulation and Code Node Dynamic Architecture', () => {
       expect(pyDoc).toContain('skulpt');
       expect(pyDoc).toContain('Test Python Execution');
       expect(pyDoc).toContain('fallbackRun');
+      expect(pyDoc).not.toContain('data-learny-theme');
+      expect(pyDoc).toContain('#090d16');
+      expect(pyDoc).toContain('#f1f5f9');
     });
 
     it('compiles sandboxed HTML and JS safely', () => {

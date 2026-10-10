@@ -277,7 +277,7 @@
   color: #a3a39e;
 }
 
-/* Live Preview */
+/* Live Preview & Terminal Console */
 .previewPane {
   width: 100%;
   height: 100%;
@@ -291,6 +291,11 @@
   height: 100%;
   border: none;
   background: #ffffff;
+}
+
+.consolePane,
+.consoleIframe {
+  background: #090d16;
 }
 
 @media (max-width: 640px) {

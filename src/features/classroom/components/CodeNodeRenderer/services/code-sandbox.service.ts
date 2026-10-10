@@ -67,15 +67,18 @@ export class CodeSandboxService {
    * Compiles safe sandboxed srcDoc HTML string for the iframe.
    */
   public static compileSrcDoc(code: string, css = '', js = '', lang = 'html'): string {
-    let document = this.compileDocument(code, css, js, lang);
-    const bootstrap = `<meta name="viewport" content="width=device-width, initial-scale=1"><script>${simulationPaletteRuntime}</script>`;
-    const theme = `<style data-learny-theme>${simulationDocumentStyles}</style><script>${simulationDocumentRuntime}</script>`;
-    document = document.replace(/<meta\b[^>]*name=["']viewport["'][^>]*>/gi, '');
-    if (/<head\b[^>]*>/i.test(document)) {
-      document = document.replace(/<head\b[^>]*>/i, match => match + bootstrap);
-      document = document.replace(/<\/head\s*>/i, theme + '</head>');
-    } else {
-      document = document.replace(/<html\b[^>]*>/i, match => match + `<head>${bootstrap}${theme}</head>`);
+    const normalizedLang = (lang || 'html').toLowerCase().trim();
+    let document = this.compileDocument(code, css, js, normalizedLang);
+    if (normalizedLang === CodeLanguage.HTML || normalizedLang === CodeLanguage.XML) {
+      const bootstrap = `<meta name="viewport" content="width=device-width, initial-scale=1"><script>${simulationPaletteRuntime}</script>`;
+      const theme = `<style data-learny-theme>${simulationDocumentStyles}</style><script>${simulationDocumentRuntime}</script>`;
+      document = document.replace(/<meta\b[^>]*name=["']viewport["'][^>]*>/gi, '');
+      if (/<head\b[^>]*>/i.test(document)) {
+        document = document.replace(/<head\b[^>]*>/i, match => match + bootstrap);
+        document = document.replace(/<\/head\s*>/i, theme + '</head>');
+      } else {
+        document = document.replace(/<html\b[^>]*>/i, match => match + `<head>${bootstrap}${theme}</head>`);
+      }
     }
     return document;
   }
@@ -158,30 +161,36 @@ export class CodeSandboxService {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      min-height: 100%;
+      background: #090d16 !important;
+      color: #f1f5f9 !important;
+    }
     body {
       padding: 14px 16px;
-      background: #090d16;
-      color: #f1f5f9;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 12.5px;
+      font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
       line-height: 1.6;
     }
-    #console { display: flex; flex-direction: column; gap: 4px; }
+    #console { display: flex; flex-direction: column; gap: 3px; }
     .log-row {
       display: flex;
       align-items: flex-start;
       gap: 8px;
-      padding: 4px 6px;
+      padding: 3px 6px;
       border-radius: 4px;
-      background: rgba(255, 255, 255, 0.02);
-      border-left: 2px solid transparent;
+      background: transparent;
       word-break: break-all;
       white-space: pre-wrap;
+      font-family: inherit;
+      color: #f1f5f9 !important;
     }
-    .log-info { border-left-color: #38bdf8; color: #bae6fd; }
-    .log-warn { border-left-color: #f59e0b; color: #fde68a; background: rgba(245, 158, 11, 0.08); }
-    .log-error { border-left-color: #ef4444; color: #fca5a5; background: rgba(239, 68, 68, 0.1); }
-    .log-empty { color: #64748b; font-style: italic; }
+    .log-info { color: #f1f5f9 !important; }
+    .log-warn { border-left: 3px solid #f59e0b; color: #fef08a !important; background: rgba(245, 158, 11, 0.12); padding-left: 8px; border-radius: 0 4px 4px 0; }
+    .log-error { border-left: 3px solid #ef4444; color: #fca5a5 !important; background: rgba(239, 68, 68, 0.15); padding-left: 8px; border-radius: 0 4px 4px 0; }
+    .log-empty { color: #94a3b8 !important; font-style: italic; }
   </style>
 </head>
 <body>
@@ -245,30 +254,36 @@ export class CodeSandboxService {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      min-height: 100%;
+      background: #090d16 !important;
+      color: #f1f5f9 !important;
+    }
     body {
       padding: 14px 16px;
-      background: #090d16;
-      color: #f1f5f9;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 12.5px;
+      font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
       line-height: 1.6;
     }
-    #console { display: flex; flex-direction: column; gap: 4px; }
+    #console { display: flex; flex-direction: column; gap: 3px; }
     .log-row {
       display: flex;
       align-items: flex-start;
       gap: 8px;
-      padding: 4px 6px;
+      padding: 3px 6px;
       border-radius: 4px;
-      background: rgba(255, 255, 255, 0.02);
-      border-left: 2px solid transparent;
+      background: transparent;
       word-break: break-all;
       white-space: pre-wrap;
+      font-family: inherit;
+      color: #f1f5f9 !important;
     }
-    .log-info { border-left-color: #38bdf8; color: #bae6fd; }
-    .log-warn { border-left-color: #f59e0b; color: #fde68a; background: rgba(245, 158, 11, 0.08); }
-    .log-error { border-left-color: #ef4444; color: #fca5a5; background: rgba(239, 68, 68, 0.1); }
-    .log-status { color: #94a3b8; font-style: italic; border-left-color: #64748b; }
+    .log-info { color: #f1f5f9 !important; }
+    .log-warn { border-left: 3px solid #f59e0b; color: #fef08a !important; background: rgba(245, 158, 11, 0.12); padding-left: 8px; border-radius: 0 4px 4px 0; }
+    .log-error { border-left: 3px solid #ef4444; color: #fca5a5 !important; background: rgba(239, 68, 68, 0.15); padding-left: 8px; border-radius: 0 4px 4px 0; }
+    .log-status { color: #94a3b8 !important; font-style: italic; }
   </style>
 </head>
 <body>
@@ -442,11 +457,16 @@ export class CodeSandboxService {
   <meta charset="utf-8">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      min-height: 100%;
+      background: #090d16 !important;
+      color: #f1f5f9 !important;
+    }
     body {
       padding: 16px;
-      background: #090d16;
-      color: #e2e8f0;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-family: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 13px;
       line-height: 1.6;
       white-space: pre-wrap;

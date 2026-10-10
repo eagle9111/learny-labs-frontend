@@ -164,13 +164,13 @@ export const CodeNodeRenderer: React.FC<CodeNodeRendererProps> = ({
               </div>
             </div>
             <div className={styles.splitPane}>
-              <div className={styles.previewPane}>
+              <div className={`${styles.previewPane} ${!isWebLang ? styles.consolePane : ''}`}>
                 <iframe
                   ref={previewRef}
                   srcDoc={renderedSrcDoc}
                   sandbox="allow-scripts allow-modals"
-                  className={styles.previewIframe}
-                  title="Live Preview"
+                  className={`${styles.previewIframe} ${!isWebLang ? styles.consoleIframe : ''}`}
+                  title={isWebLang ? 'Live Preview' : 'Console Output'}
                 />
               </div>
             </div>
@@ -199,13 +199,13 @@ export const CodeNodeRenderer: React.FC<CodeNodeRendererProps> = ({
           </div>
         ) : (
           /* Full Live Preview View */
-          <div className={styles.previewPane}>
+          <div className={`${styles.previewPane} ${!isWebLang ? styles.consolePane : ''}`}>
             <iframe
               ref={previewRef}
               srcDoc={renderedSrcDoc}
               sandbox="allow-scripts allow-modals"
-              className={styles.previewIframe}
-              title="Live Preview"
+              className={`${styles.previewIframe} ${!isWebLang ? styles.consoleIframe : ''}`}
+              title={isWebLang ? 'Live Preview' : 'Console Output'}
             />
           </div>
         )}
