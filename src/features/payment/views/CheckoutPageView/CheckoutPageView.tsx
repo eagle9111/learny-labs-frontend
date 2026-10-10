@@ -93,7 +93,7 @@ export const CheckoutPageView: React.FC = () => {
                   <div className={styles.allocationItem}>
                     <Mic size={15} className={styles.allocationIcon} />
                     <div className={styles.allocationText}>
-                      <strong>{selectedPlan?.sessionTime || '~3 Hrs 30 Mins'}</strong>
+                      <strong>{selectedPlan?.sessionTime || '~2 Hours 50 Mins'}</strong>
                       <span>Live AI Voice Tutoring</span>
                     </div>
                   </div>
@@ -107,7 +107,7 @@ export const CheckoutPageView: React.FC = () => {
                   <div className={styles.allocationItem}>
                     <BookOpen size={15} className={styles.allocationIcon} />
                     <div className={styles.allocationText}>
-                      <strong>{selectedPlan?.mcqQuestions || '~1,260 Questions'}</strong>
+                      <strong>{selectedPlan?.mcqQuestions || '~680 Questions'}</strong>
                       <span>Practice MCQs &amp; Study Decks</span>
                     </div>
                   </div>

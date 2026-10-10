@@ -1,8 +1,9 @@
 /**
  * Dynamic pricing calculation utility with gentle volume discounts for larger credit packages.
- * Base: 60 credits = $1.00 USD.
- * 1 credit = 1 minute of live dashboard.
- * 25 credits = 150 MCQ questions (6 MCQs per credit).
+ * Base: 48 credits = $1.00 USD.
+ * Model: Qwen 3.8 Flash.
+ * 1 credit = 1 minute of live tutoring (170 credits = ~2 Hours 50 Mins).
+ * 1 credit = 4 MCQ questions (170 credits = ~680 MCQs).
  */
 
 export interface DynamicPriceResult {
@@ -30,7 +31,7 @@ export function calculateDynamicPrice(credits: number): DynamicPriceResult {
   }
 
   const discountPercent = getVolumeDiscountPercent(credits);
-  const basePrice = credits / 60;
+  const basePrice = credits / 48;
   const price = Math.round(basePrice * (1 - discountPercent / 100) * 100) / 100;
   const effectiveCentsPerCredit = (price / credits) * 100;
 
@@ -43,12 +44,14 @@ export function calculateDynamicPrice(credits: number): DynamicPriceResult {
 
 export function calculateDashboardCredits(durationMinutes: number): number {
   if (durationMinutes <= 0) return 0;
+  // Calibrated for Qwen 3.8 Flash: 1 credit per minute
   return Math.ceil(durationMinutes);
 }
 
 export function calculateMcqCredits(questionCount: number): number {
   if (questionCount <= 0) return 0;
-  return Math.ceil((questionCount * 25) / 150);
+  // Calibrated for Qwen 3.8 Flash: 4 questions per credit
+  return Math.ceil(questionCount / 4);
 }
 
 export const MCQ_SESSION_GROUNDING_CREDITS = 5;

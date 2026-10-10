@@ -244,7 +244,7 @@ export const AdminPricingView: React.FC = () => {
                   </span>
                   <span className={styles.estimatesDot}>•</span>
                   <span>
-                    {plan.mcq_estimate || `~${(plan.credits * 6).toLocaleString()} MCQs`}
+                    {plan.mcq_estimate || `~${(plan.credits * 4).toLocaleString()} MCQs`}
                   </span>
                 </div>
 

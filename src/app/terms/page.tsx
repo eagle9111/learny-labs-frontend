@@ -100,9 +100,9 @@ export default function TermsOfServicePage() {
           <li className={styles.listItem}>
             <strong>Digital Utility Credits &amp; Strict No-Cash-Refund Policy:</strong> Learny Labs operates on a digital credit system. Credits are consumed on a per-service basis:
             <ul className={styles.bulletList}>
-              <li className={styles.listItem}>1 credit = 1 minute of live interactive blackboard tutoring.</li>
-              <li className={styles.listItem}>25 credits = 150 generated multiple-choice quiz questions.</li>
-              <li className={styles.listItem}>Baseline credit rate: 60 credits = $1.00 USD (with tiered volume discounts on larger credit packages).</li>
+              <li className={styles.listItem}>Live Tutoring: 1 credit = 1 minute of live interactive voice tutoring powered by high-speed Qwen 3.8 Flash (e.g. Starter Pack of 170 credits = approximately 2 Hours 50 Mins).</li>
+              <li className={styles.listItem}>Practice Quizzes: 1 credit = 4 generated multiple-choice quiz questions (e.g. 170 credits = approximately 680 questions).</li>
+              <li className={styles.listItem}>Baseline credit rate: 48 credits = $1.00 USD (with tiered volume discounts on larger credit packages).</li>
             </ul>
             Purchased credits are delivered directly to your account balance upon payment and become your immediate property. Credits represent a digital utility license for on-platform learning. <strong>All purchases are final, and we do not issue monetary or fiat cash refunds under any circumstance.</strong> Used credits cannot be refunded or reversed. If a verified technical error occurs, we return study credits directly to your account (never cash), upon submission of a support ticket and a verifiable screenshot of your history. For full terms, review our <a href="/refund" className={styles.link}>Refund Policy</a>.
           </li>
@@ -116,7 +116,7 @@ export default function TermsOfServicePage() {
             <strong>Automated Anti-Abuse Rules:</strong> To protect compute infrastructure against denial-of-service, automated scraping bots, or script loops, sessions are continuously evaluated by two algorithmic safeguards:
             <ul className={styles.bulletList}>
               <li className={styles.listItem}><strong>Burst Velocity:</strong> Generating more than 15 conversational turns within any 60-second sliding window.</li>
-              <li className={styles.listItem}><strong>Session Compute Cap:</strong> A standard single-session compute allowance of $0.50 (50 cents) calculated from input and output tokens at current provider rates ($0.10 per 1M input tokens, $0.40 per 1M output tokens on Qwen 3.7 Flash). When a session is near completion, an automatic grace allowance expands this up to $0.52 (52 cents) so legitimate students finish their session smoothly without interruption.</li>
+              <li className={styles.listItem}><strong>Session Compute Cap:</strong> A standard single-session compute allowance of $0.50 calculated from input and output tokens at current provider rates ($0.10 per 1M input tokens, $0.40 per 1M output tokens on Qwen 3.8 Flash). When a session is near completion, an automatic grace allowance expands this up to $0.55 so legitimate students finish their session smoothly without interruption.</li>
             </ul>
           </li>
           <li className={styles.listItem}>
