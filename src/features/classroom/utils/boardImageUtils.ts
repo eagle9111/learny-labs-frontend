@@ -53,7 +53,8 @@ export const isProtectedDocumentUrl = (rawContent: string): boolean => {
   if (!rawContent) return false;
   const trimmed = rawContent.trim();
   return (
-    /\/api\/v1\/documents\/[a-f0-9-]+\/pages\/\d+/i.test(trimmed) ||
-    trimmed.includes('/api/v1/documents/')
+    trimmed.includes('/api/v1/documents/') ||
+    trimmed.includes('/documents/') ||
+    /\/pages\/\d+/i.test(trimmed)
   );
 };

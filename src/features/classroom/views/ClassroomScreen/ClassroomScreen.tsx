@@ -105,7 +105,13 @@ export const ClassroomScreen: React.FC<ClassroomScreenProps> = ({ sessionId }) =
             <span className={styles.thinkingWaveBar2} />
             <span className={styles.thinkingWaveBar3} />
           </div>
-          <span className={styles.thinkingPillText}>
+          <span
+            className={styles.thinkingPillText}
+            title={formatThinkingStepLabel(
+              state.pipelineStepLabel,
+              state.speechLanguageCode || state.sessionLanguageCode
+            )}
+          >
             {formatThinkingStepLabel(
               state.pipelineStepLabel,
               state.speechLanguageCode || state.sessionLanguageCode

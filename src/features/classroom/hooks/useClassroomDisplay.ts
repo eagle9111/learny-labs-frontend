@@ -99,6 +99,15 @@ export const useClassroomDisplay = (gridItems: BoardGridItem[] = []) => {
     });
   }, []);
 
+  const retryFailedItem = useCallback((itemId: string) => {
+    setFailedItemIds((prev) => {
+      if (!prev.has(itemId)) return prev;
+      const next = new Set(prev);
+      next.delete(itemId);
+      return next;
+    });
+  }, []);
+
   const displayItems = useMemo(() => gridItems.map((item) => boardGridService.withContentMetadata(item)), [gridItems]);
   const orderedItems = useMemo(() => {
     const valid = displayItems.filter(
@@ -201,6 +210,7 @@ export const useClassroomDisplay = (gridItems: BoardGridItem[] = []) => {
     handleScroll,
     handleTypewriterProgress,
     markItemFailed,
+    retryFailedItem,
     failedItemIds,
     itemErrorHandlers
   };

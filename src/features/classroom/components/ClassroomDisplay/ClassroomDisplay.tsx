@@ -54,6 +54,7 @@ export const ClassroomDisplay: React.FC<ClassroomDisplayProps> = ({
     handleScroll,
     handleTypewriterProgress,
     markItemFailed,
+    retryFailedItem,
     failedItemIds,
     itemErrorHandlers,
   } = useClassroomDisplay(gridItems);
@@ -145,7 +146,16 @@ export const ClassroomDisplay: React.FC<ClassroomDisplayProps> = ({
                       {item.contentType === 'image' || /^\/(?:api\/v1\/|images\/)/i.test(item.content.trim()) || /^https?:\/\/[^\s)]+(\.(png|jpg|jpeg|webp|gif|svg|avif)|\/(images|uploads)\/)/i.test(item.content.trim()) ? (
                         <div className={styles.imageCardWrapper}>
                           {failedItemIds.has(item.id) ? (
-                            <p role="alert">This visual could not load. Try opening it again or ask the tutor to reload the page.</p>
+                            <div className={styles.imageErrorState}>
+                              <p role="alert" className={styles.imageErrorText}>This visual could not load.</p>
+                              <button
+                                type="button"
+                                className={styles.imageRetryBtn}
+                                onClick={() => retryFailedItem(item.id)}
+                              >
+                                Retry Visual
+                              </button>
+                            </div>
                           ) : isProtectedDocumentUrl(item.content) ? (
                             <AuthenticatedBoardImage
                               src={resolveBoardImageUrl(item.content)}

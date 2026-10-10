@@ -30,7 +30,8 @@ export const AuthenticatedBoardImage: React.FC<AuthenticatedBoardImageProps> = (
   onError,
 }) => {
   const fullUrl = src ? (src.startsWith('/') ? formatApiUrl(src) : src) : '';
-  const [blobUrl, setBlobUrl] = useState<string | null>(() => (fullUrl ? blobCache.get(fullUrl) || null : null));
+  const cacheKey = fullUrl ? fullUrl.split('?')[0] : '';
+  const [blobUrl, setBlobUrl] = useState<string | null>(() => (cacheKey ? blobCache.get(cacheKey) || null : null));
   const [failed, setFailed] = useState(false);
 
   const onErrorRef = useRef(onError);
@@ -40,7 +41,7 @@ export const AuthenticatedBoardImage: React.FC<AuthenticatedBoardImageProps> = (
     if (!fullUrl) return;
 
     // If already in cache, use it immediately
-    const cached = blobCache.get(fullUrl);
+    const cached = blobCache.get(cacheKey);
     if (cached) {
       setBlobUrl(cached);
       setFailed(false);
@@ -49,25 +50,36 @@ export const AuthenticatedBoardImage: React.FC<AuthenticatedBoardImageProps> = (
 
     let isMounted = true;
 
-    const requestPromise = pendingRequests.get(fullUrl) || (async () => {
-      const token = userTokenStorage.get();
-      const headers: Record<string, string> = {};
-      if (token) {
-        headers['Authorization'] = `Bearer ${token}`;
+    const fetchWithRetry = async (attempt = 0): Promise<string> => {
+      try {
+        const token = userTokenStorage.get();
+        const headers: Record<string, string> = {};
+        if (token) {
+          headers['Authorization'] = `Bearer ${token}`;
+        }
+
+        const response = await axios.get(fullUrl, {
+          headers,
+          responseType: 'blob',
+          withCredentials: true,
+          timeout: 15000,
+        });
+
+        const objectUrl = URL.createObjectURL(response.data);
+        blobCache.set(cacheKey, objectUrl);
+        return objectUrl;
+      } catch (err) {
+        if (attempt < 2 && isMounted) {
+          await new Promise((resolve) => setTimeout(resolve, 800 * (attempt + 1)));
+          return fetchWithRetry(attempt + 1);
+        }
+        throw err;
       }
+    };
 
-      const response = await axios.get(fullUrl, {
-        headers,
-        responseType: 'blob',
-        withCredentials: true,
-      });
+    const requestPromise = pendingRequests.get(cacheKey) || fetchWithRetry();
 
-      const objectUrl = URL.createObjectURL(response.data);
-      blobCache.set(fullUrl, objectUrl);
-      return objectUrl;
-    })();
-
-    pendingRequests.set(fullUrl, requestPromise);
+    pendingRequests.set(cacheKey, requestPromise);
 
     requestPromise
       .then((url) => {
@@ -83,7 +95,7 @@ export const AuthenticatedBoardImage: React.FC<AuthenticatedBoardImageProps> = (
         }
       })
       .finally(() => {
-        pendingRequests.delete(fullUrl);
+        pendingRequests.delete(cacheKey);
       });
 
     return () => {
