@@ -51,6 +51,22 @@ function draw(ctx,width,height,time,params,dt) {
 }`;
 
 describe('simulation runtime behavior', () => {
+  it('reports animation capability instead of offering inert playback for a static model', () => {
+    const sim = runtime();
+    sim.send({type:'INIT',code:'function draw(){ctx.fillText("Static model",20,20);}',isPlaying:false});
+    expect(sim.parent.postMessage).toHaveBeenCalledWith({type:'SIM_RUNNING',hasAnimation:false}, '*');
+    sim.send({type:'INIT',code:'function update(dt,p,s){s.x=(s.x||0)+dt;} function draw(){ctx.fillText("Moving",20,20);}',isPlaying:false});
+    expect(sim.parent.postMessage).toHaveBeenCalledWith({type:'SIM_RUNNING',hasAnimation:true}, '*');
+  });
+
+  it('reports initialization failures instead of exposing a partially initialized model', () => {
+    const sim = runtime();
+    sim.send({type:'INIT',code:'function init(){throw new Error("Missing initial state");} function draw(){ctx.fillText("Incomplete",20,20);}',isPlaying:false});
+    expect(sim.parent.postMessage).toHaveBeenCalledWith({type:'SIM_ERROR',message:'Missing initial state'}, '*');
+    expect(sim.parent.postMessage).not.toHaveBeenCalledWith(expect.objectContaining({type:'SIM_RUNNING'}), '*');
+    expect(sim.frames.size).toBe(0);
+  });
+
   it('initializes visual state before play, advances continuous model, pauses, updates parameters and resets', () => {
     const sim = runtime();
     const dynamicCode = `
@@ -72,7 +88,7 @@ function draw(ctx, width, height, time, params, dt) {
 }`;
     sim.send({type:'INIT', code: dynamicCode, params:{speed: 2}, isPlaying:false});
     expect(sim.paints).toContain('#ef4444');
-    expect(sim.parent.postMessage).toHaveBeenCalledWith({type:'SIM_RUNNING'}, '*');
+    expect(sim.parent.postMessage).toHaveBeenCalledWith(expect.objectContaining({type:'SIM_RUNNING'}), '*');
     expect(sim.globals.state.entity?.x).toBe(2);
     expect(sim.frames.size).toBe(0);
 
@@ -145,9 +161,9 @@ function draw(ctx, width, height, time, params, dt) {
     sim.send({type:'INIT', code:statefulCode, params:{speed:1}, isPlaying:false});
     for (let i=0; i<95; i++) sim.frame(i*16);
     expect(sim.parent.postMessage).not.toHaveBeenCalledWith(expect.objectContaining({type:'SIM_ERROR'}), '*');
-    expect(sim.parent.postMessage).not.toHaveBeenCalledWith({type:'SIM_RUNNING'}, '*');
+    expect(sim.parent.postMessage).not.toHaveBeenCalledWith(expect.objectContaining({type:'SIM_RUNNING'}), '*');
     sim.resize(360, 260);
-    expect(sim.parent.postMessage).toHaveBeenCalledWith({type:'SIM_RUNNING'}, '*');
+    expect(sim.parent.postMessage).toHaveBeenCalledWith(expect.objectContaining({type:'SIM_RUNNING'}), '*');
     expect(sim.globals.state.dt).toBe(0);
     expect(sim.frames.size).toBe(0);
   });
@@ -200,13 +216,13 @@ function draw(ctx, width, height, time, params, dt) {
     expect(sim.parent.postMessage).toHaveBeenCalledWith(expect.objectContaining({type:'SIM_ERROR',message:'broken model'}),'*');
     expect(sim.frames.size).toBe(0);
     sim.send({type:'INIT',code:statefulCode,params:{speed:1}});
-    expect(sim.parent.postMessage).toHaveBeenCalledWith({type:'SIM_RUNNING'},'*');
+    expect(sim.parent.postMessage).toHaveBeenCalledWith(expect.objectContaining({type:'SIM_RUNNING'}),'*');
   });
   it('rejects code that runs without producing visible output', () => {
     const sim=runtime();
     sim.send({type:'INIT',code:'function draw(){state.x=1;}'});
     for(let i=0;i<95;i++)sim.frame(i*16);
-    expect(sim.parent.postMessage).not.toHaveBeenCalledWith({type:'SIM_RUNNING'},'*');
+    expect(sim.parent.postMessage).not.toHaveBeenCalledWith(expect.objectContaining({type:'SIM_RUNNING'}),'*');
     expect(sim.parent.postMessage).toHaveBeenCalledWith(expect.objectContaining({type:'SIM_ERROR',message:expect.stringContaining('blank canvas')}),'*');
     expect(sim.frames.size).toBe(0);
   });
@@ -275,6 +291,8 @@ describe('guided interactive simulation lesson lifecycle', () => {
     const lesson = {phase: 'Phase A', explanation: 'Starting step', metrics: {Swaps: 0}};
     worker.onmessage?.({data: {type: 'SIM_LESSON_STATE', lesson}});
     worker.onmessage?.({data: {type: 'SIM_COMPLETE'}});
+    worker.onmessage?.({data: {type: 'SIM_RUNNING', hasAnimation: false}});
+    expect(parent.postMessage).toHaveBeenCalledWith({type: 'SIM_RUNNING', hasAnimation: false}, '*');
     expect(parent.postMessage).toHaveBeenCalledWith({type: 'SIM_LESSON_STATE', lesson}, '*');
     expect(parent.postMessage).toHaveBeenCalledWith({type: 'SIM_COMPLETE'}, '*');
   });

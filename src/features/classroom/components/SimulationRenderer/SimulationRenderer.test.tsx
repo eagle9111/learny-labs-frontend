@@ -11,6 +11,13 @@ function message(iframe: HTMLIFrameElement, data: object) {
 }
 
 describe('simulation visibility gate', () => {
+  it('uses runtime capability to hide static playback while keeping Reset available', () => {
+    const {container} = render(<SimulationRenderer content={payload} />);
+    message(container.querySelector('iframe')!, {type:'SIM_RUNNING',hasAnimation:false});
+    expect(screen.queryByRole('button', {name:'Play'})).toBeNull();
+    expect(screen.getByRole('button', {name:'Reset'})).toBeTruthy();
+  });
+
   afterEach(() => vi.unstubAllGlobals());
   it('routes play, pause and restart action controls through the host', () => {
     const actions = ['play','pause','restart'].map(key => ({name:key,key,type:'action'}));
@@ -137,7 +144,7 @@ describe('simulation visibility gate', () => {
     expect(container.querySelector('iframe')).toBe(iframe);
   });
 
-  it('hides Play and Restart buttons for static conversion graphs and adjusts footer hint', () => {
+  it('hides Play for static conversion graphs and keeps Reset and parameter controls', () => {
     const conversionGraphPayload = JSON.stringify({
       title: 'Conversion Graph Explorer: Pints to Litres',
       simulation_type: 'math',
@@ -152,10 +159,10 @@ describe('simulation visibility gate', () => {
     const iframe = container.querySelector('iframe')!;
     message(iframe, { type: 'SIM_RUNNING' });
 
-    // Run (Play) and Restart (Reset) buttons must NOT be present
+    // Static models have no playback; Reset restores their input defaults.
     expect(screen.queryByRole('button', { name: 'Play' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Play Simulation' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Reset' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Reset' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Reset Simulation' })).toBeNull();
 
     // Controls must still be active and visible

@@ -70,7 +70,6 @@ const CanvasSimulationRenderer: React.FC<SimulationRendererProps> = ({ content, 
 
         <div className={styles.actions}>
           {hasAnimation && (
-            <>
               <button
                 type="button"
                 className={styles.iconBtn}
@@ -81,17 +80,16 @@ const CanvasSimulationRenderer: React.FC<SimulationRendererProps> = ({ content, 
               >
                 {isPlaying ? <Pause size={16} /> : <Play size={16} />}
               </button>
-              <button
-                type="button"
-                className={styles.iconBtn}
-                onClick={resetSimulation}
-                title="Reset Simulation"
-                aria-label="Reset"
-              >
-                <RotateCcw size={15} />
-              </button>
-            </>
           )}
+          <button
+            type="button"
+            className={styles.iconBtn}
+            onClick={resetSimulation}
+            title="Reset Simulation"
+            aria-label="Reset"
+          >
+            <RotateCcw size={15} />
+          </button>
           {(mode !== 'full' || isFullscreen) && (
             <button
               type="button"

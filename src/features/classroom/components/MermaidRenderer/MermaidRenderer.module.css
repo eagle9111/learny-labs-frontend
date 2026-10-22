@@ -3,20 +3,25 @@
   padding: 1rem;
   background: var(--color-surface-elevated, #ffffff);
   border-radius: 12px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
+  box-sizing: border-box;
+  min-width: 0;
   overflow-x: auto;
 }
 
 .container {
-  width: 100%;
+  width: max-content;
+  min-width: 100%;
   display: flex;
   justify-content: center;
 }
 
+.container[hidden] {
+  display: none;
+}
+
 .container svg {
-  max-width: 100%;
+  flex-shrink: 0;
+  max-width: none;
   height: auto;
 }
 

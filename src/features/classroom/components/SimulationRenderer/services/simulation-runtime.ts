@@ -105,14 +105,10 @@ export const simulationRuntime = String.raw`
         activeScope.state.h = height;
       }
       if (activeScope.init) {
-        try {
-          activeScope.init(params, state);
-          if (activeScope.state && typeof activeScope.state === 'object' && activeScope.state !== state) {
-            Object.assign(state, activeScope.state);
-            Object.assign(activeScope.state, state);
-          }
-        } catch (initErr) {
-          console.warn('[SimulationRuntime] init warning:', initErr);
+        activeScope.init(params, state);
+        if (activeScope.state && typeof activeScope.state === 'object' && activeScope.state !== state) {
+          Object.assign(state, activeScope.state);
+          Object.assign(activeScope.state, state);
         }
       }
       // Explicit model contract wins. Legacy action-only models need the host to
@@ -218,7 +214,7 @@ export const simulationRuntime = String.raw`
       } else if (proceduralFn) proceduralFn(ctx,width,height,time,params,canvas,state,dt);
       if (!readyReported) {
         blankFrames++;
-        if (hasVisibleOutput()) { readyReported=true; send('SIM_RUNNING'); }
+        if (hasVisibleOutput()) { readyReported=true; send('SIM_RUNNING', { hasAnimation }); }
         else if (blankFrames >= 90) throw new Error('The code produced a blank canvas. Draw the model and labels before reporting success.');
       }
       if (readyReported && state.lesson && typeof state.lesson === 'object') {

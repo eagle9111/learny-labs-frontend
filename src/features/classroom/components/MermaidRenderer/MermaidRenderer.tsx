@@ -6,44 +6,29 @@ interface MermaidRendererProps {
   content: string;
 }
 
-function sanitizeMermaid(raw: string): string {
-  if (!raw) return '';
-  let cleaned = raw.trim();
-
-  // Strip markdown code fences (```mermaid ... ``` or ``` ... ```)
-  cleaned = cleaned.replace(/^```(?:mermaid)?\s*/i, '').replace(/\s*```$/, '').trim();
-
-  // Handle literal escaped newlines
-  cleaned = cleaned.replace(/\\n/g, '\n').replace(/\r/g, '');
-
-  // If no diagram type header is present, default to graph TD
-  const hasHeader = /^(graph|flowchart|sequenceDiagram|classDiagram|stateDiagram|erDiagram|gantt|pie|gitGraph|journey|quadrantChart|mindmap)/i.test(cleaned);
-  if (!hasHeader) {
-    cleaned = `graph TD\n${cleaned}`;
+// Preserve shape delimiters, class/ER syntax and mindmap indentation verbatim.
+export function sanitizeMermaid(raw: string): string {
+  let cleaned = (raw || '').trim()
+    .replace(/^```(?:mermaid)?\s*/i, '').replace(/\s*```$/, '').trim()
+    .replace(/\\n/g, '\n').replace(/\r/g, '');
+  if (!cleaned) return '';
+  const header = /^(?:(?:graph|flowchart)\s+(?:TB|TD|BT|RL|LR)\b|(?:sequenceDiagram|classDiagram|stateDiagram(?:-v2)?|erDiagram|gantt|pie|gitGraph|journey|quadrantChart|mindmap|timeline|sankey-beta|xychart(?:-beta)?|block-beta|packet-beta|architecture-beta|kanban|requirementDiagram|C4Context|C4Container|C4Component|C4Dynamic|C4Deployment|zenuml|radar-beta|treemap-beta)\b)/m;
+  const match = header.exec(cleaned);
+  if (!match) return `graph TD\n${cleaned}`;
+  const prefix = cleaned.slice(0, match.index).trim();
+  if (prefix && !prefix.startsWith('---') && !prefix.startsWith('%%')) {
+    cleaned = cleaned.slice(match.index);
   }
-
-  // Auto-quote unquoted bracket node labels containing special characters: A[Label (with parens)] -> A["Label (with parens)"]
-  cleaned = cleaned.replace(/([A-Za-z0-9_-]+)\[([^"\[\]\n]+)\]/g, (match, id, text) => {
-    const trimmed = text.trim();
-    if (trimmed.startsWith('"') && trimmed.endsWith('"')) return match;
-    return `${id}["${trimmed.replace(/"/g, "'")}"]`;
-  });
-
-  // Auto-quote unquoted rounded node labels: A(Label) -> A("Label")
-  cleaned = cleaned.replace(/([A-Za-z0-9_-]+)\(([^"\(\)\n]+)\)/g, (match, id, text) => {
-    const trimmed = text.trim();
-    if (trimmed.startsWith('"') && trimmed.endsWith('"')) return match;
-    return `${id}("${trimmed.replace(/"/g, "'")}")`;
-  });
-
-  // Auto-quote unquoted diamond node labels: A{Label} -> A{"Label"}
-  cleaned = cleaned.replace(/([A-Za-z0-9_-]+)\{([^"\{\}\n]+)\}/g, (match, id, text) => {
-    const trimmed = text.trim();
-    if (trimmed.startsWith('"') && trimmed.endsWith('"')) return match;
-    return `${id}{"${trimmed.replace(/"/g, "'")}"}`;
-  });
-
   return cleaned;
+}
+
+// Only retry this narrow repair after the original flowchart fails to parse.
+// Never treat nested shape delimiters (circles, cylinders, subroutines) as labels.
+function repairFlowchartLabels(source: string): string {
+  if (!/^(?:graph|flowchart)\b/m.test(source)) return source;
+  return source.replace(/\b([A-Za-z_][\w-]*)\[([^"\[\]\n]+)\](?![\]\)])/g,
+    (match, id: string, label: string) => /[(){}]/.test(label)
+      ? `${id}["${label.replace(/"/g, "'")}"]` : match);
 }
 
 export const MermaidRenderer: React.FC<MermaidRendererProps> = ({ content }) => {
@@ -51,6 +36,10 @@ export const MermaidRenderer: React.FC<MermaidRendererProps> = ({ content }) => 
   const [fallbackSteps, setFallbackSteps] = useState<string[] | null>(null);
 
   useEffect(() => {
+    let cancelled = false;
+    setFallbackSteps(null);
+    if (containerRef.current) containerRef.current.innerHTML = '';
+
     // Initialize mermaid configuration with app theme colors
     mermaid.initialize({
       startOnLoad: false,
@@ -70,6 +59,7 @@ export const MermaidRenderer: React.FC<MermaidRendererProps> = ({ content }) => 
         edgeLabelBackground: '#ffffff'
       },
       securityLevel: 'strict',
+      suppressErrorRendering: true,
     });
 
     const renderDiagram = async () => {
@@ -78,21 +68,39 @@ export const MermaidRenderer: React.FC<MermaidRendererProps> = ({ content }) => 
       const cleanContent = sanitizeMermaid(content);
 
       try {
-        const { svg } = await mermaid.render(id, cleanContent);
-        if (containerRef.current) {
-          containerRef.current.innerHTML = svg;
+        let result;
+        try {
+          result = await mermaid.render(id, cleanContent);
+        } catch (error) {
+          const repaired = repairFlowchartLabels(cleanContent);
+          if (repaired === cleanContent || cancelled) throw error;
+          document.getElementById('d' + id)?.remove();
+          result = await mermaid.render(id + '-retry', repaired);
+        }
+        if (!cancelled && containerRef.current) {
+          containerRef.current.innerHTML = result.svg;
+          // Keep wide trees readable; the wrapper scrolls instead of shrinking
+          // every label to fit the board card.
+          const svg = containerRef.current.querySelector('svg');
+          const viewBox = svg?.getAttribute('viewBox')?.trim().split(/\s+/).map(Number);
+          if (svg && viewBox?.length === 4 && viewBox[2] > 0) {
+            svg.style.width = `${viewBox[2]}px`;
+            svg.style.maxWidth = 'none';
+            svg.style.height = 'auto';
+          }
           setFallbackSteps(null);
         }
-      } catch (e) {
+      } catch {
+        if (cancelled) return;
         // Clean up stranded elements left in the document body by Mermaid upon error
         const strandedElement = document.getElementById('d' + id);
         if (strandedElement) {
           strandedElement.remove();
         }
-        document.querySelectorAll('svg[id^="dmermaid-"]').forEach(el => el.remove());
+        document.getElementById('d' + id + '-retry')?.remove();
 
         // Parse lines into a structured fallback list if Mermaid syntax parsing fails
-        const lines = content
+        const lines = cleanContent
           .replace(/^```(?:mermaid)?\s*/i, '')
           .replace(/\s*```$/, '')
           .split(/[\n;]/)
@@ -107,7 +115,8 @@ export const MermaidRenderer: React.FC<MermaidRendererProps> = ({ content }) => 
       }
     };
 
-    renderDiagram();
+    void renderDiagram();
+    return () => { cancelled = true; };
   }, [content]);
 
   return (
@@ -124,9 +133,8 @@ export const MermaidRenderer: React.FC<MermaidRendererProps> = ({ content }) => 
             ))}
           </div>
         </div>
-      ) : (
-        <div className={styles.container} ref={containerRef} />
-      )}
+      ) : null}
+      <div className={styles.container} ref={containerRef} hidden={!!fallbackSteps} />
     </div>
   );
 };

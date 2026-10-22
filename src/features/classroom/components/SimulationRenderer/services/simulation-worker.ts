@@ -66,7 +66,7 @@ export const simulationHostRuntime = String.raw`
         pending = [];
         if (!initialized) send('SIM_IFRAME_READY');
       }
-      if (message?.type === 'SIM_RUNNING') send(message.type);
+      if (message?.type === 'SIM_RUNNING') send(message.type, {hasAnimation: message.hasAnimation});
       if (message?.type === 'SIM_LESSON_STATE') send(message.type, {lesson: message.lesson});
       if (message?.type === 'SIM_COMPLETE') send(message.type);
     };
